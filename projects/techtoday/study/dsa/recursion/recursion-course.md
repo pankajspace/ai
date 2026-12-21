@@ -2024,6 +2024,20 @@ console.log(climbMemo(10)); // 89
 // Space Complexity: O(N) - memo object + O(N) call stack depth.
 ```
 
+```text
+Complete Recursion Tree — Climbing Stairs ways(5) -> 8 (duplicates marked [*]):
+                  w(5)=8
+                /        \
+           w(4)=5        w(3)*=3
+           /    \        /     \
+       w(3)=3  w(2)*=2  w(2)*  w(1)=1
+       /   \    /   \    /  \
+    w(2)=2 w(1) w(1) w(0) w(1) w(0)
+    /   \
+  w(1)  w(0)
+Total calls = 15 (8 duplicate calls) -> Memoize to cut to 9 calls O(N)!
+```
+
 > **Interactive animation:** `q-climb-stairs`
 
 5. Nth Fibonacci Number (Lens 2 — Recursion Tree)
@@ -2150,6 +2164,20 @@ console.log(fibMemo(10)); // 55
 // Space Complexity: O(N) - memo dictionary + O(N) call stack depth.
 ```
 
+```text
+Complete Recursion Tree — Fibonacci F(5) -> 5 (duplicates marked [*]):
+                  F(5)=5
+                /        \
+           F(4)=3        F(3)*=2
+           /    \        /     \
+       F(3)=2  F(2)*=1  F(2)*  F(1)=1
+       /   \    /   \    /  \
+    F(2)=1 F(1) F(1) F(0) F(1) F(0)
+    /   \
+  F(1)  F(0)
+Total calls = 15 (8 duplicate calls) -> Memoize to cut to 9 calls O(N)!
+```
+
 > **Interactive animation:** `q-fib-recursion-tree`
 
 6. Generate All Subsequences of a String (Lens 3 — Decision Tree)
@@ -2246,6 +2274,109 @@ console.log(allSubsequences("abc"));
 // Space Complexity: O(N^2) auxiliary (O(N * 2^N) total) - depth-N call stack holding O(N) copied characters per frame plus 2^N output strings.
 ```
 
+#### 2. Backtracking (Choose, Explore, Unchoose with Mutable path)
+
+Instead of copying strings on every branch, maintain one shared mutable `path` list. Record `"".join(path)` on entry to every node, then loop `i` from `start` to `n - 1`: **Choose** (`path.append(s[i])`) → **Explore** (`dfs(i + 1)`) → **Unchoose** (`path.pop()`).
+
+```python
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 3 — Backtracking: Choose, Explore, Unchoose):
+# ==============================================================================
+# 1. Maintain one shared mutable `path = []` and `res = []`.
+# 2. On entering `dfs(start)`, snapshot `"".join(path)` into `res` immediately
+#    (every node in the backtracking tree is a valid subsequence!).
+# 3. For each index `i` from `start` to `len(s) - 1`:
+#    - CHOOSE:   `path.append(s[i])`
+#    - EXPLORE:  `dfs(i + 1)`
+#    - UNCHOOSE: `path.pop()` (restore `path` cleanly for the next sibling)
+# 4. Produces all 2^N subsequences without slicing `s` on every call!
+# ==============================================================================
+
+def subsequences_backtrack(s):
+    res = []
+    path = []
+
+    def dfs(start):
+        # Record snapshot at every node in the backtracking tree
+        res.append("".join(path))
+
+        for i in range(start, len(s)):
+            # Step 1 (Choose): add s[i] to the shared path
+            path.append(s[i])
+
+            # Step 2 (Explore): recurse with remaining indices i + 1..n-1
+            dfs(i + 1)
+
+            # Step 3 (Unchoose / Backtrack): remove s[i] before next branch
+            path.pop()
+
+    dfs(0)
+    return res
+
+
+print(subsequences_backtrack("abc"))
+# ['', 'a', 'ab', 'abc', 'ac', 'b', 'bc', 'c']
+
+# Time Complexity: O(N * 2^N) - 2^N subsequences, O(N) to join each snapshot.
+# Space Complexity: O(N) auxiliary stack + mutable `path` (excluding O(N * 2^N) output).
+```
+
+```javascript
+/**
+ * STEP-BY-STEP APPROACH (Lens 3 — Backtracking: Choose, Explore, Unchoose):
+ * -------------------------------------------------------------------------
+ * 1. Keep one shared mutable `path = []` and `res = []`.
+ * 2. Snapshot `path.join("")` on entry to every node in the tree.
+ * 3. Loop `i` from `start` to `s.length - 1`:
+ *    - CHOOSE:   `path.push(s[i])`
+ *    - EXPLORE:  `dfs(i + 1)`
+ *    - UNCHOOSE: `path.pop()`
+ */
+
+function subsequencesBacktrack(s) {
+    const res = [];
+    const path = [];
+
+    function dfs(start) {
+        // Record snapshot at every node
+        res.push(path.join(""));
+
+        for (let i = start; i < s.length; i++) {
+            // Step 1 (Choose): append s[i] to shared path
+            path.push(s[i]);
+
+            // Step 2 (Explore): recurse on indices i + 1..n-1
+            dfs(i + 1);
+
+            // Step 3 (Unchoose / Backtrack): restore path
+            path.pop();
+        }
+    }
+
+    dfs(0);
+    return res;
+}
+
+console.log(subsequencesBacktrack("abc"));
+// [ '', 'a', 'ab', 'abc', 'ac', 'b', 'bc', 'c' ]
+
+// Time Complexity: O(N * 2^N) - 2^N subsequences, O(N) join per snapshot.
+// Space Complexity: O(N) auxiliary stack + mutable `path` (excluding output).
+```
+
+```text
+Backtracking Tree (Choose / Explore / Unchoose) for "abc" (8 Nodes):
+                    "" (start=0)
+           +a/pop  /     |     \ +c/pop
+                  /   +b/pop    \
+               "a"      "b"     "c"
+        +b/pop / \ +c/pop | +c/pop
+            "ab" "ac"   "bc"
+      +c/pop |
+           "abc"
+Collected order: ["", "a", "ab", "abc", "ac", "b", "bc", "c"]
+```
+
 > **Interactive animation:** `q-subsequences-decision-tree`
 
 7. Generate All Subsets of an Array (Lens 3 — Decision Tree)
@@ -2340,6 +2471,108 @@ console.log(allSubsets([1, 2, 3]));
 // Space Complexity: O(N^2) auxiliary (O(N * 2^N) total) - depth-N call stack holding O(N) copied elements per frame plus 2^N output arrays.
 ```
 
+#### 2. Backtracking (Choose, Explore, Unchoose with Mutable path)
+
+Same Backtracking template as Q6 applied to arrays: share one mutable `path` list, snapshot `path.copy()` at every node, then **Choose** (`path.append(nums[i])`) → **Explore** (`dfs(i + 1)`) → **Unchoose** (`path.pop()`).
+
+```python
+# ==============================================================================
+# STEP-BY-STEP APPROACH (Lens 3 — Backtracking: Choose, Explore, Unchoose):
+# ==============================================================================
+# 1. Maintain one shared mutable `path = []` and `res = []`.
+# 2. On entering `dfs(start)`, append a snapshot `path[:]` to `res`
+#    (never append `path` directly, or later `pop()` calls will erase it!).
+# 3. For each index `i` from `start` to `len(nums) - 1`:
+#    - CHOOSE:   `path.append(nums[i])`
+#    - EXPLORE:  `dfs(i + 1)`
+#    - UNCHOOSE: `path.pop()`
+# ==============================================================================
+
+def subsets_backtrack(nums):
+    res = []
+    path = []
+
+    def dfs(start):
+        # Record a shallow copy of current `path` at every node
+        res.append(path[:])
+
+        for i in range(start, len(nums)):
+            # Step 1 (Choose): include nums[i] in mutable path
+            path.append(nums[i])
+
+            # Step 2 (Explore): generate all subsets starting after index i
+            dfs(i + 1)
+
+            # Step 3 (Unchoose / Backtrack): pop nums[i] to try next choice
+            path.pop()
+
+    dfs(0)
+    return res
+
+
+print(subsets_backtrack([1, 2, 3]))
+# [[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]
+
+# Time Complexity: O(N * 2^N) - 2^N subsets, O(N) to copy each snapshot.
+# Space Complexity: O(N) auxiliary stack + mutable `path` (excluding O(N * 2^N) output).
+```
+
+```javascript
+/**
+ * STEP-BY-STEP APPROACH (Lens 3 — Backtracking: Choose, Explore, Unchoose):
+ * -------------------------------------------------------------------------
+ * 1. Keep one shared mutable `path = []` and `res = []`.
+ * 2. Snapshot `[...path]` on entry to every node (copy before mutating!).
+ * 3. Loop `i` from `start` to `nums.length - 1`:
+ *    - CHOOSE:   `path.push(nums[i])`
+ *    - EXPLORE:  `dfs(i + 1)`
+ *    - UNCHOOSE: `path.pop()`
+ */
+
+function subsetsBacktrack(nums) {
+    const res = [];
+    const path = [];
+
+    function dfs(start) {
+        // Record a shallow copy of current `path`
+        res.push([...path]);
+
+        for (let i = start; i < nums.length; i++) {
+            // Step 1 (Choose): add nums[i]
+            path.push(nums[i]);
+
+            // Step 2 (Explore): recurse on remaining indices
+            dfs(i + 1);
+
+            // Step 3 (Unchoose / Backtrack): undo choice
+            path.pop();
+        }
+    }
+
+    dfs(0);
+    return res;
+}
+
+console.log(subsetsBacktrack([1, 2, 3]));
+// [ [], [ 1 ], [ 1, 2 ], [ 1, 2, 3 ], [ 1, 3 ], [ 2 ], [ 2, 3 ], [ 3 ] ]
+
+// Time Complexity: O(N * 2^N) - 2^N subsets, O(N) copy per snapshot.
+// Space Complexity: O(N) auxiliary stack + mutable `path` (excluding output).
+```
+
+```text
+Backtracking Tree (Choose / Explore / Unchoose) for [1, 2, 3] (8 Nodes):
+                    [] (start=0)
+           +1/pop  /     |     \ +3/pop
+                  /   +2/pop    \
+               [1]      [2]     [3]
+        +2/pop / \ +3/pop | +3/pop
+           [1,2] [1,3]  [2,3]
+      +3/pop |
+          [1,2,3]
+Collected order: [[], [1], [1,2], [1,2,3], [1,3], [2], [2,3], [3]]
+```
+
 > **Interactive animation:** `q-subsets-decision-tree`
 
 8. Find Maximum Element in an Array (Lens 4 — Box-Reduction / IBH)
@@ -2414,6 +2647,19 @@ console.log(findMax([42]));            // 42
 
 // Time Complexity: O(N) - one recursive call and O(1) comparison per element.
 // Space Complexity: O(N) - N stack frames (no array slicing).
+```
+
+```text
+Box-Reduction (IBH) Diagram — find_max([3, 9, 2, 7, 5]) -> 9:
+  Big Box (N):  [  3  |  9, 2, 7, 5 (N - 1)  ]
+                   |              |
+             peel head     H: Hypothesis (trust!)
+                   |              v
+                   |    [ find_max([9,2,7,5]) -> 9 ]
+                   +------+-------+
+                          v  I: Induction (combine)
+                    max(3, 9) = 9
+  Base Case (B): 1-element box [5] -> returns 5!
 ```
 
 > **Interactive animation:** `q-box-reduction-max`
@@ -2548,6 +2794,19 @@ console.log(reverseStrIndex("recursion")); // noisrucer
 
 // Time Complexity: O(N) - O(1) push per index + one O(N) join at the end.
 // Space Complexity: O(N) - N call stack frames + O(N) character array.
+```
+
+```text
+Box-Reduction (IBH) Diagram — reverse("hello") -> "olleh":
+  Big Box (N):  [ "h" |  "ello" (N - 1)  ]
+                   |            |
+             peel head   H: Hypothesis (trust!)
+                   |            v
+                   |    [ reverse("ello") -> "olle" ]
+                   +------+-----+
+                          v  I: Induction (combine)
+                   "olle" + "h" = "olleh"
+  Base Case (B): 1-char box "o" -> returns "o"!
 ```
 
 > **Interactive animation:** `q-box-reduction-reverse`

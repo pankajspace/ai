@@ -353,11 +353,134 @@
         },
     };
 
-    /* 11. q-subsequences-decision-tree (Q5: "abc" -> 8-leaf visual binary Decision Tree) */
+    /* Helper: Backtracking (Choose -> Explore -> Unchoose) 8-node tree animation for Q6 ("abc") & Q7 ([1,2,3]) */
+    const buildBacktrackingTreeFrames = (cfg) => {
+        const { items, fmtNode, fmtPath, kind } = cfg;
+        const [a, b, c] = items;
+        const nodes = {
+            r:   { x: 310, y: 26,  label: fmtNode([]) },
+            na:  { x: 145, y: 92,  label: fmtNode([a]) },
+            nb:  { x: 345, y: 92,  label: fmtNode([b]) },
+            nc:  { x: 505, y: 92,  label: fmtNode([c]) },
+            nab: { x: 85,  y: 158, label: fmtNode([a, b]) },
+            nac: { x: 215, y: 158, label: fmtNode([a, c]) },
+            nbc: { x: 345, y: 158, label: fmtNode([b, c]) },
+            nabc:{ x: 85,  y: 222, label: fmtNode([a, b, c]) },
+        };
+        const edges = [
+            ["r", "na"], ["r", "nb"], ["r", "nc"],
+            ["na", "nab"], ["na", "nac"],
+            ["nb", "nbc"],
+            ["nab", "nabc"],
+        ];
+        const subs = {
+            nc: `+${c} / pop`,
+            nac: `+${c} / pop`,
+            nbc: `+${c} / pop`,
+            nabc: `+${c} / pop`,
+        };
+        const pane = (pathArr, action, actionCls, res) => panesHTML([
+            {
+                title: "Mutable path & Action",
+                items: [
+                    { text: `path = ${fmtPath(pathArr)}`, cls: "is-act" },
+                    { text: action, cls: actionCls },
+                ],
+            },
+            {
+                title: `Collected (${res.length}/8)`,
+                empty: "[]",
+                items: res.map((x, i) => ({ text: x, cls: i === res.length - 1 ? "is-act" : "is-done" })),
+            },
+        ]);
+
+        const frames = [];
+        const doneN = {};
+        const doneE = {};
+        const res = [];
+
+        const push = (actId, pathN, pathE, pathArr, action, actionCls, note) => {
+            const ns = { ...doneN };
+            pathN.forEach((id) => { ns[id] = "n-cmp"; });
+            if (actId) ns[actId] = "n-act";
+            const es = { ...doneE };
+            pathE.forEach((k) => { es[k] = "e-act"; });
+            frames.push({
+                stage: stackHTML(treeSVG(620, 256, nodes, edges, ns, es, subs, 19), pane(pathArr, action, actionCls, res)),
+                note,
+            });
+        };
+
+        // 1. Root "" / []
+        res.push(fmtNode([]));
+        doneN.r = "n-done";
+        push("r", [], [], [], `RECORD ${fmtNode([])}`, "is-done",
+            `<b>Enter <code>dfs(0)</code>:</b> Snapshot current <code>path = ${fmtPath([])}</code> immediately → collected #1 <code>${fmtNode([])}</code>. Every node in a backtracking tree is a valid answer!`);
+
+        // 2. Choose a -> [a]
+        res.push(fmtNode([a]));
+        doneN.na = "n-done"; doneE["r>na"] = "e-done";
+        push("na", ["r"], ["r>na"], [a], `CHOOSE: append(${a})`, "is-act",
+            `<b>Choose <code>${a}</code> (i = 0):</b> Append <code>${a}</code> → <code>path = ${fmtPath([a])}</code>, record #2 <code>${fmtNode([a])}</code>, then explore <code>dfs(1)</code>.`);
+
+        // 3. Choose b -> [a, b]
+        res.push(fmtNode([a, b]));
+        doneN.nab = "n-done"; doneE["na>nab"] = "e-done";
+        push("nab", ["r", "na"], ["r>na", "na>nab"], [a, b], `CHOOSE: append(${b})`, "is-act",
+            `<b>Choose <code>${b}</code> (i = 1):</b> Append <code>${b}</code> → <code>path = ${fmtPath([a, b])}</code>, record #3 <code>${fmtNode([a, b])}</code>, explore <code>dfs(2)</code>.`);
+
+        // 4. Choose c -> [a, b, c]
+        res.push(fmtNode([a, b, c]));
+        doneN.nabc = "n-done"; doneE["nab>nabc"] = "e-done";
+        push("nabc", ["r", "na", "nab"], ["r>na", "na>nab", "nab>nabc"], [a, b, c], `CHOOSE: append(${c})`, "is-act",
+            `<b>Choose <code>${c}</code> (i = 2):</b> Append <code>${c}</code> → <code>path = ${fmtPath([a, b, c])}</code>, record #4 <code>${fmtNode([a, b, c])}</code>! Loop ends at <code>start = 3</code>.`);
+
+        // 5. Unchoose c & b -> back to [a], then choose c -> [a, c]
+        push("na", ["r"], ["r>na"], [a], `UNCHOOSE: pop ${c}, ${b}`, "is-out",
+            `<b>Backtrack (Unchoose):</b> <code>path.pop()</code> removes <code>${c}</code>, then <code>path.pop()</code> removes <code>${b}</code> → <code>path</code> is cleanly restored to <code>${fmtPath([a])}</code>!`);
+
+        res.push(fmtNode([a, c]));
+        doneN.nac = "n-done"; doneE["na>nac"] = "e-done";
+        push("nac", ["r", "na"], ["r>na", "na>nac"], [a, c], `CHOOSE: append(${c})`, "is-act",
+            `<b>Choose <code>${c}</code> (i = 2):</b> From <code>${fmtPath([a])}</code>, append <code>${c}</code> → record #5 <code>${fmtNode([a, c])}</code>, then <code>pop(${c})</code> and <code>pop(${a})</code>.`);
+
+        // 6. Unchoose back to root, choose b -> [b]
+        res.push(fmtNode([b]));
+        doneN.nb = "n-done"; doneE["r>nb"] = "e-done";
+        push("nb", ["r"], ["r>nb"], [b], `pop ${a} → CHOOSE ${b}`, "is-act",
+            `<b>Back at root <code>${fmtPath([])}</code>:</b> Loop advances to <code>i = 1</code>, appends <code>${b}</code> → record #6 <code>${fmtNode([b])}</code>, explore <code>dfs(2)</code>.`);
+
+        // 7. Choose c -> [b, c]
+        res.push(fmtNode([b, c]));
+        doneN.nbc = "n-done"; doneE["nb>nbc"] = "e-done";
+        push("nbc", ["r", "nb"], ["r>nb", "nb>nbc"], [b, c], `CHOOSE: append(${c})`, "is-act",
+            `<b>Choose <code>${c}</code> (i = 2):</b> Append <code>${c}</code> → record #7 <code>${fmtNode([b, c])}</code>, then <code>pop(${c})</code> and <code>pop(${b})</code> back to root.`);
+
+        // 8. Choose c -> [c] & final conclusion
+        res.push(fmtNode([c]));
+        doneN.nc = "n-done"; doneE["r>nc"] = "e-done";
+        push(null, [], [], [], `DONE (8/8) — restored`, "is-done",
+            `<b>Conclusion.</b> Choose <code>${c}</code> → record #8 <code>${fmtNode([c])}</code>, then <code>pop(${c})</code>! One shared mutable <code>path</code> generated all <code>2³ = 8</code> ${kind.toLowerCase()} in <code>O(N)</code> stack space without slicing copies.`);
+        return frames;
+    };
+
+    /* 11. q-subsequences-decision-tree (Q6: "abc" -> I/O Decision Tree vs Backtracking) */
     VIZ["q-subsequences-decision-tree"] = {
-        title: 'Decision Tree (Input / Output) for Subsequences of "abc" (8 Leaves)',
-        legend: [["lg-act", "active decision node"], ["lg-cmp", "active path"], ["lg-done", "collected leaf"]],
-        build() {
+        title: 'Subsequences of "abc" (8 Results): I/O Decision Tree vs Backtracking',
+        legend: [["lg-act", "active node / choose"], ["lg-cmp", "active path"], ["lg-done", "collected"], ["lg-out", "unchoose (pop)"]],
+        options: [
+            { value: "io", label: "1. Input / Output Decision Tree (Exclude vs Include)" },
+            { value: "bt", label: "2. Backtracking (Choose -> Explore -> Unchoose)" },
+        ],
+        build(opt = "io") {
+            if (opt === "bt") {
+                return buildBacktrackingTreeFrames({
+                    items: ["a", "b", "c"],
+                    fmtNode: (arr) => `"${arr.join("")}"`,
+                    fmtPath: (arr) => `[${arr.map((x) => `'${x}'`).join(", ")}]`,
+                    kind: "Subsequences",
+                });
+            }
             const nodes = {
                 r:   { x: 310, y: 24,  label: '""' },
                 n0:  { x: 155, y: 80,  label: '""' },
@@ -434,11 +557,23 @@
         },
     };
 
-    /* 11b. q-subsets-decision-tree (Q6: [1, 2, 3] -> 8-leaf visual binary Decision Tree) */
+    /* 11b. q-subsets-decision-tree (Q7: [1, 2, 3] -> I/O Decision Tree vs Backtracking) */
     VIZ["q-subsets-decision-tree"] = {
-        title: "Decision Tree (Input / Output) for Subsets of [1, 2, 3] (8 Leaves)",
-        legend: [["lg-act", "active decision node"], ["lg-cmp", "active path"], ["lg-done", "recorded subset"]],
-        build() {
+        title: "Subsets of [1, 2, 3] (8 Results): I/O Decision Tree vs Backtracking",
+        legend: [["lg-act", "active node / choose"], ["lg-cmp", "active path"], ["lg-done", "collected"], ["lg-out", "unchoose (pop)"]],
+        options: [
+            { value: "io", label: "1. Input / Output Decision Tree (Exclude vs Include)" },
+            { value: "bt", label: "2. Backtracking (Choose -> Explore -> Unchoose)" },
+        ],
+        build(opt = "io") {
+            if (opt === "bt") {
+                return buildBacktrackingTreeFrames({
+                    items: ["1", "2", "3"],
+                    fmtNode: (arr) => `[${arr.join(",")}]`,
+                    fmtPath: (arr) => `[${arr.join(", ")}]`,
+                    kind: "Subsets",
+                });
+            }
             const nodes = {
                 r:   { x: 310, y: 24,  label: "[]" },
                 n0:  { x: 155, y: 80,  label: "[]" },
@@ -3083,7 +3218,55 @@
         },
     };
 
-    /* Hydrate static whiteboard-style Call Stack Diagrams (complete trace with all wiped-out frames) */
+    /* Helper: Static Box-Reduction (IBH) 2-Box SVG Diagram for Q8 (Max) & Q9 (Reverse) */
+    const ibhBoxDiagramSVG = (cfg) => {
+        const { bigLabel, headText, tailText, hypCall, hypRet, combineExpr, finalAns, baseText } = cfg;
+        const W = 700, H = 258;
+        let s = "";
+
+        // Top Big Box (size N)
+        s += `<rect x="130" y="14" width="440" height="48" rx="10" fill="#0d1116" stroke="#8ea0b5" stroke-width="1.8"/>`;
+        s += `<text x="148" y="33" fill="#94a0ad" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" font-weight="700">BIG INPUT (SIZE N)</text>`;
+        s += `<text x="148" y="51" fill="#f3f8fc" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="13" font-weight="700">${esc(bigLabel)}</text>`;
+
+        // Split arrows from Big Box -> Peeled Head (left) & Hypothesis Box (right)
+        s += `<path d="M 220 62 L 165 96" fill="none" stroke="#e0af68" stroke-width="2"/>`;
+        s += `<path d="M 164 89 L 165 96 L 172 94" fill="none" stroke="#e0af68" stroke-width="2"/>`;
+        s += `<text x="172" y="82" fill="#e0af68" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" font-weight="700" text-anchor="end">peel 1</text>`;
+
+        s += `<path d="M 430 62 L 485 96" fill="none" stroke="#8cc8ff" stroke-width="2"/>`;
+        s += `<path d="M 478 94 L 485 96 L 486 89" fill="none" stroke="#8cc8ff" stroke-width="2"/>`;
+        s += `<text x="480" y="82" fill="#8cc8ff" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" font-weight="700">H: Hypothesis (trust!)</text>`;
+
+        // Left Box: Peeled Head
+        s += `<rect x="44" y="100" width="210" height="58" rx="10" fill="rgba(224,175,104,0.12)" stroke="#e0af68" stroke-width="1.8"/>`;
+        s += `<text x="149" y="121" fill="#e0af68" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" font-weight="700" text-anchor="middle">PEELED HEAD (1 PIECE)</text>`;
+        s += `<text x="149" y="143" fill="#f3f8fc" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="13.5" font-weight="700" text-anchor="middle">${esc(headText)}</text>`;
+
+        // Right Box: Trusted N-1 Black Box
+        s += `<rect x="308" y="100" width="348" height="58" rx="10" fill="rgba(140,200,255,0.12)" stroke="#8cc8ff" stroke-width="1.8"/>`;
+        s += `<text x="482" y="120" fill="#8cc8ff" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" font-weight="700" text-anchor="middle">SMALLER BLACK BOX (SIZE N - 1): ${esc(tailText)}</text>`;
+        s += `<text x="482" y="143" fill="#f3f8fc" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="13" font-weight="700" text-anchor="middle">${esc(hypCall)}  →  ${esc(hypRet)}</text>`;
+
+        // Merge arrows into Induction Combine Box
+        s += `<path d="M 149 158 L 149 180 L 285 180 L 285 194" fill="none" stroke="#73c991" stroke-width="2"/>`;
+        s += `<path d="M 482 158 L 482 180 L 365 180 L 365 194" fill="none" stroke="#73c991" stroke-width="2"/>`;
+        s += `<path d="M 280 189 L 285 195 L 290 189 M 360 189 L 365 195 L 370 189" fill="none" stroke="#73c991" stroke-width="2"/>`;
+
+        // Bottom Combine Box (Induction)
+        s += `<rect x="130" y="196" width="390" height="46" rx="10" fill="rgba(115,201,145,0.14)" stroke="#73c991" stroke-width="1.8"/>`;
+        s += `<text x="325" y="214" fill="#73c991" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" font-weight="700" text-anchor="middle">I: INDUCTION (COMBINE)</text>`;
+        s += `<text x="325" y="233" fill="#f3f8fc" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="13" font-weight="700" text-anchor="middle">${esc(combineExpr)}  =  ${esc(finalAns)}</text>`;
+
+        // Base Case pill on bottom-right
+        s += `<rect x="536" y="196" width="148" height="46" rx="10" fill="#0d1116" stroke="#c586c0" stroke-width="1.5"/>`;
+        s += `<text x="610" y="214" fill="#c586c0" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10" font-weight="700" text-anchor="middle">B: BASE CASE</text>`;
+        s += `<text x="610" y="232" fill="#dce4ec" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" font-weight="700" text-anchor="middle">${esc(baseText)}</text>`;
+
+        return svgHTML(W, H, s);
+    };
+
+    /* Hydrate static whiteboard-style Diagrams across all Section 4 questions (Q1-Q9) */
     const hydrateStaticCallStackDiagrams = () => {
         const map = {
             sum5: {
@@ -3104,15 +3287,77 @@
                 vizKey: "q-fact-n-boxes",
                 title: "Complete Call Stack Diagram — fact(4) → 24 (Every Frame Pushed, Returned & Wiped Out)",
             },
+            climb5: {
+                vizKey: "q-climb-stairs",
+                opt: "pure",
+                title: "Complete Recursion Tree Diagram — Climbing Stairs ways(5) → 8 (Duplicate Subtrees in Red)",
+            },
+            fib5: {
+                vizKey: "q-fib-recursion-tree",
+                opt: "pure",
+                title: "Complete Recursion Tree Diagram — Fibonacci F(5) → 5 (Duplicate Subtrees in Red)",
+            },
+            "subseq-io": {
+                vizKey: "q-subsequences-decision-tree",
+                opt: "io",
+                title: 'Complete Decision Tree Diagram (Input / Output) — Subsequences of "abc" (8 Leaves)',
+            },
+            "subseq-bt": {
+                vizKey: "q-subsequences-decision-tree",
+                opt: "bt",
+                title: 'Complete Backtracking Tree Diagram (Choose / Explore / Unchoose) — Subsequences of "abc" (8 Nodes)',
+            },
+            "subsets-io": {
+                vizKey: "q-subsets-decision-tree",
+                opt: "io",
+                title: "Complete Decision Tree Diagram (Input / Output) — Subsets of [1, 2, 3] (8 Leaves)",
+            },
+            "subsets-bt": {
+                vizKey: "q-subsets-decision-tree",
+                opt: "bt",
+                title: "Complete Backtracking Tree Diagram (Choose / Explore / Unchoose) — Subsets of [1, 2, 3] (8 Nodes)",
+            },
+            "ibh-max": {
+                title: "Complete Box-Reduction (IBH) Diagram — find_max([3, 9, 2, 7, 5]) → 9",
+                render: () => ibhBoxDiagramSVG({
+                    bigLabel: "[ 3  |  9, 2, 7, 5 ]",
+                    headText: "arr[0] = 3",
+                    tailText: "[9, 2, 7, 5]",
+                    hypCall: "find_max([9, 2, 7, 5])",
+                    hypRet: "9",
+                    combineExpr: "max(3, 9)",
+                    finalAns: "9",
+                    baseText: "[5] → 5",
+                }),
+            },
+            "ibh-rev": {
+                title: 'Complete Box-Reduction (IBH) Diagram — reverse("hello") → "olleh"',
+                render: () => ibhBoxDiagramSVG({
+                    bigLabel: '[ "h"  |  "ello" ]',
+                    headText: "s[0] = 'h'",
+                    tailText: '"ello"',
+                    hypCall: 'reverse("ello")',
+                    hypRet: '"olle"',
+                    combineExpr: '"olle" + "h"',
+                    finalAns: '"olleh"',
+                    baseText: '"o" → "o"',
+                }),
+            },
         };
         document.querySelectorAll(".cs-diagram[data-cs-diagram]").forEach((el) => {
             const spec = map[el.dataset.csDiagram];
-            if (!spec || !VIZ[spec.vizKey]) return;
-            const frames = VIZ[spec.vizKey].build(spec.opt);
-            const finalFrame = frames[frames.length - 1];
+            if (!spec) return;
+            let stageHTML = "";
+            if (spec.render) {
+                stageHTML = spec.render();
+            } else if (VIZ[spec.vizKey]) {
+                const frames = VIZ[spec.vizKey].build(spec.opt);
+                stageHTML = frames[frames.length - 1].stage;
+            }
+            if (!stageHTML) return;
             el.innerHTML =
                 `<div class="cs-diagram-title">${esc(spec.title)}</div>` +
-                `<div class="cs-diagram-stage">${finalFrame.stage}</div>`;
+                `<div class="cs-diagram-stage">${stageHTML}</div>`;
         });
     };
     if (document.readyState === "loading") {
