@@ -3266,57 +3266,9 @@
         return svgHTML(W, H, s);
     };
 
-    /* Hydrate static whiteboard-style Diagrams across all Section 4 questions (Q1-Q9) */
+    /* Hydrate static whiteboard-style Diagrams for Section 4 IBH questions (Q8-Q9) */
     const hydrateStaticCallStackDiagrams = () => {
         const map = {
-            sum5: {
-                vizKey: "q-sum-n-boxes",
-                title: "Complete Call Stack Diagram — sum(5) → 15 (Every Frame Pushed, Returned & Wiped Out)",
-            },
-            dec5: {
-                vizKey: "q-print-1-to-n-boxes",
-                opt: "n_to_1",
-                title: "Complete Call Stack Diagram — Decreasing N to 1: dec(5, out) → [5, 4, 3, 2, 1] (Pre-Work on Push)",
-            },
-            inc5: {
-                vizKey: "q-print-1-to-n-boxes",
-                opt: "1_to_n",
-                title: "Complete Call Stack Diagram — Increasing 1 to N: inc(5, out) → [1, 2, 3, 4, 5] (Post-Work on Pop)",
-            },
-            fact4: {
-                vizKey: "q-fact-n-boxes",
-                title: "Complete Call Stack Diagram — fact(4) → 24 (Every Frame Pushed, Returned & Wiped Out)",
-            },
-            climb5: {
-                vizKey: "q-climb-stairs",
-                opt: "pure",
-                title: "Complete Recursion Tree Diagram — Climbing Stairs ways(5) → 8 (Duplicate Subtrees in Red)",
-            },
-            fib5: {
-                vizKey: "q-fib-recursion-tree",
-                opt: "pure",
-                title: "Complete Recursion Tree Diagram — Fibonacci F(5) → 5 (Duplicate Subtrees in Red)",
-            },
-            "subseq-io": {
-                vizKey: "q-subsequences-decision-tree",
-                opt: "io",
-                title: 'Complete Decision Tree Diagram (Input / Output) — Subsequences of "abc" (8 Leaves)',
-            },
-            "subseq-bt": {
-                vizKey: "q-subsequences-decision-tree",
-                opt: "bt",
-                title: 'Complete Backtracking Tree Diagram (Choose / Explore / Unchoose) — Subsequences of "abc" (8 Nodes)',
-            },
-            "subsets-io": {
-                vizKey: "q-subsets-decision-tree",
-                opt: "io",
-                title: "Complete Decision Tree Diagram (Input / Output) — Subsets of [1, 2, 3] (8 Leaves)",
-            },
-            "subsets-bt": {
-                vizKey: "q-subsets-decision-tree",
-                opt: "bt",
-                title: "Complete Backtracking Tree Diagram (Choose / Explore / Unchoose) — Subsets of [1, 2, 3] (8 Nodes)",
-            },
             "ibh-max": {
                 title: "Complete Box-Reduction (IBH) Diagram — find_max([3, 9, 2, 7, 5]) → 9",
                 render: () => ibhBoxDiagramSVG({
