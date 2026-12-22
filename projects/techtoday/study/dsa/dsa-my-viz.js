@@ -22183,9 +22183,135 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         ],
         options: [
             { value: "pal", label: "Palindrome [1, 2, 3, 2, 1]" },
+            { value: "even-pal", label: "Even Palindrome (8) [1, 2, 3, 4, 4, 3, 2, 1]" },
             { value: "non-pal", label: "Non-Palindrome [1, 2, 3, 4, 1]" },
         ],
         build(opt = "pal") {
+            if (opt === "even-pal") {
+                const vals = [1, 2, 3, 4, 4, 3, 2, 1];
+                const n = vals.length;
+                const frames = [];
+
+                // edgeMode[i] for i=0..6: "fwd" (i -> i+1), "rev" (i <- i+1), "cut" (no link between i and i+1)
+                const drawEvenStage = (edgeMode, states, ptrs, midNull, fastAtNull = false) => {
+                    const boxW = 42;
+                    const boxH = 32;
+                    const step = 68;
+                    const x0 = 52;
+                    const y0 = 36;
+                    const nullX = x0 + n * step - 6;
+                    const W = nullX + 46;
+                    const H = midNull ? 114 : 92;
+                    let body = capHTML(20, y0 + boxH / 2 + 3, "head") + arrowHTML(37, y0 + boxH / 2, x0 - 3, y0 + boxH / 2, "e-act");
+                    vals.forEach((v, i) => {
+                        const x = x0 + i * step;
+                        body += boxHTML(x, y0, boxW, boxH, String(v), states[i] || "n-idle", `idx ${i}`);
+                        if (ptrs[i]) {
+                            body += `<text x="${x + boxW / 2}" y="${y0 - 10}" class="n-sub" style="fill:var(--accent)">${esc(ptrs[i])}</text>`;
+                        }
+                        if (i < n - 1) {
+                            const ex1 = x + boxW + 2;
+                            const ex2 = x + step - 3;
+                            if (edgeMode[i] === "fwd") {
+                                body += arrowHTML(ex1, y0 + boxH / 2, ex2, y0 + boxH / 2, "e-idle");
+                            } else if (edgeMode[i] === "rev") {
+                                body += arrowHTML(ex2, y0 + boxH / 2, ex1, y0 + boxH / 2, "e-done");
+                            }
+                        }
+                    });
+                    if (!midNull) {
+                        const lastX = x0 + (n - 1) * step;
+                        body += arrowHTML(lastX + boxW + 2, y0 + boxH / 2, nullX - 3, y0 + boxH / 2, "e-idle");
+                        body += boxHTML(nullX, y0 + 2, 40, 28, "NULL", fastAtNull ? "n-cmp" : "n-idle");
+                        if (fastAtNull) {
+                            body += `<text x="${nullX + 20}" y="${y0 - 10}" class="n-sub" style="fill:var(--accent)">fast</text>`;
+                        }
+                    } else {
+                        const midX = x0 + 4 * step + boxW / 2;
+                        body += arrowHTML(midX, y0 + boxH + 16, midX, y0 + boxH + 30, "e-done");
+                        body += capHTML(midX, y0 + boxH + 42, "NULL");
+                    }
+                    return svgHTML(W, H, body);
+                };
+
+                const allFwd = Array(n - 1).fill("fwd");
+
+                frames.push({
+                    stage: stackHTML(
+                        drawEvenStage(allFwd, { 0: "n-act" }, { 0: "slow / fast" }, false),
+                        rowHTML("phase", chipsHTML(["Phase 1: Find Middle (N = 8)", "Phase 2: Reverse 2nd Half", "Phase 3: Compare"], { 0: "is-act" }))
+                    ),
+                    note: `Phase 1 (even length <code>N = 8</code>): start <code>slow</code> and <code>fast</code> at <code>head</code> (idx 0). For even lists, <code>while fast and fast.next</code> advances <code>slow</code> to the <strong>2nd middle</strong> (<code>floor(8 / 2) = idx 4</code>).`,
+                });
+
+                frames.push({
+                    stage: stackHTML(
+                        drawEvenStage(allFwd, { 2: "n-act", 4: "n-cmp" }, { 2: "slow", 4: "fast" }, false),
+                        rowHTML("phase", chipsHTML(["Phase 1: iter 2 (slow=idx 2, fast=idx 4)", "Phase 2: Reverse 2nd Half", "Phase 3: Compare"], { 0: "is-act" }))
+                    ),
+                    note: `After 2 iterations: <code>slow</code> moves 2 steps to <code>idx 2</code> (<code>3</code>) while <code>fast</code> moves 4 steps to <code>idx 4</code> (<code>4</code>). Both <code>fast</code> and <code>fast.next</code> are non-null, so keep advancing.`,
+                });
+
+                frames.push({
+                    stage: stackHTML(
+                        drawEvenStage(allFwd, { 4: "n-act" }, { 4: "slow (mid)" }, false, true),
+                        rowHTML("phase", chipsHTML(["Phase 1: Middle = idx 4", "Phase 2: Reverse 2nd Half", "Phase 3: Compare"], { 0: "is-done", 1: "is-act" }))
+                    ),
+                    note: `After 4 iterations: <code>fast</code> steps past tail (idx 7) to <code>NULL</code>, ending the loop! <code>slow</code> lands cleanly on <code>idx 4</code> (<code>4</code>), the exact start of the second half <code>[4, 3, 2, 1]</code>.`,
+                });
+
+                frames.push({
+                    stage: stackHTML(
+                        drawEvenStage(["fwd", "fwd", "fwd", "fwd", "cut", "fwd", "fwd"], { 4: "n-done", 5: "n-act" }, { 4: "prev", 5: "curr" }, true),
+                        rowHTML("phase", chipsHTML(["Phase 1", "Phase 2: Reverse from idx 4", "Phase 3: Compare"], { 0: "is-done", 1: "is-act" }))
+                    ),
+                    note: `Phase 2 step 1: flip <code>idx 4</code> (<code>4 → NULL</code>); set <code>prev = idx 4</code> and advance <code>curr = idx 5</code> (<code>3</code>). Now reverse the remaining links <code>idx 5, 6, 7</code> in-place.`,
+                });
+
+                const revHalf = ["fwd", "fwd", "fwd", "fwd", "rev", "rev", "rev"];
+                frames.push({
+                    stage: stackHTML(
+                        drawEvenStage(revHalf, { 4: "n-done", 5: "n-done", 6: "n-done", 7: "n-done" }, { 7: "prev (head2)" }, true),
+                        rowHTML("phase", chipsHTML(["Phase 1", "Phase 2: 2nd Half Reversed!", "Phase 3: Compare p1 & p2"], { 0: "is-done", 1: "is-done", 2: "is-act" }))
+                    ),
+                    note: `Phase 2 complete: second half is reversed (<code>NULL ← 4 ← 3 ← 2 ← 1</code>) with <code>prev</code> at <code>idx 7</code> (<code>1</code>). Initialize <code>p1 = head</code> (idx 0) and <code>p2 = prev</code> (idx 7).`,
+                });
+
+                frames.push({
+                    stage: stackHTML(
+                        drawEvenStage(revHalf, { 0: "n-done", 7: "n-done" }, { 0: "p1 (1)", 7: "p2 (1)" }, true),
+                        rowHTML("compare", chipsHTML(["1 == 1 ✓"], { 0: "is-done" }))
+                    ),
+                    note: `Phase 3 step 1: compare <code>p1 (idx 0) = 1</code> and <code>p2 (idx 7) = 1</code> — match! Advance <code>p1 → idx 1</code>, <code>p2 → idx 6</code>.`,
+                });
+
+                frames.push({
+                    stage: stackHTML(
+                        drawEvenStage(revHalf, { 0: "n-done", 7: "n-done", 1: "n-done", 6: "n-done" }, { 1: "p1 (2)", 6: "p2 (2)" }, true),
+                        rowHTML("compare", chipsHTML(["1 == 1 ✓", "2 == 2 ✓"], { 0: "is-done", 1: "is-done" }))
+                    ),
+                    note: `Phase 3 step 2: compare <code>p1 (idx 1) = 2</code> and <code>p2 (idx 6) = 2</code> — match! Advance <code>p1 → idx 2</code>, <code>p2 → idx 5</code>.`,
+                });
+
+                frames.push({
+                    stage: stackHTML(
+                        drawEvenStage(revHalf, { 0: "n-done", 7: "n-done", 1: "n-done", 6: "n-done", 2: "n-done", 5: "n-done" }, { 2: "p1 (3)", 5: "p2 (3)" }, true),
+                        rowHTML("compare", chipsHTML(["1 == 1 ✓", "2 == 2 ✓", "3 == 3 ✓"], { 0: "is-done", 1: "is-done", 2: "is-done" }))
+                    ),
+                    note: `Phase 3 step 3: compare <code>p1 (idx 2) = 3</code> and <code>p2 (idx 5) = 3</code> — match! Advance <code>p1 → idx 3</code>, <code>p2 → idx 4</code>.`,
+                });
+
+                frames.push({
+                    stage: stackHTML(
+                        drawEvenStage(revHalf, { 0: "n-done", 1: "n-done", 2: "n-done", 3: "n-done", 4: "n-done", 5: "n-done", 6: "n-done", 7: "n-done" }, { 3: "p1 (4)", 4: "p2 (4)" }, true),
+                        rowHTML("compare", chipsHTML(["1 == 1 ✓", "2 == 2 ✓", "3 == 3 ✓", "4 == 4 ✓ → p2.next is NULL → True!"], { 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }))
+                    ),
+                    note: `<b>Conclusion.</b> Final middle pair matches (<code>p1 = idx 3 (4) == p2 = idx 4 (4)</code>) and <code>p2.next</code> is <code>NULL</code>, confirming the 8-node even list <code>[1, 2, 3, 4, 4, 3, 2, 1]</code> is a palindrome (<code>True</code>)! Time: <code>O(N)</code>, Space: <code>O(1)</code>.`,
+                });
+
+                return frames;
+            }
+
             const vals = opt === "pal" ? [1, 2, 3, 2, 1] : [1, 2, 3, 4, 1];
             const frames = [];
 
