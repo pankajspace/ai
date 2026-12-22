@@ -17671,7 +17671,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             const snap = (arr, marks, tags, opText, costText, note) => {
                 frames.push({
                     stage: stackHTML(
-                        arrayHTML(arr, { marks, tags, label: "items (dynamic array)" }),
+                        rowHTML("items (dynamic array)", arr.length ? cellsHTML(arr, marks, tags) : chipsHTML(["(empty)"])),
                         rowHTML("op", chipsHTML([opText, costText, `size = ${arr.length}`], { 0: "is-act", 1: costText.includes("O(N)") ? "is-cmp" : "is-done" }))
                     ),
                     note,
