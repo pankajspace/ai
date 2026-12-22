@@ -14963,7 +14963,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
     };
 
     /* ======================================================================
-       Topic 34 — Linked List: Basic Problems (6 Qs)
+       Topic 34 — Linked List: Basic Problems (8 Qs)
        ====================================================================== */
 
     /* ---- T34-Q01: Simple linked list implementation (append) ---- */
@@ -15049,6 +15049,160 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     codeHTML(lines, { 5: "is-done" })
                 ),
                 note: `<b>Conclusion.</b> Linked <code>30.next = Node(40)</code>. Without a separate <code>tail</code> pointer, <code>append</code> traverses all <code>N</code> nodes in <code>O(N)</code> time and <code>O(1)</code> extra space.`,
+            });
+
+            return frames;
+        },
+    };
+
+    /* ---- T34-Q01b: Singly Linked List with Tail Pointer (O(1) append/prepend/pop_front) ---- */
+    VIZ["my-t34-q01b"] = {
+        title: "Singly LinkedList with Tail Pointer: O(1) append, prepend & pop_front",
+        legend: [
+            ["lg-act", "active head / tail pointer update"],
+            ["lg-done", "node linked in O(1) without traversal"],
+        ],
+        build() {
+            const lines = [
+                "def append(self, data):",
+                "    new_node = Node(data)",
+                "    if not self.head: self.head = self.tail = new_node",
+                "    else: self.tail.next = new_node; self.tail = new_node",
+                "def prepend(self, data): self.head = Node(data, self.head)",
+                "def pop_front(self): self.head = self.head.next",
+            ];
+            const frames = [];
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([], { headLabel: "head / tail" }),
+                    rowHTML("op", chipsHTML(["sll = SinglyLinkedListWithTail()", "head = None, tail = None"], { 0: "is-act" })),
+                    codeHTML(lines, {})
+                ),
+                note: `Initialize an empty <code>SinglyLinkedListWithTail</code> with both <code>head = None</code> and <code>tail = None</code>. Tracking <code>tail</code> makes <code>append</code> <code>O(1)</code>.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([10], { states: { 0: "n-done" }, ptrs: { 0: "head & tail" } }),
+                    rowHTML("op", chipsHTML(["append(10)", "empty → head = tail = Node(10)"], { 0: "is-act", 1: "is-done" })),
+                    codeHTML(lines, { 0: "is-cmp", 1: "is-cmp", 2: "is-done" })
+                ),
+                note: `<code>append(10)</code>: Because the list is empty, both <code>head</code> and <code>tail</code> point to <code>Node(10)</code> in <code>O(1)</code>.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([10, 20], { states: { 0: "n-cmp", 1: "n-done" }, ptrs: { 0: "head", 1: "tail (new)" }, edgeStates: { 0: "e-done" } }),
+                    rowHTML("op", chipsHTML(["append(20)", "tail.next = Node(20); tail = Node(20)"], { 0: "is-act", 1: "is-done" })),
+                    codeHTML(lines, { 1: "is-cmp", 3: "is-done" })
+                ),
+                note: `<code>append(20)</code>: No traversal needed! Link <code>tail.next = Node(20)</code> directly and advance <code>tail</code> to <code>20</code> in <code>O(1)</code>.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([10, 20, 30], { states: { 1: "n-cmp", 2: "n-done" }, ptrs: { 0: "head", 2: "tail (new)" }, edgeStates: { 1: "e-done" } }),
+                    rowHTML("op", chipsHTML(["append(30)", "tail.next = Node(30); tail = Node(30)"], { 0: "is-act", 1: "is-done" })),
+                    codeHTML(lines, { 1: "is-cmp", 3: "is-done" })
+                ),
+                note: `<code>append(30)</code>: Again jumps straight to <code>tail (20)</code>, links <code>20.next = Node(30)</code>, and moves <code>tail</code> to <code>30</code> in <code>O(1)</code>.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([5, 10, 20, 30], { states: { 0: "n-done" }, ptrs: { 0: "head (new)", 3: "tail" }, edgeStates: { 0: "e-done" } }),
+                    rowHTML("op", chipsHTML(["prepend(5)", "Node(5).next = head; head = Node(5)"], { 0: "is-act", 1: "is-done" })),
+                    codeHTML(lines, { 4: "is-done" })
+                ),
+                note: `<code>prepend(5)</code>: Create <code>Node(5)</code> pointing to the old <code>head (10)</code> and update <code>head = Node(5)</code> in <code>O(1)</code>. <code>tail</code> stays at <code>30</code>.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([10, 20, 30], {
+                        states: { 0: "n-act", 1: "n-done", 2: "n-done" },
+                        ptrs: { 0: "new head", 2: "tail" },
+                        edgeStates: { 0: "e-done", 1: "e-done" },
+                    }),
+                    rowHTML("op", chipsHTML(["pop_front() → 5", "head = head.next (10)", "O(1) queue & stack!"], { 0: "is-act", 1: "is-done", 2: "is-done" })),
+                    codeHTML(lines, { 5: "is-done" })
+                ),
+                note: `<b>Conclusion.</b> <code>pop_front()</code> removes <code>5</code> by advancing <code>head = head.next</code> in <code>O(1)</code>. With <code>head</code> + <code>tail</code>, a singly linked list supports <code>O(1)</code> <code>append</code>, <code>prepend</code>, and <code>pop_front</code> (ideal for Stack &amp; Queue).`,
+            });
+
+            return frames;
+        },
+    };
+
+    /* ---- T34-Q01c: Doubly Linked List with Tail Pointer (O(1) deque operations) ---- */
+    VIZ["my-t34-q01c"] = {
+        title: "Doubly LinkedList with Tail Pointer: O(1) append, prepend, pop_back & pop_front",
+        legend: [
+            ["lg-act", "updated head / tail pointer"],
+            ["lg-done", "bidirectional prev/next links in O(1)"],
+        ],
+        build() {
+            const lines = [
+                "def append(self, data):  # tail.next = node; node.prev = tail; tail = node",
+                "def prepend(self, data): # node.next = head; head.prev = node; head = node",
+                "def pop_back(self):      # tail = tail.prev; tail.next = None",
+                "def pop_front(self):     # head = head.next; head.prev = None",
+            ];
+            const frames = [];
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([], { doubly: true, headLabel: "head / tail" }),
+                    rowHTML("op", chipsHTML(["dll = DoublyLinkedList()", "head = None, tail = None"], { 0: "is-act" })),
+                    codeHTML(lines, {})
+                ),
+                note: `Initialize an empty <code>DoublyLinkedList</code>. Each node stores both <code>prev</code> and <code>next</code> pointers, enabling <code>O(1)</code> removal from <code>tail</code> as well as <code>head</code>.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([10], { doubly: true, states: { 0: "n-done" }, ptrs: { 0: "head & tail" } }),
+                    rowHTML("op", chipsHTML(["append(10)", "head = tail = Node(10)"], { 0: "is-act", 1: "is-done" })),
+                    codeHTML(lines, { 0: "is-done" })
+                ),
+                note: `<code>append(10)</code>: Empty list case — set both <code>head</code> and <code>tail</code> to <code>Node(10)</code>.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([10, 20], { doubly: true, states: { 0: "n-cmp", 1: "n-done" }, ptrs: { 0: "head", 1: "tail (new)" }, edgeStates: { 0: "e-done" } }),
+                    rowHTML("op", chipsHTML(["append(20)", "10.next = 20 & 20.prev = 10"], { 0: "is-act", 1: "is-done" })),
+                    codeHTML(lines, { 0: "is-done" })
+                ),
+                note: `<code>append(20)</code>: Wire both directions (<code>10.next = 20</code> and <code>20.prev = 10</code>) and move <code>tail</code> to <code>20</code> in <code>O(1)</code>.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([5, 10, 20], { doubly: true, states: { 0: "n-done" }, ptrs: { 0: "head (new)", 2: "tail" }, edgeStates: { 0: "e-done" } }),
+                    rowHTML("op", chipsHTML(["prepend(5)", "5.next = 10 & 10.prev = 5"], { 0: "is-act", 1: "is-done" })),
+                    codeHTML(lines, { 1: "is-done" })
+                ),
+                note: `<code>prepend(5)</code>: Wire both directions at the front (<code>5.next = 10</code> and <code>10.prev = 5</code>) and update <code>head = 5</code> in <code>O(1)</code>.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([5, 10], { doubly: true, states: { 0: "n-cmp", 1: "n-act" }, ptrs: { 0: "head", 1: "tail = tail.prev" }, edgeStates: { 0: "e-done" } }),
+                    rowHTML("op", chipsHTML(["pop_back() → 20", "tail = 20.prev (10)", "10.next = None"], { 0: "is-act", 1: "is-done", 2: "is-done" })),
+                    codeHTML(lines, { 2: "is-done" })
+                ),
+                note: `<code>pop_back()</code>: Unlike a singly linked list, <code>tail.prev</code> lets us step backward to <code>10</code> in <code>O(1)</code> and set <code>10.next = None</code>.`,
+            });
+
+            frames.push({
+                stage: stackHTML(
+                    linkedListSVG([10], { doubly: true, states: { 0: "n-done" }, ptrs: { 0: "head & tail" } }),
+                    rowHTML("op", chipsHTML(["pop_front() → 5", "head = 5.next (10)", "10.prev = None", "O(1) Deque!"], { 0: "is-act", 1: "is-done", 2: "is-done", 3: "is-done" })),
+                    codeHTML(lines, { 3: "is-done" })
+                ),
+                note: `<b>Conclusion.</b> <code>pop_front()</code> advances <code>head</code> to <code>10</code> and clears <code>10.prev = None</code> in <code>O(1)</code>. Every end operation (<code>append</code>, <code>prepend</code>, <code>pop_front</code>, <code>pop_back</code>) runs in <code>O(1)</code> time — making DLL + tail pointer ideal for a Deque.`,
             });
 
             return frames;

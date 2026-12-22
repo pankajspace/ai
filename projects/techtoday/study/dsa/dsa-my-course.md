@@ -11348,7 +11348,7 @@ console.log(list.getKthElement(2)); // 5
 
 ### Questions
 
-1. Simple linked list implementation. **T(N) per append, S(N)**
+1. Singly Linked List (SLL) implementation. **T(N) per append, S(N)**
 
 ```python
 # Node structure representing a single element in a singly linked list
@@ -11444,7 +11444,314 @@ console.log(JSON.stringify(list.head));
 
 > **Interactive animation:** `my-t34-q01`
 
-2. Check if value K is present in the linked list or not. **T(N), S(1)**
+2. Singly Linked List (SLL) with tail pointer implementation. **T(1) per append/prepend/pop_front, S(N)**
+
+```python
+# Node structure representing a single element in a singly linked list
+class Node:
+    def __init__(self, data=0, next=None):
+        self.data = data  # Store the value carried by this node
+        self.next = next  # Pointer to the next node in the list
+
+
+# Singly linked list maintaining both head and tail pointers for O(1) append, prepend, and pop_front
+class SinglyLinkedListWithTail:
+    def __init__(self):
+        self.head = None  # Reference to the first node (None when empty)
+        self.tail = None  # Reference to the last node (None when empty)
+
+    # Insert a new node at the end in O(1) using self.tail
+    def append(self, data):
+        new_node = Node(data)
+        if not self.head:          # Edge case: empty list -> head and tail both point to new_node
+            self.head = self.tail = new_node
+            return
+        self.tail.next = new_node  # Link current tail to new_node
+        self.tail = new_node       # Advance tail pointer to new_node
+
+    # Insert a new node at the front in O(1) using self.head
+    def prepend(self, data):
+        new_node = Node(data, self.head)
+        self.head = new_node
+        if not self.tail:          # Edge case: list was empty -> tail also points to new_node
+            self.tail = new_node
+
+    # Remove and return the front node's value in O(1)
+    def pop_front(self):
+        if not self.head:
+            return None
+        val = self.head.data
+        self.head = self.head.next
+        if not self.head:          # Edge case: list became empty -> reset tail to None
+            self.tail = None
+        return val
+
+    # Display all node values from head to tail
+    def display(self):
+        curr = self.head
+        vals = []
+        while curr:
+            vals.append(str(curr.data))
+            curr = curr.next
+        print(" -> ".join(vals))
+
+
+sll = SinglyLinkedListWithTail()
+sll.append(10)
+sll.append(20)
+sll.append(30)
+sll.prepend(5)
+sll.display()          # Output: 5 -> 10 -> 20 -> 30
+print(sll.pop_front()) # Output: 5
+sll.display()          # Output: 10 -> 20 -> 30
+
+# Time Complexity: O(1) for append, prepend, and pop_front; O(N) for display - Storing self.tail eliminates the O(N) traversal on append, making this structure ideal for implementing both a stack and a queue.
+# Space Complexity: O(N) list storage, O(1) auxiliary per operation - Stores N Node objects plus two pointers (head, tail); each mutation uses O(1) extra space.
+```
+
+```javascript
+class Node {
+    constructor(data, next = null) {
+        this.data = data; // store the value carried by this node
+        this.next = next; // pointer to the next node in the list
+    }
+}
+
+class SinglyLinkedListWithTail {
+    constructor() {
+        this.head = null; // reference to the first node
+        this.tail = null; // reference to the last node
+    }
+
+    // Insert at the end in O(1) using this.tail
+    append(data) {
+        const newNode = new Node(data);
+        if (this.head === null) { // empty list: both head and tail point to newNode
+            this.head = this.tail = newNode;
+            return;
+        }
+        this.tail.next = newNode; // attach newNode after current tail
+        this.tail = newNode;      // move tail pointer to newNode
+    }
+
+    // Insert at the front in O(1) using this.head
+    prepend(data) {
+        const newNode = new Node(data, this.head);
+        this.head = newNode;
+        if (this.tail === null) { // list was empty: tail must also point to newNode
+            this.tail = newNode;
+        }
+    }
+
+    // Remove and return the front node's value in O(1)
+    popFront() {
+        if (this.head === null) return null;
+        const val = this.head.data;
+        this.head = this.head.next;
+        if (this.head === null) { // list became empty: reset tail to null
+            this.tail = null;
+        }
+        return val;
+    }
+
+    display() {
+        let current = this.head;
+        const values = [];
+        while (current) {
+            values.push(current.data);
+            current = current.next;
+        }
+        console.log(values.join(' -> '));
+    }
+}
+
+const sll = new SinglyLinkedListWithTail();
+sll.append(10);
+sll.append(20);
+sll.append(30);
+sll.prepend(5);
+sll.display();               // 5 -> 10 -> 20 -> 30
+console.log(sll.popFront()); // 5
+sll.display();               // 10 -> 20 -> 30
+
+// Time Complexity: O(1) for append, prepend, and popFront; O(N) for display - Maintaining this.tail avoids walking from head to the end on append.
+// Space Complexity: O(N) - Stores N Node objects plus head and tail pointers; each update uses O(1) auxiliary space.
+```
+
+> **Interactive animation:** `my-t34-q01b`
+
+3. Doubly Linked List (DLL) with tail pointer implementation. **T(1) per end operation, S(N)**
+
+```python
+# Node structure representing a single element in a doubly linked list
+class Node:
+    def __init__(self, data=0, prev=None, next=None):
+        self.data = data  # Store the value carried by this node
+        self.prev = prev  # Pointer to the previous node in the list
+        self.next = next  # Pointer to the next node in the list
+
+
+# Doubly linked list maintaining head and tail pointers for O(1) insertions and deletions at both ends
+class DoublyLinkedList:
+    def __init__(self):
+        self.head = None  # Reference to the first node (None when empty)
+        self.tail = None  # Reference to the last node (None when empty)
+
+    # Insert a new node at the back (tail) in O(1)
+    def append(self, data):
+        new_node = Node(data, prev=self.tail)
+        if not self.head:          # Edge case: empty list
+            self.head = self.tail = new_node
+            return
+        self.tail.next = new_node  # Forward link from old tail to new_node
+        self.tail = new_node       # Advance tail pointer
+
+    # Insert a new node at the front (head) in O(1)
+    def prepend(self, data):
+        new_node = Node(data, next=self.head)
+        if not self.head:          # Edge case: empty list
+            self.head = self.tail = new_node
+            return
+        self.head.prev = new_node  # Backward link from old head to new_node
+        self.head = new_node       # Move head pointer back to new_node
+
+    # Remove and return the front (head) node's value in O(1)
+    def pop_front(self):
+        if not self.head:
+            return None
+        val = self.head.data
+        self.head = self.head.next
+        if self.head:
+            self.head.prev = None  # Detach backward pointer of the new head
+        else:
+            self.tail = None       # List became empty
+        return val
+
+    # Remove and return the back (tail) node's value in O(1) using tail.prev
+    def pop_back(self):
+        if not self.tail:
+            return None
+        val = self.tail.data
+        self.tail = self.tail.prev
+        if self.tail:
+            self.tail.next = None  # Detach forward pointer of the new tail
+        else:
+            self.head = None       # List became empty
+        return val
+
+    # Display all node values from head to tail
+    def display(self):
+        curr = self.head
+        vals = []
+        while curr:
+            vals.append(str(curr.data))
+            curr = curr.next
+        print(" <-> ".join(vals))
+
+
+dll = DoublyLinkedList()
+dll.append(10)
+dll.append(20)
+dll.prepend(5)
+dll.display()          # Output: 5 <-> 10 <-> 20
+print(dll.pop_back())  # Output: 20
+print(dll.pop_front()) # Output: 5
+dll.display()          # Output: 10
+
+# Time Complexity: O(1) for append, prepend, pop_front, and pop_back; O(N) for display - Bidirectional prev/next links with head and tail pointers allow O(1) updates at both ends (ideal for implementing a deque).
+# Space Complexity: O(N) list storage, O(1) auxiliary per operation - Each of the N nodes stores data, prev, and next; every mutation uses O(1) extra space.
+```
+
+```javascript
+class Node {
+    constructor(data, prev = null, next = null) {
+        this.data = data; // store the value carried by this node
+        this.prev = prev; // pointer to the previous node
+        this.next = next; // pointer to the next node
+    }
+}
+
+class DoublyLinkedList {
+    constructor() {
+        this.head = null; // reference to the first node
+        this.tail = null; // reference to the last node
+    }
+
+    // Insert at the back (tail) in O(1)
+    append(data) {
+        const newNode = new Node(data, this.tail, null);
+        if (this.head === null) { // empty list
+            this.head = this.tail = newNode;
+            return;
+        }
+        this.tail.next = newNode; // forward link from old tail
+        this.tail = newNode;      // move tail pointer forward
+    }
+
+    // Insert at the front (head) in O(1)
+    prepend(data) {
+        const newNode = new Node(data, null, this.head);
+        if (this.head === null) { // empty list
+            this.head = this.tail = newNode;
+            return;
+        }
+        this.head.prev = newNode; // backward link from old head
+        this.head = newNode;      // move head pointer back
+    }
+
+    // Remove and return the front (head) node's value in O(1)
+    popFront() {
+        if (this.head === null) return null;
+        const val = this.head.data;
+        this.head = this.head.next;
+        if (this.head !== null) {
+            this.head.prev = null; // clear backward link of new head
+        } else {
+            this.tail = null;      // list became empty
+        }
+        return val;
+    }
+
+    // Remove and return the back (tail) node's value in O(1) using tail.prev
+    popBack() {
+        if (this.tail === null) return null;
+        const val = this.tail.data;
+        this.tail = this.tail.prev;
+        if (this.tail !== null) {
+            this.tail.next = null; // clear forward link of new tail
+        } else {
+            this.head = null;      // list became empty
+        }
+        return val;
+    }
+
+    display() {
+        let current = this.head;
+        const values = [];
+        while (current) {
+            values.push(current.data);
+            current = current.next;
+        }
+        console.log(values.join(' <-> '));
+    }
+}
+
+const dll = new DoublyLinkedList();
+dll.append(10);
+dll.append(20);
+dll.prepend(5);
+dll.display();               // 5 <-> 10 <-> 20
+console.log(dll.popBack());  // 20
+console.log(dll.popFront()); // 5
+dll.display();               // 10
+
+// Time Complexity: O(1) for append, prepend, popFront, and popBack; O(N) for display - Having prev links plus head and tail pointers enables O(1) operations at both ends.
+// Space Complexity: O(N) - Stores N Node objects (each with prev and next references); each mutation uses O(1) auxiliary space.
+```
+
+> **Interactive animation:** `my-t34-q01c`
+
+4. Check if value K is present in the linked list or not. **T(N), S(1)**
 
 ```python
 class Node:
@@ -11495,7 +11802,7 @@ console.log(isValuePresent(head, 5)); // true
 
 > **Interactive animation:** `my-t34-q02`
 
-3. Insert a new node with data V at position P in the linked list. / Insert in Linked List. **T(N), S(1)**
+5. Insert a new node with data V at position P in the linked list. / Insert in Linked List. **T(N), S(1)**
 
 ```python
 class Node:
@@ -11579,7 +11886,7 @@ console.log(JSON.stringify(newHead)); // Output the new head of the list
 
 > **Interactive animation:** `my-t34-q03`
 
-4. Size of the linked list. **T(N), S(1)**
+6. Size of the linked list. **T(N), S(1)**
 
 ```python
 class Node:
@@ -11625,7 +11932,7 @@ console.log(getSize(head)); // Output the size of the list
 
 > **Interactive animation:** `my-t34-q04`
 
-5. Deletion in the linked list. / Delete in Linked List. **T(N), S(1)**
+7. Deletion in the linked list. / Delete in Linked List. **T(N), S(1)**
 
 ```text
 Delete the first occurrence of value X in the linked list. If the value is not found, leave the list unchanged.
@@ -11709,7 +12016,7 @@ console.log(JSON.stringify(newHead)); // Output the new head of the list
 
 > **Interactive animation:** `my-t34-q05`
 
-6. Reverse the linked list given the head of the linked list. **T(N), S(1)**
+8. Reverse the linked list given the head of the linked list. **T(N), S(1)**
 
 ```python
 class Node:
