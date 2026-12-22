@@ -29,42 +29,51 @@
                 <summary>Topics</summary>
                 <ol class="table-of-contents table-of-contents-numbered">
                                         <li class="toc-level-heading toc-level-basic" aria-hidden="true">Basic</li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-1"><span class="toc-unit-badge">Unit 1</span><span class="toc-unit-title">How Git Thinks</span></a></li>
                     <li><a href="#1-three-trees">The Three Trees &mdash; Working Tree, Index, HEAD</a></li>
                     <li><a href="#2-commits-and-hashes">Commits Are Snapshots, and the Hash Is the Name</a></li>
                     <li><a href="#3-branches-and-head">Branches Are Pointers &mdash; and So Is HEAD</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-2"><span class="toc-unit-badge">Unit 2</span><span class="toc-unit-title">Everyday Work</span></a></li>
                     <li><a href="#4-setup-and-ignoring">Setup, Config Basics, and <code>.gitignore</code></a></li>
                     <li><a href="#5-staging-and-committing">Staging Deliberately (<code>add -p</code>) and Writing Good Commits</a></li>
                     <li><a href="#6-reading-history-and-diffs">Reading What Changed &mdash; <code>status</code>, <code>diff</code>, <code>log</code></a></li>
                     <li><a href="#7-undoing-safely">Undoing &mdash; <code>restore</code>, <code>reset</code>, and <code>revert</code></a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-3"><span class="toc-unit-badge">Unit 3</span><span class="toc-unit-title">Branching, Merging &amp; Rewriting</span></a></li>
                     <li><a href="#8-branching-and-merging">Branching and Merging (Fast-Forward &amp; Three-Way)</a></li>
                     <li><a href="#9-merge-conflicts">Merge Conflicts &mdash; What They Are and How to Resolve Them</a></li>
                     <li><a href="#10-rebase-vs-merge">Rebase vs Merge, and the Golden Rule</a></li>
                     <li><a href="#11-stash-and-cherry-pick">Moving Work Around &mdash; <code>stash</code> and <code>cherry-pick</code></a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-4"><span class="toc-unit-badge">Unit 4</span><span class="toc-unit-title">Collaboration &amp; Recovery</span></a></li>
                     <li><a href="#12-remotes-fetch-pull-push">Remotes &mdash; <code>fetch</code>, <code>pull</code>, <code>push</code>, and Upstreams</a></li>
                     <li><a href="#13-tags-and-releases">Tags and Releases (Lightweight vs Annotated)</a></li>
                     <li><a href="#14-reflog-and-rescue">Getting Out of Trouble with <code>reflog</code></a></li>
                     <li><a href="#15-basic-recap">Basic Recap</a></li>
                     <li class="toc-level-heading toc-level-advanced" aria-hidden="true">Advanced</li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-5"><span class="toc-unit-badge">Unit 5</span><span class="toc-unit-title">The Object Database &amp; Plumbing Internals</span></a></li>
                     <li><a href="#16-repository-on-disk">Inside <code>.git/</code> &mdash; The Repository on Disk</a></li>
                     <li><a href="#17-blobs-and-content-addressing">Content-Addressable Storage &mdash; Blobs, SHA-1/SHA-256 &amp; Compression</a></li>
                     <li><a href="#18-trees-and-index-format">Trees, Modes, and the Binary Index</a></li>
                     <li><a href="#19-commits-parents-and-dag">Commits, Parents, and the DAG</a></li>
                     <li><a href="#20-refs-packed-refs-and-detached-head">Refs, <code>packed-refs</code>, Symrefs, and Detached HEAD</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-6"><span class="toc-unit-badge">Unit 6</span><span class="toc-unit-title">Advanced Inspection, Staging &amp; Undoing</span></a></li>
                     <li><a href="#21-pathspecs-and-ignore-precedence">Pathspecs, <code>.gitignore</code> Precedence, and <code>.gitattributes</code></a></li>
                     <li><a href="#22-log-revision-ranges-and-filtering">Revision Ranges (<code>..</code>, <code>...</code>), Graph Filtering, and <code>log</code> Archaeology</a></li>
                     <li><a href="#23-four-diffs-and-diff-algorithms">The Four Diffs, Patience/Histogram Algorithms, and <code>range-diff</code></a></li>
                     <li><a href="#24-blame-pickaxe-and-show"><code>show</code>, <code>blame -C</code>, and Pickaxe (<code>-S</code> / <code>-G</code>) Archaeology</a></li>
                     <li><a href="#25-reset-and-clean-in-depth"><code>reset</code> Modes, Path-Level Reset, and <code>git clean</code></a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-7"><span class="toc-unit-badge">Unit 7</span><span class="toc-unit-title">History Surgery &amp; Merge Internals</span></a></li>
                     <li><a href="#26-merge-strategies-and-ort">Merge Strategies (<code>ort</code>, <code>ours</code>, <code>subtree</code>), Merge Base, and Options</a></li>
                     <li><a href="#27-rerere-and-conflict-styles"><code>diff3</code>/<code>zdiff3</code> Conflict Styles and <code>git rerere</code></a></li>
                     <li><a href="#28-interactive-rebase-and-autosquash">Interactive Rebase, <code>fixup!</code>, <code>--autosquash</code>, and <code>--exec</code></a></li>
                     <li><a href="#29-rebase-onto-and-update-refs"><code>rebase --onto</code>, Stacked Branches (<code>--update-refs</code>), and History Surgery</a></li>
                     <li><a href="#30-patches-format-patch-and-am">Patches, <code>format-patch</code>, <code>am</code>, and <code>apply</code></a></li>
                     <li><a href="#31-reflog-internals-and-dangling-recovery">Reflog Expiration, <code>fsck --lost-found</code>, and Dangling Object Recovery</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-8"><span class="toc-unit-badge">Unit 8</span><span class="toc-unit-title">Remotes, Collaboration &amp; Team Workflows</span></a></li>
                     <li><a href="#32-remote-model-and-refspecs">The Remote Model, Fetch/Push Refspecs, and Pruning</a></li>
                     <li><a href="#33-tracking-branches-and-push-policies">Tracking Branches, <code>push.default</code>, <code>--force-with-lease</code>, and <code>--force-if-includes</code></a></li>
                     <li><a href="#34-branching-strategies-and-pr-workflows">Branching Strategies (Trunk-Based, GitHub Flow, Git Flow) and PR Hygiene</a></li>
                     <li><a href="#35-hooks-and-automation">Client &amp; Server Hooks, <code>core.hooksPath</code>, and CI Automation</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-9"><span class="toc-unit-badge">Unit 9</span><span class="toc-unit-title">Power Tools, Scaling, Maintenance &amp; Security</span></a></li>
                     <li><a href="#36-bisect-and-automated-bug-hunting"><code>git bisect</code> and Automated Bug Hunting (<code>bisect run</code>)</a></li>
                     <li><a href="#37-worktrees">Parallel Checkouts with <code>git worktree</code></a></li>
                     <li><a href="#38-submodules-subtrees-and-monorepos">Submodules, Subtrees, Sparse Checkout, Partial Clone, and LFS</a></li>

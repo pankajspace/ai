@@ -29,35 +29,43 @@
                 <summary>Topics</summary>
                 <ol class="table-of-contents table-of-contents-numbered">
                     <li class="toc-level-heading toc-level-basic" aria-hidden="true">Basic</li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-1"><span class="toc-unit-badge">Unit 1</span><span class="toc-unit-title">Core Foundations &amp; Processes</span></a></li>
                     <li><a href="#1-what-an-os-does">What an Operating System Actually Does</a></li>
                     <li><a href="#2-processes">Processes</a></li>
                     <li><a href="#3-threads">Threads</a></li>
                     <li><a href="#4-cpu-scheduling">CPU Scheduling</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-2"><span class="toc-unit-badge">Unit 2</span><span class="toc-unit-title">Memory Basics</span></a></li>
                     <li><a href="#5-address-space">The Address Space</a></li>
                     <li><a href="#6-virtual-memory-and-paging">Virtual Memory &amp; Paging</a></li>
                     <li><a href="#7-memory-hierarchy">The Memory Hierarchy</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-3"><span class="toc-unit-badge">Unit 3</span><span class="toc-unit-title">Concurrency &amp; Communication</span></a></li>
                     <li><a href="#8-synchronisation">Synchronisation</a></li>
                     <li><a href="#9-deadlock">Deadlock</a></li>
                     <li><a href="#10-ipc-basics">Talking Between Processes</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-4"><span class="toc-unit-badge">Unit 4</span><span class="toc-unit-title">Storage, I/O, Isolation &amp; Recap</span></a></li>
                     <li><a href="#11-files-and-file-systems">Files &amp; File Systems</a></li>
                     <li><a href="#12-io-and-interrupts">I/O &amp; Interrupts</a></li>
                     <li><a href="#13-vms-and-containers">Virtual Machines &amp; Containers</a></li>
                     <li><a href="#14-basic-recap">Basic Recap</a></li>
                     <li class="toc-level-heading toc-level-advanced" aria-hidden="true">Advanced</li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-5"><span class="toc-unit-badge">Unit 5</span><span class="toc-unit-title">Kernel Internals &amp; Boot</span></a></li>
                     <li><a href="#15-kernel-mode-and-traps">Kernel Mode, User Mode and the Trap</a></li>
                     <li><a href="#16-system-calls-internals">System Calls Under the Hood</a></li>
                     <li><a href="#17-kernel-architectures">Kernel Architectures</a></li>
                     <li><a href="#18-boot-sequence">The Boot Sequence</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-6"><span class="toc-unit-badge">Unit 6</span><span class="toc-unit-title">Process Internals &amp; Advanced Scheduling</span></a></li>
                     <li><a href="#19-process-internals-fork-exec">Process Internals: fork, exec, wait &amp; Zombies</a></li>
                     <li><a href="#20-context-switching">Context Switching</a></li>
                     <li><a href="#21-thread-models">Thread Models &amp; Implementation</a></li>
                     <li><a href="#22-scheduling-metrics-and-algorithms">Scheduling Metrics &amp; Classic Algorithms</a></li>
                     <li><a href="#23-mlfq-and-linux-cfs-eevdf">MLFQ and the Linux Scheduler (CFS / EEVDF)</a></li>
                     <li><a href="#24-multiprocessor-scheduling">Multiprocessor &amp; NUMA Scheduling</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-7"><span class="toc-unit-badge">Unit 7</span><span class="toc-unit-title">Concurrency Internals &amp; Classic Problems</span></a></li>
                     <li><a href="#25-locks-internals">Locks Under the Hood</a></li>
                     <li><a href="#26-semaphores-and-condvars">Semaphores &amp; Condition Variables</a></li>
                     <li><a href="#27-classic-synchronisation-problems">Classic Synchronisation Problems</a></li>
                     <li><a href="#28-deadlock-handling">Deadlock Prevention, Avoidance &amp; Detection</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-8"><span class="toc-unit-badge">Unit 8</span><span class="toc-unit-title">Virtual Memory Internals &amp; Allocators</span></a></li>
                     <li><a href="#29-segmentation-and-fragmentation">Segmentation &amp; Fragmentation</a></li>
                     <li><a href="#30-page-tables-and-tlb">Multi-Level Page Tables &amp; the TLB</a></li>
                     <li><a href="#31-demand-paging-and-mmap">Demand Paging, Swap &amp; mmap</a></li>
@@ -65,6 +73,7 @@
                     <li><a href="#33-thrashing-and-working-set">Thrashing, Working Set &amp; OOM Killer</a></li>
                     <li><a href="#34-memory-allocators">Memory Allocators</a></li>
                     <li><a href="#35-cpu-caches-and-coherence">CPU Caches, MESI &amp; False Sharing</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-9"><span class="toc-unit-badge">Unit 9</span><span class="toc-unit-title">IPC, Signals, File Systems &amp; Storage I/O</span></a></li>
                     <li><a href="#36-ipc-internals">Inter-Process Communication in Depth</a></li>
                     <li><a href="#37-signals">Signals</a></li>
                     <li><a href="#38-vfs-and-descriptors">VFS, File Descriptors &amp; Open File Table</a></li>
@@ -72,6 +81,7 @@
                     <li><a href="#40-crash-consistency-and-journalling">Crash Consistency &amp; Journalling</a></li>
                     <li><a href="#41-io-subsystem">The I/O Subsystem &amp; Async I/O</a></li>
                     <li><a href="#42-disks-ssds-and-io-scheduling">Disks, SSDs &amp; I/O Scheduling</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-10"><span class="toc-unit-badge">Unit 10</span><span class="toc-unit-title">Security, Virtualisation &amp; Practice</span></a></li>
                     <li><a href="#43-protection-and-security">Protection &amp; Security</a></li>
                     <li><a href="#44-virtualisation-and-containers-internals">Virtualisation &amp; Containers Under the Hood</a></li>
                     <li><a href="#45-linux-performance-debugging">Performance Debugging on Linux</a></li>

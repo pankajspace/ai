@@ -40,7 +40,7 @@ const setupTopicMenu = () => {
     }
     if (!panel || !list) return nav;
 
-    const links = [...list.querySelectorAll("a")];
+    const links = [...list.querySelectorAll("a:not(.toc-unit-link)")];
     const sections = links
         .map((link) => {
             const href = link.getAttribute("href") || "";
@@ -2472,3 +2472,79 @@ document.querySelectorAll(".code-tabs").forEach((wrap) => {
     }
     window.addEventListener("hashchange", () => openAndScrollTo(window.location.hash));
 })();
+
+/* === UNIT TOC SYNC START === */
+(() => {
+    const tocList = document.querySelector(".topic-menu .table-of-contents");
+    if (!tocList) return;
+
+    if (!tocList.querySelector("li.toc-unit-heading")) {
+        const dividers = [...document.querySelectorAll("article.study .unit-divider")];
+        dividers.forEach((div) => {
+            let nextEl = div.nextElementSibling;
+            while (nextEl && !nextEl.classList.contains("topic-section") && !nextEl.classList.contains("unit-divider")) {
+                nextEl = nextEl.nextElementSibling;
+            }
+            if (!nextEl || !nextEl.classList.contains("topic-section")) return;
+            const h2 = nextEl.querySelector("h2[id]");
+            if (!h2) return;
+            const topicLink = tocList.querySelector(`a[href="#${CSS.escape(h2.id)}"]`);
+            const topicLi = topicLink?.closest("li");
+            if (!topicLi) return;
+
+            const badgeText = div.querySelector(".unit-divider-badge")?.textContent.trim() || "";
+            const titleEl = div.querySelector(".unit-divider-title");
+            const titleText = titleEl
+                ? [...titleEl.childNodes]
+                      .filter((n) => n.nodeType === 3 || !n.classList?.contains("headerlink"))
+                      .map((n) => n.textContent)
+                      .join("")
+                      .trim()
+                : "";
+            if (!badgeText && !titleText) return;
+
+            const unitLi = document.createElement("li");
+            unitLi.className = "toc-unit-heading";
+            const unitA = document.createElement("a");
+            unitA.className = "toc-unit-link";
+            unitA.href = div.id ? `#${div.id}` : `#${h2.id}`;
+            if (badgeText) {
+                const bSpan = document.createElement("span");
+                bSpan.className = "toc-unit-badge";
+                bSpan.textContent = badgeText;
+                unitA.append(bSpan);
+            }
+            if (titleText) {
+                const tSpan = document.createElement("span");
+                tSpan.className = "toc-unit-title";
+                tSpan.textContent = titleText;
+                unitA.append(tSpan);
+            }
+            unitLi.append(unitA);
+            topicLi.before(unitLi);
+        });
+    }
+
+    const unitLis = [...tocList.querySelectorAll("li.toc-unit-heading")];
+    if (!unitLis.length) return;
+
+    const syncActiveUnit = () => {
+        const activeLink = tocList.querySelector("li:not(.toc-unit-heading):not(.toc-level-heading) > a.is-active");
+        let activeUnit = null;
+        if (activeLink) {
+            let prev = activeLink.closest("li")?.previousElementSibling;
+            while (prev) {
+                if (prev.classList.contains("toc-unit-heading")) {
+                    activeUnit = prev;
+                    break;
+                }
+                prev = prev.previousElementSibling;
+            }
+        }
+        unitLis.forEach((u) => u.classList.toggle("is-active-unit", u === activeUnit));
+    };
+
+    window.addEventListener("scroll", syncActiveUnit, { passive: true });
+    syncActiveUnit();
+})();
+/* === UNIT TOC SYNC END === */

@@ -29,35 +29,43 @@
                 <summary>Topics</summary>
                 <ol class="table-of-contents table-of-contents-numbered">
                     <li class="toc-level-heading toc-level-basic" aria-hidden="true">Basic</li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-1"><span class="toc-unit-badge">Unit 1</span><span class="toc-unit-title">Calling Another Service</span></a></li>
                     <li><a href="#1-the-third-outcome">The Third Outcome &amp; Partial Failure</a></li>
                     <li><a href="#2-sync-vs-async">Synchronous vs Asynchronous Communication</a></li>
                     <li><a href="#3-rest-grpc-graphql">REST, gRPC &amp; GraphQL Essentials</a></li>
                     <li><a href="#4-discovery-and-load-balancing">Service Discovery &amp; Load Balancing Basics</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-2"><span class="toc-unit-badge">Unit 2</span><span class="toc-unit-title">Surviving Failure</span></a></li>
                     <li><a href="#5-timeouts-and-deadlines">Timeouts &amp; Deadlines</a></li>
                     <li><a href="#6-retries-and-backoff">Retries, Exponential Backoff &amp; Jitter</a></li>
                     <li><a href="#7-idempotency-keys">Idempotency Keys</a></li>
                     <li><a href="#8-circuit-breakers-and-bulkheads">Circuit Breakers, Bulkheads &amp; Rate Limiting</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-3"><span class="toc-unit-badge">Unit 3</span><span class="toc-unit-title">Asynchronous Messaging &amp; Consistency</span></a></li>
                     <li><a href="#9-queues-and-topics">Queues, Topics &amp; Competing Consumers</a></li>
                     <li><a href="#10-delivery-and-ordering">Delivery Guarantees, Ordering &amp; Dead Letters</a></li>
                     <li><a href="#11-dual-write-and-outbox">The Dual Write Problem &amp; Transactional Outbox</a></li>
                     <li><a href="#12-sagas">Sagas &amp; Compensating Transactions</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-4"><span class="toc-unit-badge">Unit 4</span><span class="toc-unit-title">Reaching Clients &amp; Basic Recap</span></a></li>
                     <li><a href="#13-polling-sse-websockets">Polling, Server-Sent Events (SSE) &amp; WebSockets</a></li>
                     <li><a href="#14-webhooks-and-async-request-reply">Webhooks &amp; Async Request-Reply</a></li>
                     <li><a href="#15-basic-recap">Basic Recap</a></li>
                     <li class="toc-level-heading toc-level-advanced" aria-hidden="true">Advanced</li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-5"><span class="toc-unit-badge">Unit 5</span><span class="toc-unit-title">Wire Foundations &amp; Contracts</span></a></li>
                     <li><a href="#16-coupling-spectrum">The Coupling Spectrum &amp; Remote Call Semantics</a></li>
                     <li><a href="#17-transports-deep-dive">Transports Deep Dive: TCP, HTTP/1.1, HTTP/2 &amp; HTTP/3</a></li>
                     <li><a href="#18-serialization-formats">Serialization Formats: JSON, Protobuf, Avro &amp; FlatBuffers</a></li>
                     <li><a href="#19-schema-evolution">Schema Evolution &amp; Compatibility</a></li>
                     <li><a href="#20-api-versioning">API Versioning &amp; Deprecation Strategies</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-6"><span class="toc-unit-badge">Unit 6</span><span class="toc-unit-title">Routing, Edge &amp; Mesh Internals</span></a></li>
                     <li><a href="#21-rest-grpc-graphql-internals">REST, gRPC &amp; GraphQL Under the Hood</a></li>
                     <li><a href="#22-discovery-and-lb-internals">Service Discovery &amp; Load Balancing Internals</a></li>
                     <li><a href="#23-gateways-bff-mesh">API Gateways, BFFs &amp; Service Meshes</a></li>
                     <li><a href="#24-service-security-zero-trust">Service-to-Service Security &amp; Zero Trust</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-7"><span class="toc-unit-badge">Unit 7</span><span class="toc-unit-title">Resilience &amp; Flow Control at Scale</span></a></li>
                     <li><a href="#25-deadline-propagation-hedging">Deadline Propagation, Hedging &amp; Tail Latency</a></li>
                     <li><a href="#26-retry-budgets-and-shedding">Retry Budgets, Adaptive Concurrency &amp; Load Shedding</a></li>
                     <li><a href="#27-idempotency-internals">Distributed Idempotency &amp; Deduplication Internals</a></li>
                     <li><a href="#28-breakers-and-health-checks">Circuit Breakers, Health Checks &amp; Failure Detection</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-8"><span class="toc-unit-badge">Unit 8</span><span class="toc-unit-title">Streaming, Events &amp; Distributed Data</span></a></li>
                     <li><a href="#29-log-based-streaming">Log-Based Streaming Internals</a></li>
                     <li><a href="#30-delivery-ordering-replay">Delivery Semantics, Partition Ordering &amp; Replay</a></li>
                     <li><a href="#31-backpressure-flow-control">Backpressure &amp; End-to-End Flow Control</a></li>
@@ -65,10 +73,12 @@
                     <li><a href="#33-eda-and-cqrs">Event-Driven Architecture, CQRS &amp; Read Models</a></li>
                     <li><a href="#34-sagas-2pc-durable-execution">Sagas, Two-Phase Commit &amp; Durable Execution</a></li>
                     <li><a href="#35-composition-and-caching">Service Composition &amp; Distributed Caching</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-9"><span class="toc-unit-badge">Unit 9</span><span class="toc-unit-title">Real-Time &amp; Client Protocols at Scale</span></a></li>
                     <li><a href="#36-polling-and-long-polling">Polling, Long Polling &amp; Cursor Design</a></li>
                     <li><a href="#37-sse-internals">Server-Sent Events (SSE) Internals &amp; Resumption</a></li>
                     <li><a href="#38-websockets-at-scale">WebSockets at Scale</a></li>
                     <li><a href="#39-webhooks-and-async-reply-prod">Webhooks &amp; Async Request-Reply in Production</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-10"><span class="toc-unit-badge">Unit 10</span><span class="toc-unit-title">Coordination, Operations &amp; Reference</span></a></li>
                     <li><a href="#40-consensus-quorums-raft">Consensus, Quorums &amp; Leader Election</a></li>
                     <li><a href="#41-time-clocks-causality">Time, Clocks &amp; Causality</a></li>
                     <li><a href="#42-observability-tracing">Observability: Distributed Tracing, Context Propagation &amp; RED</a></li>

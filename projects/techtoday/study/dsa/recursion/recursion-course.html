@@ -29,16 +29,19 @@
                 <summary>Topics</summary>
                 <ol class="table-of-contents table-of-contents-numbered">
                     <li class="toc-level-heading toc-level-basic" aria-hidden="true">Basic</li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-1"><span class="toc-unit-badge">Unit 1</span><span class="toc-unit-title">Mental Models &amp; How Recursion Works</span></a></li>
                     <li><a href="#1-what-is-recursion-and-self-similarity">What Is Recursion &amp; Self-Similarity</a></li>
                     <li><a href="#2-four-ways-to-visualize-recursion">Four Ways to Visualize Recursion</a></li>
                     <li><a href="#3-the-call-stack-and-stack-frames">The Call Stack &amp; Stack Frames</a></li>
                     <li><a href="#4-the-leap-of-faith-mental-model">The Leap of Faith Mental Model</a></li>
                     <li><a href="#5-how-to-approach-any-recursion-problem">How to Approach Any Recursion Problem: 5-Step Blueprint</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-2"><span class="toc-unit-badge">Unit 2</span><span class="toc-unit-title">Core Recursion Shapes &amp; Mechanics</span></a></li>
                     <li><a href="#6-linear-recursion-pre-vs-post-work">Linear Recursion: Pre-Work vs Post-Work</a></li>
                     <li><a href="#7-accumulators-and-parameterized-vs-functional-recursion">Parameterized (Top-Down) vs Functional (Bottom-Up) Recursion</a></li>
                     <li><a href="#8-recursion-on-arrays-and-strings">Recursion on Arrays &amp; Strings</a></li>
                     <li><a href="#9-binary-branching-and-recursion-trees">Binary Branching &amp; Recursion Trees</a></li>
                     <li><a href="#10-time-and-space-complexity-of-recursion">Time &amp; Space Complexity of Recursion</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-3"><span class="toc-unit-badge">Unit 3</span><span class="toc-unit-title">Everyday Recursive Patterns &amp; Data Structures</span></a></li>
                     <li><a href="#11-linked-list-recursion">Recursion on Linked Lists</a></li>
                     <li><a href="#12-binary-tree-recursion">Recursion on Binary Trees</a></li>
                     <li><a href="#13-divide-and-conquer-fundamentals">Divide &amp; Conquer Fundamentals</a></li>
@@ -46,6 +49,7 @@
                     <li><a href="#15-classic-recursive-puzzles-and-multi-contract-challenges">Classic Recursive Puzzles &amp; Multi-Contract Challenges</a></li>
                     <li><a href="#16-basic-recap">Basic Recap</a></li>
                     <li class="toc-level-heading toc-level-advanced" aria-hidden="true">Advanced</li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-4"><span class="toc-unit-badge">Unit 4</span><span class="toc-unit-title">Decision Trees &amp; Backtracking Mastery</span></a></li>
                     <li><a href="#17-the-backtracking-mental-model">The Backtracking Mental Model: Choose, Explore, Unchoose</a></li>
                     <li><a href="#18-subsets-and-power-set-patterns">Subsets &amp; Include/Exclude Decision Trees</a></li>
                     <li><a href="#19-combinations-and-target-sum-patterns">Combinations &amp; Target-Sum Patterns</a></li>
@@ -53,22 +57,26 @@
                     <li><a href="#21-string-partitioning-and-generation">String Partitioning &amp; Valid Structure Generation</a></li>
                     <li><a href="#22-constraint-satisfaction-backtracking">Constraint Satisfaction Backtracking: N-Queens &amp; Sudoku</a></li>
                     <li><a href="#23-grid-and-matrix-dfs-recursion">Grid &amp; Matrix DFS Recursion</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-5"><span class="toc-unit-badge">Unit 5</span><span class="toc-unit-title">Graphs, Trees &amp; Advanced Divide-and-Conquer</span></a></li>
                     <li><a href="#24-tree-dp-and-multi-value-returns">Advanced Tree Recursion: Multi-Value Returns &amp; Rerooting</a></li>
                     <li><a href="#25-graph-dfs-cycles-and-topological-sort">Graph Recursion: Cycles, 3-Color DFS &amp; Topological Sort</a></li>
                     <li><a href="#26-divide-and-conquer-advanced">Advanced Divide &amp; Conquer</a></li>
                     <li><a href="#27-expression-parsing-and-recursive-descent">Recursive Descent Parsing &amp; AST Evaluation</a></li>
                     <li><a href="#28-indirect-mutual-and-structural-recursion">Mutual, Indirect &amp; Structural Recursion</a></li>
                     <li><a href="#29-master-theorem-and-recurrence-solving">Solving Recurrences &amp; The Master Theorem</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-6"><span class="toc-unit-badge">Unit 6</span><span class="toc-unit-title">From Recursion to Memoization &amp; Dynamic Programming</span></a></li>
                     <li><a href="#30-overlapping-subproblems-and-memoization">Overlapping Subproblems: Turning Trees into DAGs</a></li>
                     <li><a href="#31-designing-minimal-recursive-state">Designing Minimal Recursive State</a></li>
                     <li><a href="#32-partition-interval-and-knapsack-recursion">Knapsack, Interval &amp; Partition Recursion</a></li>
                     <li><a href="#33-game-theory-and-minimax-recursion">Game Theory Recursion: Minimax &amp; Alpha-Beta Pruning</a></li>
                     <li><a href="#34-converting-memoized-recursion-to-bottom-up-dp">Bridging Top-Down Recursion to Bottom-Up DP</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-7"><span class="toc-unit-badge">Unit 7</span><span class="toc-unit-title">Runtime Internals, Tail Calls &amp; Eliminating Recursion</span></a></li>
                     <li><a href="#35-tail-recursion-and-tco-internals">Tail Recursion &amp; Tail Call Optimization (TCO)</a></li>
                     <li><a href="#36-continuation-passing-style-and-trampolines">Continuation-Passing Style (CPS) &amp; Trampolines</a></li>
                     <li><a href="#37-converting-recursion-to-iteration">Systematic Recursion-to-Iteration Conversion</a></li>
                     <li><a href="#38-stack-limits-memory-overhead-and-performance">Stack Limits, Memory Overhead &amp; Performance Profiling</a></li>
                     <li><a href="#39-functional-recursion-patterns">Functional Recursion: Folds, Unfolds &amp; Fixed-Point Combinators</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-8"><span class="toc-unit-badge">Unit 8</span><span class="toc-unit-title">Reference Mastery: Mental Models, Tips, Cheat Sheet &amp; Playbook</span></a></li>
                     <li><a href="#40-visual-mental-model-gallery">Visual Mental Model Gallery: Problem Type to Diagram</a></li>
                     <li><a href="#41-recursion-tips-heuristics-and-interview-signals">Practical Tips, Heuristics &amp; Interview Signals</a></li>
                     <li><a href="#42-recursion-cheat-sheet">Recursion Cheat Sheet</a></li>

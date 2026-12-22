@@ -3674,3 +3674,484 @@ details.extra[open] {
     .level-group { padding-left: 10px; border-left-width: 2px; }
     .level-divider { padding: 16px 16px 14px; }
 }
+
+/* === UNIT TOC & COMPACT LAYOUT START === */
+/* Compact Page Layout & Sidebar Spacing (Maximise Content Area) */
+.study-layout {
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: 16px;
+    width: 96%;
+    max-width: 1680px;
+    padding: 12px 0 56px;
+}
+
+.study-layout .study {
+    padding: 16px 0 0;
+}
+
+.study {
+    width: 96%;
+    max-width: 1680px;
+    padding: 28px 0 56px;
+}
+
+.topic-menu {
+    padding: 14px 10px 18px 0;
+}
+
+.topic-menu-title,
+.topic-menu-panel > summary {
+    margin: 0 0 8px;
+}
+
+.topic-menu .table-of-contents a {
+    padding: 3px 8px;
+    font-size: 12.5px;
+    line-height: 1.35;
+}
+
+.study > h1:first-child {
+    margin: 0 0 12px;
+}
+
+.study > h1:first-child::before {
+    margin-bottom: 8px;
+}
+
+.lede {
+    max-width: none;
+    margin: 0 0 18px;
+}
+
+/* Sidebar TOC Unit Indication */
+.table-of-contents-numbered li.toc-unit-heading {
+    --toc-unit-accent: #38bdf8;
+    --toc-unit-rgb: 56, 189, 248;
+    counter-increment: none;
+    margin: 9px 0 3px;
+}
+
+.table-of-contents-numbered li.toc-unit-heading:first-child,
+.table-of-contents-numbered li.toc-level-heading + li.toc-unit-heading {
+    margin-top: 5px;
+}
+
+.table-of-contents-numbered li.toc-level-basic ~ li.toc-unit-heading {
+    --toc-unit-accent: #2dd4bf;
+    --toc-unit-rgb: 45, 212, 191;
+}
+
+.table-of-contents-numbered li.toc-level-advanced ~ li.toc-unit-heading {
+    --toc-unit-accent: #c084fc;
+    --toc-unit-rgb: 192, 132, 252;
+}
+
+.topic-menu .table-of-contents li.toc-unit-heading > a.toc-unit-link {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px 7px;
+    border-left: 2px solid rgba(var(--toc-unit-rgb), 0.72);
+    border-radius: 0 5px 5px 0;
+    background: rgba(var(--toc-unit-rgb), 0.06);
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.topic-menu .table-of-contents li.toc-unit-heading > a.toc-unit-link::before {
+    content: none !important;
+}
+
+.topic-menu .table-of-contents li.toc-unit-heading > a.toc-unit-link:hover,
+.topic-menu .table-of-contents li.toc-unit-heading > a.toc-unit-link:focus-visible,
+.topic-menu .table-of-contents li.toc-unit-heading.is-active-unit > a.toc-unit-link,
+.topic-menu .table-of-contents .toc-level-basic ~ li.toc-unit-heading > a.toc-unit-link:hover,
+.topic-menu .table-of-contents .toc-level-basic ~ li.toc-unit-heading > a.toc-unit-link:focus-visible,
+.topic-menu .table-of-contents .toc-level-basic ~ li.toc-unit-heading.is-active-unit > a.toc-unit-link,
+.topic-menu .table-of-contents .toc-level-advanced ~ li.toc-unit-heading > a.toc-unit-link:hover,
+.topic-menu .table-of-contents .toc-level-advanced ~ li.toc-unit-heading > a.toc-unit-link:focus-visible,
+.topic-menu .table-of-contents .toc-level-advanced ~ li.toc-unit-heading.is-active-unit > a.toc-unit-link {
+    background: rgba(var(--toc-unit-rgb), 0.13);
+    border-left-color: var(--toc-unit-accent);
+}
+
+.toc-unit-badge {
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--toc-unit-accent);
+    line-height: 1.25;
+}
+
+.toc-unit-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #d4dde7;
+    line-height: 1.3;
+}
+
+.topic-menu .table-of-contents li.toc-unit-heading > a.toc-unit-link:hover .toc-unit-title,
+.topic-menu .table-of-contents li.toc-unit-heading.is-active-unit > a.toc-unit-link .toc-unit-title {
+    color: #f8fafc;
+}
+
+.topic-menu .table-of-contents:has(li.toc-unit-heading) > li:not(.toc-level-heading):not(.toc-unit-heading) > a {
+    margin-left: 6px;
+    padding: 3px 8px;
+    border-left: 1.5px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0 4px 4px 0;
+}
+
+/* Compact Toolbar, Level Groups, Dividers & Box Spacing */
+.course-toolbar {
+    gap: 8px;
+    margin: 10px 0 6px;
+    padding: 6px 10px;
+    border-radius: 7px;
+}
+
+.course-toolbar-actions {
+    gap: 6px;
+    margin: 0 0 10px;
+}
+
+.action-btn {
+    gap: 5px;
+    padding: 4px 10px;
+}
+
+.level-group {
+    margin: 14px 0 20px;
+    padding-left: 10px;
+}
+
+.level-group.level-advanced {
+    margin-top: 24px;
+    padding-top: 4px;
+}
+
+.level-divider {
+    margin: 0 0 10px;
+    padding: 12px 14px 10px;
+    border-radius: 10px;
+}
+
+.level-divider-title {
+    margin: 6px 0 3px !important;
+    font-size: 24px !important;
+}
+
+.level-divider-desc {
+    font-size: 14.5px !important;
+    line-height: 1.5;
+}
+
+.unit-divider {
+    margin: 12px 0 6px;
+    padding: 7px 10px;
+    border-radius: 0 7px 7px 0;
+}
+
+.unit-divider-badge {
+    font-size: 10.5px;
+    margin-bottom: 1px;
+}
+
+.unit-divider-title {
+    margin: 0 0 1px 0 !important;
+    font-size: 16.5px !important;
+}
+
+.unit-divider-desc {
+    font-size: 14.5px !important;
+    line-height: 1.4;
+}
+
+.topic-section {
+    margin: 7px 0;
+    border-radius: 8px;
+}
+
+.topic-header {
+    gap: 8px;
+    padding: 8px 12px;
+}
+
+.topic-content {
+    padding: 6px 10px 10px;
+}
+
+.part-section {
+    margin: 6px 0;
+}
+
+.part-header {
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.part-body {
+    padding: 6px 8px 4px;
+}
+
+.part-section:has(.ind-theory) > .part-body,
+.part-body[id$="-theory"] {
+    margin: 3px 0 4px 4px;
+    padding: 8px 6px 6px 12px;
+}
+
+.part-section:has(.ind-theory) > .part-body > p,
+.part-body[id$="-theory"] > p {
+    line-height: 1.65;
+    margin: 0 0 9px;
+}
+
+.theory-block {
+    margin: 8px 0;
+    border-radius: 7px;
+}
+
+.theory-block-head {
+    gap: 7px;
+    padding: 6px 10px 6px 11px;
+}
+
+.theory-block-body {
+    padding: 8px 10px;
+}
+
+.theory-block-body > p {
+    line-height: 1.6;
+    margin: 0 0 8px;
+}
+
+.part-section:has(.ind-theory) .part-body > ol,
+.part-section:has(.ind-theory) .theory-block-body > ol,
+.part-body[id$="-theory"] > ol,
+.part-body[id$="-theory"] .theory-block-body > ol,
+.part-body[id$="-theory"] ol.theory-ordered-list {
+    margin: 6px 0 8px;
+    gap: 5px;
+}
+
+.part-section:has(.ind-theory) .part-body > ol > li,
+.part-section:has(.ind-theory) .theory-block-body > ol > li,
+.part-body[id$="-theory"] > ol > li,
+.part-body[id$="-theory"] .theory-block-body > ol > li,
+.part-body[id$="-theory"] ol.theory-ordered-list > li {
+    padding: 6px 10px 6px 38px;
+    border-radius: 6px;
+    line-height: 1.55;
+}
+
+.part-section:has(.ind-theory) .part-body > ol > li::before,
+.part-section:has(.ind-theory) .theory-block-body > ol > li::before,
+.part-body[id$="-theory"] > ol > li::before,
+.part-body[id$="-theory"] .theory-block-body > ol > li::before,
+.part-body[id$="-theory"] ol.theory-ordered-list > li::before {
+    left: 8px;
+    top: 6px;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 4px;
+    border-radius: 5px;
+}
+
+.part-section:has(.ind-theory) .part-body > ul:not(.card-grid):not(.meta-strip),
+.part-section:has(.ind-theory) .theory-block-body > ul:not(.card-grid):not(.meta-strip),
+.part-body[id$="-theory"] > ul:not(.card-grid):not(.meta-strip),
+.part-body[id$="-theory"] .theory-block-body > ul:not(.card-grid):not(.meta-strip),
+.part-body[id$="-theory"] ul.theory-list {
+    margin: 6px 0 8px;
+    gap: 4px;
+}
+
+.part-section:has(.ind-theory) .part-body > ul:not(.card-grid):not(.meta-strip) > li,
+.part-section:has(.ind-theory) .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li,
+.part-body[id$="-theory"] > ul:not(.card-grid):not(.meta-strip) > li,
+.part-body[id$="-theory"] .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li,
+.part-body[id$="-theory"] ul.theory-list > li {
+    padding: 6px 10px 6px 22px;
+    line-height: 1.55;
+}
+
+.part-section:has(.ind-theory) .part-body > ul:not(.card-grid):not(.meta-strip) > li::before,
+.part-section:has(.ind-theory) .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li::before,
+.part-body[id$="-theory"] > ul:not(.card-grid):not(.meta-strip) > li::before,
+.part-body[id$="-theory"] .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li::before,
+.part-body[id$="-theory"] ul.theory-list > li::before {
+    left: 8px;
+    top: 6px;
+}
+
+.worked {
+    margin: 7px 0;
+    padding: 8px 10px;
+    border-radius: 7px;
+}
+
+.worked-q {
+    margin: 0 0 5px;
+    line-height: 1.45;
+}
+
+.worked .question-desc {
+    margin: 3px 0 7px;
+    padding: 2px 0 2px 8px;
+}
+
+.worked .solution-title-toggle {
+    padding: 4px 8px;
+    margin: 6px 0 3px !important;
+}
+
+.worked .solution-body {
+    margin: 0 0 6px;
+    padding: 7px 9px 9px;
+}
+
+.code-tabs pre {
+    padding: 8px 10px;
+}
+
+.analogy {
+    gap: 8px;
+    margin: 8px 0;
+    padding: 8px 10px;
+    border-radius: 7px;
+}
+
+.callout {
+    margin: 8px 0;
+    padding: 8px 10px 8px 32px;
+    border-radius: 7px;
+}
+
+.callout::before {
+    top: 7px;
+    left: 9px;
+}
+
+.card-grid {
+    gap: 6px;
+    margin: 8px 0;
+}
+
+.card-grid li {
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 15.5px;
+}
+
+.ascii {
+    margin: 7px 0;
+    padding: 8px 10px;
+}
+
+.part-section:has(.ind-theory) .ascii,
+.part-body[id$="-theory"] .ascii {
+    margin: 7px 0 8px;
+    padding: 8px 10px;
+    line-height: 1.55;
+}
+
+.viz,
+.figure {
+    margin: 7px 0;
+    padding: 7px 8px;
+}
+
+.viz-controls {
+    margin: 0 0 8px;
+}
+
+.viz.is-viz-collapsed {
+    padding: 5px 8px;
+}
+
+.meta-strip {
+    margin: 0 0 8px;
+    gap: 5px 6px;
+}
+
+.part-section:has(.ind-theory) .meta-strip,
+.part-body[id$="-theory"] .meta-strip {
+    margin: 0 0 10px;
+    gap: 6px;
+}
+
+.part-section:has(.ind-theory) .meta-strip li,
+.part-body[id$="-theory"] .meta-strip li {
+    padding: 3px 8px;
+    border-radius: 5px;
+}
+
+@media (max-width: 960px) {
+    .study-layout {
+        width: 96%;
+        max-width: 1680px;
+    }
+
+    .topic-menu {
+        margin: 0 -10px 6px;
+        padding: 0 10px;
+    }
+
+    .topic-menu-panel > summary {
+        padding: 10px 0;
+    }
+}
+
+@media (max-width: 720px) {
+    .part-section:has(.ind-theory) > .part-body,
+    .part-body[id$="-theory"] {
+        margin-left: 2px;
+        padding: 6px 4px 6px 9px;
+    }
+
+    .theory-block-body {
+        padding: 7px 8px;
+    }
+
+    .part-body[id$="-theory"] ol.theory-ordered-list > li,
+    .part-body[id$="-theory"] > ol > li,
+    .part-body[id$="-theory"] .theory-block-body > ol > li {
+        padding: 6px 8px 6px 34px;
+    }
+
+    .part-body[id$="-theory"] ol.theory-ordered-list > li::before,
+    .part-body[id$="-theory"] > ol > li::before,
+    .part-body[id$="-theory"] .theory-block-body > ol > li::before {
+        left: 7px;
+        top: 6px;
+    }
+}
+
+@media (max-width: 640px) {
+    .study,
+    .study-layout {
+        width: 96%;
+        max-width: 1680px;
+        padding-top: 20px;
+    }
+
+    .study-layout {
+        padding-top: 0;
+    }
+
+    .study > h1:first-child {
+        margin-bottom: 12px;
+    }
+
+    .level-group {
+        padding-left: 8px;
+        border-left-width: 2px;
+    }
+
+    .level-divider {
+        padding: 10px 12px 9px;
+    }
+}
+/* === UNIT TOC & COMPACT LAYOUT END === */

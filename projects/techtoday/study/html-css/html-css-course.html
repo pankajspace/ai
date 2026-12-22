@@ -29,16 +29,19 @@
                 <summary>Topics</summary>
                 <ol class="table-of-contents table-of-contents-numbered">
                     <li class="toc-level-heading toc-level-basic" aria-hidden="true">Basic</li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-1"><span class="toc-unit-badge">Unit 1</span><span class="toc-unit-title">Document Architecture &amp; Semantic HTML</span></a></li>
                     <li><a href="#1-how-browsers-turn-markup-into-pixels">How Browsers Turn Markup into Pixels</a></li>
                     <li><a href="#2-html-document-skeleton-and-metadata">HTML Document Skeleton, Head &amp; Metadata</a></li>
                     <li><a href="#3-semantic-landmarks-and-content-hierarchy">Semantic Landmarks, Headings &amp; Content Hierarchy</a></li>
                     <li><a href="#4-links-lists-tables-and-media">Links, Lists, Data Tables &amp; Responsive Media</a></li>
                     <li><a href="#5-forms-inputs-and-native-validation">Forms, Accessible Controls &amp; Native Validation</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-2"><span class="toc-unit-badge">Unit 2</span><span class="toc-unit-title">CSS Cascade, Box Model &amp; Visual Foundations</span></a></li>
                     <li><a href="#6-selectors-cascade-specificity-and-inheritance">Selectors, Cascade, Specificity &amp; Inheritance</a></li>
                     <li><a href="#7-the-box-model-and-sizing">The Box Model, <code>box-sizing</code> &amp; Margin Collapse</a></li>
                     <li><a href="#8-sizing-units-and-fluid-values">Sizing Units, Viewport Units &amp; Fluid Math</a></li>
                     <li><a href="#9-colors-backgrounds-borders-and-shadows">Colors, Gradients, Borders &amp; Shadows</a></li>
                     <li><a href="#10-typography-and-text-layout">Typography, Web Fonts &amp; Text Layout</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-3"><span class="toc-unit-badge">Unit 3</span><span class="toc-unit-title">Everyday Layout, Responsiveness &amp; Basic Recap</span></a></li>
                     <li><a href="#11-normal-flow-display-and-positioning">Normal Flow, Display Modes &amp; Positioning</a></li>
                     <li><a href="#12-flexbox-one-dimensional-layout">Flexbox: One-Dimensional Layout</a></li>
                     <li><a href="#13-css-grid-two-dimensional-layout">CSS Grid: Two-Dimensional Layout</a></li>
@@ -46,12 +49,14 @@
                     <li><a href="#15-custom-properties-transitions-and-states">Custom Properties, Pseudo-Classes &amp; Transitions</a></li>
                     <li><a href="#16-basic-recap">Basic Recap</a></li>
                     <li class="toc-level-heading toc-level-advanced" aria-hidden="true">Advanced</li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-4"><span class="toc-unit-badge">Unit 4</span><span class="toc-unit-title">Deep HTML Internals, Accessibility (a11y) &amp; Native Interactive UI</span></a></li>
                     <li><a href="#17-html-parsing-and-content-models">HTML5 Parsing, Content Models &amp; Error Recovery</a></li>
                     <li><a href="#18-accessibility-tree-aria-and-wcag">The Accessibility Tree, ARIA Rules &amp; WCAG Semantics</a></li>
                     <li><a href="#19-keyboard-navigation-and-focus-management">Keyboard Navigation, Focus Traps &amp; Roving <code>tabindex</code></a></li>
                     <li><a href="#20-native-dialog-popover-and-details">Native Interactive Elements: <code>&lt;dialog&gt;</code>, Popover API &amp; <code>&lt;details&gt;</code></a></li>
                     <li><a href="#21-advanced-forms-and-validation-lifecycle">Advanced Forms: <code>ValidityState</code>, <code>:user-invalid</code>, <code>autocomplete</code> &amp; Security</a></li>
                     <li><a href="#22-inline-svg-viewbox-and-styling">Inline SVG Architecture, <code>viewBox</code> Coordinates &amp; Vector Styling</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-5"><span class="toc-unit-badge">Unit 5</span><span class="toc-unit-title">Modern Cascade, Relational Selectors &amp; Layout Engine Internals</span></a></li>
                     <li><a href="#23-cascade-layers-and-scope">Cascade Layers (<code>@layer</code>), <code>@scope</code> &amp; Zero-Specificity Architecture</a></li>
                     <li><a href="#24-relational-selectors-has-and-pseudo-elements">Relational Selectors (<code>:has()</code>), <code>An+B</code> Structural Queries &amp; Pseudo-Elements</a></li>
                     <li><a href="#25-formatting-contexts-and-stacking-contexts">Formatting Contexts (BFC, IFC) &amp; Stacking Context Internals</a></li>
@@ -59,18 +64,21 @@
                     <li><a href="#27-advanced-grid-subgrid-and-named-lines">Advanced CSS Grid: <code>subgrid</code>, Named Lines &amp; Breakout Layouts</a></li>
                     <li><a href="#28-container-queries-size-and-style">Container Queries: Size (<code>@container</code>), <code>cqi</code> Units &amp; Style Queries</a></li>
                     <li><a href="#29-anchor-positioning-and-overlays">CSS Anchor Positioning &amp; Collision-Aware Overlays</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-6"><span class="toc-unit-badge">Unit 6</span><span class="toc-unit-title">Motion, Visual Effects &amp; Rendering Pipeline Performance</span></a></li>
                     <li><a href="#30-transforms-and-3d-perspective">2D/3D Transforms, Perspective &amp; Coordinate Spaces</a></li>
                     <li><a href="#31-keyframe-animations-and-starting-style"><code>@keyframes</code>, <code>linear()</code>/<code>cubic-bezier()</code> Curves &amp; <code>@starting-style</code> Discrete Transitions</a></li>
                     <li><a href="#32-scroll-driven-animations-and-view-transitions">Scroll-Driven Animations (<code>scroll()</code>, <code>view()</code>) &amp; View Transitions API</a></li>
                     <li><a href="#33-filters-blend-modes-clipping-and-masking">Filters, <code>backdrop-filter</code>, Blend Modes, <code>clip-path</code> &amp; CSS Masks</a></li>
                     <li><a href="#34-rendering-pipeline-reflow-repaint-and-compositor">Rendering Pipeline Internals: Reflow, Repaint, Compositor Layers &amp; FLIP</a></li>
                     <li><a href="#35-css-containment-and-core-web-vitals">CSS Containment (<code>contain</code>), <code>content-visibility</code> &amp; Core Web Vitals (CLS, LCP, INP)</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-7"><span class="toc-unit-badge">Unit 7</span><span class="toc-unit-title">Color Science, Design Systems &amp; Large-Scale CSS Architecture</span></a></li>
                     <li><a href="#36-perceptual-color-spaces-and-color-mix">Perceptual Color Spaces (<code>oklch</code>), Wide Gamut (<code>display-p3</code>), <code>color-mix()</code> &amp; <code>light-dark()</code></a></li>
                     <li><a href="#37-variable-fonts-and-fluid-typography">Variable Fonts, Fluid Type Scales, OpenType Features &amp; Subsetting</a></li>
                     <li><a href="#38-typed-custom-properties-and-design-tokens"><code>@property</code> Typed Custom Properties &amp; Multi-Tier Design Token Systems</a></li>
                     <li><a href="#39-css-architecture-at-scale-and-shadow-dom">CSS Architecture at Scale: BEM, Utility-First, CSS Modules &amp; Shadow DOM</a></li>
                     <li><a href="#40-print-stylesheets-and-forced-colors">Print Stylesheets (<code>@media print</code>), Paged Media &amp; <code>forced-colors</code> High Contrast</a></li>
                     <li><a href="#41-html-and-css-security-and-privacy">HTML &amp; CSS Security: XSS Surfaces, CSP, <code>:visited</code> Privacy &amp; Clickjacking</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-8"><span class="toc-unit-badge">Unit 8</span><span class="toc-unit-title">Debugging, Testing &amp; Mastery Playbooks</span></a></li>
                     <li><a href="#42-devtools-mastery-for-html-and-css">DevTools Mastery: Cascade Inspector, Grid/Flex Overlays, Layers &amp; Paint Diagnostics</a></li>
                     <li><a href="#43-visual-regression-a11y-auditing-and-supports">Visual Regression, Automated/Manual a11y Auditing &amp; <code>@supports</code> Strategy</a></li>
                     <li><a href="#44-defensive-css-and-anti-patterns">Defensive CSS &amp; Production Anti-Patterns</a></li>

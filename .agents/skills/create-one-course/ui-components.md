@@ -10,6 +10,88 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
 
 ```css
 /* ==========================================================================
+   Compact Page Layout & Sidebar Spacing (Maximise Content Area)
+   ========================================================================== */
+.study-layout {
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: 16px;
+    width: 96%;
+    max-width: 1680px;
+    padding: 12px 0 56px;
+}
+
+.study-layout .study {
+    padding: 16px 0 0;
+}
+
+.study {
+    width: 96%;
+    max-width: 1680px;
+    padding: 28px 0 56px;
+}
+
+.topic-menu {
+    padding: 14px 10px 18px 0;
+}
+
+.topic-menu-title,
+.topic-menu-panel > summary {
+    margin: 0 0 8px;
+}
+
+.topic-menu .table-of-contents a {
+    padding: 3px 8px;
+    font-size: 12.5px;
+    line-height: 1.35;
+}
+
+.study > h1:first-child {
+    margin: 0 0 12px;
+}
+
+.study > h1:first-child::before {
+    margin-bottom: 8px;
+}
+
+.lede {
+    max-width: none;
+    margin: 0 0 18px;
+}
+
+@media (max-width: 960px) {
+    .study-layout {
+        width: 96%;
+        max-width: 1680px;
+    }
+
+    .topic-menu {
+        margin: 0 -10px 6px;
+        padding: 0 10px;
+    }
+
+    .topic-menu-panel > summary {
+        padding: 10px 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .study,
+    .study-layout {
+        width: 96%;
+        max-width: 1680px;
+        padding-top: 20px;
+    }
+
+    .study-layout {
+        padding-top: 0;
+    }
+
+    .study > h1:first-child {
+        margin-bottom: 12px;
+    }
+}
+
+/* ==========================================================================
    Course Layout: Toolbar, Unit Dividers, Topic & De-Boxed Part Accordions
    ========================================================================== */
 
@@ -21,25 +103,25 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
-    margin: 16px 0 10px;
-    padding: 8px 14px;
+    gap: 8px;
+    margin: 10px 0 6px;
+    padding: 6px 10px;
     background: rgba(255, 255, 255, 0.02);
     border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 8px;
+    border-radius: 7px;
 }
 
 .course-toolbar-actions {
     display: flex;
-    gap: 8px;
-    margin: 0 0 14px;
+    gap: 6px;
+    margin: 0 0 10px;
 }
 
 .action-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
+    gap: 5px;
+    padding: 4px 10px;
     background: rgba(255, 255, 255, 0.035);
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 6px;
@@ -62,7 +144,7 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 8px;
+    gap: 5px 7px;
 }
 
 .course-toolbar-info .dot {
@@ -73,26 +155,26 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
    Unit Dividers
    ------------------------------------------------------------------ */
 .unit-divider {
-    margin: 20px 0 10px;
-    padding: 10px 14px;
+    margin: 12px 0 6px;
+    padding: 7px 10px;
     background: linear-gradient(90deg, rgba(56, 189, 248, 0.08) 0%, rgba(56, 189, 248, 0.01) 100%);
     border-left: 3px solid #38bdf8;
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 7px 7px 0;
 }
 
 .unit-divider-badge {
     font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: #38bdf8;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
 }
 
 .unit-divider-title {
-    margin: 0 0 2px 0 !important;
-    font-size: 17px !important;
+    margin: 0 0 1px 0 !important;
+    font-size: 16.5px !important;
     font-weight: 700 !important;
     color: #f1f5f9 !important;
     border: none !important;
@@ -101,19 +183,19 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
 
 .unit-divider-desc {
     margin: 0 !important;
-    font-size: 16px !important;
+    font-size: 14.5px !important;
     color: #8c9ba8 !important;
-    line-height: 1.45;
+    line-height: 1.4;
 }
 
 /* ------------------------------------------------------------------
    Topic Section (Tier 1 Accordion) - Sleek Modern Card
    ------------------------------------------------------------------ */
 .topic-section {
-    margin: 12px 0;
+    margin: 7px 0;
     background: #0f1217;
     border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 10px;
+    border-radius: 8px;
     overflow: hidden;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
@@ -125,7 +207,7 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
 .topic-section:not(.is-collapsed) {
     border-color: rgba(56, 189, 248, 0.35);
     border-left: 1px solid rgba(56, 189, 248, 0.35);
-    box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 6px 22px -4px rgba(0, 0, 0, 0.45);
     background: #11141b;
 }
 
@@ -133,8 +215,8 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 12px 16px;
+    gap: 8px;
+    padding: 8px 12px;
     background: transparent;
     cursor: pointer;
     user-select: none;
@@ -238,7 +320,7 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
 }
 
 .topic-content {
-    padding: 10px 14px 14px;
+    padding: 6px 10px 10px;
 }
 
 .topic-section.is-collapsed .topic-content {
@@ -265,7 +347,7 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
    No enclosing box-in-a-box border!
    ------------------------------------------------------------------ */
 .part-section {
-    margin: 10px 0;
+    margin: 6px 0;
     background: transparent;
     border: none;
     border-radius: 0;
@@ -277,12 +359,12 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 12px;
+    padding: 6px 10px;
     cursor: pointer;
     user-select: none;
     background: rgba(255, 255, 255, 0.025);
     border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 7px;
+    border-radius: 6px;
     transition: background 0.15s ease, border-color 0.15s ease;
 }
 
@@ -410,7 +492,7 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
 }
 
 .part-body {
-    padding: 10px 12px 6px;
+    padding: 6px 8px 4px;
 }
 
 .part-section:has(.ind-questions) > .part-body,
@@ -445,13 +527,13 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
 }
 
 .worked {
-    margin: 12px 0;
-    padding: 12px 14px;
+    margin: 7px 0;
+    padding: 8px 10px;
     background: linear-gradient(135deg, rgba(197, 134, 192, 0.04) 0%, rgba(17, 21, 27, 0.5) 100%);
     border: 1px solid rgba(197, 134, 192, 0.16);
     border-left: 1px solid rgba(197, 134, 192, 0.16);
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    border-radius: 7px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
 }
 
 .worked:has(> b:first-child + .worked-q) {
@@ -481,10 +563,10 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
 }
 
 .worked-q {
-    margin: 0 0 8px;
+    margin: 0 0 5px;
     font-size: 16px;
     font-weight: 600;
-    line-height: 1.5;
+    line-height: 1.45;
     color: #f1f5f9;
 }
 
@@ -570,8 +652,8 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 10px;
-    margin: 8px 0 4px !important;
+    padding: 4px 8px;
+    margin: 6px 0 3px !important;
     border-radius: 5px;
     background: rgba(15, 20, 28, 0.65);
     border: 1px solid rgba(255, 255, 255, 0.06);
@@ -604,8 +686,8 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
 }
 
 .worked .solution-body {
-    margin: 0 0 8px;
-    padding: 10px 12px 12px;
+    margin: 0 0 6px;
+    padding: 7px 9px 9px;
     background: rgba(9, 12, 16, 0.32);
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-top: 0;
@@ -670,8 +752,8 @@ Ensure `<slug>-study.css` includes all rules below (when copying `design-pattern
 
 /* Question description before the first solution */
 .worked .question-desc {
-    margin: 4px 0 10px;
-    padding: 2px 0 2px 10px;
+    margin: 3px 0 7px;
+    padding: 2px 0 2px 8px;
     border-left: 2px solid rgba(155, 180, 204, 0.3);
 }
 
@@ -864,7 +946,7 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 
 .code-tabs pre {
     margin: 0;
-    padding: 10px 12px;
+    padding: 8px 10px;
     background: transparent;
     border: none;
     box-shadow: none;
@@ -875,26 +957,26 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
    ------------------------------------------------------------------ */
 .analogy {
     display: flex;
-    gap: 10px;
-    margin: 12px 0;
-    padding: 10px 12px;
+    gap: 8px;
+    margin: 8px 0;
+    padding: 8px 10px;
     background: linear-gradient(135deg, rgba(56, 189, 248, 0.05) 0%, rgba(17, 21, 26, 0.4) 100%);
     border: 1px solid rgba(56, 189, 248, 0.18);
     border-left: 3px solid #38bdf8;
-    border-radius: 8px;
+    border-radius: 7px;
 }
 
 .analogy-icon {
-    font-size: 20px;
+    font-size: 19px;
     flex-shrink: 0;
     line-height: 1.2;
 }
 
 .callout {
     position: relative;
-    margin: 12px 0;
-    padding: 10px 12px 10px 36px;
-    border-radius: 8px;
+    margin: 8px 0;
+    padding: 8px 10px 8px 32px;
+    border-radius: 7px;
     border-left-width: 3px;
     border-style: solid;
 }
@@ -924,24 +1006,24 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 }
 
 .callout::before {
-    top: 9px;
-    left: 10px;
+    top: 7px;
+    left: 9px;
     font-size: 14px;
 }
 
 .card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 8px;
-    margin: 12px 0;
+    gap: 6px;
+    margin: 8px 0;
     padding: 0;
     list-style: none;
 }
 
 .card-grid li {
-    padding: 9px 12px;
-    border-radius: 7px;
-    font-size: 16px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 15.5px;
     border: 1px solid rgba(255, 255, 255, 0.06);
     background: rgba(255, 255, 255, 0.02);
 }
@@ -959,8 +1041,8 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 }
 
 .ascii {
-    margin: 10px 0;
-    padding: 10px 12px;
+    margin: 7px 0;
+    padding: 8px 10px;
     font-size: 11.5px;
     border-radius: 6px;
     background: #080a0e;
@@ -973,15 +1055,15 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 }
 
 .viz {
-    margin: 10px 0;
-    padding: 10px 10px;
+    margin: 7px 0;
+    padding: 7px 8px;
     border-radius: 6px;
     background: rgba(255, 255, 255, 0.015);
     border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .viz-controls {
-    margin: 0 0 10px;
+    margin: 0 0 8px;
 }
 
 .viz.is-collapsible-viz .viz-head {
@@ -995,7 +1077,7 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 }
 
 .viz.is-viz-collapsed {
-    padding: 7px 10px;
+    padding: 5px 8px;
 }
 
 .viz.is-viz-collapsed .viz-head {
@@ -1045,16 +1127,16 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 }
 
 .figure {
-    margin: 10px 0;
-    padding: 10px 10px;
+    margin: 7px 0;
+    padding: 7px 8px;
     border-radius: 6px;
     background: rgba(255, 255, 255, 0.015);
     border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .meta-strip {
-    margin: 0 0 10px;
-    gap: 6px 8px;
+    margin: 0 0 8px;
+    gap: 5px 6px;
 }
 
 .meta-strip li {
@@ -1080,8 +1162,8 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 /* Theory body left violet guide rail matching .ind-theory */
 .part-section:has(.ind-theory) > .part-body,
 .part-body[id$="-theory"] {
-    margin: 4px 0 6px 8px;
-    padding: 12px 12px 10px 18px;
+    margin: 3px 0 4px 4px;
+    padding: 8px 6px 6px 12px;
     border-left: 2px solid rgba(167, 139, 250, 0.24);
 }
 
@@ -1090,8 +1172,8 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 .part-body[id$="-theory"] > p {
     color: #d4dde7;
     font-size: 15.5px;
-    line-height: 1.7;
-    margin: 0 0 12px;
+    line-height: 1.65;
+    margin: 0 0 9px;
 }
 
 .part-section:has(.ind-theory) > .part-body > p:first-of-type,
@@ -1113,11 +1195,11 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 
 /* Concept Sub-Cards (.theory-block) grouped around h3/h4 subheadings */
 .theory-block {
-    margin: 14px 0;
+    margin: 8px 0;
     background: linear-gradient(135deg, rgba(167, 139, 250, 0.045) 0%, rgba(15, 19, 26, 0.58) 100%);
     border: 1px solid rgba(167, 139, 250, 0.16);
     border-left: 3px solid rgba(167, 139, 250, 0.55);
-    border-radius: 8px;
+    border-radius: 7px;
     overflow: hidden;
     transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
@@ -1138,8 +1220,8 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 .theory-block-head {
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 9px 12px 9px 14px;
+    gap: 7px;
+    padding: 6px 10px 6px 11px;
     background: rgba(167, 139, 250, 0.055);
     border-bottom: 1px solid rgba(167, 139, 250, 0.12);
     cursor: pointer;
@@ -1218,7 +1300,7 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 }
 
 .theory-block-body {
-    padding: 12px 14px;
+    padding: 8px 10px;
 }
 
 .theory-block-body[hidden] {
@@ -1228,8 +1310,8 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 .theory-block-body > p {
     color: #cdd8e3;
     font-size: 15px;
-    line-height: 1.65;
-    margin: 0 0 10px;
+    line-height: 1.6;
+    margin: 0 0 8px;
 }
 
 .theory-block-body > :last-child {
@@ -1244,11 +1326,11 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 .part-body[id$="-theory"] ol.theory-ordered-list {
     list-style: none;
     padding-left: 0;
-    margin: 8px 0 14px;
+    margin: 6px 0 8px;
     counter-reset: theory-step;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 5px;
 }
 
 .part-section:has(.ind-theory) .part-body > ol > li,
@@ -1259,13 +1341,13 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
     counter-increment: theory-step;
     position: relative;
     margin: 0;
-    padding: 9px 13px 9px 46px;
+    padding: 6px 10px 6px 38px;
     background: rgba(255, 255, 255, 0.02);
     border: 1px solid rgba(255, 255, 255, 0.055);
-    border-radius: 7px;
+    border-radius: 6px;
     color: #cdd8e3;
     font-size: 15px;
-    line-height: 1.6;
+    line-height: 1.55;
     transition: background 0.15s ease, border-color 0.15s ease;
 }
 
@@ -1286,15 +1368,15 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
     content: counter(theory-step);
     box-sizing: border-box;
     position: absolute;
-    left: 11px;
-    top: 9px;
-    min-width: 24px;
-    height: 22px;
-    padding: 0 5px;
+    left: 8px;
+    top: 6px;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 4px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 6px;
+    border-radius: 5px;
     background: rgba(167, 139, 250, 0.12);
     border: 1px solid rgba(167, 139, 250, 0.28);
     color: #c4b5fd;
@@ -1312,10 +1394,10 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 .part-body[id$="-theory"] ul.theory-list {
     list-style: none;
     padding-left: 0;
-    margin: 8px 0 14px;
+    margin: 6px 0 8px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
 }
 
 .part-section:has(.ind-theory) .part-body > ul:not(.card-grid):not(.meta-strip) > li,
@@ -1325,14 +1407,14 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 .part-body[id$="-theory"] ul.theory-list > li {
     position: relative;
     margin: 0;
-    padding: 8px 12px 8px 26px;
+    padding: 6px 10px 6px 22px;
     background: rgba(255, 255, 255, 0.016);
     border: 1px solid rgba(255, 255, 255, 0.048);
     border-left: 2px solid rgba(56, 189, 248, 0.38);
     border-radius: 0 6px 6px 0;
     color: #cdd8e3;
     font-size: 15px;
-    line-height: 1.58;
+    line-height: 1.55;
     transition: background 0.15s ease, border-color 0.15s ease;
 }
 
@@ -1353,11 +1435,11 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 .part-body[id$="-theory"] ul.theory-list > li::before {
     content: "\25B8";
     position: absolute;
-    left: 10px;
-    top: 8px;
+    left: 8px;
+    top: 6px;
     color: #38bdf8;
     font-size: 13px;
-    line-height: 1.58;
+    line-height: 1.55;
 }
 
 /* Keep nested lists inside theory list items clean & compact */
@@ -1395,28 +1477,28 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
 /* Refined ASCII traces & meta-strip pills inside Theory */
 .part-section:has(.ind-theory) .ascii,
 .part-body[id$="-theory"] .ascii {
-    margin: 10px 0 12px;
-    padding: 11px 14px;
+    margin: 7px 0 8px;
+    padding: 8px 10px;
     font-size: 12.5px;
-    line-height: 1.58;
+    line-height: 1.55;
     color: #cbd5e1;
     background: linear-gradient(180deg, rgba(11, 15, 22, 0.92) 0%, rgba(8, 10, 14, 0.96) 100%);
     border: 1px solid rgba(56, 189, 248, 0.16);
     border-left: 3px solid rgba(56, 189, 248, 0.5);
-    border-radius: 0 7px 7px 0;
+    border-radius: 0 6px 6px 0;
 }
 
 .part-section:has(.ind-theory) .meta-strip,
 .part-body[id$="-theory"] .meta-strip {
-    margin: 0 0 14px;
-    gap: 8px;
+    margin: 0 0 10px;
+    gap: 6px;
 }
 
 .part-section:has(.ind-theory) .meta-strip li,
 .part-body[id$="-theory"] .meta-strip li {
-    padding: 4px 10px;
+    padding: 3px 8px;
     font-size: 12px;
-    border-radius: 6px;
+    border-radius: 5px;
     background: rgba(167, 139, 250, 0.055);
     border: 1px solid rgba(167, 139, 250, 0.18);
 }
@@ -1425,24 +1507,24 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
     .part-section:has(.ind-theory) > .part-body,
     .part-body[id$="-theory"] {
         margin-left: 2px;
-        padding: 10px 6px 8px 12px;
+        padding: 6px 4px 6px 9px;
     }
 
     .theory-block-body {
-        padding: 10px;
+        padding: 7px 8px;
     }
 
     .part-body[id$="-theory"] ol.theory-ordered-list > li,
     .part-body[id$="-theory"] > ol > li,
     .part-body[id$="-theory"] .theory-block-body > ol > li {
-        padding: 8px 10px 8px 38px;
+        padding: 6px 8px 6px 34px;
     }
 
     .part-body[id$="-theory"] ol.theory-ordered-list > li::before,
     .part-body[id$="-theory"] > ol > li::before,
     .part-body[id$="-theory"] .theory-block-body > ol > li::before {
-        left: 9px;
-        top: 8px;
+        left: 7px;
+        top: 6px;
     }
 }
 
@@ -1558,19 +1640,85 @@ Keep this block at the bottom of `<slug>-study.css` so Basic (teal-emerald) and 
     border-radius: 1px;
     transform: rotate(45deg);
 }
-.topic-menu .table-of-contents .toc-level-basic ~ li a:hover,
-.topic-menu .table-of-contents .toc-level-basic ~ li a:focus-visible,
-.topic-menu .table-of-contents .toc-level-basic ~ li a.is-active {
+.topic-menu .table-of-contents .toc-level-basic ~ li:not(.toc-unit-heading) a:hover,
+.topic-menu .table-of-contents .toc-level-basic ~ li:not(.toc-unit-heading) a:focus-visible,
+.topic-menu .table-of-contents .toc-level-basic ~ li:not(.toc-unit-heading) a.is-active {
     color: #5eead4;
     background: rgba(45, 212, 191, 0.09);
     border-left-color: #2dd4bf;
 }
-.topic-menu .table-of-contents .toc-level-advanced ~ li a:hover,
-.topic-menu .table-of-contents .toc-level-advanced ~ li a:focus-visible,
-.topic-menu .table-of-contents .toc-level-advanced ~ li a.is-active {
+.topic-menu .table-of-contents .toc-level-advanced ~ li:not(.toc-unit-heading) a:hover,
+.topic-menu .table-of-contents .toc-level-advanced ~ li:not(.toc-unit-heading) a:focus-visible,
+.topic-menu .table-of-contents .toc-level-advanced ~ li:not(.toc-unit-heading) a.is-active {
     color: #d8b4fe;
     background: rgba(192, 132, 252, 0.1);
     border-left-color: #c084fc;
+}
+
+/* Sidebar TOC Unit Indication (groups topics visually under each unit) */
+.table-of-contents-numbered li.toc-unit-heading {
+    --toc-unit-accent: #38bdf8;
+    --toc-unit-rgb: 56, 189, 248;
+    counter-increment: none;
+    margin: 9px 0 3px;
+}
+.table-of-contents-numbered li.toc-unit-heading:first-child,
+.table-of-contents-numbered li.toc-level-heading + li.toc-unit-heading {
+    margin-top: 5px;
+}
+.table-of-contents-numbered li.toc-level-basic ~ li.toc-unit-heading {
+    --toc-unit-accent: #2dd4bf;
+    --toc-unit-rgb: 45, 212, 191;
+}
+.table-of-contents-numbered li.toc-level-advanced ~ li.toc-unit-heading {
+    --toc-unit-accent: #c084fc;
+    --toc-unit-rgb: 192, 132, 252;
+}
+.topic-menu .table-of-contents li.toc-unit-heading > a.toc-unit-link {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px 7px;
+    border-left: 2px solid rgba(var(--toc-unit-rgb), 0.72);
+    border-radius: 0 5px 5px 0;
+    background: rgba(var(--toc-unit-rgb), 0.06);
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.topic-menu .table-of-contents li.toc-unit-heading > a.toc-unit-link::before {
+    content: none !important;
+}
+.topic-menu .table-of-contents li.toc-unit-heading > a.toc-unit-link:hover,
+.topic-menu .table-of-contents li.toc-unit-heading > a.toc-unit-link:focus-visible,
+.topic-menu .table-of-contents li.toc-unit-heading.is-active-unit > a.toc-unit-link {
+    background: rgba(var(--toc-unit-rgb), 0.13);
+    border-left-color: var(--toc-unit-accent);
+}
+.toc-unit-badge {
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--toc-unit-accent);
+    line-height: 1.25;
+}
+.toc-unit-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #d4dde7;
+    line-height: 1.3;
+}
+.topic-menu .table-of-contents li.toc-unit-heading > a.toc-unit-link:hover .toc-unit-title,
+.topic-menu .table-of-contents li.toc-unit-heading.is-active-unit > a.toc-unit-link .toc-unit-title {
+    color: #f8fafc;
+}
+/* Subtle nested guide rail for topics under units */
+.topic-menu .table-of-contents:has(li.toc-unit-heading) > li:not(.toc-level-heading):not(.toc-unit-heading) > a {
+    margin-left: 6px;
+    padding: 3px 8px;
+    border-left: 1.5px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0 4px 4px 0;
 }
 
 /* Level group track wrapper */
@@ -1582,8 +1730,8 @@ Keep this block at the bottom of `<slug>-study.css` so Basic (teal-emerald) and 
     --lvl-card-bg: #0f1317;
     --lvl-card-open-bg: #10161c;
     position: relative;
-    margin: 28px 0 36px;
-    padding-left: 18px;
+    margin: 14px 0 20px;
+    padding-left: 10px;
     border-left: 2px solid rgba(var(--lvl-accent-rgb), 0.28);
 }
 .level-group.level-basic {
@@ -1601,8 +1749,8 @@ Keep this block at the bottom of `<slug>-study.css` so Basic (teal-emerald) and 
     --lvl-accent-2-rgb: 244, 114, 182;
     --lvl-card-bg: #11101a;
     --lvl-card-open-bg: #151322;
-    margin-top: 52px;
-    padding-top: 6px;
+    margin-top: 24px;
+    padding-top: 4px;
     border-left-color: rgba(192, 132, 252, 0.34);
 }
 
@@ -1610,14 +1758,14 @@ Keep this block at the bottom of `<slug>-study.css` so Basic (teal-emerald) and 
 .level-divider {
     position: relative;
     overflow: hidden;
-    margin: 0 0 18px;
-    padding: 20px 22px 18px;
+    margin: 0 0 10px;
+    padding: 12px 14px 10px;
     border: 1px solid rgba(var(--lvl-accent-rgb, 45, 212, 191), 0.35);
-    border-radius: 14px;
+    border-radius: 10px;
     background:
         radial-gradient(circle at 100% 0%, rgba(var(--lvl-accent-2-rgb, 56, 189, 248), 0.14) 0%, transparent 52%),
         linear-gradient(135deg, rgba(var(--lvl-accent-rgb, 45, 212, 191), 0.14) 0%, rgba(15, 18, 23, 0.85) 70%);
-    box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.6);
     scroll-margin-top: 76px;
 }
 .level-divider::before {
@@ -1670,18 +1818,18 @@ Keep this block at the bottom of `<slug>-study.css` so Basic (teal-emerald) and 
     box-shadow: 0 0 8px #c084fc;
 }
 .level-divider-title {
-    margin: 10px 0 6px !important;
+    margin: 6px 0 3px !important;
     padding: 0 !important;
     border: none !important;
-    font-size: 26px !important;
+    font-size: 24px !important;
     font-weight: 800 !important;
     color: #f8fafc !important;
 }
 .level-divider-desc {
     margin: 0 !important;
-    font-size: 15.5px !important;
+    font-size: 14.5px !important;
     color: #cbd5e1 !important;
-    line-height: 1.55;
+    line-height: 1.5;
 }
 
 /* Level-themed unit dividers & topic accordion cards */
@@ -1721,8 +1869,8 @@ Keep this block at the bottom of `<slug>-study.css` so Basic (teal-emerald) and 
 }
 
 @media (max-width: 640px) {
-    .level-group { padding-left: 10px; border-left-width: 2px; }
-    .level-divider { padding: 16px 16px 14px; }
+    .level-group { padding-left: 8px; border-left-width: 2px; }
+    .level-divider { padding: 10px 12px 9px; }
 }
 ```
 
@@ -1730,7 +1878,7 @@ Keep this block at the bottom of `<slug>-study.css` so Basic (teal-emerald) and 
 
 ## 3. Collapsible Solutions, Question Descriptions, Code & Animations JS
 
-First, inside `mountViz(root)` in `<slug>-study.js`, ensure animation controls are mounted at the **top** of the animation (immediately below `.viz-head`, above `.viz-stage` and `.viz-note`) rather than at the bottom:
+First, inside `mountViz(root)` in `<slug>-study.js`, ensure animation controls are mounted at the **top** of the animation (immediately below `.viz-head`, above `.viz-stage` and `.viz-note`) rather than at the bottom, and in `setupTopicMenu()` exclude `.toc-unit-link` from topic scrollspy links (`list.querySelectorAll("a:not(.toc-unit-link)")`) so unit jump links don't steal `.is-active` from topic links:
 
 ```javascript
 root.append(head, controls, stage, note);
@@ -2185,6 +2333,82 @@ Then append this block to the very bottom of `<slug>-study.js` (after `mountViz`
     };
     openHashLeaf();
     window.addEventListener("hashchange", openHashLeaf);
+
+    // 6. Sidebar TOC unit indication fallback & active-unit highlight sync
+    (() => {
+        const tocList = document.querySelector(".topic-menu .table-of-contents");
+        if (!tocList) return;
+
+        // If unit headers weren't pre-rendered in HTML, insert them before the first topic of each unit
+        if (!tocList.querySelector("li.toc-unit-heading")) {
+            const dividers = [...document.querySelectorAll("article.study .unit-divider")];
+            dividers.forEach((div) => {
+                let nextEl = div.nextElementSibling;
+                while (nextEl && !nextEl.classList.contains("topic-section") && !nextEl.classList.contains("unit-divider")) {
+                    nextEl = nextEl.nextElementSibling;
+                }
+                if (!nextEl || !nextEl.classList.contains("topic-section")) return;
+                const h2 = nextEl.querySelector("h2[id]");
+                if (!h2) return;
+                const topicLink = tocList.querySelector(`a[href="#${CSS.escape(h2.id)}"]`);
+                const topicLi = topicLink?.closest("li");
+                if (!topicLi) return;
+
+                const badgeText = div.querySelector(".unit-divider-badge")?.textContent.trim() || "";
+                const titleEl = div.querySelector(".unit-divider-title");
+                const titleText = titleEl
+                    ? [...titleEl.childNodes]
+                          .filter((n) => n.nodeType === 3 || !n.classList?.contains("headerlink"))
+                          .map((n) => n.textContent)
+                          .join("")
+                          .trim()
+                    : "";
+                if (!badgeText && !titleText) return;
+
+                const unitLi = document.createElement("li");
+                unitLi.className = "toc-unit-heading";
+                const unitA = document.createElement("a");
+                unitA.className = "toc-unit-link";
+                unitA.href = div.id ? `#${div.id}` : `#${h2.id}`;
+                if (badgeText) {
+                    const bSpan = document.createElement("span");
+                    bSpan.className = "toc-unit-badge";
+                    bSpan.textContent = badgeText;
+                    unitA.append(bSpan);
+                }
+                if (titleText) {
+                    const tSpan = document.createElement("span");
+                    tSpan.className = "toc-unit-title";
+                    tSpan.textContent = titleText;
+                    unitA.append(tSpan);
+                }
+                unitLi.append(unitA);
+                topicLi.before(unitLi);
+            });
+        }
+
+        const unitLis = [...tocList.querySelectorAll("li.toc-unit-heading")];
+        if (!unitLis.length) return;
+
+        const syncActiveUnit = () => {
+            const activeLink = tocList.querySelector("li:not(.toc-unit-heading):not(.toc-level-heading) > a.is-active");
+            let activeUnit = null;
+            if (activeLink) {
+                let prev = activeLink.closest("li")?.previousElementSibling;
+                while (prev) {
+                    if (prev.classList.contains("toc-unit-heading")) {
+                        activeUnit = prev;
+                        break;
+                    }
+                    prev = prev.previousElementSibling;
+                }
+            }
+            unitLis.forEach((u) => u.classList.toggle("is-active-unit", u === activeUnit));
+        };
+
+        window.addEventListener("scroll", syncActiveUnit, { passive: true });
+        syncActiveUnit();
+    })();
 })();
 ```
 
