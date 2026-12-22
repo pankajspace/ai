@@ -12111,138 +12111,7 @@ Answer: 50.833
 
 ### Questions
 
-1. Implementation of Stack using static array. **T(1) per op, S(N)**
-
-```python
-# Fixed-capacity stack (LIFO) backed by a pre-allocated Python list
-class StaticArrayStack:
-    # Initialize the stack with a fixed capacity (default 8)
-    def __init__(self, capacity=8):
-        self.capacity = capacity          # Maximum number of elements the stack can hold
-        self.array = [None] * capacity    # Pre-allocated fixed-size array to store elements
-        self.top_idx = -1                 # Index of the top element (-1 indicates an empty stack)
-
-    # Add an element to the top of the stack
-    def push(self, val):
-        # Guard against pushing beyond the fixed capacity
-        if self.top_idx == self.capacity - 1:
-            raise OverflowError("Stack Overflow")
-        self.top_idx += 1                 # Move top index up to the next available slot
-        self.array[self.top_idx] = val    # Place the new element at the top
-
-    # Remove and return the top element of the stack
-    def pop(self):
-        # Guard against popping from an empty stack
-        if self.is_empty():
-            raise IndexError("Stack Underflow")
-        val = self.array[self.top_idx]    # Retrieve the current top element
-        self.top_idx -= 1                 # Decrement top index to logically remove the element
-        return val                        # Return the popped element
-
-    # Return the top element without removing it
-    def peek(self):
-        # Return None if there are no elements in the stack
-        if self.is_empty():
-            return None
-        return self.array[self.top_idx]   # Access the current top element
-
-    # Check whether the stack contains no elements
-    def is_empty(self):
-        return self.top_idx == -1         # Stack is empty when top_idx is -1
-
-
-stack = StaticArrayStack()
-for val in [10, 20, 30, 40, 50, 60]:
-    stack.push(val)
-print(stack.pop())       # Output: 60
-print(stack.pop())       # Output: 50
-print(stack.peek())      # Output: 40
-print(stack.is_empty())  # Output: False
-
-# Time Complexity: O(1) per operation (O(C) init) - push, pop, peek, and is_empty index self.array at self.top_idx in O(1) time, while __init__ pre-allocates [None] * capacity in O(C) time (C = capacity).
-# Space Complexity: O(C) - Pre-allocates fixed backing list self.array of size C = capacity, with O(1) auxiliary space per stack operation.
-```
-
-```javascript
-class Stack {
-  constructor() {
-    this.array = new Array(8); // Array to hold stack elements
-    this.length = 0; // Current length of the stack
-    this.topIndex = -1; // Index of the top element
-  }
-
-  push(element) {
-    if (this.topIndex === this.array.length - 1) {
-      console.log("Stack Overflow");
-      return;
-    }
-
-    this.topIndex++; // Increment topIndex
-    this.array[this.topIndex] = element; // Add element to the top of the stack
-    this.length++;
-  }
-
-  pop() {
-    if (this.topIndex === -1) {
-      console.log("Stack Underflow");
-      return null;
-    }
-
-    const poppedElement = this.array[this.topIndex]; // Get the top element
-    this.topIndex--; // Decrement topIndex
-    this.length--; // Decrease the length of the stack
-    return poppedElement; // Return the popped element
-  }
-
-  peek() {
-    if (this.topIndex === -1) {
-      console.log("Stack is empty");
-      return null;
-    }
-
-    return this.array[this.topIndex]; // Return the top element without removing it
-  }
-
-  size() {
-    return this.length; // Return the current length of the stack
-  }
-
-  isEmpty() {
-    return this.length === 0; // Check if the stack is empty
-  }
-
-  display() {
-    if (this.isEmpty()) {
-      console.log("Stack is empty");
-      return;
-    }
-
-    for (let i = 0; i <= this.topIndex; i++) {
-      process.stdout.write(this.array[i] + " ");
-    }
-  }
-}
-
-const stack = new Stack();
-stack.push(10);
-stack.push(20);
-stack.push(30);
-stack.push(40);
-stack.push(50);
-stack.push(60);
-console.log(stack.size()); // 6
-console.log(stack.pop()); // 60
-console.log(stack.pop()); // 50
-console.log(stack.size()); // 4
-stack.display(); // 10 20 30 40
-
-// Time Complexity: O(1) per stack op, O(N) display - push, pop, peek, size, and isEmpty run in O(1) time via this.topIndex and this.length, whereas display() loops from 0 to this.topIndex in O(N) time.
-// Space Complexity: O(C) - Allocates a fixed-capacity array new Array(8) (O(C) where capacity C = 8 here) and uses O(1) auxiliary variables per operation.
-```
-
-> **Interactive animation:** `my-t35-q01`
-
-2. Implementation of Stack using dynamic array. **T(1) amortized, S(N)**
+1. Implementation of Stack using dynamic array. **T(1) amortized, S(N)**
 
 ```python
 # Dynamic stack (LIFO) that grows and shrinks automatically using a Python list
@@ -12359,54 +12228,102 @@ stack.display(); // 10 20 30 40
 
 > **Interactive animation:** `my-t35-q02`
 
-3. Implementation of Stack using DLL (JS). **T(1) worst-case per op, S(N)**
+2. Implementation of Stack using SLL. **T(1) worst-case per op, S(N)**
+
+```python
+# Node in a Singly Linked List
+class Node:
+    def __init__(self, val, next=None):
+        self.val = val    # Data stored in this node
+        self.next = next  # Pointer to the node below it in the stack
+
+
+# Stack (LIFO) backed by a Singly Linked List — strict O(1) push and pop at head
+class SLLStack:
+    def __init__(self):
+        self.head = None  # Top of the stack
+        self.length = 0   # Number of elements currently in the stack
+
+    # Push a new element onto the top (head) of the stack in strict O(1)
+    def push(self, val):
+        self.head = Node(val, self.head)  # New node points to previous top
+        self.length += 1
+
+    # Remove and return the top (head) element in strict O(1), or None if empty
+    def pop(self):
+        if self.is_empty():
+            return None
+        val = self.head.val
+        self.head = self.head.next        # Move top pointer to the next node
+        self.length -= 1
+        return val
+
+    # Return the top element without removing it in O(1), or None if empty
+    def peek(self):
+        return None if self.is_empty() else self.head.val
+
+    # Return the current number of elements in O(1)
+    def size(self):
+        return self.length
+
+    # Check whether the stack is empty in O(1)
+    def is_empty(self):
+        return self.head is None
+
+    # Display elements from top (head) to bottom in O(N)
+    def display(self):
+        curr = self.head
+        vals = []
+        while curr:
+            vals.append(str(curr.val))
+            curr = curr.next
+        print(" -> ".join(vals))
+
+
+stack = SLLStack()
+for val in [10, 20, 30, 40, 50, 60]:
+    stack.push(val)
+print(stack.size())  # Output: 6
+print(stack.pop())   # Output: 60
+print(stack.pop())   # Output: 50
+print(stack.peek())  # Output: 40
+print(stack.size())  # Output: 4
+stack.display()      # Output: 40 -> 30 -> 20 -> 10
+
+# Time Complexity: O(1) worst-case for push, pop, peek, size, and is_empty; O(N) for display - Pushing and popping at self.head only rewires one pointer with no array resize spikes and no tail pointer needed.
+# Space Complexity: O(N) - Stores N Node objects (each with val and next); every stack operation uses O(1) auxiliary space.
+```
 
 ```javascript
-// Node in a Doubly Linked List (stores value, prev pointer, and next pointer)
-class DLLNode {
-  constructor(val) {
+// Node in a Singly Linked List
+class Node {
+  constructor(val, next = null) {
     this.val = val;   // Data stored in this node
-    this.prev = null; // Pointer to the previous node (below in stack)
-    this.next = null; // Pointer to the next node (above in stack)
+    this.next = next; // Pointer to the node below it in the stack
   }
 }
 
-// Stack (LIFO) backed by a Doubly Linked List — strict O(1) push and pop with no array resize spikes
+// Stack (LIFO) backed by a Singly Linked List — strict O(1) push and pop at head
 class Stack {
   constructor() {
-    this.head = null; // Bottom of the stack
-    this.tail = null; // Top of the stack
+    this.head = null; // Top of the stack
     this.length = 0;  // Number of elements currently in the stack
   }
 
-  // Push a new element onto the top (tail) of the stack in O(1)
+  // Push a new element onto the top (head) of the stack in strict O(1)
   push(val) {
-    const node = new DLLNode(val);
-    if (this.isEmpty()) {
-      this.head = node;
-      this.tail = node;
-    } else {
-      node.prev = this.tail; // Link new node back to current top
-      this.tail.next = node; // Link current top forward to new node
-      this.tail = node;      // Advance top pointer to new node
-    }
+    this.head = new Node(val, this.head); // Link new node to current top and update head
     this.length++;
   }
 
-  // Remove and return the top (tail) element in O(1), or null if empty
+  // Remove and return the top (head) element in strict O(1), or null if empty
   pop() {
     if (this.isEmpty()) {
       console.log("Stack Underflow");
       return null;
     }
-    const popped = this.tail.val;
-    if (this.length === 1) {
-      this.head = null;
-      this.tail = null;
-    } else {
-      this.tail = this.tail.prev; // Move top pointer one step back
-      this.tail.next = null;      // Detach removed node for GC
-    }
+    const popped = this.head.val;
+    this.head = this.head.next; // Advance top pointer to the next node
     this.length--;
     return popped;
   }
@@ -12417,7 +12334,7 @@ class Stack {
       console.log("Stack is empty");
       return null;
     }
-    return this.tail.val;
+    return this.head.val;
   }
 
   // Return the current number of elements in O(1)
@@ -12427,10 +12344,10 @@ class Stack {
 
   // Check whether the stack is empty in O(1)
   isEmpty() {
-    return this.length === 0;
+    return this.head === null;
   }
 
-  // Display elements from bottom (head) to top (tail) in O(N)
+  // Display elements from top (head) to bottom in O(N)
   display() {
     if (this.isEmpty()) {
       console.log("Stack is empty");
@@ -12442,7 +12359,7 @@ class Stack {
       out.push(curr.val);
       curr = curr.next;
     }
-    console.log(out.join(" "));
+    console.log(out.join(" -> "));
   }
 }
 
@@ -12458,67 +12375,15 @@ console.log(stack.pop());  // 60
 console.log(stack.pop());  // 50
 console.log(stack.peek()); // 40
 console.log(stack.size()); // 4
-stack.display();           // 10 20 30 40
+stack.display();           // 40 -> 30 -> 20 -> 10
 
-// Time Complexity: O(1) worst-case per stack op (push, pop, peek, size, isEmpty), O(N) display - push and pop only relink tail.prev/next pointers with no dynamic array resizing, while display() traverses all N nodes from head to tail.
-// Space Complexity: O(N) - Stores N DLLNode objects (each holding val, prev, next) with O(1) auxiliary space per stack operation (display() builds an O(N) output array/string).
+// Time Complexity: O(1) worst-case for push, pop, peek, size, and isEmpty; O(N) for display - Pushing and popping at this.head only updates a single next pointer with no dynamic array resizing.
+// Space Complexity: O(N) - Stores N Node objects (val and next); each stack operation uses O(1) auxiliary space.
 ```
 
 > **Interactive animation:** `my-t35-q09`
 
-4. Implementation of Stack using deque (Python). **T(1) worst-case per op, S(N)**
-
-```python
-from collections import deque
-
-# Stack (LIFO) backed by collections.deque — strict O(1) worst-case push and pop (no list resize spikes)
-class DequeStack:
-    # Initialize an empty stack using a C-implemented doubly linked list of blocks (deque)
-    def __init__(self):
-        self.stack = deque()
-
-    # Push a new element onto the top (right end) of the stack in strict O(1)
-    def push(self, val):
-        self.stack.append(val)            # Add element to the right end of the deque
-
-    # Remove and return the top element in strict O(1), or None if empty
-    def pop(self):
-        if self.is_empty():
-            return None                   # Guard against IndexError on an empty stack
-        return self.stack.pop()           # Remove and return the rightmost element
-
-    # Return the top element without removing it in O(1), or None if empty
-    def peek(self):
-        if self.is_empty():
-            return None                   # No top element exists when stack is empty
-        return self.stack[-1]             # Access the rightmost element (top of stack)
-
-    # Check whether the stack is empty in O(1)
-    def is_empty(self):
-        return len(self.stack) == 0       # True if deque has zero elements
-
-    # Return the current number of elements in O(1)
-    def size(self):
-        return len(self.stack)            # Length maintained in O(1) by deque
-
-
-stack = DequeStack()
-for val in [10, 20, 30, 40, 50, 60]:
-    stack.push(val)
-print(stack.size())      # Output: 6
-print(stack.pop())       # Output: 60
-print(stack.pop())       # Output: 50
-print(stack.size())      # Output: 4
-print(stack.peek())      # Output: 40
-print(stack.is_empty())  # Output: False
-
-# Time Complexity: O(1) worst-case per operation - deque.append(), deque.pop(), self.stack[-1], len(), and is_empty() all run in strict O(1) time without dynamic array reallocation spikes.
-# Space Complexity: O(N) - Stores N elements in a collections.deque (doubly linked list of fixed-size memory blocks) with O(1) auxiliary space per operation.
-```
-
-> **Interactive animation:** `my-t35-q10`
-
-5. Balanced Parenthesis. **T(N), S(N)**
+3. Balanced Parenthesis. **T(N), S(N)**
 
 ```text
 Check whether the given sequence of parentheses is valid or not.
@@ -12627,7 +12492,7 @@ console.log(isValidParentheses("{[]}"));   // true
 
 > **Interactive animation:** `my-t35-q03`
 
-6. Evaluate Postfix Expression. **T(N), S(N)**
+4. Evaluate Postfix Expression. **T(N), S(N)**
 
 ```text
 Given a postfix expression, evaluate and calculate its value.
@@ -12724,7 +12589,7 @@ console.log(evaluatePostfix("3 5 + 2 - 2 5 * -")); // -4
 
 > **Interactive animation:** `my-t35-q04`
 
-7. Nearest Smaller Element Index on Left. **T(N), S(N)**
+5. Nearest Smaller Element Index on Left. **T(N), S(N)**
 
 ```text
 Given an array, find the index of the nearest smaller element on the left for all i index in A[].
@@ -12802,7 +12667,7 @@ console.log(nextSmallerIndexOnLeft([4, 5, 2, 10, 8, 2])); // [-1, 0, -1, 2, 2, -
 
 > **Interactive animation:** `my-t35-q05`
 
-8. Nearest Greater Element Index on Left. **T(N), S(N)**
+6. Nearest Greater Element Index on Left. **T(N), S(N)**
 
 ```text
 Given an array, find the index of the nearest greater element on the left for all i index in A[].
@@ -12873,7 +12738,7 @@ console.log(nextGreaterIndexOnLeft([4, 5, 2, 10, 8, 2])); // [-1, -1, 1, -1, 3, 
 
 > **Interactive animation:** `my-t35-q06`
 
-9. Nearest Smaller Element Index on Right. **T(N), S(N)**
+7. Nearest Smaller Element Index on Right. **T(N), S(N)**
 
 ```text
 Given an array, find the index of the nearest smaller element on the right for all i index in A[].
@@ -12946,7 +12811,7 @@ console.log(nextSmallerIndexOnRight([4, 5, 2, 10, 8, 2])); // [2, 2, -1, 4, 5, -
 
 > **Interactive animation:** `my-t35-q07`
 
-10. Nearest Greater Element Index on Right. **T(N), S(N)**
+8. Nearest Greater Element Index on Right. **T(N), S(N)**
 
 ```text
 Given an array, find the index of the nearest greater element on the right for all i index in A[].

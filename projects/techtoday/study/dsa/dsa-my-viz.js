@@ -16149,72 +16149,72 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         },
     };
 
-    /* ---- T35-Q09: Implementation of Stack using DLL (JS) ---- */
+    /* ---- T35-Q09: Implementation of Stack using SLL (push/pop at head) ---- */
     VIZ["my-t35-q09"] = {
-        title: "Doubly Linked List Stack (JS): strict O(1) push/pop at tail via prev/next",
+        title: "Singly Linked List Stack: strict O(1) push/pop at head",
         legend: [
-            ["lg-act", "new / top node (tail)"],
-            ["lg-cmp", "previous tail / peeked"],
+            ["lg-act", "new / top node (head)"],
+            ["lg-cmp", "previous top / peeked"],
             ["lg-done", "linked stack node"],
-            ["lg-out", "popped / empty guard"],
+            ["lg-out", "popped node"],
         ],
         build() {
             const frames = [];
 
             frames.push({
                 stage: stackHTML(
-                    linkedListSVG([], { doubly: true, headLabel: "head / tail" }),
-                    rowHTML("state", chipsHTML(["head = null", "tail = null", "length = 0"]))
+                    linkedListSVG([], { headLabel: "head (top)" }),
+                    rowHTML("state", chipsHTML(["head = null", "length = 0"]))
                 ),
-                note: `<code>new Stack()</code>: initialize empty DLL with <code>head = null</code>, <code>tail = null</code>, and <code>length = 0</code>. No fixed capacity and no array resizing!`,
+                note: `<code>new Stack()</code>: initialize an empty Singly Linked List with <code>head = null</code> and <code>length = 0</code>. No tail pointer or array resizing needed!`,
             });
 
             frames.push({
                 stage: stackHTML(
-                    linkedListSVG([10], { doubly: true, states: { 0: "n-act" }, ptrs: { 0: "head / tail" } }),
-                    rowHTML("state", chipsHTML(["push(10)", "head = 10", "tail = 10", "length = 1"], { 0: "is-act", 2: "is-act" }))
+                    linkedListSVG([10], { states: { 0: "n-act" }, ptrs: { 0: "head (top)" } }),
+                    rowHTML("state", chipsHTML(["push(10)", "head = Node(10, null)", "length = 1"], { 0: "is-act", 1: "is-done" }))
                 ),
-                note: `<code>push(10)</code> on empty stack: <code>node(10)</code> becomes both <code>head</code> (bottom) and <code>tail</code> (top) in <code>O(1)</code>.`,
+                note: `<code>push(10)</code>: create <code>Node(10)</code> pointing to <code>null</code> and set <code>head = Node(10)</code> in <code>O(1)</code>.`,
             });
 
             frames.push({
                 stage: stackHTML(
-                    linkedListSVG([10, 20], { doubly: true, states: { 0: "n-cmp", 1: "n-act" }, ptrs: { 0: "head", 1: "tail (top)" }, edgeStates: { 0: "e-act" } }),
-                    rowHTML("state", chipsHTML(["push(20)", "20.prev = 10", "10.next = 20", "tail = 20", "length = 2"], { 0: "is-act", 3: "is-done" }))
+                    linkedListSVG([20, 10], { states: { 0: "n-act", 1: "n-cmp" }, ptrs: { 0: "head (top)" }, edgeStates: { 0: "e-act" } }),
+                    rowHTML("state", chipsHTML(["push(20)", "20.next = 10", "head = 20", "length = 2"], { 0: "is-act", 2: "is-done" }))
                 ),
-                note: `<code>push(20)</code>: link <code>node.prev = tail</code> and <code>tail.next = node</code>, then move <code>tail = node</code> in strict <code>O(1)</code>.`,
+                note: `<code>push(20)</code>: prepend at <code>head</code> — <code>Node(20).next = head (10)</code>, then <code>head = Node(20)</code> in strict <code>O(1)</code>.`,
             });
 
             frames.push({
                 stage: stackHTML(
-                    linkedListSVG([10, 20, 30], { doubly: true, states: { 0: "n-done", 1: "n-cmp", 2: "n-act" }, ptrs: { 0: "head", 2: "tail (top)" }, edgeStates: { 0: "e-done", 1: "e-act" } }),
-                    rowHTML("state", chipsHTML(["push(30)", "30.prev = 20", "20.next = 30", "tail = 30", "length = 3"], { 0: "is-act", 3: "is-done" }))
+                    linkedListSVG([30, 20, 10], { states: { 0: "n-act", 1: "n-cmp", 2: "n-done" }, ptrs: { 0: "head (top)" }, edgeStates: { 0: "e-act", 1: "e-done" } }),
+                    rowHTML("state", chipsHTML(["push(30)", "30.next = 20", "head = 30", "length = 3"], { 0: "is-act", 2: "is-done" }))
                 ),
-                note: `<code>push(30)</code>: attach <code>30</code> after <code>20</code> with bidirectional links <code>20 ⇄ 30</code> and update <code>tail = 30</code>.`,
+                note: `<code>push(30)</code>: link <code>30 → 20 → 10</code> and update <code>head = 30</code>. The most recently pushed node is always at <code>head</code>.`,
             });
 
             frames.push({
                 stage: stackHTML(
-                    linkedListSVG([10, 20, 30], { doubly: true, states: { 0: "n-done", 1: "n-done", 2: "n-cmp" }, ptrs: { 0: "head", 2: "tail (peek)" }, edgeStates: { 0: "e-done", 1: "e-done" } }),
-                    rowHTML("state", chipsHTML(["peek() → 30", "tail.val = 30", "length = 3"], { 0: "is-cmp", 1: "is-cmp" }))
+                    linkedListSVG([30, 20, 10], { states: { 0: "n-cmp", 1: "n-done", 2: "n-done" }, ptrs: { 0: "head (peek)" }, edgeStates: { 0: "e-done", 1: "e-done" } }),
+                    rowHTML("state", chipsHTML(["peek() → 30", "head.val = 30", "length = 3"], { 0: "is-cmp", 1: "is-cmp" }))
                 ),
-                note: `<code>peek()</code>: directly reads <code>this.tail.val = 30</code> in <code>O(1)</code> without modifying any pointers.`,
+                note: `<code>peek()</code>: directly reads <code>head.val = 30</code> in <code>O(1)</code> without modifying any pointers.`,
             });
 
             frames.push({
                 stage: stackHTML(
-                    linkedListSVG([10, 20], { doubly: true, states: { 0: "n-done", 1: "n-act" }, ptrs: { 0: "head", 1: "tail (new top)" }, edgeStates: { 0: "e-done" } }),
-                    rowHTML("state", chipsHTML(["pop() → 30", "tail = tail.prev (20)", "20.next = null", "length = 2"], { 0: "is-out", 1: "is-act", 2: "is-done" }))
+                    linkedListSVG([20, 10], { states: { 0: "n-act", 1: "n-done" }, ptrs: { 0: "new head (top)" }, edgeStates: { 0: "e-done" } }),
+                    rowHTML("state", chipsHTML(["pop() → 30", "head = head.next (20)", "length = 2"], { 0: "is-out", 1: "is-act" }))
                 ),
-                note: `<code>pop()</code>: save <code>30</code>, step back via <code>tail = tail.prev</code> (possible in <code>O(1)</code> thanks to <code>prev</code>!), and set <code>tail.next = null</code> to detach <code>30</code>.`,
+                note: `<code>pop()</code>: save <code>30</code> and advance <code>head = head.next</code> (now <code>20</code>) in strict <code>O(1)</code> — no <code>prev</code> pointer needed because we pop at <code>head</code>!`,
             });
 
             frames.push({
                 stage: stackHTML(
-                    linkedListSVG([10], { doubly: true, states: { 0: "n-done" }, ptrs: { 0: "head / tail" } }),
-                    rowHTML("state", chipsHTML(["pop() → 20", "tail = 10", "length = 1"], { 0: "is-out", 1: "is-done" }))
+                    linkedListSVG([10], { states: { 0: "n-done" }, ptrs: { 0: "head (top)" } }),
+                    rowHTML("state", chipsHTML(["pop() → 20", "head = 10", "length = 1"], { 0: "is-out", 1: "is-done" }))
                 ),
-                note: `<b>Conclusion.</b> Every stack operation (<code>push</code>, <code>pop</code>, <code>peek</code>, <code>size</code>, <code>isEmpty</code>) runs in strict worst-case <code>O(1)</code> time with zero array reallocation spikes; <code>N</code> nodes use <code>O(N)</code> space.`,
+                note: `<b>Conclusion.</b> Pushing and popping at <code>head</code> of a Singly Linked List gives strict worst-case <code>O(1)</code> time for <code>push</code>, <code>pop</code>, <code>peek</code>, <code>size</code>, and <code>isEmpty</code> with <code>O(N)</code> space.`,
             });
 
             return frames;
