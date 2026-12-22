@@ -19138,7 +19138,7 @@ printAllPermutationsSwap("aab");
 
 ### Theory
 
-1. **Middle Node Formula (works for both odd & even `Size`):** 1-indexed `Mid = floor((Size + 1) / 2)` gives the exact middle for odd `Size` and the **1st middle** for even `Size` (e.g., `Size = 5 -> 3`, `Size = 4 -> 2`). Use `Mid = floor(Size / 2) + 1` to get the exact middle for odd `Size` and the **2nd middle** for even `Size` (e.g., `Size = 5 -> 3`, `Size = 4 -> 3`). In 0-indexed form: `floor((Size - 1) / 2)` (1st middle) or `floor(Size / 2)` (2nd middle).
+1. Use `Mid = floor(Size / 2) + 1` to get the exact middle for odd `Size` and the **2nd middle** for even `Size` (e.g., `Size = 5 -> 3`, `Size = 4 -> 3`).
 2. **Fast & Slow Pointer Complexity:** Advancing `slow` by 1 node and `fast` by 2 nodes per iteration finds the midpoint in `floor(N / 2)` steps — **O(N) time** and **O(1) auxiliary space** (`while fast and fast.next` lands on the second middle for even lengths; `while fast.next and fast.next.next` lands on the first middle).
 
 ### Questions
