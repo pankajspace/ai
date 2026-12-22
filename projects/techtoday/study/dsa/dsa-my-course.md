@@ -12898,68 +12898,67 @@ console.log(nextGreaterIndexOnRight([4, 5, 2, 10, 8, 2])); // [1, 3, 3, -1, -1, 
 
 ### Questions
 
-1. Implementation of Queue using dynamic array (JS) / deque (Python). **T(1) per op, S(N)**
+1. Implementation of Queue using dynamic array. **T(1) per op, S(N)**
 
 ```text
-Implement a Queue using a dynamic array (or Python `collections.deque`).
-- Enqueue: Add an element at the rear (`tail` index / `append`). O(1) amortized
-- Dequeue: Remove an element from the front. Naive `Array.shift()` / `list.pop(0)` is O(n) due to shifting elements, whereas advancing a `head` index (JS) or `deque.popleft()` (Python) achieves O(1).
-- Front: Return the front element (`items[head]` / `queue[0]`) without removing it. O(1)
-- IsEmpty: Check if the queue has zero active elements (`tail - head === 0`). O(1)
-- Size: Return the number of active elements (`tail - head`). O(1)
+Implement a Queue using a dynamic array (two-pointer head/tail indexing).
+- Enqueue: Add an element at the rear (`append` / `tail` index). O(1) amortized
+- Dequeue: Remove an element from the front by advancing a `head` index (avoids O(n) shifting from `pop(0)` / `Array.shift()`). O(1)
+- Front: Return the front element (`items[head]`) without removing it. O(1)
+- IsEmpty: Check if the queue has zero active elements. O(1)
+- Size: Return the number of active elements. O(1)
 - Space Complexity: O(n) to store n queued elements (O(1) auxiliary space per operation).
 ```
 
 ```python
-from collections import deque
-
-
-# FIFO (First-In, First-Out) Queue backed by collections.deque.
-# Unlike a Python list where pop(0) takes O(N) due to element shifting,
-# deque supports O(1) appends at the rear and O(1) pops from the front.
+# FIFO Queue backed by a dynamic Python list using a moving head index.
+# Advancing head avoids the O(N) shifting cost of list.pop(0).
 class Queue:
     def __init__(self):
-        # Python collections.deque provides O(1) append and popleft
-        self.queue = deque()
+        self.items = []  # Dynamic array holding queued elements
+        self.head = 0    # Index of the current front element
 
-    # Add an element to the rear of the queue - O(1)
+    # Enqueue at rear - O(1) amortized
     def enqueue(self, val):
-        self.queue.append(val)
+        self.items.append(val)
 
-    # Remove and return the front element, or None if the queue is empty - O(1)
+    # Dequeue from front - O(1) by advancing head index without shifting
     def dequeue(self):
         if self.is_empty():
             return None
-        return self.queue.popleft()
+        val = self.items[self.head]
+        self.items[self.head] = None  # Release reference for GC
+        self.head += 1
+        return val
 
-    # Return the front element without removing it, or None if empty - O(1)
-    def peek(self):
+    # Return the front element without removing it - O(1)
+    def front(self):
         if self.is_empty():
             return None
-        return self.queue[0]
+        return self.items[self.head]
 
-    # Check whether the queue contains no elements - O(1)
+    # Check whether the queue is empty - O(1)
     def is_empty(self):
-        return len(self.queue) == 0
+        return self.size() == 0
 
-    # Return the number of elements currently in the queue - O(1)
+    # Return the number of active elements - O(1)
     def size(self):
-        return len(self.queue)
+        return len(self.items) - self.head
 
 
 queue = Queue()
 queue.enqueue(1)
 queue.enqueue(2)
 print(queue.size())      # Output: 2
-print(queue.peek())      # Output: 1
+print(queue.front())     # Output: 1
 print(queue.dequeue())   # Output: 1
-print(queue.peek())      # Output: 2
+print(queue.front())     # Output: 2
 print(queue.dequeue())   # Output: 2
 print(queue.is_empty())  # Output: True
 print(queue.size())      # Output: 0
 
-# Time Complexity: O(1) per operation - Backed by collections.deque, enqueue (append), dequeue (popleft), peek (index 0), is_empty, and size all run in O(1) time.
-# Space Complexity: O(N) - self.queue (collections.deque) stores N queued elements in O(N) total memory with O(1) auxiliary space per operation.
+# Time Complexity: O(1) amortized enqueue, O(1) dequeue/front/is_empty/size - append() adds at the rear in O(1) amortized and advancing self.head dequeues in O(1) without shifting elements.
+# Space Complexity: O(N) - Dynamic list self.items stores queued elements (note the backing list grows with total enqueues unless compacted periodically); each operation uses O(1) extra space.
 ```
 
 ```javascript
@@ -13022,67 +13021,90 @@ console.log(queue.size()); // 0
 
 > **Interactive animation:** `my-t36-q01`
 
-2. Implementation of Queue using Singly Linked List with tail pointer (JS) / deque (Python). **T(1) per op, S(N)**
+2. Implementation of Queue using Singly Linked List with tail pointer. **T(1) per op, S(N)**
 
 ```text
-Implent a Queue using Singly Linked List.
-- Enqueue: Add an element to the end of the array. O(1) because we maintain a tail pointer.
-- Dequeue: Remove an element from the front of the array. O(1)
-- Front: Return the first element of the array without removing it. O(1)
-- IsEmpty: Check if the array is empty. O(1)
-- Size: Return the length of the array. O(1)
+Implement a Queue using a Singly Linked List with a tail pointer.
+- Enqueue: Add an element to the rear (tail) of the list. O(1) because we maintain a tail pointer.
+- Dequeue: Remove an element from the front (head) of the list. O(1)
+- Front: Return the first element without removing it. O(1)
+- IsEmpty: Check if the queue is empty. O(1)
+- Size: Return the number of elements in the queue. O(1)
 ```
 
 ```python
-from collections import deque
+# Node in a Singly Linked List
+class Node:
+    def __init__(self, data):
+        self.data = data  # Value stored in this node
+        self.next = None  # Pointer to the next node
 
 
-# FIFO Queue backed by Python's collections.deque (C-implemented doubly linked list of blocks).
-# Provides strict O(1) worst-case enqueue (append) at the rear and dequeue (popleft) from the front.
+# FIFO Queue backed by a Singly Linked List with head (front) and tail (rear) pointers
 class Queue:
     def __init__(self):
-        self.queue = deque()  # Underlying linked-block deque
+        self.head = None  # Front of the queue
+        self.tail = None  # Rear of the queue
+        self.length = 0
 
-    # Add a new element to the rear of the queue - O(1)
+    # Add an element to the rear (tail) of the queue - O(1)
     def enqueue(self, data):
-        self.queue.append(data)
+        new_node = Node(data)
+        if self.tail is None:        # Empty queue: head and tail both point to new_node
+            self.head = self.tail = new_node
+        else:
+            self.tail.next = new_node  # Link current tail to new_node
+            self.tail = new_node       # Advance tail pointer
+        self.length += 1
 
-    # Remove and return the front element, or None if the queue is empty - O(1)
+    # Remove and return the front (head) element - O(1)
     def dequeue(self):
         if self.is_empty():
             return None
-        return self.queue.popleft()
+        data = self.head.data
+        self.head = self.head.next
+        if self.head is None:        # Queue became empty: reset tail
+            self.tail = None
+        self.length -= 1
+        return data
 
-    # Return the front element without removing it, or None if empty - O(1)
+    # Return the front element without removing it - O(1)
     def front(self):
-        if self.is_empty():
-            return None
-        return self.queue[0]
+        return None if self.is_empty() else self.head.data
 
     # Check whether the queue is empty - O(1)
     def is_empty(self):
-        return len(self.queue) == 0
+        return self.head is None
 
     # Return the number of elements in the queue - O(1)
     def size(self):
-        return len(self.queue)
+        return self.length
+
+    # Display all elements from front to rear - O(N)
+    def display(self):
+        curr = self.head
+        vals = []
+        while curr:
+            vals.append(str(curr.data))
+            curr = curr.next
+        print("Front -> " + " -> ".join(vals) + " -> Rear")
 
 
 q = Queue()
 for val in [10, 20, 30, 40]:
     q.enqueue(val)
+print(q.size())      # Output: 4
+q.display()          # Output: Front -> 10 -> 20 -> 30 -> 40 -> Rear
 print(q.front())     # Output: 10
 print(q.dequeue())   # Output: 10
 print(q.dequeue())   # Output: 20
 print(q.size())      # Output: 2
 print(q.is_empty())  # Output: False
 q.enqueue(50)
-while not q.is_empty():
-    print(q.dequeue())  # Output: 30, 40, 50
-print(q.is_empty())  # Output: True
+q.display()          # Output: Front -> 30 -> 40 -> 50 -> Rear
 
-# Time Complexity: O(1) worst-case per operation - deque.append(), deque.popleft(), self.queue[0], and len() all run in strict O(1) time without shifting elements or array resize spikes.
-# Space Complexity: O(N) - Stores N queued elements inside collections.deque with O(1) auxiliary space per method call.
+# Time Complexity: O(1) worst-case for enqueue, dequeue, front, is_empty, and size; O(N) for display - Maintaining self.tail makes enqueue O(1) and dequeue updates self.head in O(1).
+# Space Complexity: O(N) - Stores N Node objects plus head, tail, and length; every queue operation uses O(1) auxiliary space.
 ```
 
 ```javascript
@@ -13106,14 +13128,11 @@ class Queue {
 
         if (this.tail === null) {
             // Queue is empty - new node is both head and tail
-            // Update the head pointer
             this.head = newNode;
-            // Update the tail pointer
             this.tail = newNode;
         } else {
-            // Add to the end
+            // Add to the end and advance tail pointer
             this.tail.next = newNode;
-            // Update the tail pointer
             this.tail = newNode;
         }
 
@@ -13175,39 +13194,19 @@ class Queue {
 }
 
 const q = new Queue();
-
-console.log("Enqueuing elements: 10, 20, 30, 40");
 q.enqueue(10);
 q.enqueue(20);
 q.enqueue(30);
 q.enqueue(40);
-
-console.log(`Queue size: ${q.size()}`); // 4
-q.display(); // Front -> 10 -> 20 -> 30 -> 40 -> Rear
-
-console.log(`Front element: ${q.front()}`); // 10
-
-console.log(`Dequeuing: ${q.dequeue()}`); // 10
-console.log(`Dequeuing: ${q.dequeue()}`); // 20
-
-console.log(`Queue size after dequeuing: ${q.size()}`); // 2
-q.display(); // Front -> 30 -> 40 -> Rear
-
-console.log(`Front element: ${q.front()}`); // 30
-
-console.log(`Is empty? ${q.isEmpty()}`); // false
-
-console.log("Enqueuing 50");
+console.log(q.size());    // 4
+q.display();              // Front -> 10 -> 20 -> 30 -> 40 -> Rear
+console.log(q.front());   // 10
+console.log(q.dequeue()); // 10
+console.log(q.dequeue()); // 20
+console.log(q.size());    // 2
+console.log(q.isEmpty()); // false
 q.enqueue(50);
-q.display(); // Front -> 30 -> 40 -> 50 -> Rear
-
-console.log("Dequeuing all elements:");
-while (!q.isEmpty()) {
-    console.log(`Dequeued: ${q.dequeue()}`); // 30, 40, 50
-}
-
-console.log(`Is empty? ${q.isEmpty()}`); // true
-console.log(`Queue size: ${q.size()}`); // 0
+q.display();              // Front -> 30 -> 40 -> 50 -> Rear
 
 // Time Complexity: O(1) per queue op, O(N) display - enqueue, dequeue, front, isEmpty, and size run in O(1) time via head, tail, and length pointers, while display() traverses all N nodes in O(N) time.
 // Space Complexity: O(N) - Stores N linked Node instances in O(N) space (O(1) auxiliary space for queue operations; display() allocates an O(N) elements array and joined string).
@@ -13215,487 +13214,244 @@ console.log(`Queue size: ${q.size()}`); // 0
 
 > **Interactive animation:** `my-t36-q02`
 
-3. Implementation of Queue using Stack (push efficient). **T(1) push / T(1) amortized pop, S(N)**
+3. Implementation of Doubly Ended Queue using dynamic array. **T(1) rear / T(N) front, S(N)**
 
 ```text
-Implent a Queue using Stack.
-- Enqueue: Add an element to the end of the array. O(1)
-- Dequeue: Remove an element from the front of the array. Amortized O(1) OR O(n) because it requires transferring elements from one stack to another.
-- Front: Return the first element of the array without removing it. Amortized O(1) OR O(n) because it requires transferring elements from one stack to another.
-- IsEmpty: Check if the array is empty. O(1)
-- Size: Return the length of the array. O(1)
+Implement a Doubly Ended Queue (Deque) using a dynamic array.
+- EnqueueRear: Add an element to the rear (`append` / `push`). O(1) amortized
+- DequeueRear: Remove an element from the rear (`pop`). O(1) amortized
+- EnqueueFront: Add an element to the front (`insert(0, x)` / `unshift`). O(n) due to shifting elements right
+- DequeueFront: Remove an element from the front (`pop(0)` / `shift`). O(n) due to shifting elements left
+- Front / Rear / IsEmpty / Size: O(1)
 ```
 
 ```python
-# ALGORITHM EXPLANATION: Queue using Two Stacks (Push-Efficient / Lazy Transfer)
-#
-# This implementation simulates a First-In-First-Out (FIFO) Queue using two
-# Last-In-First-Out (LIFO) Python lists used as stacks.
-#
-# 1. Data Structures:
-#    - self.s1 (input stack): Captures all incoming elements on enqueue.
-#    - self.s2 (output stack): Holds elements in reversed order so the oldest
-#      element sits at the top (end of the list), ready for dequeue/peek.
-#
-# 2. Enqueue Operation (Push-Efficient):
-#    - Simply append the new element x onto self.s1.
-#    - Time Complexity: O(1).
-#
-# 3. Dequeue / Peek Operation (Lazy Transfer):
-#    - Stacks only expose the newest item, whereas a queue needs the oldest item.
-#    - Logic:
-#      a. If self.s2 already has items, its top element (self.s2[-1]) is the oldest.
-#      b. If self.s2 is empty, perform a lazy transfer: pop every element from
-#         self.s1 and append it to self.s2. This reverses the order so the
-#         oldest element from self.s1 ends up at the top of self.s2.
-#    - Time Complexity: Amortized O(1) per operation (each element is moved from
-#      self.s1 to self.s2 at most once), O(N) worst-case during a transfer.
-
-class QueueTwoStacksPushEfficient:
+# Double-Ended Queue (Deque) backed by a dynamic Python list.
+# Rear operations are O(1) amortized, while front operations take O(N) due to shifting.
+class ArrayDeque:
     def __init__(self):
-        self.s1 = []  # Input stack for incoming enqueued elements
-        self.s2 = []  # Output stack for outgoing dequeued/peeked elements
+        self.items = []  # Dynamic array storing deque elements
 
-    # Enqueue: O(1) time
-    def enqueue(self, x):
-        # Push the new element onto the input stack (end of self.s1)
-        self.s1.append(x)
+    # Add element to the front - O(N) because existing elements shift right
+    def enqueue_front(self, val):
+        self.items.insert(0, val)
 
-    # Dequeue: Amortized O(1) time, O(N) worst case when self.s2 is empty
-    def dequeue(self):
-        # Only transfer elements from self.s1 when self.s2 is empty
-        if not self.s2:
-            # Pop each element from self.s1 and push onto self.s2 to reverse order;
-            # the oldest item in self.s1 becomes the top (last element) of self.s2
-            while self.s1:
-                self.s2.append(self.s1.pop())
-        # Edge case: return None if both stacks (and thus the queue) are empty
-        return self.s2.pop() if self.s2 else None
+    # Add element to the rear - O(1) amortized
+    def enqueue_rear(self, val):
+        self.items.append(val)
 
-    # Peek (front): Amortized O(1) time, O(N) worst case when self.s2 is empty
-    def peek(self):
-        # Refill self.s2 from self.s1 if self.s2 has no elements waiting
-        if not self.s2:
-            # Transfer elements so the oldest element moves to the top of self.s2
-            while self.s1:
-                self.s2.append(self.s1.pop())
-        # Return the top element of self.s2 without removing it, or None if empty
-        return self.s2[-1] if self.s2 else None
+    # Remove and return the front element - O(N) because remaining elements shift left
+    def dequeue_front(self):
+        if self.is_empty():
+            return None
+        return self.items.pop(0)
 
-    # IsEmpty: O(1) time
+    # Remove and return the rear element - O(1) amortized
+    def dequeue_rear(self):
+        if self.is_empty():
+            return None
+        return self.items.pop()
+
+    # Inspect front and rear elements - O(1)
+    def front(self):
+        return None if self.is_empty() else self.items[0]
+
+    def rear(self):
+        return None if self.is_empty() else self.items[-1]
+
     def is_empty(self):
-        # The queue is empty only when both the input and output stacks are empty
-        return not self.s1 and not self.s2
+        return len(self.items) == 0
+
+    def size(self):
+        return len(self.items)
 
 
-# Example Walkthrough (conceptual trace):
-# q = QueueTwoStacksPushEfficient()
-# q.enqueue(10) -> s1: [10], s2: []
-# q.enqueue(20) -> s1: [10, 20], s2: []
-# q.peek()      -> s2 is empty, transfers s1 to s2 -> s1: [], s2: [20, 10] -> returns 10
-# q.dequeue()   -> s2 is non-empty, pops 10 -> s1: [], s2: [20] -> returns 10
-# q.is_empty()  -> s2 still has [20] -> returns False
+dq = ArrayDeque()
+dq.enqueue_rear(10)
+dq.enqueue_front(5)
+dq.enqueue_rear(15)
+print(dq.front())          # Output: 5
+print(dq.rear())           # Output: 15
+print(dq.dequeue_front())  # Output: 5
+print(dq.dequeue_rear())   # Output: 15
+print(dq.size())           # Output: 1
+print(dq.is_empty())       # Output: False
 
-q = QueueTwoStacksPushEfficient()
-q.enqueue(10)
-q.enqueue(20)
-q.enqueue(30)
-print(q.peek())      # Output: 10
-print(q.dequeue())   # Output: 10
-print(q.peek())      # Output: 20
-print(q.is_empty())  # Output: False
-
-# Time Complexity: O(1) enqueue/is_empty, O(1) amortized dequeue/peek - enqueue appends to self.s1 in O(1) amortized time; dequeue and peek lazily transfer self.s1 to self.s2 only when self.s2 is empty (O(N) worst-case transfer, O(1) amortized as each item moves once).
-# Space Complexity: O(N) - Stores N total queued elements across the two Python lists self.s1 and self.s2, using O(1) extra space per call.
+# Time Complexity: O(1) amortized for enqueue_rear and dequeue_rear; O(N) for enqueue_front (insert(0)) and dequeue_front (pop(0)) due to shifting; O(1) for front, rear, is_empty, and size.
+# Space Complexity: O(N) - Dynamic list self.items stores N elements with O(1) auxiliary space per operation.
 ```
 
 ```javascript
-/*
- * ALGORITHM EXPLANATION: Queue using Two Stacks
- *
- * This implementation simulates a First-In-First-Out (FIFO) Queue using two Last-In-First-Out (LIFO) Stacks.
- *
- * 1. Data Structures:
- * - stackIn: Captures all incoming elements (Enqueues).
- * - stackOut: Holds elements ready to be removed (Dequeues).
- *
- * 2. Enqueue Operation:
- * - Simply push the new element onto 'stackIn'.
- * - Time Complexity: O(1).
- *
- * 3. Dequeue / Front Operation:
- * - We need to access the "oldest" element. Stacks only give us the "newest".
- * - Logic:
- * a. Check 'stackOut'. If it has items, pop/peek the top item (this is the oldest).
- * b. If 'stackOut' is empty, we perform a "lazy transfer":
- * - Pop every element from 'stackIn' and push it onto 'stackOut'.
- * - This effectively reverses the order of elements, placing the oldest element
- * at the top of 'stackOut'.
- * - Time Complexity: Amortized O(1). While the transfer is O(n), it happens rarely
- * (only when stackOut is empty), making the average cost constant.
- */
-
-class Queue {
+// Double-Ended Queue (Deque) backed by a dynamic JS Array.
+// Rear operations (push/pop) are O(1) amortized, while front operations (unshift/shift) are O(N).
+class ArrayDeque {
   constructor() {
-    this.stackIn = [];  // Main stack for enqueue // Initialize array to act as the input stack
-    this.stackOut = []; // Helper stack for dequeue/front // Initialize array to act as the output/processing stack
+    this.items = []; // Dynamic array storing deque elements
   }
 
-  // Enqueue: O(1)
-  enqueue(value) {
-    // Push the new value onto the input stack (Add to the end of the input list)
-    this.stackIn.push(value);
+  // Add element to the front: O(N) due to shifting elements right
+  enqueueFront(value) {
+    this.items.unshift(value);
   }
 
-  // Dequeue: Amortized O(1) or O(n) in worst case
-  dequeue() {
-    // Check if the queue is empty before attempting to remove an element
-    if (this.isEmpty()) return undefined;
-
-    // If the output stack is empty, we need to refill it from the input stack
-    if (this.stackOut.length === 0) {
-      // Transfer only when stackOut is empty
-      // Loop while there are still elements in the input stack
-      while (this.stackIn.length > 0) {
-        // Pop from input (LIFO) and push to output.
-        // This reverses the order: the first item entered into stackIn becomes the top of stackOut.
-        this.stackOut.push(this.stackIn.pop());
-      }
-    }
-
-    // Remove and return the top element from the output stack (the oldest element in the queue)
-    return this.stackOut.pop();
+  // Add element to the rear: O(1) amortized
+  enqueueRear(value) {
+    this.items.push(value);
   }
 
-  // Front: Amortized O(1) or O(n) in worst case
+  // Remove element from the front: O(N) due to shifting elements left
+  dequeueFront() {
+    return this.isEmpty() ? undefined : this.items.shift();
+  }
+
+  // Remove element from the rear: O(1) amortized
+  dequeueRear() {
+    return this.isEmpty() ? undefined : this.items.pop();
+  }
+
+  // Get front element: O(1)
   front() {
-    // Check if the queue is empty before attempting to access the front element
-    if (this.isEmpty()) return undefined;
-
-    // Just like dequeue, if stackOut is empty, we must transfer elements from stackIn
-    if (this.stackOut.length === 0) {
-      while (this.stackIn.length > 0) {
-        // Move elements from input to output to correct the order
-        this.stackOut.push(this.stackIn.pop());
-      }
-    }
-
-    // Return the top element of stackOut without removing it (peek operation)
-    return this.stackOut[this.stackOut.length - 1];
+    return this.isEmpty() ? undefined : this.items[0];
   }
 
-  // IsEmpty: O(1)
+  // Get rear element: O(1)
+  rear() {
+    return this.isEmpty() ? undefined : this.items[this.items.length - 1];
+  }
+
+  // Check if empty: O(1)
   isEmpty() {
-    // The queue is empty only if BOTH the input and output stacks contain no elements
-    return this.stackIn.length === 0 && this.stackOut.length === 0;
+    return this.items.length === 0;
   }
 
-  // Size: O(1)
+  // Get size: O(1)
   size() {
-    // The total size is the sum of elements waiting in both stacks
-    return this.stackIn.length + this.stackOut.length;
+    return this.items.length;
   }
 }
 
-// Instantiate the Queue
-const q = new Queue();
+const dq = new ArrayDeque();
+dq.enqueueRear(10);   // [10]
+dq.enqueueFront(5);   // [5, 10]
+dq.enqueueRear(15);   // [5, 10, 15]
+console.log(dq.front());        // 5
+console.log(dq.rear());         // 15
+console.log(dq.dequeueFront()); // 5
+console.log(dq.dequeueRear());  // 15
+console.log(dq.size());         // 1
+console.log(dq.isEmpty());      // false
 
-// Add elements to the queue
-q.enqueue(10); // stackIn: [10], stackOut: []
-q.enqueue(20); // stackIn: [10, 20], stackOut: []
-q.enqueue(30); // stackIn: [10, 20, 30], stackOut: []
-
-// Check the front element
-console.log(q.front());    // 10
-// Explanation: stackOut is empty, so [10, 20, 30] transfers to stackOut becoming [30, 20, 10]. Top is 10.
-
-// Remove the front element
-console.log(q.dequeue());  // 10
-// Explanation: Pops 10 from stackOut. stackOut is now [30, 20].
-
-// Check the new front element
-console.log(q.front());    // 20
-// Explanation: stackOut has items, so we just peek the top (20).
-
-// Check the total size
-console.log(q.size());     // 2
-// Explanation: stackIn has 0 items + stackOut has 2 items = 2.
-
-// Check if empty
-console.log(q.isEmpty());  // false
-
-// Time Complexity: O(1) enqueue/isEmpty/size, O(1) amortized dequeue/front - enqueue pushes onto this.stackIn in O(1), while dequeue and front transfer items to this.stackOut only when this.stackOut is empty (O(1) amortized, O(N) worst case).
-// Space Complexity: O(N) - Stores N total elements split across this.stackIn and this.stackOut, with O(1) extra variables per operation.
+// Time Complexity: O(1) amortized for enqueueRear/dequeueRear, O(N) for enqueueFront (unshift) and dequeueFront (shift) due to element shifting, O(1) for front/rear/isEmpty/size.
+// Space Complexity: O(N) - Dynamic array this.items stores N elements with O(1) auxiliary space per operation.
 ```
 
-> **Interactive animation:** `my-t36-q03`
+> **Interactive animation:** `my-t36-q05a`
 
-4. Implementation of Queue using Stack (pop efficient). **T(N) push / T(1) pop, S(N)**
+4. Implementation of Doubly Ended Queue using DLL with tail pointer. **T(1) per op, S(N)**
 
 ```text
-Implent a Queue using Stack.
-- Enqueue: Add an element to the end of the array. O(n)
-- Dequeue: Remove an element from the front of the array. O(1)
-- Front: Return the first element of the array without removing it. O(1)
-- IsEmpty: Check if the array is empty. O(1)
-- Size: Return the length of the array. O(1)
+Implement a Doubly Ended Queue (Deque) using a Doubly Linked List with head and tail pointers.
+- EnqueueFront: Add an element to the front (head) of the deque. O(1)
+- EnqueueRear: Add an element to the rear (tail) of the deque. O(1)
+- DequeueFront: Remove an element from the front (head) of the deque. O(1)
+- DequeueRear: Remove an element from the rear (tail) using tail.prev. O(1)
+- Front / Rear / IsEmpty / Size: O(1)
 ```
 
 ```python
-# ALGORITHM EXPLANATION: Queue using Two Stacks (Pop-Efficient / Enqueue-Heavy)
-#
-# This implementation maintains FIFO (First-In-First-Out) order eagerly during
-# every enqueue operation so that dequeue and peek run in O(1) time.
-#
-# 1. Data Structures:
-#    - self.s1 (main stack): Always stores elements such that the oldest item
-#      (front of the queue) is at the top (end of self.s1).
-#    - self.s2 (temporary buffer stack): Used only during enqueue to hold items
-#      while inserting a new element at the bottom of self.s1.
-#
-# 2. Enqueue Operation (O(N)):
-#    - Move all existing elements from self.s1 to self.s2 (reverses their order).
-#    - Push the new element x onto the now-empty self.s1 (places it at the bottom).
-#    - Move all elements back from self.s2 to self.s1 (restores their relative
-#      order on top of x so the oldest element remains at the top of self.s1).
-#
-# 3. Dequeue / Peek Operation (O(1)):
-#    - Because self.s1 already keeps the front element at the top, dequeue simply
-#      pops from self.s1 and peek simply reads self.s1[-1].
+# Node in a Doubly Linked List
+class Node:
+    def __init__(self, value):
+        self.value = value  # Data stored in the node
+        self.prev = None    # Pointer to the previous node
+        self.next = None    # Pointer to the next node
 
-class QueueTwoStacksPopEfficient:
+
+# Double-Ended Queue (Deque) backed by a Doubly Linked List with head and tail pointers
+class Deque:
     def __init__(self):
-        self.s1 = []  # Main stack holding queue elements (front is at the end)
-        self.s2 = []  # Auxiliary stack used as a temporary buffer during enqueue
+        self.head = None  # Front of the deque
+        self.tail = None  # Rear of the deque
+        self.length = 0
 
-    # Enqueue: O(N) time because all N existing elements are moved twice
-    def enqueue(self, x):
-        # Step 1: Empty self.s1 into self.s2 so we can place x at the bottom
-        while self.s1:
-            self.s2.append(self.s1.pop())
-        # Step 2: Append the newest element x to the empty main stack (bottom/rear)
-        self.s1.append(x)
-        # Step 3: Move all previous elements back from self.s2 on top of x;
-        # the oldest element returns to the top (end) of self.s1
-        while self.s2:
-            self.s1.append(self.s2.pop())
+    # Add element to the front (head) - O(1)
+    def enqueue_front(self, value):
+        new_node = Node(value)
+        if self.is_empty():
+            self.head = self.tail = new_node
+        else:
+            new_node.next = self.head
+            self.head.prev = new_node
+            self.head = new_node
+        self.length += 1
 
-    # Dequeue: O(1) time
-    def dequeue(self):
-        # Pop and return the top of self.s1 (oldest element), or None if queue is empty
-        return self.s1.pop() if self.s1 else None
+    # Add element to the rear (tail) - O(1)
+    def enqueue_rear(self, value):
+        new_node = Node(value)
+        if self.is_empty():
+            self.head = self.tail = new_node
+        else:
+            new_node.prev = self.tail
+            self.tail.next = new_node
+            self.tail = new_node
+        self.length += 1
 
-    # Peek (front): O(1) time
-    def peek(self):
-        # Inspect the top of self.s1 without removing it, or return None if empty
-        return self.s1[-1] if self.s1 else None
+    # Remove and return the front (head) element - O(1)
+    def dequeue_front(self):
+        if self.is_empty():
+            return None
+        val = self.head.value
+        self.head = self.head.next
+        if self.head:
+            self.head.prev = None
+        else:
+            self.tail = None
+        self.length -= 1
+        return val
 
-    # IsEmpty: O(1) time
+    # Remove and return the rear (tail) element using tail.prev - O(1)
+    def dequeue_rear(self):
+        if self.is_empty():
+            return None
+        val = self.tail.value
+        self.tail = self.tail.prev
+        if self.tail:
+            self.tail.next = None
+        else:
+            self.head = None
+        self.length -= 1
+        return val
+
+    def front(self):
+        return None if self.is_empty() else self.head.value
+
+    def rear(self):
+        return None if self.is_empty() else self.tail.value
+
     def is_empty(self):
-        # Return True if the main stack contains no elements
-        return len(self.s1) == 0
+        return self.length == 0
+
+    def size(self):
+        return self.length
 
 
-# Example Walkthrough (conceptual trace):
-# q = QueueTwoStacksPopEfficient()
-# q.enqueue(1) -> s1: [1]
-# q.enqueue(2) -> moves 1 to s2, pushes 2, moves 1 back -> s1: [2, 1] (1 is at top/front)
-# q.enqueue(3) -> s1 becomes [3, 2, 1] (1 is at top/front)
-# q.peek()     -> returns 1 without modifying s1
-# q.dequeue()  -> pops 1 -> s1 becomes [3, 2], returns 1
-# q.is_empty() -> returns False
+dq = Deque()
+dq.enqueue_rear(10)   # 10
+dq.enqueue_front(5)   # 5 <-> 10
+dq.enqueue_rear(15)   # 5 <-> 10 <-> 15
+print(dq.front())          # Output: 5
+print(dq.rear())           # Output: 15
+print(dq.dequeue_front())  # Output: 5
+print(dq.dequeue_rear())   # Output: 15
+print(dq.size())           # Output: 1
+print(dq.is_empty())       # Output: False
 
-q = QueueTwoStacksPopEfficient()
-q.enqueue(1)
-q.enqueue(2)
-q.enqueue(3)
-print(q.peek())      # Output: 1
-print(q.dequeue())   # Output: 1
-print(q.peek())      # Output: 2
-print(q.is_empty())  # Output: False
-
-# Time Complexity: O(N) enqueue, O(1) dequeue/peek/is_empty - enqueue moves all N existing elements from self.s1 to self.s2 and back around x (2N + 1 stack ops = O(N)), keeping the front at self.s1[-1] for O(1) dequeue, peek, and is_empty.
-# Space Complexity: O(N) - self.s1 stores N queued elements and self.s2 holds up to N elements temporarily during enqueue (O(1) auxiliary space for dequeue, peek, and is_empty).
+# Time Complexity: O(1) worst-case for all operations - head/tail pointers and prev/next links enable O(1) insertions and deletions at both ends.
+# Space Complexity: O(N) - Stores N Node objects (value, prev, next); each operation uses O(1) auxiliary space.
 ```
 
 ```javascript
-/*
- * ALGORITHM: Queue using Stack (Enqueue-Heavy)
- *
- * 1. Data Structure: A single array (`this.stack`) acts as the main storage.
- * 2. Enqueue Operation (Push):
- * - Create a temporary buffer.
- * - Move ALL elements from main stack to buffer (reverses order).
- * - Push new value to the empty main stack (it becomes the bottom).
- * - Move ALL elements from buffer back to main stack (restores relative order).
- * 3. Dequeue Operation (Pop):
- * - Simply pop the top element. Since we handled the order during enqueue,
- * the top element is guaranteed to be the oldest (FIFO).
- */
-
-class Queue {
-  // Initialize the Queue with an empty array to act as the stack
-  constructor() {
-    this.stack = [];
-  }
-
-  // Enqueue: O(n)
-  // Adds an item to the queue. Complexity is linear because we move all existing elements.
-  enqueue(value) {
-    const tempStack = [];
-
-    // Step 1: Reverse the stack
-    // We need to clear the main stack to put the new value at the very bottom.
-    // We move everything to tempStack.
-    while (this.stack.length > 0) {
-      tempStack.push(this.stack.pop());
-    }
-
-    // Step 2: Add the new element at the bottom
-    // Now that this.stack is empty, this value sits at index 0.
-    this.stack.push(value);
-
-    // Step 3: Restore the original order
-    // We move the previous elements back on top of the new value.
-    // This ensures the oldest element remains at the top (end of array).
-    while (tempStack.length > 0) {
-      this.stack.push(tempStack.pop());
-    }
-  }
-
-  // Dequeue: O(1)
-  // Removes the item from the front of the queue.
-  dequeue() {
-    // Guard clause: Return undefined if queue is empty to prevent errors
-    if (this.isEmpty()) return undefined;
-
-    // Because of the work done in enqueue, the "front" of the queue
-    // is actually the top of this stack.
-    return this.stack.pop();
-  }
-
-  // Front: O(1)
-  // Peeks at the item at the front of the queue without removing it.
-  front() {
-    if (this.isEmpty()) return undefined;
-    // The last element in the array represents the top of the stack (the front of the queue)
-    return this.stack[this.stack.length - 1];
-  }
-
-  // IsEmpty: O(1)
-  // Checks if the stack has 0 elements.
-  isEmpty() {
-    return this.stack.length === 0;
-  }
-
-  // Size: O(1)
-  // Returns the total number of elements.
-  size() {
-    return this.stack.length;
-  }
-}
-
-const q = new Queue();
-
-// Adding elements (Expensive operation: moves existing items back and forth)
-q.enqueue(1); // Stack: [1]
-q.enqueue(2); // Stack becomes [2, 1] (1 is at top/front)
-q.enqueue(3); // Stack becomes [3, 2, 1] (1 is at top/front)
-
-console.log(q.front());    // 1 (The oldest element, which is at the top of the stack)
-console.log(q.dequeue());  // 1 (Removes top of stack: [3, 2])
-console.log(q.front());    // 2 (The new top of stack)
-console.log(q.size());     // 2 (Remaining elements: 3 and 2)
-console.log(q.isEmpty());  // false
-
-// Time Complexity: O(N) enqueue, O(1) dequeue/front/isEmpty/size - enqueue transfers all N elements from this.stack to tempStack and back in O(N) time so dequeue, front, isEmpty, and size all run in O(1) worst-case time.
-// Space Complexity: O(N) - this.stack stores N elements and enqueue allocates a local tempStack holding up to N moved elements (O(N) total space; O(1) extra space for dequeue/front).
-```
-
-> **Interactive animation:** `my-t36-q04`
-
-5. Doubly Ended Queue | Doubly Linked List. **T(1) per op, S(N)**
-
-```text
-A Doubly Ended Queue (Deque) allows insertion and deletion of elements from both ends.
-- EnqueueFront: Add an element to the front of the deque. O(1)
-- EnqueueRear: Add an element to the rear of the deque. O(1)
-- DequeueFront: Remove an element from the front of the deque. O(1)
-- DequeueRear: Remove an element from the rear of the deque. O(1)
-- Front: Get the front element without removing it. O(1)
-- Rear: Get the rear element without removing it. O(1)
-- IsEmpty: Check if the deque is empty. O(1)
-- Size: Get the number of elements in the deque. O(1)
-```
-
-```python
-# ALGORITHM EXPLANATION: Double-Ended Queue (Deque) using collections.deque
-#
-# Python's standard library provides collections.deque, which is implemented
-# internally as a doubly linked list of fixed-size memory blocks.
-#
-# Why use deque instead of a regular Python list?
-# - On a regular list, appending/popping at the right end is O(1), but
-#   inserting/removing at index 0 (insert(0, x) / pop(0)) takes O(N) because
-#   all remaining elements must be shifted.
-# - collections.deque supports O(1) additions and removals from BOTH ends:
-#   - append(x)     : Add x to the rear (right end)   -> O(1)
-#   - appendleft(x) : Add x to the front (left end)   -> O(1)
-#   - pop()         : Remove & return rear element    -> O(1)
-#   - popleft()     : Remove & return front element   -> O(1)
-# - Edge case: Calling pop() or popleft() on an empty deque raises IndexError.
-#   (You can guard with `if dq:` or inspect ends with `dq[0]` and `dq[-1]`.)
-
-from collections import deque
-
-# Python built-in deque supports O(1) appends and pops from both sides:
-# append(x), appendleft(x), pop(), popleft()
-# Instantiate an empty double-ended queue
-dq = deque()
-
-# Add elements to the rear (right end) of the deque
-dq.append(1)       # dq is now deque([1])
-dq.append(2)       # dq is now deque([1, 2])
-
-# Add an element to the front (left end) of the deque
-dq.appendleft(0)   # dq is now deque([0, 1, 2])
-
-# Display the current contents of the deque from front to rear
-print(dq)          # deque([0, 1, 2])
-
-# Remove and return the front (leftmost) element in O(1) time
-print(dq.popleft())# 0  (dq becomes deque([1, 2]))
-
-# Remove and return the rear (rightmost) element in O(1) time
-print(dq.pop())    # 2  (dq becomes deque([1]))
-
-# Time Complexity: O(1) per end operation - dq.append, dq.appendleft, dq.pop, and dq.popleft on collections.deque each execute in O(1) time (while print(dq) formats all N elements in O(N) time).
-# Space Complexity: O(N) - collections.deque stores N elements across doubly linked fixed-size blocks in O(N) memory with O(1) auxiliary space per end operation.
-```
-
-```javascript
-/*
- * ALGORITHM EXPLANATION:
- *
- * Data Structure: Doubly Linked List
- * - Maintains pointers to both the 'head' (first node) and 'tail' (last node).
- * - Allows O(1) time complexity for adding/removing from either end.
- *
- * Operations:
- * 1. enqueueFront(v): Creates a node 'v'. If empty, it becomes head/tail.
- * Otherwise, it becomes the new head, pointing 'next' to the old head.
- *
- * 2. enqueueRear(v): Creates a node 'v'. If empty, it becomes head/tail.
- * Otherwise, it becomes the new tail, pointing 'prev' to the old tail.
- *
- * 3. dequeueFront(): Removes head. The new head is head.next.
- * Clean up pointers (prev of new head becomes null). Handle empty list case.
- *
- * 4. dequeueRear(): Removes tail. The new tail is tail.prev.
- * Clean up pointers (next of new tail becomes null). Handle empty list case.
- */
-
-// Class representing a single unit in the list
+// Class representing a single node in a Doubly Linked List
 class Node {
   constructor(value) {
     this.value = value; // The data stored in the node
@@ -13704,7 +13460,7 @@ class Node {
   }
 }
 
-// Class representing the Double Ended Queue
+// Double-Ended Queue (Deque) backed by a Doubly Linked List with head and tail pointers
 class Deque {
   constructor() {
     this.head = null; // Front: Points to the first element
@@ -13714,98 +13470,76 @@ class Deque {
 
   // Add element to the front: O(1)
   enqueueFront(value) {
-    const newNode = new Node(value); // Create the new node to insert
-
-    // If the list is currently empty, the new node is both head and tail
+    const newNode = new Node(value);
     if (this.isEmpty()) {
       this.head = this.tail = newNode;
     } else {
-      // If not empty, link the new node before the current head
       newNode.next = this.head; // New node points forward to old head
       this.head.prev = newNode; // Old head points backward to new node
-      this.head = newNode;      // Update head pointer to the new node
+      this.head = newNode;      // Update head pointer
     }
-
-    this.length++; // Increment size
+    this.length++;
   }
 
   // Add element to the rear: O(1)
   enqueueRear(value) {
-    const newNode = new Node(value); // Create the new node to insert
-
-    // If the list is currently empty, the new node is both head and tail
+    const newNode = new Node(value);
     if (this.isEmpty()) {
       this.head = this.tail = newNode;
     } else {
-      // If not empty, link the new node after the current tail
       newNode.prev = this.tail; // New node points backward to old tail
       this.tail.next = newNode; // Old tail points forward to new node
-      this.tail = newNode;      // Update tail pointer to the new node
+      this.tail = newNode;      // Update tail pointer
     }
-
-    this.length++; // Increment size
+    this.length++;
   }
 
   // Remove element from the front: O(1)
   dequeueFront() {
-    // Guard clause: Cannot remove from an empty list
     if (this.isEmpty()) return undefined;
-
-    const value = this.head.value; // Store value to return later
-    this.head = this.head.next;    // Move head pointer forward
-
-    // If list is not empty after removal
+    const value = this.head.value;
+    this.head = this.head.next;
     if (this.head) {
-      this.head.prev = null; // Remove reference to the old removed node
+      this.head.prev = null; // Clear backward reference of new head
     } else {
-      // If list is now empty, tail must also be null
-      this.tail = null;
+      this.tail = null;      // List became empty
     }
-
-    this.length--; // Decrement size
-    return value;  // Return the removed value
+    this.length--;
+    return value;
   }
 
-  // Remove element from the rear: O(1)
+  // Remove element from the rear using tail.prev: O(1)
   dequeueRear() {
-    // Guard clause: Cannot remove from an empty list
     if (this.isEmpty()) return undefined;
-
-    const value = this.tail.value; // Store value to return later
-    this.tail = this.tail.prev;    // Move tail pointer backward
-
-    // If list is not empty after removal
+    const value = this.tail.value;
+    this.tail = this.tail.prev;
     if (this.tail) {
-      this.tail.next = null; // Remove reference to the old removed node
+      this.tail.next = null; // Clear forward reference of new tail
     } else {
-      // If list is now empty, head must also be null
-      this.head = null;
+      this.head = null;      // List became empty
     }
-
-    this.length--; // Decrement size
-    return value;  // Return the removed value
+    this.length--;
+    return value;
   }
 
   // Get front element: O(1)
   front() {
-    // Return value if exists, otherwise undefined
     return this.isEmpty() ? undefined : this.head.value;
   }
 
   // Get rear element: O(1)
   rear() {
-    // Return value if exists, otherwise undefined
     return this.isEmpty() ? undefined : this.tail.value;
   }
 
   // Check if empty: O(1)
   isEmpty() {
-    return this.length === 0; // Returns true if length is 0
+    return this.length === 0;
   }
 
   // Get size: O(1)
   size() {
-    return this.length; // Returns current count of nodes
+    return this.length;
   }
 }
 
@@ -13814,12 +13548,12 @@ dq.enqueueRear(10); // List: 10
 dq.enqueueFront(5); // List: 5 <-> 10
 dq.enqueueRear(15); // List: 5 <-> 10 <-> 15
 
-console.log(dq.front());    // 5
-console.log(dq.rear());     // 15
+console.log(dq.front());        // 5
+console.log(dq.rear());         // 15
 console.log(dq.dequeueFront()); // 5 (List becomes 10 <-> 15)
 console.log(dq.dequeueRear());  // 15 (List becomes 10)
-console.log(dq.size());     // 1
-console.log(dq.isEmpty());  // false
+console.log(dq.size());         // 1
+console.log(dq.isEmpty());      // false
 
 // Time Complexity: O(1) per operation - enqueueFront, enqueueRear, dequeueFront, dequeueRear, front, rear, isEmpty, and size all update or read this.head, this.tail, and this.length in O(1) time.
 // Space Complexity: O(N) - Doubly linked list stores N Node objects (value, next, prev) in O(N) space, using O(1) auxiliary space per operation.
@@ -13827,7 +13561,7 @@ console.log(dq.isEmpty());  // false
 
 > **Interactive animation:** `my-t36-q05`
 
-6. Sliding Window Maximum | Sliding Window Technique & Double Ended Queue (Deque). **T(N), S(K)**
+5. Sliding Window Maximum | Sliding Window Technique & Double Ended Queue (Deque). **T(N), S(K)**
 
 ```text
 Given an array of integers and a window size, find the maximum element in each sliding window of the given size.
@@ -14290,7 +14024,7 @@ console.log(maxSlidingWindowDeque([1, 3, -1, -3, 5, 3, 6, 7], 3)); // [3, 3, 5, 
 
 > **Interactive animation:** `my-t36-q06`
 
-7. Parking Ice Cream Truck | Sliding Window Maximum Problem. **T(N), S(B)**
+6. Parking Ice Cream Truck | Sliding Window Maximum Problem. **T(N), S(B)**
 
 ```text
 Imagine you're an ice cream truck driver in a beachside town. The beach is divided into several sections, and each section has varying numbers of beachgoers wanting ice cream given by the array of integers A.

@@ -17657,6 +17657,38 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         },
     };
 
+    /* ---- T36 Q05a: Doubly Ended Queue | Dynamic Array ---- */
+    VIZ["my-t36-q05a"] = {
+        title: "Doubly Ended Queue (Deque) via Dynamic Array: O(1) rear vs O(N) front shifts",
+        legend: [
+            ["lg-act", "inserted / shifted element"],
+            ["lg-cmp", "front / rear inspected"],
+            ["lg-done", "active deque element"],
+            ["lg-out", "removed element"],
+        ],
+        build() {
+            const frames = [];
+            const snap = (arr, marks, tags, opText, costText, note) => {
+                frames.push({
+                    stage: stackHTML(
+                        arrayHTML(arr, { marks, tags, label: "items (dynamic array)" }),
+                        rowHTML("op", chipsHTML([opText, costText, `size = ${arr.length}`], { 0: "is-act", 1: costText.includes("O(N)") ? "is-cmp" : "is-done" }))
+                    ),
+                    note,
+                });
+            };
+
+            snap([], {}, {}, "dq = Deque()", "items = []", "Start with an empty dynamic array <code>items = []</code>. Rear operations (<code>append/push</code>, <code>pop</code>) are <code>O(1)</code> amortized, while front operations must shift all elements.");
+            snap([10], { 0: "is-active" }, { 0: "front / rear" }, "enqueueRear(10)", "O(1) amortized", "<code>enqueueRear(10)</code>: append <code>10</code> at the right end (index <code>0</code>) in <code>O(1)</code> amortized.");
+            snap([10, 20], { 0: "is-done", 1: "is-active" }, { 0: "front", 1: "rear" }, "enqueueRear(20)", "O(1) amortized", "<code>enqueueRear(20)</code>: append <code>20</code> at index <code>1</code> without shifting any existing elements.");
+            snap([5, 10, 20], { 0: "is-active", 1: "is-cmp", 2: "is-cmp" }, { 0: "new front", 2: "rear" }, "enqueueFront(5)", "O(N) shift right", "<code>enqueueFront(5)</code>: <code>insert(0, 5)</code> / <code>unshift(5)</code> must shift <code>10</code> and <code>20</code> one slot to the right — <code>O(N)</code> time.");
+            snap([5, 10], { 0: "is-done", 1: "is-done" }, { 0: "front", 1: "new rear" }, "dequeueRear() → 20", "O(1) amortized", "<code>dequeueRear()</code>: <code>pop()</code> removes <code>20</code> from the right end in <code>O(1)</code> with zero shifting.");
+            snap([10], { 0: "is-active" }, { 0: "front / rear" }, "dequeueFront() → 5", "O(N) shift left", "<b>Conclusion.</b> <code>dequeueFront()</code> (<code>pop(0)</code> / <code>shift()</code>) removes <code>5</code> and shifts remaining elements left in <code>O(N)</code>. Use a Doubly Linked List with a tail pointer (next question) for <code>O(1)</code> at both ends.");
+
+            return frames;
+        },
+    };
+
     /* ---- T36 Q05: Doubly Ended Queue | Doubly Linked List ---- */
     VIZ["my-t36-q05"] = {
         title: "Doubly Ended Queue (Deque) via Doubly Linked List",
