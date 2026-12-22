@@ -996,8 +996,9 @@ pre.mermaid {
 .cell-box {
     display: grid;
     place-items: center;
-    width: 46px;
+    min-width: 46px;
     height: 46px;
+    padding: 0 6px;
     color: var(--text);
     background: var(--surface-raised);
     border: 1px solid var(--line);
@@ -1260,7 +1261,7 @@ pre.mermaid {
 .pane {
     flex: 1 1 150px;
     min-width: 140px;
-    max-width: 260px;
+    max-width: 360px;
     padding: 8px;
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -1296,9 +1297,8 @@ pre.mermaid {
     color: var(--text);
     font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
     font-size: 11.5px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     transition: background 0.18s ease;
 }
 

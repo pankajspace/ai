@@ -707,11 +707,28 @@ const gridHTML = (rows, marks = {}) =>
 const svgHTML = (w, h, body) =>
     `<svg viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-hidden="true">${body}</svg>`;
 
+const fitTextAttrs = (label, maxW, maxH = 20, baseFs = 13, minFs = 7.5) => {
+    const str = String(label ?? "");
+    const len = str.length;
+    if (!len) return "";
+    const charRatio = 0.62;
+    const widthFs = maxW / (len * charRatio);
+    const heightFs = maxH * 0.72;
+    const fs = Math.max(minFs, Math.min(baseFs, widthFs, heightFs));
+    const attrs = [];
+    if (fs < baseFs - 0.1) attrs.push(`style="font-size:${fs.toFixed(1)}px"`);
+    if (len * fs * charRatio > maxW) {
+        attrs.push(`textLength="${maxW.toFixed(1)}" lengthAdjust="spacingAndGlyphs"`);
+    }
+    return attrs.length ? " " + attrs.join(" ") : "";
+};
+
 const nodeHTML = (x, y, label, state = "n-idle", r = 20, sub = "") => {
     const dark = state !== "n-idle" ? " n-label-dark" : "";
+    const fit = fitTextAttrs(label, Math.max(12, 2 * r - 7), Math.max(12, 2 * r - 6));
     return (
         `<circle cx="${x}" cy="${y}" r="${r}" class="${state}" stroke-width="2"/>` +
-        `<text x="${x}" y="${y}" class="n-label${dark}">${esc(label)}</text>` +
+        `<text x="${x}" y="${y}" class="n-label${dark}"${fit}>${esc(label)}</text>` +
         (sub ? `<text x="${x}" y="${y + r + 14}" class="n-sub">${esc(sub)}</text>` : "")
     );
 };
@@ -2049,9 +2066,10 @@ const textSVG = (x, y, t, cls = "") => `<text x="${x}" y="${y}" class="vz-text $
 
 const boxHTML = (x, y, w, h, label, state = "n-idle", sub = "") => {
     const dark = state !== "n-idle" ? " n-label-dark" : "";
+    const fit = fitTextAttrs(label, Math.max(12, w - 8), Math.max(12, h - 6));
     return (
         `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="${state}" stroke-width="2"/>` +
-        `<text x="${x + w / 2}" y="${y + h / 2}" class="n-label${dark}">${esc(label)}</text>` +
+        `<text x="${x + w / 2}" y="${y + h / 2}" class="n-label${dark}"${fit}>${esc(label)}</text>` +
         (sub ? `<text x="${x + w / 2}" y="${y + h + 14}" class="n-sub">${esc(sub)}</text>` : "")
     );
 };
