@@ -13347,7 +13347,7 @@ console.log(dq.isEmpty());      // false
 
 > **Interactive animation:** `my-t36-q05a`
 
-4. Implementation of Doubly Ended Queue using DLL with tail pointer. **T(1) per op, S(N)**
+4. Implementation of Doubly Ended Queue using Doubly Linked List with tail pointer. **T(1) per op, S(N)**
 
 ```text
 Implement a Doubly Ended Queue (Deque) using a Doubly Linked List with head and tail pointers.
@@ -19138,7 +19138,7 @@ printAllPermutationsSwap("aab");
 
 ### Theory
 
-1. `Mid = floor((Size + 1) / 2)` (1-indexed first middle; `floor(Size / 2) + 1` for the second middle on even-length lists).
+1. **Middle Node Formula (works for both odd & even `Size`):** 1-indexed `Mid = floor((Size + 1) / 2)` gives the exact middle for odd `Size` and the **1st middle** for even `Size` (e.g., `Size = 5 -> 3`, `Size = 4 -> 2`). Use `Mid = floor(Size / 2) + 1` to get the exact middle for odd `Size` and the **2nd middle** for even `Size` (e.g., `Size = 5 -> 3`, `Size = 4 -> 3`). In 0-indexed form: `floor((Size - 1) / 2)` (1st middle) or `floor(Size / 2)` (2nd middle).
 2. **Fast & Slow Pointer Complexity:** Advancing `slow` by 1 node and `fast` by 2 nodes per iteration finds the midpoint in `floor(N / 2)` steps — **O(N) time** and **O(1) auxiliary space** (`while fast and fast.next` lands on the second middle for even lengths; `while fast.next and fast.next.next` lands on the first middle).
 
 ### Questions
@@ -19607,7 +19607,96 @@ console.log(JSON.stringify(mergeSort(head)));
 
 > **Interactive animation:** `my-t41-q03`
 
-4. Check Palindrome Linked List | Singly Linked List **T(N), S(1)**
+4. Reverse a Linked List | Iterative Three-Pointer Reversal **T(N), S(1)**
+
+```text
+Given the head of a singly linked list, reverse the list in-place and return the new head.
+```
+
+```python
+# reverse_linked_list(head)
+#
+# Reverses a singly linked list in-place in O(N) time and O(1) space
+# using three pointers: prev, curr, and next_node.
+#
+# Parameters:
+#   head (ListNode | None): Head node of the singly linked list.
+# Returns:
+#   ListNode | None: New head node of the reversed linked list.
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
+def reverse_linked_list(head):
+    prev = None  # Tracks the previous node (becomes the new next pointer)
+    curr = head  # Tracks the current node being processed
+
+    # Walk through the list, flipping each node's next pointer backward
+    while curr is not None:
+        next_node = curr.next  # Temporarily save the next node before overwriting
+        curr.next = prev       # Reverse the current node's pointer
+        prev = curr            # Advance prev to the current node
+        curr = next_node       # Advance curr to the saved next node
+
+    # When curr becomes None, prev points to the new head of the reversed list
+    return prev
+
+
+# Example usage
+head = ListNode(1, ListNode(2, ListNode(3, ListNode(4))))
+new_head = reverse_linked_list(head)
+vals = []
+curr = new_head
+while curr:
+    vals.append(str(curr.val))
+    curr = curr.next
+print(" -> ".join(vals))  # Output: 4 -> 3 -> 2 -> 1
+
+# Time Complexity: O(N) - Single pass visits each of the N nodes once and reverses curr.next = prev in O(1) per node.
+# Space Complexity: O(1) - Reverses all links in-place using only three pointer variables (prev, curr, next_node).
+```
+
+```javascript
+/**
+ * reverseLinkedList(head)
+ *
+ * Reverses a singly-linked list in-place in O(N) time and O(1) extra space
+ * using three pointers (prev, curr, nextNode).
+ *
+ * @param {{ data: any, next: object|null }|null} head
+ *   Head node of the singly-linked list.
+ * @returns {{ data: any, next: object|null }|null}
+ *   New head node of the reversed linked list.
+ */
+function reverseLinkedList(head) {
+    let prev = null; // Previous node (becomes the new next pointer)
+    let curr = head; // Current node being processed
+
+    while (curr !== null) {
+        const nextNode = curr.next; // Save the next node before overwriting
+        curr.next = prev;           // Reverse the link
+        prev = curr;                // Advance prev
+        curr = nextNode;            // Advance curr
+    }
+
+    // prev now points to the new head of the reversed list
+    return prev;
+}
+
+const head = { data: 1, next: { data: 2, next: { data: 3, next: { data: 4, next: null } } } };
+const newHead = reverseLinkedList(head);
+console.log(JSON.stringify(newHead));
+// {"data":4,"next":{"data":3,"next":{"data":2,"next":{"data":1,"next":null}}}}
+
+// Time Complexity: O(N) - Iterates through all N nodes once in while (curr !== null), flipping curr.next = prev at each node.
+// Space Complexity: O(1) - Reverses the list in-place using only three pointer references (prev, curr, nextNode).
+```
+
+> **Interactive animation:** `my-t34-q06`
+
+5. Check Palindrome Linked List | Singly Linked List **T(N), S(1)**
 
 ```text
 Given a linked list, check if it is a palindrome.
@@ -26127,7 +26216,7 @@ for (let i = 0; i < queries.length; i++) {
 
 > **Interactive animation:** `my-t44-q01`
 
-2. Implement hash map | Arrays of Linked lists **T(1) avg (keySet: T(N + B)), S(N + B)**
+2. Implement Hash Map | Arrays of Linked lists **T(1) avg (keySet: T(N + B)), S(N + B)**
 
 Implement following methods with best time complexity possible.
 1. put(key, value) → void

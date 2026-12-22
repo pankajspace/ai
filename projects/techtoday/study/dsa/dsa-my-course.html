@@ -17199,7 +17199,7 @@ console.log(dq.isEmpty());      // false
                             </div>
                             <div class="worked">
                                 <b>Q4</b>
-                                <p class="worked-q">Implementation of Doubly Ended Queue using DLL with tail pointer</p>
+                                <p class="worked-q">Implementation of Doubly Ended Queue using Doubly Linked List with tail pointer</p>
                                 <div class="ascii">Implement a Doubly Ended Queue (Deque) using a Doubly Linked List with head and tail pointers.
 - EnqueueFront: Add an element to the front (head) of the deque. O(1)
 - EnqueueRear: Add an element to the rear (tail) of the deque. O(1)
@@ -23362,7 +23362,7 @@ printAllPermutationsSwap("aab");
                         </div>
                         <div class="part-body" id="body-41-linked-list-sorting-and-fast-slow-pointer-theory">
                             <ol class="theory-ordered-list">
-                                <li><code>Mid = floor((Size + 1) / 2)</code> (1-indexed first middle; <code>floor(Size / 2) + 1</code> for the second middle on even-length lists).</li><li><strong>Fast &amp; Slow Pointer Complexity:</strong> Advancing <code>slow</code> by 1 node and <code>fast</code> by 2 nodes per iteration finds the midpoint in <code>floor(N / 2)</code> steps — <strong>O(N) time</strong> and <strong>O(1) auxiliary space</strong> (<code>while fast and fast.next</code> lands on the second middle for even lengths; <code>while fast.next and fast.next.next</code> lands on the first middle).</li>
+                                <li><strong>Middle Node Formula (works for both odd &amp; even <code>Size</code>):</strong> 1-indexed <code>Mid = floor((Size + 1) / 2)</code> gives the exact middle for odd <code>Size</code> and the <strong>1st middle</strong> for even <code>Size</code> (e.g., <code>Size = 5 → 3</code>, <code>Size = 4 → 2</code>). Use <code>Mid = floor(Size / 2) + 1</code> to get the exact middle for odd <code>Size</code> and the <strong>2nd middle</strong> for even <code>Size</code> (e.g., <code>Size = 5 → 3</code>, <code>Size = 4 → 3</code>). In 0-indexed form: <code>floor((Size - 1) / 2)</code> (1st middle) or <code>floor(Size / 2)</code> (2nd middle).</li><li><strong>Fast &amp; Slow Pointer Complexity:</strong> Advancing <code>slow</code> by 1 node and <code>fast</code> by 2 nodes per iteration finds the midpoint in <code>floor(N / 2)</code> steps — <strong>O(N) time</strong> and <strong>O(1) auxiliary space</strong> (<code>while fast and fast.next</code> lands on the second middle for even lengths; <code>while fast.next and fast.next.next</code> lands on the first middle).</li>
                             </ol>
                         </div>
                     </div>
@@ -23376,7 +23376,7 @@ printAllPermutationsSwap("aab");
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">4</span>
+                                <span class="part-counter">5</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
                                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -23861,9 +23861,101 @@ console.log(JSON.stringify(mergeSort(head)));
                             </div>
                             <div class="worked">
                                 <b>Q4</b>
+                                <p class="worked-q">Reverse a Linked List</p>
+                                <div class="ascii">Given the head of a singly linked list, reverse the list in-place and return the new head.</div>
+                                <h4 id="41-linked-list-sorting-and-fast-slow-pointer-q4-solution" class="theory-subheading">1. Iterative Three-Pointer Reversal<a class="headerlink" href="#41-linked-list-sorting-and-fast-slow-pointer-q4-solution" title="Permanent link">#</a></h4>
+                                <div class="code-tabs">
+                                    <div class="tab-pane" data-lang="python">
+                                        <pre><code data-lang="python">
+# reverse_linked_list(head)
+#
+# Reverses a singly linked list in-place in O(N) time and O(1) space
+# using three pointers: prev, curr, and next_node.
+#
+# Parameters:
+#   head (ListNode | None): Head node of the singly linked list.
+# Returns:
+#   ListNode | None: New head node of the reversed linked list.
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
+def reverse_linked_list(head):
+    prev = None  # Tracks the previous node (becomes the new next pointer)
+    curr = head  # Tracks the current node being processed
+
+    # Walk through the list, flipping each node's next pointer backward
+    while curr is not None:
+        next_node = curr.next  # Temporarily save the next node before overwriting
+        curr.next = prev       # Reverse the current node's pointer
+        prev = curr            # Advance prev to the current node
+        curr = next_node       # Advance curr to the saved next node
+
+    # When curr becomes None, prev points to the new head of the reversed list
+    return prev
+
+
+# Example usage
+head = ListNode(1, ListNode(2, ListNode(3, ListNode(4))))
+new_head = reverse_linked_list(head)
+vals = []
+curr = new_head
+while curr:
+    vals.append(str(curr.val))
+    curr = curr.next
+print(" -&gt; ".join(vals))  # Output: 4 -&gt; 3 -&gt; 2 -&gt; 1
+
+# Time Complexity: O(N) - Single pass visits each of the N nodes once and reverses curr.next = prev in O(1) per node.
+# Space Complexity: O(1) - Reverses all links in-place using only three pointer variables (prev, curr, next_node).
+</code></pre>
+                                    </div>
+                                    <div class="tab-pane" data-lang="javascript">
+                                        <pre><code data-lang="javascript">
+/**
+ * reverseLinkedList(head)
+ *
+ * Reverses a singly-linked list in-place in O(N) time and O(1) extra space
+ * using three pointers (prev, curr, nextNode).
+ *
+ * @param {{ data: any, next: object|null }|null} head
+ *   Head node of the singly-linked list.
+ * @returns {{ data: any, next: object|null }|null}
+ *   New head node of the reversed linked list.
+ */
+function reverseLinkedList(head) {
+    let prev = null; // Previous node (becomes the new next pointer)
+    let curr = head; // Current node being processed
+
+    while (curr !== null) {
+        const nextNode = curr.next; // Save the next node before overwriting
+        curr.next = prev;           // Reverse the link
+        prev = curr;                // Advance prev
+        curr = nextNode;            // Advance curr
+    }
+
+    // prev now points to the new head of the reversed list
+    return prev;
+}
+
+const head = { data: 1, next: { data: 2, next: { data: 3, next: { data: 4, next: null } } } };
+const newHead = reverseLinkedList(head);
+console.log(JSON.stringify(newHead));
+// {"data":4,"next":{"data":3,"next":{"data":2,"next":{"data":1,"next":null}}}}
+
+// Time Complexity: O(N) - Iterates through all N nodes once in while (curr !== null), flipping curr.next = prev at each node.
+// Space Complexity: O(1) - Reverses the list in-place using only three pointer references (prev, curr, nextNode).
+</code></pre>
+                                    </div>
+                                </div>
+                                <div class="viz" data-viz="my-t34-q06"></div>
+                            </div>
+                            <div class="worked">
+                                <b>Q5</b>
                                 <p class="worked-q">Check Palindrome Linked List</p>
                                 <div class="ascii">Given a linked list, check if it is a palindrome.</div>
-                                <h4 id="41-linked-list-sorting-and-fast-slow-pointer-q4-solution" class="theory-subheading">1. Singly Linked List<a class="headerlink" href="#41-linked-list-sorting-and-fast-slow-pointer-q4-solution" title="Permanent link">#</a></h4>
+                                <h4 id="41-linked-list-sorting-and-fast-slow-pointer-q5-solution" class="theory-subheading">1. Singly Linked List<a class="headerlink" href="#41-linked-list-sorting-and-fast-slow-pointer-q5-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -30626,7 +30718,7 @@ for (let i = 0; i &lt; queries.length; i++) {
                             </div>
                             <div class="worked">
                                 <b>Q2</b>
-                                <p class="worked-q">Implement hash map</p>
+                                <p class="worked-q">Implement Hash Map</p>
                                 <p>Implement following methods with best time complexity possible.</p>
                                 <ol class="theory-ordered-list">
                                     <li>put(key, value) → void</li>
