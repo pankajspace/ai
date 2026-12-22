@@ -3140,3 +3140,9 @@ details.extra[open] {
     max-width: calc(var(--mm-w) * 1.5);
     min-width: var(--mm-min);
 }
+
+/* Wrap long lines in question description .ascii blocks */
+.worked .question-desc .ascii {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}

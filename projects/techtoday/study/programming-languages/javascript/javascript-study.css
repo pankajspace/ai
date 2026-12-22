@@ -4155,3 +4155,9 @@ details.extra[open] {
     }
 }
 /* === UNIT TOC & COMPACT LAYOUT END === */
+
+/* Wrap long lines in question description .ascii blocks */
+.worked .question-desc .ascii {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}

@@ -3302,3 +3302,9 @@ details.extra[open] {
         padding-left: 1.1rem;
     }
 }
+
+/* Wrap long lines in question description .ascii blocks */
+.worked .question-desc .ascii {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}

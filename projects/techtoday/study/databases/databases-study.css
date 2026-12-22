@@ -3098,6 +3098,8 @@ details.extra[open] {
 .worked .question-desc .ascii {
     font-size: 12px;
     color: #9bb4cc;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
 }
 
 .worked .solution-title-toggle .code-toggle {
