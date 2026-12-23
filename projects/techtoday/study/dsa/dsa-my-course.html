@@ -25650,7 +25650,7 @@ console.log(modifiedHead); // Output: Linked list without cycle
                                         title="Permanent link">#</a></h3>
                             </div>
                             <div class="part-header-right">
-                                <span class="part-counter">17</span>
+                                <span class="part-counter">16</span>
                                 <span class="part-arrow" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
                                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -27773,201 +27773,8 @@ test(tree4, 5, 0); // no path sums to 5
                             </div>
                             <div class="worked">
                                 <b>Q8</b>
-                                <p class="worked-q">Kth Smallest Element In BST</p>
-                                <div class="ascii">Given a binary search tree represented by root A, write a function to find the Bth smallest element in the tree.</div>
-                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q8-solution" class="theory-subheading">1. Recursive Inorder Traversal<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q8-solution" title="Permanent link">#</a></h4>
-                                <div class="code-tabs">
-                                    <div class="tab-pane" data-lang="python">
-                                        <pre><code data-lang="python">
-# Finds the k-th smallest element in a Binary Search Tree (BST).
-# Approach: Recursive inorder traversal (Left -&gt; Node -&gt; Right).
-# Because an inorder traversal of a BST visits nodes in ascending sorted order,
-# counting visited nodes and stopping early once `count == k` yields the k-th smallest value.
-#
-# Parameters:
-#   root - root node of the BST (expected to expose `.data`, `.left`, `.right`), or None if empty
-#   k    - 1-based rank of the smallest element to find
-# Returns:
-#   The `.data` value of the k-th smallest node, or None if the tree is empty or k exceeds node count.
-def kth_smallest_bst(root, k):
-    # `count` tracks how many nodes have been visited in sorted order so far.
-    count = 0
-    # `ans` stores the k-th smallest value once found; stays None until then (also enables early exit).
-    ans = None
-
-    # Helper recursive function to perform inorder traversal starting from `node`.
-    def inorder(node):
-        # Allow modifying `count` and `ans` from the enclosing `kth_smallest_bst` scope.
-        nonlocal count, ans
-
-        # Base case / early termination: stop if `node` is None or the answer has already been found.
-        if not node or ans is not None:
-            return
-
-        # 1) Traverse the left subtree first to visit all smaller values.
-        inorder(node.left)
-
-        # 2) Visit the current node and increment the 1-based rank counter.
-        count += 1
-        if count == k:
-            # Current node is the k-th smallest; record its `data` and stop descending further.
-            ans = node.data
-            return
-
-        # 3) Otherwise, traverse the right subtree to continue visiting larger values.
-        inorder(node.right)
-
-    # Start the inorder traversal from the root of the BST.
-    inorder(root)
-    # Return the found value, or None if k was out of range (e.g., k &lt;= 0 or k &gt; number of nodes).
-    return ans
-
-
-# Minimal BST node definition
-class TreeNode:
-    def __init__(self, data, left=None, right=None):
-        self.data = data
-        self.left = left
-        self.right = right
-
-
-# Driver code / Example usage
-# Test 1:
-#     2
-#    / \
-#   1   3
-bst1 = TreeNode(2, TreeNode(1), TreeNode(3))
-print(kth_smallest_bst(bst1, 2))  # Output: 2
-
-# Test 2:
-#      3
-#     /
-#    2
-#   /
-#  1
-bst2 = TreeNode(3, TreeNode(2, TreeNode(1)), None)
-print(kth_smallest_bst(bst2, 1))  # Output: 1
-
-# Test 3: k out of range
-print(kth_smallest_bst(bst2, 4))  # Output: None
-
-# Test 4: single-node tree
-bst3 = TreeNode(7)
-print(kth_smallest_bst(bst3, 1))  # Output: 7
-print(kth_smallest_bst(bst3, 2))  # Output: None
-
-
-# Example walkthrough:
-#       2
-#      / \
-#     1   3
-# For k = 2: inorder visits 1 (count=1), then 2 (count=2 == k -&gt; ans=2), and stops early.
-# Edge cases:
-# - Empty tree (`root is None`): returns None.
-# - `k` larger than total nodes (e.g., 3 nodes and k = 4): `ans` remains None and is returned.
-# - Single-node tree: returns `root.data` when k = 1, or None when k &gt; 1.
-#
-
-# Time Complexity: O(H + k) - Recursive inorder descends H levels to the smallest node, visits k nodes in sorted order, and prunes remaining branches via ans is not None (O(log N + k) balanced, O(N) worst-case skewed).
-# Space Complexity: O(H) - Recursion call stack of inorder holds at most H frames along a root-to-leaf path (O(log N) balanced, O(N) skewed), plus O(1) nonlocal variables count and ans.
-</code></pre>
-                                    </div>
-                                    <div class="tab-pane" data-lang="javascript">
-                                        <pre><code data-lang="javascript">
-// Definition for a BST node using `data` instead of `val`.
-function TreeNode(data, left = null, right = null) {
-  this.data  = data;
-  this.left  = left;
-  this.right = right;
-}
-
-/**
- * Finds the Bᵗʰ smallest element in a Binary Search Tree (BST).
- * Uses an iterative inorder traversal (which yields sorted order)
- * and stops once we’ve visited B nodes.
- *
- * @param {TreeNode|null} root – root of the BST
- * @param {number} B – 1-based rank of the element to find
- * @returns {number|null} – the Bᵗʰ smallest value, or null if B is out of range
- *
- * Time Complexity:  O(H + B)
- *   – We descend H levels to the leftmost, then perform up to B visits.
- *   – In the worst case (B = N and H = N) this is O(N).
- * Space Complexity: O(H)
- *   – The stack holds at most H nodes (the tree height).
- *   – Worst case a skewed tree: H = N ⇒ O(N). Balanced: H = O(log N).
- */
-function kthSmallest(root, B) {
-  const stack = [];
-  let current = root;
-  let count = 0;
-
-  // Continue until we've exhausted nodes or found the Bᵗʰ smallest
-  while (current !== null || stack.length &gt; 0) {
-    // 1) Go as far left as possible
-    while (current !== null) {
-      stack.push(current);
-      current = current.left;
-    }
-
-    // 2) Visit the node on top of the stack
-    current = stack.pop();
-    count += 1;
-    if (count === B) {
-      return current.data;
-    }
-
-    // 3) Then move to its right subtree
-    current = current.right;
-  }
-
-  // If B is larger than the number of nodes, return null
-  return null;
-}
-
-function test(tree, B, expected) {
-  const got = kthSmallest(tree, B);
-  console.log(
-    `kthSmallest(..., ${B}) = ${got} ` +
-    (got === expected ? '✅' : `❌  (expected ${expected})`)
-  );
-}
-
-// Test 1:
-//     2
-//    / \
-//   1   3
-const bst1 = new TreeNode(2, new TreeNode(1), new TreeNode(3));
-test(bst1, 2, 2);  // 2nd smallest is 2
-
-// Test 2:
-//      3
-//     /
-//    2
-//   /
-//  1
-const bst2 = new TreeNode(3, new TreeNode(2, new TreeNode(1)), null);
-test(bst2, 1, 1);  // 1st smallest is 1
-
-// Test 3: B out of range
-test(bst2, 4, null); // only 3 nodes, so return null
-
-// Test 4: single-node tree
-const bst3 = new TreeNode(7);
-test(bst3, 1, 7);  // 1st smallest is 7
-test(bst3, 2, null); // out of range
-
-// Time Complexity: O(H + B) - Iterative inorder pushes at most H left-spine nodes onto stack and pops at most B nodes before returning current.data early (O(log N + B) balanced, O(N) worst-case skewed).
-// Space Complexity: O(H) - Explicit stack array stores at most H ancestor nodes along the current root-to-leaf path (O(log N) balanced, O(N) skewed).
-</code></pre>
-                                    </div>
-                                </div>
-                                <div class="viz" data-viz="my-t43-q08"></div>
-                            </div>
-                            <div class="worked">
-                                <b>Q9</b>
                                 <p class="worked-q">Height of Binary Tree in terms of Edges</p>
-                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q9-solution" class="theory-subheading">1. Recursion<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q9-solution" title="Permanent link">#</a></h4>
+                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q8-solution" class="theory-subheading">1. Recursion<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q8-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -28083,9 +27890,9 @@ console.log("Height of Binary Tree in terms of Edges:", height);
                                 <div class="viz" data-viz="my-t43-q09"></div>
                             </div>
                             <div class="worked">
-                                <b>Q10</b>
+                                <b>Q9</b>
                                 <p class="worked-q">Height of Binary Tree in terms of Nodes</p>
-                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q10-solution" class="theory-subheading">1. Recursion<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q10-solution" title="Permanent link">#</a></h4>
+                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q9-solution" class="theory-subheading">1. Recursion<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q9-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -28199,7 +28006,7 @@ console.log("Height of Binary Tree in terms of Nodes:", height);
                                 <div class="viz" data-viz="my-t43-q10"></div>
                             </div>
                             <div class="worked">
-                                <b>Q11</b>
+                                <b>Q10</b>
                                 <p class="worked-q">Diameter of Binary Tree / Height of Binary Tree in terms of Edges</p>
                                 <div class="ascii">Given a binary tree, find the length of the longest path between any two nodes in the tree.
 This path may or may not pass through the root.
@@ -28207,7 +28014,7 @@ This path may or may not pass through the root.
 Definition of Diameter: The diameter of a binary tree is defined as the number of edges
 along the longest path between any two leaf nodes in the tree. This path may or may not
 pass through the root.</div>
-                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q11-solution" class="theory-subheading">1. Height of Binary Tree<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q11-solution" title="Permanent link">#</a></h4>
+                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q10-solution" class="theory-subheading">1. Height of Binary Tree<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q10-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -28485,9 +28292,9 @@ runTest("Diameter not passing through root", tree4, 4);
                                 <div class="viz" data-viz="my-t43-q11"></div>
                             </div>
                             <div class="worked">
-                                <b>Q12</b>
+                                <b>Q11</b>
                                 <p class="worked-q">Level Order Traversal of Binary Tree</p>
-                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q12-solution" class="theory-subheading">1. Deque<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q12-solution" title="Permanent link">#</a></h4>
+                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q11-solution" class="theory-subheading">1. Deque<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q11-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -28703,7 +28510,7 @@ console.log(
                                 <div class="viz" data-viz="my-t43-q12"></div>
                             </div>
                             <div class="worked">
-                                <b>Q13</b>
+                                <b>Q12</b>
                                 <p class="worked-q">Next Pointer Binary Tree</p>
                                 <div class="ascii">Given a perfect binary tree initially with all next pointers set to nullptr,
 modify the tree in-place to connect each node’s next pointer to the next node
@@ -29344,9 +29151,9 @@ printLevels(root);
                                 <div class="viz" data-viz="my-t43-q13"></div>
                             </div>
                             <div class="worked">
-                                <b>Q14</b>
+                                <b>Q13</b>
                                 <p class="worked-q">Vertical Order Traversal of Binary Tree</p>
-                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q14-solution" class="theory-subheading">1. HashMap &amp; Level Order Traversal<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q14-solution" title="Permanent link">#</a></h4>
+                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q13-solution" class="theory-subheading">1. HashMap &amp; Level Order Traversal<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q13-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -29634,9 +29441,9 @@ console.log("Test 5 – Complex:", verticalOrder1D(complex));
                                 <div class="viz" data-viz="my-t43-q14"></div>
                             </div>
                             <div class="worked">
-                                <b>Q15</b>
+                                <b>Q14</b>
                                 <p class="worked-q">Top View of Binary Tree</p>
-                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q15-solution" class="theory-subheading">1. Vertical Order Traversal<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q15-solution" title="Permanent link">#</a></h4>
+                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q14-solution" class="theory-subheading">1. Vertical Order Traversal<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q14-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -29904,9 +29711,9 @@ console.log("Test 7 – Complex:", topView(complex));
                                 <div class="viz" data-viz="my-t43-q15"></div>
                             </div>
                             <div class="worked">
-                                <b>Q16</b>
+                                <b>Q15</b>
                                 <p class="worked-q">Bottom View of Binary Tree</p>
-                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q16-solution" class="theory-subheading">1. Vertical Order Traversal<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q16-solution" title="Permanent link">#</a></h4>
+                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q15-solution" class="theory-subheading">1. Vertical Order Traversal<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q15-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">
@@ -30167,9 +29974,9 @@ console.log("Test 4 – Complex:", bottomView(complex));
                                 <div class="viz" data-viz="my-t43-q16"></div>
                             </div>
                             <div class="worked">
-                                <b>Q17</b>
+                                <b>Q16</b>
                                 <p class="worked-q">Invert Binary Tree</p>
-                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q17-solution" class="theory-subheading">1. Level Order Traversal<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q17-solution" title="Permanent link">#</a></h4>
+                                <h4 id="43-trees-3-morris-inorder-traversal-lca-q16-solution" class="theory-subheading">1. Level Order Traversal<a class="headerlink" href="#43-trees-3-morris-inorder-traversal-lca-q16-solution" title="Permanent link">#</a></h4>
                                 <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">

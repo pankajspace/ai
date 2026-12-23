@@ -23397,197 +23397,7 @@ test(tree4, 5, 0); // no path sums to 5
 
 > **Interactive animation:** `my-t43-q07`
 
-8. Kth Smallest Element In BST **T(H + K), S(H)**
-
-```text
-Given a binary search tree represented by root A, write a function to find the Bth smallest element in the tree.
-```
-
-```python
-# Finds the k-th smallest element in a Binary Search Tree (BST).
-# Approach: Recursive inorder traversal (Left -> Node -> Right).
-# Because an inorder traversal of a BST visits nodes in ascending sorted order,
-# counting visited nodes and stopping early once `count == k` yields the k-th smallest value.
-#
-# Parameters:
-#   root - root node of the BST (expected to expose `.data`, `.left`, `.right`), or None if empty
-#   k    - 1-based rank of the smallest element to find
-# Returns:
-#   The `.data` value of the k-th smallest node, or None if the tree is empty or k exceeds node count.
-def kth_smallest_bst(root, k):
-    # `count` tracks how many nodes have been visited in sorted order so far.
-    count = 0
-    # `ans` stores the k-th smallest value once found; stays None until then (also enables early exit).
-    ans = None
-
-    # Helper recursive function to perform inorder traversal starting from `node`.
-    def inorder(node):
-        # Allow modifying `count` and `ans` from the enclosing `kth_smallest_bst` scope.
-        nonlocal count, ans
-
-        # Base case / early termination: stop if `node` is None or the answer has already been found.
-        if not node or ans is not None:
-            return
-
-        # 1) Traverse the left subtree first to visit all smaller values.
-        inorder(node.left)
-
-        # 2) Visit the current node and increment the 1-based rank counter.
-        count += 1
-        if count == k:
-            # Current node is the k-th smallest; record its `data` and stop descending further.
-            ans = node.data
-            return
-
-        # 3) Otherwise, traverse the right subtree to continue visiting larger values.
-        inorder(node.right)
-
-    # Start the inorder traversal from the root of the BST.
-    inorder(root)
-    # Return the found value, or None if k was out of range (e.g., k <= 0 or k > number of nodes).
-    return ans
-
-
-# Minimal BST node definition
-class TreeNode:
-    def __init__(self, data, left=None, right=None):
-        self.data = data
-        self.left = left
-        self.right = right
-
-
-# Driver code / Example usage
-# Test 1:
-#     2
-#    / \
-#   1   3
-bst1 = TreeNode(2, TreeNode(1), TreeNode(3))
-print(kth_smallest_bst(bst1, 2))  # Output: 2
-
-# Test 2:
-#      3
-#     /
-#    2
-#   /
-#  1
-bst2 = TreeNode(3, TreeNode(2, TreeNode(1)), None)
-print(kth_smallest_bst(bst2, 1))  # Output: 1
-
-# Test 3: k out of range
-print(kth_smallest_bst(bst2, 4))  # Output: None
-
-# Test 4: single-node tree
-bst3 = TreeNode(7)
-print(kth_smallest_bst(bst3, 1))  # Output: 7
-print(kth_smallest_bst(bst3, 2))  # Output: None
-
-
-# Example walkthrough:
-#       2
-#      / \
-#     1   3
-# For k = 2: inorder visits 1 (count=1), then 2 (count=2 == k -> ans=2), and stops early.
-# Edge cases:
-# - Empty tree (`root is None`): returns None.
-# - `k` larger than total nodes (e.g., 3 nodes and k = 4): `ans` remains None and is returned.
-# - Single-node tree: returns `root.data` when k = 1, or None when k > 1.
-#
-
-# Time Complexity: O(H + k) - Recursive inorder descends H levels to the smallest node, visits k nodes in sorted order, and prunes remaining branches via ans is not None (O(log N + k) balanced, O(N) worst-case skewed).
-# Space Complexity: O(H) - Recursion call stack of inorder holds at most H frames along a root-to-leaf path (O(log N) balanced, O(N) skewed), plus O(1) nonlocal variables count and ans.
-```
-
-```javascript
-// Definition for a BST node using `data` instead of `val`.
-function TreeNode(data, left = null, right = null) {
-  this.data  = data;
-  this.left  = left;
-  this.right = right;
-}
-
-/**
- * Finds the Bᵗʰ smallest element in a Binary Search Tree (BST).
- * Uses an iterative inorder traversal (which yields sorted order)
- * and stops once we’ve visited B nodes.
- *
- * @param {TreeNode|null} root – root of the BST
- * @param {number} B – 1-based rank of the element to find
- * @returns {number|null} – the Bᵗʰ smallest value, or null if B is out of range
- *
- * Time Complexity:  O(H + B)
- *   – We descend H levels to the leftmost, then perform up to B visits.
- *   – In the worst case (B = N and H = N) this is O(N).
- * Space Complexity: O(H)
- *   – The stack holds at most H nodes (the tree height).
- *   – Worst case a skewed tree: H = N ⇒ O(N). Balanced: H = O(log N).
- */
-function kthSmallest(root, B) {
-  const stack = [];
-  let current = root;
-  let count = 0;
-
-  // Continue until we've exhausted nodes or found the Bᵗʰ smallest
-  while (current !== null || stack.length > 0) {
-    // 1) Go as far left as possible
-    while (current !== null) {
-      stack.push(current);
-      current = current.left;
-    }
-
-    // 2) Visit the node on top of the stack
-    current = stack.pop();
-    count += 1;
-    if (count === B) {
-      return current.data;
-    }
-
-    // 3) Then move to its right subtree
-    current = current.right;
-  }
-
-  // If B is larger than the number of nodes, return null
-  return null;
-}
-
-function test(tree, B, expected) {
-  const got = kthSmallest(tree, B);
-  console.log(
-    `kthSmallest(..., ${B}) = ${got} ` +
-    (got === expected ? '✅' : `❌  (expected ${expected})`)
-  );
-}
-
-// Test 1:
-//     2
-//    / \
-//   1   3
-const bst1 = new TreeNode(2, new TreeNode(1), new TreeNode(3));
-test(bst1, 2, 2);  // 2nd smallest is 2
-
-// Test 2:
-//      3
-//     /
-//    2
-//   /
-//  1
-const bst2 = new TreeNode(3, new TreeNode(2, new TreeNode(1)), null);
-test(bst2, 1, 1);  // 1st smallest is 1
-
-// Test 3: B out of range
-test(bst2, 4, null); // only 3 nodes, so return null
-
-// Test 4: single-node tree
-const bst3 = new TreeNode(7);
-test(bst3, 1, 7);  // 1st smallest is 7
-test(bst3, 2, null); // out of range
-
-// Time Complexity: O(H + B) - Iterative inorder pushes at most H left-spine nodes onto stack and pops at most B nodes before returning current.data early (O(log N + B) balanced, O(N) worst-case skewed).
-// Space Complexity: O(H) - Explicit stack array stores at most H ancestor nodes along the current root-to-leaf path (O(log N) balanced, O(N) skewed).
-```
-
-> **Interactive animation:** `my-t43-q08`
-
-9. Height of Binary Tree in terms of Edges | Recursion **T(N), S(H)** | Memoized Recursion **T(N), S(N)**
+8. Height of Binary Tree in terms of Edges | Recursion **T(N), S(H)** | Memoized Recursion **T(N), S(N)**
 
 ```python
 # Computes the height of a binary tree measured in EDGES (longest root-to-leaf path).
@@ -23699,7 +23509,7 @@ console.log("Height of Binary Tree in terms of Edges:", height);
 
 > **Interactive animation:** `my-t43-q09`
 
-10. Height of Binary Tree in terms of Nodes | Recursion **T(N), S(H)** | Memoized Recursion **T(N), S(N)**
+9. Height of Binary Tree in terms of Nodes | Recursion **T(N), S(H)** | Memoized Recursion **T(N), S(N)**
 
 ```python
 # Computes the height of a binary tree measured in NODES (max number of nodes along any root-to-leaf path).
@@ -23809,7 +23619,7 @@ console.log("Height of Binary Tree in terms of Nodes:", height);
 
 > **Interactive animation:** `my-t43-q10`
 
-11. Diameter of Binary Tree / Height of Binary Tree in terms of Edges | Single-Pass Bottom-Up DFS **T(N), S(H)** | Top-Down Height Recalculation **T(N^2), S(H)**
+10. Diameter of Binary Tree / Height of Binary Tree in terms of Edges | Single-Pass Bottom-Up DFS **T(N), S(H)** | Top-Down Height Recalculation **T(N^2), S(H)**
 
 ```text
 Given a binary tree, find the length of the longest path between any two nodes in the tree.
@@ -24092,7 +23902,7 @@ runTest("Diameter not passing through root", tree4, 4);
 
 > **Interactive animation:** `my-t43-q11`
 
-12. Level Order Traversal of Binary Tree | Deque **T(N), S(N)**
+11. Level Order Traversal of Binary Tree | Deque **T(N), S(N)**
 
 ```python
 from collections import deque
@@ -24304,7 +24114,7 @@ console.log(
 
 > **Interactive animation:** `my-t43-q12`
 
-13. Next Pointer Binary Tree | Level Order Traversal + Deque **T(N), S(N)** | Iterative Level-Order Threading **T(N), S(1)**
+12. Next Pointer Binary Tree | Level Order Traversal + Deque **T(N), S(N)** | Iterative Level-Order Threading **T(N), S(1)**
 
 ```text
 Given a perfect binary tree initially with all next pointers set to nullptr,
@@ -24935,7 +24745,7 @@ printLevels(root);
 
 > **Interactive animation:** `my-t43-q13`
 
-14. Vertical Order Traversal of Binary Tree | HashMap & Level Order Traversal **T(N), S(N)**
+13. Vertical Order Traversal of Binary Tree | HashMap & Level Order Traversal **T(N), S(N)**
 
 ```python
 # Vertical-Order Traversal of a Binary Tree using Breadth-First Search (BFS).
@@ -25219,7 +25029,7 @@ console.log("Test 5 – Complex:", verticalOrder1D(complex));
 
 > **Interactive animation:** `my-t43-q14`
 
-15. Top View of Binary Tree | Vertical Order Traversal **T(N), S(N)**
+14. Top View of Binary Tree | Vertical Order Traversal **T(N), S(N)**
 
 ```python
 # ==============================================================================
@@ -25483,7 +25293,7 @@ console.log("Test 7 – Complex:", topView(complex));
 
 > **Interactive animation:** `my-t43-q15`
 
-16. Bottom View of Binary Tree | Vertical Order Traversal **T(N), S(N)**
+15. Bottom View of Binary Tree | Vertical Order Traversal **T(N), S(N)**
 
 ```python
 from collections import deque
@@ -25740,7 +25550,7 @@ console.log("Test 4 – Complex:", bottomView(complex));
 
 > **Interactive animation:** `my-t43-q16`
 
-17. Invert Binary Tree | Level Order Traversal (BFS) **T(N), S(N)** | Recursive DFS **T(N), S(H)**
+16. Invert Binary Tree | Level Order Traversal (BFS) **T(N), S(N)** | Recursive DFS **T(N), S(H)**
 
 ```python
 from collections import deque
