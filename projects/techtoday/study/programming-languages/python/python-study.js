@@ -1494,14 +1494,15 @@ VIZ["pytest-fixture"] = {
 
 /* ---- 30. ThreadPoolExecutor: I/O-bound map vs submit + as_completed ---- */
 VIZ["thread-pool-io"] = {
-    title: "ThreadPoolExecutor: Overlapping I/O waits (map vs as_completed)",
+    title: "ThreadPoolExecutor: Overlapping I/O Waits (pool.map vs submit + as_completed)",
     legend: [
-        ["lg-act", "dispatch / collect"],
+        ["lg-act", "running Python (holds GIL)"],
         ["lg-cmp", "waiting on I/O (GIL released)"],
-        ["lg-done", "finished"],
+        ["lg-done", "completed"],
+        ["lg-idle", "idle / queued"],
     ],
     options: [
-        { value: "map", label: "pool.map() — input order (~0.2s)" },
+        { value: "map", label: "pool.map() — input order (~0.2s vs 0.6s)" },
         { value: "as_completed", label: "submit() + as_completed() — finish order" },
     ],
     build(opt = "map") {
@@ -1512,106 +1513,221 @@ VIZ["thread-pool-io"] = {
                 { at: 2 / 3, label: "0.2s" },
                 { at: 1, label: "0.3s" },
             ];
-            const mk = (w1, w2, w3, out, now, note) => ({
-                stage: timelineHTML(640, [
-                    { label: "Worker 1", marks: w1 },
-                    { label: "Worker 2", marks: w2 },
-                    { label: "Worker 3", marks: w3 },
-                    { label: "Results", marks: out },
-                ], ticks, now),
+            const mk = (w1, w2, w3, res, now, futuresPane, yieldedPane, listPane, note) => ({
+                stage:
+                    timelineHTML(660, [
+                        { label: "Worker 1", marks: w1 },
+                        { label: "Worker 2", marks: w2 },
+                        { label: "Worker 3", marks: w3 },
+                        { label: "Yielded", marks: res },
+                    ], ticks, now) +
+                    panesHTML([
+                        { title: "Submitted Futures", items: futuresPane },
+                        { title: "as_completed() Stream", items: yieldedPane, empty: "waiting for first..." },
+                        { title: "finished = [...]", items: listPane, empty: "[ ] (empty)" },
+                    ]),
                 note,
             });
             return [
                 mk(
-                    [{ at: 0, width: 0.08, label: "start", state: "n-act" }],
-                    [{ at: 0, width: 0.08, label: "start", state: "n-act" }],
-                    [{ at: 0, width: 0.08, label: "start", state: "n-act" }],
+                    [{ at: 0, width: 0.08, label: "0.3s", state: "n-act" }],
+                    [{ at: 0, width: 0.08, label: "0.1s", state: "n-act" }],
+                    [{ at: 0, width: 0.08, label: "0.2s", state: "n-act" }],
                     [],
                     0.02,
-                    "<code>pool.submit()</code> schedules all 3 I/O tasks immediately: <code>0.3s</code>, <code>0.1s</code>, and <code>0.2s</code>."
-                ),
-                mk(
-                    [{ at: 0, width: 0.22, label: "sleep 0.3s", state: "n-cmp" }],
-                    [{ at: 0, width: 0.22, label: "sleep 0.1s", state: "n-cmp" }],
-                    [{ at: 0, width: 0.22, label: "sleep 0.2s", state: "n-cmp" }],
+                    [
+                        { text: "F1: wait_and_tag(0.3) -> queued", cls: "is-act" },
+                        { text: "F2: wait_and_tag(0.1) -> queued", cls: "is-act" },
+                        { text: "F3: wait_and_tag(0.2) -> queued", cls: "is-act" },
+                    ],
                     [],
-                    0.22,
-                    "All 3 worker threads release the GIL while waiting on I/O, so their delays overlap concurrently."
+                    [],
+                    "<b>Step 1 (t=0.00s):</b> <code>pool.submit()</code> immediately submits 3 tasks with different I/O delays (<code>0.3s</code>, <code>0.1s</code>, <code>0.2s</code>) and returns 3 <code>Future</code> handles without blocking."
                 ),
                 mk(
-                    [{ at: 0, width: 0.33, label: "waiting...", state: "n-cmp" }],
+                    [{ at: 0, width: 0.18, label: "I/O 0.3s", state: "n-cmp" }],
+                    [{ at: 0, width: 0.18, label: "I/O 0.1s", state: "n-cmp" }],
+                    [{ at: 0, width: 0.18, label: "I/O 0.2s", state: "n-cmp" }],
+                    [],
+                    0.18,
+                    [
+                        { text: "F1 (0.3s): waiting on I/O", cls: "is-cmp" },
+                        { text: "F2 (0.1s): waiting on I/O", cls: "is-cmp" },
+                        { text: "F3 (0.2s): waiting on I/O", cls: "is-cmp" },
+                    ],
+                    [],
+                    [],
+                    "<b>Step 2 (t=0.05s):</b> All 3 worker threads enter <code>time.sleep()</code> and release the GIL — all 3 waits run at the same time while Main blocks on <code>as_completed(futures)</code>."
+                ),
+                mk(
+                    [{ at: 0, width: 0.33, label: "I/O (0.2s left)", state: "n-cmp" }],
                     [{ at: 0, width: 0.33, label: "done-0.1s", state: "n-done" }],
-                    [{ at: 0, width: 0.33, label: "waiting...", state: "n-cmp" }],
-                    [{ at: 0.33, label: "1st", state: "n-done" }],
+                    [{ at: 0, width: 0.33, label: "I/O (0.1s left)", state: "n-cmp" }],
+                    [{ at: 0.33, label: "F2", state: "n-act" }],
                     0.33,
-                    "At <code>t=0.1s</code>, Worker 2 finishes first! <code>as_completed()</code> yields <code>'done-0.1s'</code> immediately without waiting for Worker 1."
+                    [
+                        { text: "F1 (0.3s): still waiting...", cls: "is-cmp" },
+                        { text: "F2 (0.1s): FINISHED FIRST!", cls: "is-done" },
+                        { text: "F3 (0.2s): still waiting...", cls: "is-cmp" },
+                    ],
+                    [{ text: "yields F2 -> f.result()", cls: "is-act" }],
+                    [],
+                    "<b>Step 3 (t=0.10s):</b> Worker 2 finishes first! Even though <code>F2</code> was submitted 2nd, <code>as_completed()</code> yields it immediately without waiting for slower <code>F1</code>."
                 ),
                 mk(
-                    [{ at: 0, width: 0.67, label: "waiting...", state: "n-cmp" }],
+                    [{ at: 0, width: 0.5, label: "I/O (0.15s left)", state: "n-cmp" }],
+                    [{ at: 0, width: 0.33, label: "done-0.1s", state: "n-done" }],
+                    [{ at: 0, width: 0.5, label: "I/O (0.05s left)", state: "n-cmp" }],
+                    [{ at: 0.33, label: "F2", state: "n-done" }],
+                    0.5,
+                    [
+                        { text: "F1 (0.3s): still waiting...", cls: "is-cmp" },
+                        { text: "F2 (0.1s): collected", cls: "is-done" },
+                        { text: "F3 (0.2s): almost done...", cls: "is-cmp" },
+                    ],
+                    [{ text: "F2 delivered", cls: "is-done" }],
+                    [{ text: "0: 'done-0.1s'", cls: "is-done" }],
+                    "<b>Step 4 (t=0.15s):</b> Main appends <code>'done-0.1s'</code> to <code>finished</code> immediately while Workers 1 and 3 keep waiting in the background."
+                ),
+                mk(
+                    [{ at: 0, width: 0.67, label: "I/O (0.1s left)", state: "n-cmp" }],
                     [{ at: 0, width: 0.33, label: "done-0.1s", state: "n-done" }],
                     [{ at: 0, width: 0.67, label: "done-0.2s", state: "n-done" }],
-                    [{ at: 0.33, label: "1st", state: "n-done" }, { at: 0.67, label: "2nd", state: "n-done" }],
+                    [{ at: 0.33, label: "F2", state: "n-done" }, { at: 0.67, label: "F3", state: "n-act" }],
                     0.67,
-                    "At <code>t=0.2s</code>, Worker 3 finishes second and <code>as_completed()</code> yields <code>'done-0.2s'</code>."
+                    [
+                        { text: "F1 (0.3s): still waiting...", cls: "is-cmp" },
+                        { text: "F2 (0.1s): collected", cls: "is-done" },
+                        { text: "F3 (0.2s): FINISHED 2ND!", cls: "is-done" },
+                    ],
+                    [{ text: "F2 delivered", cls: "is-done" }, { text: "yields F3 -> f.result()", cls: "is-act" }],
+                    [{ text: "0: 'done-0.1s'", cls: "is-done" }, { text: "1: 'done-0.2s'", cls: "is-act" }],
+                    "<b>Step 5 (t=0.20s):</b> Worker 3 finishes next and <code>as_completed()</code> immediately yields <code>F3</code> → <code>'done-0.2s'</code>."
+                ),
+                mk(
+                    [{ at: 0, width: 0.86, label: "I/O (0.04s left)", state: "n-cmp" }],
+                    [{ at: 0, width: 0.33, label: "done-0.1s", state: "n-done" }],
+                    [{ at: 0, width: 0.67, label: "done-0.2s", state: "n-done" }],
+                    [{ at: 0.33, label: "F2", state: "n-done" }, { at: 0.67, label: "F3", state: "n-done" }],
+                    0.86,
+                    [
+                        { text: "F1 (0.3s): finishing soon...", cls: "is-cmp" },
+                        { text: "F2 (0.1s): collected", cls: "is-done" },
+                        { text: "F3 (0.2s): collected", cls: "is-done" },
+                    ],
+                    [{ text: "F2, F3 delivered", cls: "is-done" }, { text: "waiting on F1...", cls: "is-cmp" }],
+                    [{ text: "0: 'done-0.1s'", cls: "is-done" }, { text: "1: 'done-0.2s'", cls: "is-done" }],
+                    "<b>Step 6 (t=0.26s):</b> Two results are already processed and ready; only the slowest task (<code>F1</code>) remains."
                 ),
                 mk(
                     [{ at: 0, width: 1.0, label: "done-0.3s", state: "n-done" }],
                     [{ at: 0, width: 0.33, label: "done-0.1s", state: "n-done" }],
                     [{ at: 0, width: 0.67, label: "done-0.2s", state: "n-done" }],
-                    [{ at: 0.33, label: "1st", state: "n-done" }, { at: 0.67, label: "2nd", state: "n-done" }, { at: 1.0, label: "3rd", state: "n-done" }],
+                    [{ at: 0.33, label: "F2", state: "n-done" }, { at: 0.67, label: "F3", state: "n-done" }, { at: 1.0, label: "F1", state: "n-act" }],
                     1.0,
-                    "<b>Conclusion.</b> <code>as_completed()</code> yields results in completion order <code>['done-0.1s', 'done-0.2s', 'done-0.3s']</code> in <code>0.3s</code> total (<code>max</code>, not <code>sum</code>)."
+                    [
+                        { text: "F1 (0.3s): FINISHED LAST!", cls: "is-done" },
+                        { text: "F2 (0.1s): collected", cls: "is-done" },
+                        { text: "F3 (0.2s): collected", cls: "is-done" },
+                    ],
+                    [{ text: "yields F1 -> f.result()", cls: "is-act" }],
+                    [{ text: "0: 'done-0.1s'", cls: "is-done" }, { text: "1: 'done-0.2s'", cls: "is-done" }, { text: "2: 'done-0.3s'", cls: "is-act" }],
+                    "<b>Step 7 (t=0.30s):</b> Worker 1 finishes at <code>0.3s</code> and <code>as_completed()</code> yields the final future <code>F1</code>."
+                ),
+                mk(
+                    [{ at: 0, width: 1.0, label: "done-0.3s", state: "n-done" }],
+                    [{ at: 0, width: 0.33, label: "done-0.1s", state: "n-done" }],
+                    [{ at: 0, width: 0.67, label: "done-0.2s", state: "n-done" }],
+                    [{ at: 0.33, label: "F2", state: "n-done" }, { at: 0.67, label: "F3", state: "n-done" }, { at: 1.0, label: "F1", state: "n-done" }],
+                    1.0,
+                    [
+                        { text: "All 3 futures completed", cls: "is-done" },
+                        { text: "Total wall time: ~0.3s", cls: "is-done" },
+                    ],
+                    [{ text: "Order: F2 -> F3 -> F1", cls: "is-done" }],
+                    [{ text: "['done-0.1s', 'done-0.2s', 'done-0.3s']", cls: "is-done" }],
+                    "<b>Conclusion.</b> Use <code>submit() + as_completed()</code> when you want to stream or handle fast responses right away instead of waiting for the slowest request. Total time is <code>max(0.3, 0.1, 0.2) = 0.3s</code>, not <code>0.6s</code>."
                 ),
             ];
         }
 
-        const ticks = [
-            { at: 0, label: "0.0s" },
-            { at: 1 / 3, label: "0.2s" },
-            { at: 2 / 3, label: "0.4s" },
-            { at: 1, label: "0.6s" },
-        ];
-        const mk = (seq, w1, w2, w3, now, note) => ({
-            stage: timelineHTML(640, [
-                { label: "Sequential", marks: seq },
-                { label: "Thread 1", marks: w1 },
-                { label: "Thread 2", marks: w2 },
-                { label: "Thread 3", marks: w3 },
-            ], ticks, now),
+        // Option 1: pool.map() — architecture + timeline + live GIL/output state
+        const drawThreadArch = (st) => {
+            let s = "";
+            s += bandHTML(12, 8, 412, 202, "Single Python Process (Shared Memory · 1 GIL)");
+            s += boxHTML(26, 48, 128, 44, "Main Thread", st.main || "n-idle", "pool.map([1,2,3])");
+            s += boxHTML(26, 134, 128, 44, st.gilLabel || "GIL: Main", st.gil || "n-idle", "1 thread in Python");
+            s += boxHTML(248, 44, 158, 38, st.t1Label || "Thread 1", st.t1 || "n-idle");
+            s += boxHTML(248, 98, 158, 38, st.t2Label || "Thread 2", st.t2 || "n-idle");
+            s += boxHTML(248, 152, 158, 38, st.t3Label || "Thread 3", st.t3 || "n-idle");
+            s += boxHTML(486, 78, 160, 76, "Blocking I/O", st.io || "n-idle", "HTTP / DB / sleep(0.2)");
+            s += arrowHTML(154, 64, 246, 63, st.d1 || "e-idle");
+            s += arrowHTML(154, 70, 246, 117, st.d2 || "e-idle");
+            s += arrowHTML(154, 76, 246, 171, st.d3 || "e-idle");
+            s += arrowHTML(406, 63, 484, 100, st.io1 || "e-idle");
+            s += arrowHTML(406, 117, 484, 116, st.io2 || "e-idle");
+            s += arrowHTML(406, 171, 484, 132, st.io3 || "e-idle");
+            return svgHTML(660, 222, s);
+        };
+        const mk = (st, clockPane, gilPane, resPane, note) => ({
+            stage:
+                drawThreadArch(st) +
+                panesHTML([
+                    { title: "Wall Clock Comparison", items: clockPane },
+                    { title: "GIL & Worker State", items: gilPane },
+                    { title: "pages = list(pool.map(...))", items: resPane, empty: "collecting..." },
+                ]),
             note,
         });
         return [
             mk(
-                [{ at: 0, width: 0.08, label: "p1", state: "n-act" }],
-                [{ at: 0, width: 0.08, label: "p1", state: "n-act" }],
-                [{ at: 0, width: 0.08, label: "p2", state: "n-act" }],
-                [{ at: 0, width: 0.08, label: "p3", state: "n-act" }],
-                0.02,
-                "<code>ThreadPoolExecutor(max_workers=3)</code> hands <code>page-1</code>, <code>page-2</code>, and <code>page-3</code> to 3 worker threads at once."
+                { main: "n-act", gil: "n-act", gilLabel: "GIL: Main", t1Label: "T1: idle", t2Label: "T2: idle", t3Label: "T3: idle" },
+                [{ text: "ThreadPool: 0.00s", cls: "is-act" }, { text: "Sequential: 0.00s", cls: "is-ghost" }],
+                [{ text: "Main holds GIL", cls: "is-act" }, { text: "3 worker threads ready", cls: "is-ghost" }],
+                [],
+                "<b>Step 1 (t=0.00s):</b> <code>with ThreadPoolExecutor(max_workers=3) as pool:</code> creates a pool of 3 threads inside the same Python process."
             ),
             mk(
-                [{ at: 0, width: 0.17, label: "wait p1", state: "n-cmp" }],
-                [{ at: 0, width: 0.17, label: "I/O p1", state: "n-cmp" }],
-                [{ at: 0, width: 0.17, label: "I/O p2", state: "n-cmp" }],
-                [{ at: 0, width: 0.17, label: "I/O p3", state: "n-cmp" }],
-                0.17,
-                "At <code>t=0.1s</code>, all 3 threads release the GIL during <code>time.sleep(0.2)</code> and wait simultaneously; sequential code is still on <code>page-1</code>."
+                { main: "n-act", gil: "n-act", gilLabel: "GIL: Dispatch", t1: "n-act", t2: "n-act", t3: "n-act", t1Label: "T1: page 1", t2Label: "T2: page 2", t3Label: "T3: page 3", d1: "e-act", d2: "e-act", d3: "e-act" },
+                [{ text: "ThreadPool: 0.01s", cls: "is-act" }, { text: "Sequential: 0.01s (on p1)", cls: "is-ghost" }],
+                [{ text: "Tasks queued in microseconds", cls: "is-act" }, { text: "No pickling needed (shared RAM)", cls: "is-done" }],
+                [],
+                "<b>Step 2 (t=0.01s):</b> <code>pool.map(fetch_page, [1, 2, 3])</code> hands inputs <code>1</code>, <code>2</code>, and <code>3</code> directly to Threads 1, 2, and 3 in shared memory."
             ),
             mk(
-                [{ at: 0, width: 0.33, label: "p1 done", state: "n-done" }, { at: 0.33, width: 0.08, label: "p2", state: "n-cmp" }],
-                [{ at: 0, width: 0.33, label: "page-1", state: "n-done" }],
-                [{ at: 0, width: 0.33, label: "page-2", state: "n-done" }],
-                [{ at: 0, width: 0.33, label: "page-3", state: "n-done" }],
-                0.33,
-                "At <code>t=0.2s</code>, the thread pool is ALREADY DONE! <code>pool.map()</code> returns <code>['page-1', 'page-2', 'page-3']</code> in exact input order."
+                { main: "n-idle", gil: "n-done", gilLabel: "GIL: Released!", t1: "n-cmp", t2: "n-cmp", t3: "n-cmp", io: "n-cmp", t1Label: "T1: sleep 0.2s", t2Label: "T2: sleep 0.2s", t3Label: "T3: sleep 0.2s", io1: "e-act", io2: "e-act", io3: "e-act" },
+                [{ text: "ThreadPool: 0.05s (all 3 in-flight!)", cls: "is-cmp" }, { text: "Sequential: 0.05s (only p1)", cls: "is-ghost" }],
+                [{ text: "GIL released by all 3 threads!", cls: "is-done" }, { text: "OS waits on all 3 I/O sockets at once", cls: "is-cmp" }],
+                [],
+                "<b>Step 3 (t=0.05s):</b> The key insight! Calling blocking I/O (<code>time.sleep</code>, HTTP, DB, disk) <b>releases the GIL</b>, so all 3 threads wait in parallel instead of taking turns."
             ),
             mk(
-                [{ at: 0, width: 0.33, label: "p1", state: "n-done" }, { at: 0.33, width: 0.33, label: "p2", state: "n-done" }, { at: 0.67, width: 0.33, label: "p3", state: "n-done" }],
-                [{ at: 0, width: 0.33, label: "page-1", state: "n-done" }],
-                [{ at: 0, width: 0.33, label: "page-2", state: "n-done" }],
-                [{ at: 0, width: 0.33, label: "page-3", state: "n-done" }],
-                1.0,
-                "<b>Conclusion.</b> Sequential code takes <code>0.6s</code> (<code>3 x 0.2s</code>), while <code>ThreadPoolExecutor</code> finishes all 3 blocking I/O calls in <code>~0.2s</code> because threads release the GIL while waiting."
+                { main: "n-idle", gil: "n-done", gilLabel: "GIL: Free", t1: "n-cmp", t2: "n-cmp", t3: "n-cmp", io: "n-cmp", t1Label: "T1: 50% wait", t2Label: "T2: 50% wait", t3Label: "T3: 50% wait", io1: "e-act", io2: "e-act", io3: "e-act" },
+                [{ text: "ThreadPool: 0.10s (all 3 at 50%)", cls: "is-cmp" }, { text: "Sequential: 0.10s (p1 at 50%)", cls: "is-ghost" }],
+                [{ text: "CPU mostly idle (~0% contention)", cls: "is-done" }, { text: "3x I/O overlap happening now", cls: "is-cmp" }],
+                [],
+                "<b>Step 4 (t=0.10s):</b> Halfway through the 0.2s wait. All 3 pages make progress simultaneously while sequential code hasn't even started <code>page-2</code> or <code>page-3</code>."
+            ),
+            mk(
+                { main: "n-idle", gil: "n-act", gilLabel: "GIL: T2 brief", t1: "n-cmp", t2: "n-done", t3: "n-cmp", io: "n-done", t1Label: "T1: finishing...", t2Label: "T2 -> 'page-2'", t3Label: "T3: finishing...", io1: "e-act", io2: "e-done", io3: "e-act" },
+                [{ text: "ThreadPool: 0.19s", cls: "is-act" }, { text: "Sequential: 0.19s (p1 almost done)", cls: "is-ghost" }],
+                [{ text: "T2 wakes first -> grabs GIL briefly", cls: "is-act" }, { text: "pool.map holds slot[1] = 'page-2'", cls: "is-cmp" }],
+                [{ text: "slot[0]: (waiting for T1)", cls: "is-ghost" }, { text: "slot[1]: 'page-2' (buffered)", cls: "is-cmp" }, { text: "slot[2]: (waiting for T3)", cls: "is-ghost" }],
+                "<b>Step 5 (t=0.19s):</b> Suppose Thread 2 wakes a millisecond before Thread 1. Notice <code>pool.map()</code> buffers <code>'page-2'</code> in slot 1 so the output stays in <b>input order</b>!"
+            ),
+            mk(
+                { main: "n-act", gil: "n-act", gilLabel: "GIL: T1 & T3", t1: "n-done", t2: "n-done", t3: "n-done", io: "n-done", t1Label: "T1 -> 'page-1'", t2Label: "T2 -> 'page-2'", t3Label: "T3 -> 'page-3'", io1: "e-done", io2: "e-done", io3: "e-done", d1: "e-done", d2: "e-done", d3: "e-done" },
+                [{ text: "ThreadPool: 0.20s — ALL DONE!", cls: "is-done" }, { text: "Sequential: 0.20s (p1 done, 0.4s left)", cls: "is-out" }],
+                [{ text: "T1 & T3 return 'page-1', 'page-3'", cls: "is-done" }, { text: "Context manager exits & joins pool", cls: "is-done" }],
+                [{ text: "0: 'page-1'", cls: "is-done" }, { text: "1: 'page-2'", cls: "is-done" }, { text: "2: 'page-3'", cls: "is-done" }],
+                "<b>Step 6 (t=0.20s):</b> All 3 threads finish together! <code>pool.map()</code> yields <code>['page-1', 'page-2', 'page-3']</code> in exact input order while sequential code still has <code>0.4s</code> to go."
+            ),
+            mk(
+                { main: "n-done", gil: "n-done", gilLabel: "GIL: Main", t1: "n-done", t2: "n-done", t3: "n-done", io: "n-done", t1Label: "T1: closed", t2Label: "T2: closed", t3Label: "T3: closed", d1: "e-done", d2: "e-done", d3: "e-done", io1: "e-done", io2: "e-done", io3: "e-done" },
+                [{ text: "ThreadPool: ~0.20s (3x faster!)", cls: "is-done" }, { text: "Sequential: 0.60s (3 x 0.2s)", cls: "is-out" }],
+                [{ text: "Pool cleanly shut down by with-block", cls: "is-done" }],
+                [{ text: "['page-1', 'page-2', 'page-3']", cls: "is-done" }],
+                "<b>Conclusion.</b> For blocking I/O (HTTP, DB, files), <code>ThreadPoolExecutor</code> overlaps waits by releasing the GIL — finishing 3 tasks in <code>~0.2s</code> instead of <code>0.6s</code>, with <code>pool.map()</code> preserving input order."
             ),
         ];
     },
@@ -1619,123 +1735,176 @@ VIZ["thread-pool-io"] = {
 
 /* ---- 31. ProcessPoolExecutor: True multi-core CPU parallelism vs GIL ---- */
 VIZ["process-pool-cpu"] = {
-    title: "ProcessPoolExecutor: 4 CPU Cores in Parallel vs Single-GIL Threads",
+    title: "ProcessPoolExecutor: 4 Separate Python Processes (4 Cores) vs 1-GIL Threads",
     legend: [
-        ["lg-act", "running Python CPU work"],
-        ["lg-cmp", "pickle / send / collect"],
+        ["lg-act", "running Python bytecode"],
+        ["lg-cmp", "pickle / IPC transfer"],
         ["lg-out", "blocked waiting for GIL"],
         ["lg-done", "finished"],
     ],
     options: [
         { value: "process", label: "ProcessPoolExecutor (4 cores · 4 GILs)" },
-        { value: "gil", label: "ThreadPoolExecutor on CPU (1 GIL)" },
+        { value: "gil", label: "Why Threads Can't Speed Up CPU (1 GIL)" },
     ],
     build(opt = "process") {
         if (opt === "gil") {
-            const ticks = [
-                { at: 0, label: "t=0" },
-                { at: 0.25, label: "t=1" },
-                { at: 0.5, label: "t=2" },
-                { at: 0.75, label: "t=3" },
-                { at: 1, label: "t=4" },
-            ];
-            const mk = (t1, t2, now, note) => ({
-                stage: timelineHTML(640, [
-                    { label: "Thread 1", marks: t1 },
-                    { label: "Thread 2", marks: t2 },
-                ], ticks, now),
+            const drawGil = (st) => {
+                let s = "";
+                s += bandHTML(20, 12, 620, 188, "Single Python Process — Only ONE GIL Exists!");
+                s += boxHTML(248, 36, 164, 46, st.gilText || "SINGLE GIL", st.gil || "n-act", "Only 1 thread at a time");
+                s += boxHTML(56, 124, 210, 52, st.t1Text || "Thread 1 (Core 1)", st.t1 || "n-idle", st.t1Sub || "sum_of_squares(20k)");
+                s += boxHTML(394, 124, 210, 52, st.t2Text || "Thread 2 (Core 2)", st.t2 || "n-idle", st.t2Sub || "sum_of_squares(20k)");
+                s += arrowHTML(248, 72, 162, 122, st.a1 || "e-idle", st.l1 || "");
+                s += arrowHTML(412, 72, 498, 122, st.a2 || "e-idle", st.l2 || "");
+                return svgHTML(660, 212, s);
+            };
+            const mk = (st, corePane, t1Pane, t2Pane, note) => ({
+                stage:
+                    drawGil(st) +
+                    panesHTML([
+                        { title: "CPU Utilization", items: corePane },
+                        { title: "Thread 1 Progress", items: t1Pane },
+                        { title: "Thread 2 Progress", items: t2Pane },
+                    ]),
                 note,
             });
             return [
                 mk(
-                    [{ at: 0, width: 0.25, label: "holds GIL", state: "n-act" }],
-                    [{ at: 0, width: 0.25, label: "wait GIL", state: "n-out" }],
-                    0.25,
-                    "Both threads want to run pure-Python <code>sum_of_squares()</code>, but only Thread 1 holds the single GIL."
+                    { gil: "n-act", gilText: "GIL -> Thread 1", t1: "n-act", t2: "n-out", t1Text: "Thread 1: RUNNING", t2Text: "Thread 2: BLOCKED", a1: "e-act", l1: "owns GIL", l2: "waiting" },
+                    [{ text: "Active Cores: 1 / 2 (50% wasted!)", cls: "is-out" }, { text: "Pure Python holds GIL", cls: "is-act" }],
+                    [{ text: "0% -> 25% (crunching...)", cls: "is-act" }],
+                    [{ text: "0% (stuck waiting for GIL)", cls: "is-out" }],
+                    "<b>Step 1 (Slice 1):</b> Both threads want to run pure-Python loops (<code>sum_of_squares</code>). Thread 1 grabs the single GIL; Thread 2 is blocked even though Core 2 is sitting idle!"
                 ),
                 mk(
-                    [{ at: 0, width: 0.25, label: "run", state: "n-act" }, { at: 0.25, width: 0.25, label: "wait GIL", state: "n-out" }],
-                    [{ at: 0, width: 0.25, label: "wait GIL", state: "n-out" }, { at: 0.25, width: 0.25, label: "holds GIL", state: "n-act" }],
-                    0.5,
-                    "CPython hands the GIL to Thread 2 while Thread 1 pauses — only ONE core executes Python bytecode at any instant."
+                    { gil: "n-cmp", gilText: "GIL Switching...", t1: "n-cmp", t2: "n-cmp", t1Text: "Thread 1: pausing", t2Text: "Thread 2: waking", a1: "e-idle", a2: "e-act", l2: "handover" },
+                    [{ text: "Active Cores: 0 / 2 (switch overhead)", cls: "is-cmp" }, { text: "Every ~5ms CPython swaps GIL", cls: "is-cmp" }],
+                    [{ text: "25% (releases GIL)", cls: "is-cmp" }],
+                    [{ text: "0% (acquiring GIL)", cls: "is-cmp" }],
+                    "<b>Step 2 (GIL Switch):</b> After ~5ms, CPython forces Thread 1 to drop the GIL so Thread 2 can take a turn."
                 ),
                 mk(
-                    [{ at: 0, width: 0.25, label: "run", state: "n-act" }, { at: 0.25, width: 0.25, label: "wait", state: "n-out" }, { at: 0.5, width: 0.25, label: "holds GIL", state: "n-act" }],
-                    [{ at: 0, width: 0.25, label: "wait", state: "n-out" }, { at: 0.25, width: 0.25, label: "run", state: "n-act" }, { at: 0.5, width: 0.25, label: "wait GIL", state: "n-out" }],
-                    0.75,
-                    "The threads keep taking turns — context switching adds overhead without parallelizing the CPU loops."
+                    { gil: "n-act", gilText: "GIL -> Thread 2", t1: "n-out", t2: "n-act", t1Text: "Thread 1: BLOCKED", t2Text: "Thread 2: RUNNING", a2: "e-act", l1: "waiting", l2: "owns GIL" },
+                    [{ text: "Active Cores: 1 / 2 (still 1 core!)", cls: "is-out" }],
+                    [{ text: "25% (frozen, waiting)", cls: "is-out" }],
+                    [{ text: "0% -> 50% (crunching...)", cls: "is-act" }],
+                    "<b>Step 3 (Slice 2):</b> Now Thread 2 runs on Core 2 while Thread 1 sits frozen on Core 1. Notice they NEVER execute Python bytecode at the same instant."
                 ),
                 mk(
-                    [{ at: 0, width: 0.25, label: "run", state: "n-done" }, { at: 0.25, width: 0.25, label: "wait", state: "n-out" }, { at: 0.5, width: 0.25, label: "run", state: "n-done" }],
-                    [{ at: 0, width: 0.25, label: "wait", state: "n-out" }, { at: 0.25, width: 0.25, label: "run", state: "n-done" }, { at: 0.5, width: 0.25, label: "wait", state: "n-out" }, { at: 0.75, width: 0.25, label: "run", state: "n-done" }],
-                    1.0,
-                    "<b>Conclusion.</b> On standard CPython, threads serialize CPU-bound Python work behind 1 GIL (total time <code>&gt;= T1 + T2</code>). Switch to <code>ProcessPoolExecutor</code> for multi-core speedup."
+                    { gil: "n-act", gilText: "GIL -> Thread 1", t1: "n-act", t2: "n-out", t1Text: "Thread 1: RUNNING", t2Text: "Thread 2: BLOCKED", a1: "e-act", l1: "owns GIL", l2: "waiting" },
+                    [{ text: "Active Cores: 1 / 2", cls: "is-out" }],
+                    [{ text: "25% -> 100% (done!)", cls: "is-done" }],
+                    [{ text: "50% (frozen, waiting)", cls: "is-out" }],
+                    "<b>Step 4 (Slice 3):</b> Thread 1 gets the GIL back and finishes its loop while Thread 2 waits again."
+                ),
+                mk(
+                    { gil: "n-act", gilText: "GIL -> Thread 2", t1: "n-done", t2: "n-act", t1Text: "Thread 1: DONE", t2Text: "Thread 2: RUNNING", a1: "e-done", a2: "e-act", l2: "owns GIL" },
+                    [{ text: "Active Cores: 1 / 2", cls: "is-out" }],
+                    [{ text: "100% finished", cls: "is-done" }],
+                    [{ text: "50% -> 100% (finishing...)", cls: "is-act" }],
+                    "<b>Step 5 (Slice 4):</b> Finally Thread 2 finishes its second half."
+                ),
+                mk(
+                    { gil: "n-done", gilText: "1 GIL = Serialized", t1: "n-done", t2: "n-done", t1Text: "Thread 1: DONE", t2Text: "Thread 2: DONE", a1: "e-done", a2: "e-done" },
+                    [{ text: "Total Time >= T1 + T2 (NO speedup!)", cls: "is-out" }, { text: "Fix: use ProcessPoolExecutor", cls: "is-done" }],
+                    [{ text: "100% finished", cls: "is-done" }],
+                    [{ text: "100% finished", cls: "is-done" }],
+                    "<b>Conclusion.</b> Pure-Python CPU loops hold the GIL, so threads merely take turns on 1 core (often slightly <i>slower</i> than sequential due to lock switching). Switch to <code>ProcessPoolExecutor</code> to get one GIL per core!"
                 ),
             ];
         }
 
-        const ticks = [
-            { at: 0, label: "start" },
-            { at: 0.2, label: "pickle" },
-            { at: 0.5, label: "compute" },
-            { at: 0.85, label: "unpickle" },
-            { at: 1, label: "done" },
-        ];
-        const mk = (mainL, p1, p2, p3, p4, now, note) => ({
-            stage: timelineHTML(640, [
-                { label: "Main", marks: mainL },
-                { label: "Core 1", marks: p1 },
-                { label: "Core 2", marks: p2 },
-                { label: "Core 3", marks: p3 },
-                { label: "Core 4", marks: p4 },
-            ], ticks, now),
+        // Option 1: ProcessPoolExecutor — 4 OS processes on 4 cores
+        const drawProcArch = (st) => {
+            let s = "";
+            s += boxHTML(155, 8, 350, 44, st.mainText || "Main Process · ProcessPoolExecutor()", st.main || "n-idle");
+            s += `<line x1="16" y1="88" x2="644" y2="88" class="e-idle" stroke-dasharray="6 5"/>`;
+            const xs = [16, 178, 340, 502];
+            const labels = [
+                st.p1Text || "P1 · Core 1",
+                st.p2Text || "P2 · Core 2",
+                st.p3Text || "P3 · Core 3",
+                st.p4Text || "P4 · Core 4",
+            ];
+            const subs = [
+                st.p1Sub || "own GIL · 10k",
+                st.p2Sub || "own GIL · 20k",
+                st.p3Sub || "own GIL · 30k",
+                st.p4Sub || "own GIL · 40k",
+            ];
+            const states = [st.p1 || "n-idle", st.p2 || "n-idle", st.p3 || "n-idle", st.p4 || "n-idle"];
+            const arrows = [st.a1 || "e-idle", st.a2 || "e-idle", st.a3 || "e-idle", st.a4 || "e-idle"];
+            xs.forEach((x, i) => {
+                s += boxHTML(x, 128, 142, 52, labels[i], states[i], subs[i]);
+                if (st.rev && st.rev[i]) {
+                    s += arrowHTML(x + 71, 126, 250 + i * 52, 54, arrows[i]);
+                } else {
+                    s += arrowHTML(250 + i * 52, 54, x + 71, 126, arrows[i]);
+                }
+            });
+            s += `<rect x="118" y="77" width="424" height="22" rx="6" fill="#0d1116" stroke="#28303a" stroke-width="1"/>`;
+            s += capHTML(330, 91, st.ipcText || "IPC Pipe — Arguments & Results Pickled Across Processes");
+            return svgHTML(660, 204, s);
+        };
+        const mk = (st, ipcPane, corePane, resPane, note) => ({
+            stage:
+                drawProcArch(st) +
+                panesHTML([
+                    { title: "IPC / Pickling", items: ipcPane },
+                    { title: "CPU Cores Active", items: corePane },
+                    { title: "results = list(pool.map(...))", items: resPane, empty: "waiting..." },
+                ]),
             note,
         });
         return [
             mk(
-                [{ at: 0, width: 0.18, label: "spawn pool", state: "n-cmp" }],
+                { main: "n-act", mainText: "if __name__ == '__main__':", p1Text: "P1 (spawning)", p2Text: "P2 (spawning)", p3Text: "P3 (spawning)", p4Text: "P4 (spawning)", p1: "n-cmp", p2: "n-cmp", p3: "n-cmp", p4: "n-cmp" },
+                [{ text: "Workers re-import module", cls: "is-cmp" }, { text: "__main__ guard stops fork-bomb!", cls: "is-done" }],
+                [{ text: "4 fresh Python interpreters", cls: "is-cmp" }, { text: "4 independent GILs", cls: "is-done" }],
                 [],
-                [],
-                [],
-                [],
-                0.15,
-                "Inside <code>if __name__ == \"__main__\":</code>, <code>ProcessPoolExecutor()</code> spawns 4 separate Python worker processes — each with its own interpreter and GIL."
+                "<b>Step 1 (Spawn):</b> <code>ProcessPoolExecutor()</code> launches 4 separate Python OS processes (default = CPU count). Each worker re-imports your file, which is why <code>if __name__ == \"__main__\":</code> is mandatory!"
             ),
             mk(
-                [{ at: 0, width: 0.18, label: "spawn", state: "n-done" }, { at: 0.18, width: 0.12, label: "pickle", state: "n-cmp" }],
-                [{ at: 0.2, width: 0.1, label: "10k", state: "n-cmp" }],
-                [{ at: 0.2, width: 0.1, label: "20k", state: "n-cmp" }],
-                [{ at: 0.2, width: 0.1, label: "30k", state: "n-cmp" }],
-                [{ at: 0.2, width: 0.1, label: "40k", state: "n-cmp" }],
-                0.28,
-                "Main pickles the top-level function <code>sum_of_squares</code> and each input (<code>10_000</code>..<code>40_000</code>) and dispatches them to the 4 cores."
+                { main: "n-act", p1: "n-cmp", p2: "n-cmp", p3: "n-cmp", p4: "n-cmp", a1: "e-act", a2: "e-act", a3: "e-act", a4: "e-act", ipcText: "Pickling (sum_of_squares, n) -> 4 Worker Processes" },
+                [{ text: "pickle(sum_of_squares, 10_000) -> P1", cls: "is-cmp" }, { text: "pickle(sum_of_squares, 20_000) -> P2", cls: "is-cmp" }, { text: "pickle(30_000)->P3, (40_000)->P4", cls: "is-cmp" }],
+                [{ text: "Inputs sent over OS pipes", cls: "is-cmp" }, { text: "Must be top-level def (not lambda)", cls: "is-act" }],
+                [],
+                "<b>Step 2 (Pickle &amp; Dispatch):</b> Processes do NOT share RAM. Main serializes (pickles) the function name <code>sum_of_squares</code> and each number across the IPC pipe."
             ),
             mk(
-                [{ at: 0, width: 0.18, label: "spawn", state: "n-done" }, { at: 0.18, width: 0.12, label: "pickle", state: "n-done" }],
-                [{ at: 0.28, width: 0.2, label: "running", state: "n-act" }],
-                [{ at: 0.28, width: 0.22, label: "running", state: "n-act" }],
-                [{ at: 0.28, width: 0.22, label: "running", state: "n-act" }],
-                [{ at: 0.28, width: 0.22, label: "running", state: "n-act" }],
-                0.5,
-                "True parallelism: all 4 cores execute Python bytecode at the exact same instant with zero GIL contention!"
+                { main: "n-idle", p1: "n-act", p2: "n-act", p3: "n-act", p4: "n-act", p1Text: "P1: CRUNCHING", p2Text: "P2: CRUNCHING", p3Text: "P3: CRUNCHING", p4Text: "P4: CRUNCHING", a1: "e-idle", a2: "e-idle", a3: "e-idle", a4: "e-idle" },
+                [{ text: "Zero IPC traffic during compute", cls: "is-done" }],
+                [{ text: "Active Cores: 4 / 4 (100% parallel!)", cls: "is-done" }, { text: "4 GILs -> zero contention!", cls: "is-act" }],
+                [],
+                "<b>Step 3 (True Parallelism):</b> All 4 CPU cores execute Python loops at the <b>exact same instant</b>. Because each process has its own GIL, none blocks any other!"
             ),
             mk(
-                [{ at: 0, width: 0.18, label: "spawn", state: "n-done" }, { at: 0.18, width: 0.12, label: "pickle", state: "n-done" }],
-                [{ at: 0.28, width: 0.2, label: "done", state: "n-done" }],
-                [{ at: 0.28, width: 0.34, label: "done", state: "n-done" }],
-                [{ at: 0.28, width: 0.44, label: "running", state: "n-act" }],
-                [{ at: 0.28, width: 0.44, label: "running", state: "n-act" }],
-                0.72,
-                "Smaller chunks (<code>10k</code>, <code>20k</code>) finish first while Cores 3 and 4 continue computing <code>30k</code> and <code>40k</code>."
+                { main: "n-idle", p1: "n-done", p2: "n-act", p3: "n-act", p4: "n-act", p1Text: "P1: DONE!", p2Text: "P2: CRUNCHING", p3Text: "P3: CRUNCHING", p4Text: "P4: CRUNCHING", a1: "e-done", rev: [true, false, false, false], ipcText: "P1 pickles 333283335000 back to Main" },
+                [{ text: "P1 -> Main: 333283335000", cls: "is-done" }],
+                [{ text: "Active Cores: 3 / 4", cls: "is-act" }, { text: "P2, P3, P4 keep running", cls: "is-act" }],
+                [{ text: "0: 333283335000", cls: "is-done" }],
+                "<b>Step 4 (First Result):</b> <code>sum_of_squares(10_000)</code> is smallest, so Core 1 finishes first and pickles <code>333283335000</code> back to Main."
             ),
             mk(
-                [{ at: 0, width: 0.18, label: "spawn", state: "n-done" }, { at: 0.18, width: 0.12, label: "pickle", state: "n-done" }, { at: 0.85, width: 0.15, label: "results[]", state: "n-done" }],
-                [{ at: 0.28, width: 0.2, label: "done", state: "n-done" }],
-                [{ at: 0.28, width: 0.34, label: "done", state: "n-done" }],
-                [{ at: 0.28, width: 0.46, label: "done", state: "n-done" }],
-                [{ at: 0.28, width: 0.56, label: "done", state: "n-done" }],
-                1.0,
-                "<b>Conclusion.</b> All 4 results are pickled back and assembled in input order by <code>pool.map()</code> in roughly the time of the single largest task (<code>40_000</code>), not the sum of all four."
+                { main: "n-idle", p1: "n-done", p2: "n-done", p3: "n-act", p4: "n-act", p1Text: "P1: DONE", p2Text: "P2: DONE!", p3Text: "P3: CRUNCHING", p4Text: "P4: CRUNCHING", a2: "e-done", rev: [true, true, false, false], ipcText: "P2 pickles 2666466670000 back to Main" },
+                [{ text: "P2 -> Main: 2666466670000", cls: "is-done" }],
+                [{ text: "Active Cores: 2 / 4", cls: "is-act" }, { text: "P3 & P4 still computing", cls: "is-act" }],
+                [{ text: "0: 333283335000", cls: "is-done" }, { text: "1: 2666466670000", cls: "is-done" }],
+                "<b>Step 5 (Second Result):</b> Core 2 finishes <code>20_000</code> and sends back <code>2666466670000</code>."
+            ),
+            mk(
+                { main: "n-idle", p1: "n-done", p2: "n-done", p3: "n-done", p4: "n-act", p1Text: "P1: DONE", p2Text: "P2: DONE", p3Text: "P3: DONE!", p4Text: "P4: CRUNCHING", a3: "e-done", rev: [true, true, true, false], ipcText: "P3 pickles 8999550005000 back to Main" },
+                [{ text: "P3 -> Main: 8999550005000", cls: "is-done" }],
+                [{ text: "Active Cores: 1 / 4", cls: "is-act" }, { text: "P4 finishing largest chunk (40k)", cls: "is-act" }],
+                [{ text: "0: 333283335000", cls: "is-done" }, { text: "1: 2666466670000", cls: "is-done" }, { text: "2: 8999550005000", cls: "is-done" }],
+                "<b>Step 6 (Third Result):</b> Core 3 finishes <code>30_000</code>; only Core 4 (<code>40_000</code>) is left."
+            ),
+            mk(
+                { main: "n-done", mainText: "Main: All 4 Collected!", p1: "n-done", p2: "n-done", p3: "n-done", p4: "n-done", p1Text: "P1: DONE", p2Text: "P2: DONE", p3Text: "P3: DONE", p4Text: "P4: DONE!", a1: "e-done", a2: "e-done", a3: "e-done", a4: "e-done", rev: [true, true, true, true], ipcText: "All 4 results unpickled in input order!" },
+                [{ text: "P4 -> Main: 21332533340000", cls: "is-done" }, { text: "Pool shut down cleanly by with-block", cls: "is-done" }],
+                [{ text: "Wall time ~= max(task) + startup", cls: "is-done" }],
+                [{ text: "[333283335000, 2666466670000,", cls: "is-done" }, { text: " 8999550005000, 21332533340000]", cls: "is-done" }],
+                "<b>Conclusion.</b> <code>ProcessPoolExecutor</code> achieves true multi-core CPU parallelism by giving every worker its own interpreter and GIL — keep payloads small so pickling overhead stays tiny compared to the compute time."
             ),
         ];
     },
@@ -1743,103 +1912,222 @@ VIZ["process-pool-cpu"] = {
 
 /* ---- 32. Thread Safety: threading.Lock vs Race Condition & queue.Queue ---- */
 VIZ["lock-and-queue"] = {
-    title: "Thread Safety: threading.Lock vs Race Condition & queue.Queue",
+    title: "Thread Safety: Why counter += 1 Needs a Lock, and How queue.Queue Coordinates Threads",
     legend: [
-        ["lg-act", "active step"],
+        ["lg-act", "executing line / active"],
         ["lg-cmp", "waiting / queued"],
-        ["lg-out", "lost update / blocked"],
+        ["lg-out", "blocked / lost update!"],
         ["lg-done", "safe / completed"],
     ],
     options: [
         { value: "lock", label: "With threading.Lock (safe)" },
-        { value: "race", label: "Without Lock (race condition)" },
+        { value: "race", label: "Without Lock (lost-update bug!)" },
         { value: "queue", label: "queue.Queue producer/consumer" },
     ],
     build(opt = "lock") {
-        const mk = (p1, p2, p3, note) => ({
-            stage: panesHTML([p1, p2, p3]),
+        if (opt === "race") {
+            const lines = [
+                "# counter += 1 is actually 3 non-atomic steps:",
+                "tmp = counter        # 1. READ shared counter",
+                "tmp = tmp + 1        # 2. ADD 1 in local register",
+                "counter = tmp        # 3. WRITE back to shared memory",
+            ];
+            const mk = (marks, tA, mem, tB, note) => ({
+                stage:
+                    codeHTML(lines, marks) +
+                    panesHTML([
+                        { title: "Thread A (wants +1)", items: tA },
+                        { title: "Shared Memory", items: mem },
+                        { title: "Thread B (wants +1)", items: tB },
+                    ]),
+                note,
+            });
+            return [
+                mk(
+                    {},
+                    [{ text: "ready to run counter += 1", cls: "is-ghost" }],
+                    [{ text: "counter = 0", cls: "is-cmp" }, { text: "Lock: NONE", cls: "is-out" }],
+                    [{ text: "ready to run counter += 1", cls: "is-ghost" }],
+                    "<b>Step 1 (Initial):</b> Both Thread A and Thread B will execute <code>counter += 1</code> without a lock. Expected final value: <code>2</code>."
+                ),
+                mk(
+                    { 1: "is-act" },
+                    [{ text: "step 1: READ counter -> 0", cls: "is-act" }, { text: "local tmp_A = 0", cls: "is-act" }],
+                    [{ text: "counter = 0", cls: "is-cmp" }],
+                    [{ text: "waiting for CPU turn", cls: "is-ghost" }],
+                    "<b>Step 2 (Thread A reads):</b> Thread A executes step 1 (<code>READ</code>) and loads <code>0</code> into its private register <code>tmp_A</code>."
+                ),
+                mk(
+                    { 2: "is-act" },
+                    [{ text: "step 2: tmp_A = 0 + 1 -> 1", cls: "is-act" }, { text: "PAUSED before write!", cls: "is-out" }],
+                    [{ text: "counter = 0 (unchanged!)", cls: "is-cmp" }],
+                    [{ text: "OS switches to Thread B!", cls: "is-cmp" }],
+                    "<b>Step 3 (Context Switch!):</b> Thread A computes <code>tmp_A = 1</code>, but BEFORE it can write back, the OS switches to Thread B!"
+                ),
+                mk(
+                    { 1: "is-out" },
+                    [{ text: "paused (holds tmp_A = 1)", cls: "is-cmp" }],
+                    [{ text: "counter = 0 (stale!)", cls: "is-out" }],
+                    [{ text: "step 1: READ counter -> 0!", cls: "is-out" }, { text: "local tmp_B = 0", cls: "is-out" }],
+                    "<b>Step 4 (Stale Read!):</b> Because Thread A hasn't written yet, Thread B ALSO reads <code>counter == 0</code>! The race condition has just started."
+                ),
+                mk(
+                    { 2: "is-out" },
+                    [{ text: "paused (holds tmp_A = 1)", cls: "is-cmp" }],
+                    [{ text: "counter = 0", cls: "is-cmp" }],
+                    [{ text: "step 2: tmp_B = 0 + 1 -> 1", cls: "is-act" }],
+                    "<b>Step 5 (Duplicate Math):</b> Thread B adds 1 to its stale copy <code>0</code>, computing <code>tmp_B = 1</code>."
+                ),
+                mk(
+                    { 3: "is-act" },
+                    [{ text: "step 3: WRITE counter = 1", cls: "is-done" }],
+                    [{ text: "counter = 1", cls: "is-done" }],
+                    [{ text: "about to WRITE tmp_B = 1...", cls: "is-out" }],
+                    "<b>Step 6 (Thread A writes):</b> Thread A resumes and writes <code>1</code> to shared <code>counter</code>."
+                ),
+                mk(
+                    { 3: "is-out" },
+                    [{ text: "done (+1)", cls: "is-done" }],
+                    [{ text: "counter = 1 (EXPECTED 2!)", cls: "is-out" }],
+                    [{ text: "step 3: OVERWRITES counter = 1!", cls: "is-out" }],
+                    "<b>Conclusion.</b> Thread B writes its stale <code>1</code> right over Thread A's <code>1</code> — one increment vanishes silently! Always wrap shared read-modify-write code in <code>with lock:</code>."
+                ),
+            ];
+        }
+
+        if (opt === "queue") {
+            const drawQ = (st) => {
+                let s = "";
+                s += boxHTML(12, 44, 138, 56, "Main (Producer)", st.prod || "n-idle", "jobs.put(item)");
+                s += boxHTML(240, 36, 180, 72, st.qTitle || "queue.Queue", st.q || "n-idle", "Built-in thread-safe Lock");
+                s += boxHTML(510, 44, 138, 56, "Worker (Consumer)", st.cons || "n-idle", "jobs.get()");
+                s += arrowHTML(150, 72, 238, 72, st.a1 || "e-idle", st.l1 || "put()");
+                s += arrowHTML(420, 72, 508, 72, st.a2 || "e-idle", st.l2 || "get()");
+                return svgHTML(660, 134, s);
+            };
+            const mk = (st, mainP, qP, doneP, note) => ({
+                stage:
+                    drawQ(st) +
+                    panesHTML([
+                        { title: "Main Thread", items: mainP },
+                        { title: "queue.Queue Buffer", items: qP, empty: "(empty)" },
+                        { title: "Worker -> done[]", items: doneP, empty: "[ ] (empty)" },
+                    ]),
+                note,
+            });
+            return [
+                mk(
+                    { prod: "n-idle", q: "n-idle", cons: "n-cmp" },
+                    [{ text: "consumer.start()", cls: "is-done" }],
+                    [],
+                    [{ text: "blocked at jobs.get()", cls: "is-cmp" }],
+                    "<b>Step 1 (Start):</b> The worker thread starts and blocks efficiently inside <code>jobs.get()</code> (using 0% CPU) until an item arrives."
+                ),
+                mk(
+                    { prod: "n-act", q: "n-act", cons: "n-cmp", a1: "e-act", l1: "put 3 items" },
+                    [{ text: "jobs.put('chunk-a')", cls: "is-act" }, { text: "jobs.put('chunk-b')", cls: "is-act" }, { text: "jobs.put('chunk-c')", cls: "is-act" }],
+                    [{ text: "front -> 'chunk-a'", cls: "is-cmp" }, { text: "'chunk-b'", cls: "is-cmp" }, { text: "'chunk-c'", cls: "is-cmp" }],
+                    [{ text: "waking up...", cls: "is-cmp" }],
+                    "<b>Step 2 (Enqueue Work):</b> Main puts 3 text chunks into <code>jobs</code>. <code>queue.Queue</code> handles internal locking automatically so you never need a manual <code>Lock</code>."
+                ),
+                mk(
+                    { prod: "n-act", q: "n-cmp", cons: "n-act", a1: "e-act", a2: "e-act", l1: "put(None)", l2: "'chunk-a'" },
+                    [{ text: "jobs.put(None)  # stop signal", cls: "is-out" }],
+                    [{ text: "front -> 'chunk-b'", cls: "is-cmp" }, { text: "'chunk-c'", cls: "is-cmp" }, { text: "None (stop sentinel)", cls: "is-out" }],
+                    [{ text: "popped 'chunk-a' -> 'CHUNK-A'", cls: "is-act" }],
+                    "<b>Step 3 (Sentinel &amp; First Pop):</b> Main pushes <code>None</code> as the shutdown signal while Worker pops <code>'chunk-a'</code> and appends <code>'CHUNK-A'</code>."
+                ),
+                mk(
+                    { prod: "n-cmp", q: "n-cmp", cons: "n-act", a2: "e-act", l2: "'chunk-b'" },
+                    [{ text: "waiting at consumer.join()", cls: "is-cmp" }],
+                    [{ text: "front -> 'chunk-c'", cls: "is-cmp" }, { text: "None (stop sentinel)", cls: "is-out" }],
+                    [{ text: "'CHUNK-A'", cls: "is-done" }, { text: "popped 'chunk-b' -> 'CHUNK-B'", cls: "is-act" }],
+                    "<b>Step 4 (FIFO Processing):</b> Main waits at <code>consumer.join()</code> while Worker processes <code>'chunk-b'</code> in strict FIFO order."
+                ),
+                mk(
+                    { prod: "n-cmp", q: "n-cmp", cons: "n-act", a2: "e-act", l2: "'chunk-c'" },
+                    [{ text: "waiting at consumer.join()", cls: "is-cmp" }],
+                    [{ text: "front -> None (stop sentinel)", cls: "is-out" }],
+                    [{ text: "'CHUNK-A'", cls: "is-done" }, { text: "'CHUNK-B'", cls: "is-done" }, { text: "popped 'chunk-c' -> 'CHUNK-C'", cls: "is-act" }],
+                    "<b>Step 5 (Last Work Item):</b> Worker processes <code>'chunk-c'</code>. Only the <code>None</code> stop sentinel remains in the queue."
+                ),
+                mk(
+                    { prod: "n-done", q: "n-done", cons: "n-done", a2: "e-done", l2: "None -> stop" },
+                    [{ text: "consumer.join() returns!", cls: "is-done" }, { text: "print(done)", cls: "is-done" }],
+                    [],
+                    [{ text: "saw None -> loop exited!", cls: "is-done" }, { text: "['CHUNK-A', 'CHUNK-B', 'CHUNK-C']", cls: "is-done" }],
+                    "<b>Conclusion.</b> When <code>(item := jobs.get()) is None</code>, the worker exits cleanly and <code>consumer.join()</code> unblocks. <code>queue.Queue</code> is the cleanest way to hand off work between threads."
+                ),
+            ];
+        }
+
+        // Option 1: With threading.Lock (safe)
+        const lines = [
+            "with lock:               # 1. acquire exclusive lock",
+            "    tmp = counter        # 2. READ shared counter",
+            "    tmp = tmp + 1        # 3. ADD 1 safely",
+            "    counter = tmp        # 4. WRITE updated value",
+            "# exit with-block        # 5. release lock automatically",
+        ];
+        const mk = (marks, tA, mem, tB, note) => ({
+            stage:
+                codeHTML(lines, marks) +
+                panesHTML([
+                    { title: "Thread A", items: tA },
+                    { title: "Shared Memory & Lock", items: mem },
+                    { title: "Thread B", items: tB },
+                ]),
             note,
         });
-        if (opt === "race") {
-            return [
-                mk(
-                    { title: "Thread A", items: [{ text: "reads counter -> 0", cls: "is-act" }] },
-                    { title: "Shared Memory", items: [{ text: "counter = 0", cls: "is-cmp" }, { text: "No Lock!", cls: "is-out" }] },
-                    { title: "Thread B", items: [{ text: "reads counter -> 0", cls: "is-act" }] },
-                    "Without a lock, both threads read <code>counter == 0</code> before either writes back."
-                ),
-                mk(
-                    { title: "Thread A", items: [{ text: "computes 0 + 1 = 1", cls: "is-act" }] },
-                    { title: "Shared Memory", items: [{ text: "counter = 0", cls: "is-cmp" }] },
-                    { title: "Thread B", items: [{ text: "computes 0 + 1 = 1", cls: "is-act" }] },
-                    "<code>counter += 1</code> is 3 steps (read, add, write), NOT atomic — both compute <code>1</code>."
-                ),
-                mk(
-                    { title: "Thread A", items: [{ text: "writes counter = 1", cls: "is-done" }] },
-                    { title: "Shared Memory", items: [{ text: "counter = 1", cls: "is-done" }] },
-                    { title: "Thread B", items: [{ text: "about to write 1...", cls: "is-out" }] },
-                    "Thread A writes <code>1</code> to shared memory. Thread B still holds its stale value <code>1</code>."
-                ),
-                mk(
-                    { title: "Thread A", items: [{ text: "finished (+1)", cls: "is-done" }] },
-                    { title: "Shared Memory", items: [{ text: "counter = 1 (expected 2!)", cls: "is-out" }] },
-                    { title: "Thread B", items: [{ text: "overwrites counter = 1!", cls: "is-out" }] },
-                    "<b>Conclusion.</b> Thread B overwrites Thread A's increment — 1 update is silently lost. Always guard shared read-modify-write state with <code>with lock:</code>."
-                ),
-            ];
-        }
-        if (opt === "queue") {
-            return [
-                mk(
-                    { title: "Main (Producer)", items: [{ text: "jobs.put('chunk-a')", cls: "is-act" }, { text: "jobs.put('chunk-b')", cls: "is-act" }, { text: "jobs.put('chunk-c')", cls: "is-act" }] },
-                    { title: "queue.Queue (FIFO)", items: [{ text: "'chunk-a'", cls: "is-cmp" }, { text: "'chunk-b'", cls: "is-cmp" }, { text: "'chunk-c'", cls: "is-cmp" }] },
-                    { title: "Worker (Consumer)", items: [{ text: "waiting on jobs.get()", cls: "is-cmp" }] },
-                    "Main pushes work items into the thread-safe <code>queue.Queue</code> — locking is handled internally."
-                ),
-                mk(
-                    { title: "Main (Producer)", items: [{ text: "jobs.put(None)  # stop", cls: "is-act" }] },
-                    { title: "queue.Queue (FIFO)", items: [{ text: "'chunk-b'", cls: "is-cmp" }, { text: "'chunk-c'", cls: "is-cmp" }, { text: "None (sentinel)", cls: "is-out" }] },
-                    { title: "Worker (Consumer)", items: [{ text: "processed 'CHUNK-A'", cls: "is-done" }] },
-                    "Consumer pops <code>'chunk-a'</code> and uppercases it while Main adds the <code>None</code> stop sentinel."
-                ),
-                mk(
-                    { title: "Main (Producer)", items: [{ text: "consumer.join()", cls: "is-cmp" }] },
-                    { title: "queue.Queue (FIFO)", items: [{ text: "None (sentinel)", cls: "is-out" }] },
-                    { title: "Worker (Consumer)", items: [{ text: "'CHUNK-A'", cls: "is-done" }, { text: "'CHUNK-B'", cls: "is-done" }, { text: "'CHUNK-C'", cls: "is-done" }] },
-                    "Consumer finishes <code>'chunk-b'</code> and <code>'chunk-c'</code> in FIFO order; next item is <code>None</code>."
-                ),
-                mk(
-                    { title: "Main (Producer)", items: [{ text: "done = ['CHUNK-A', 'CHUNK-B', 'CHUNK-C']", cls: "is-done" }] },
-                    { title: "queue.Queue (FIFO)", empty: "empty (drained)" },
-                    { title: "Worker (Consumer)", items: [{ text: "saw None -> exited cleanly", cls: "is-done" }] },
-                    "<b>Conclusion.</b> Passing data via <code>queue.Queue</code> avoids manual locks and cleanly signals shutdown with a <code>None</code> sentinel."
-                ),
-            ];
-        }
         return [
             mk(
-                { title: "Thread A", items: [{ text: "acquires lock", cls: "is-act" }, { text: "reads counter = 0", cls: "is-act" }] },
-                { title: "Shared Memory", items: [{ text: "counter = 0", cls: "is-cmp" }, { text: "Lock: held by A", cls: "is-act" }] },
-                { title: "Thread B", items: [{ text: "blocked at with lock:", cls: "is-out" }] },
-                "Thread A enters <code>with lock:</code> first. Thread B pauses safely until the lock is released."
+                { 0: "is-act" },
+                [{ text: "acquires lock!", cls: "is-act" }],
+                [{ text: "counter = 0", cls: "is-cmp" }, { text: "Lock owner: Thread A", cls: "is-act" }],
+                [{ text: "tries with lock: -> BLOCKED", cls: "is-out" }],
+                "<b>Step 1 (Acquire Lock):</b> Thread A enters <code>with lock:</code> first. When Thread B reaches the same line, it pauses automatically until the lock is free."
             ),
             mk(
-                { title: "Thread A", items: [{ text: "writes counter = 1", cls: "is-done" }, { text: "releases lock", cls: "is-done" }] },
-                { title: "Shared Memory", items: [{ text: "counter = 1", cls: "is-done" }, { text: "Lock: free", cls: "is-done" }] },
-                { title: "Thread B", items: [{ text: "ready to acquire lock", cls: "is-cmp" }] },
-                "Thread A finishes its read-modify-write and exits the <code>with</code> block, automatically releasing the lock."
+                { 1: "is-act", 2: "is-act" },
+                [{ text: "READ counter -> 0", cls: "is-act" }, { text: "ADD 1 -> tmp_A = 1", cls: "is-act" }],
+                [{ text: "counter = 0", cls: "is-cmp" }, { text: "Lock owner: Thread A", cls: "is-act" }],
+                [{ text: "safely waiting outside lock", cls: "is-out" }],
+                "<b>Step 2 (Critical Section):</b> Even if the OS pauses Thread A mid-update, Thread B CANNOT read stale <code>counter == 0</code> because Thread A still owns the lock."
             ),
             mk(
-                { title: "Thread A", items: [{ text: "done (+1)", cls: "is-done" }] },
-                { title: "Shared Memory", items: [{ text: "counter = 1", cls: "is-cmp" }, { text: "Lock: held by B", cls: "is-act" }] },
-                { title: "Thread B", items: [{ text: "acquires lock", cls: "is-act" }, { text: "reads counter = 1 -> writes 2", cls: "is-act" }] },
-                "Now Thread B acquires the lock, sees the updated value <code>1</code>, and increments it to <code>2</code>."
+                { 3: "is-act" },
+                [{ text: "WRITE counter = 1", cls: "is-done" }],
+                [{ text: "counter = 1", cls: "is-done" }, { text: "Lock owner: Thread A", cls: "is-act" }],
+                [{ text: "safely waiting outside lock", cls: "is-out" }],
+                "<b>Step 3 (Commit Update):</b> Thread A writes <code>counter = 1</code> safely with zero interference."
             ),
             mk(
-                { title: "Thread A", items: [{ text: "done (+1)", cls: "is-done" }] },
-                { title: "Shared Memory", items: [{ text: "counter = 2 (exact!)", cls: "is-done" }, { text: "Lock: free", cls: "is-done" }] },
-                { title: "Thread B", items: [{ text: "done (+1)", cls: "is-done" }] },
-                "<b>Conclusion.</b> <code>with lock:</code> ensures only one thread runs the critical section at a time, guaranteeing <code>counter == 40000</code> across all 4 threads."
+                { 4: "is-cmp" },
+                [{ text: "exits with-block -> releases lock", cls: "is-done" }],
+                [{ text: "counter = 1", cls: "is-done" }, { text: "Lock owner: FREE", cls: "is-done" }],
+                [{ text: "waking up to acquire lock!", cls: "is-cmp" }],
+                "<b>Step 4 (Release Lock):</b> Leaving the <code>with lock:</code> block automatically releases the lock (even if an exception occurs!) and wakes Thread B."
+            ),
+            mk(
+                { 0: "is-act", 1: "is-act" },
+                [{ text: "finished (+1)", cls: "is-done" }],
+                [{ text: "counter = 1", cls: "is-cmp" }, { text: "Lock owner: Thread B", cls: "is-act" }],
+                [{ text: "acquires lock!", cls: "is-act" }, { text: "READ counter -> 1 (fresh!)", cls: "is-act" }],
+                "<b>Step 5 (Thread B Enters):</b> Thread B acquires the lock and reads the fresh updated value <code>1</code>."
+            ),
+            mk(
+                { 2: "is-act", 3: "is-act" },
+                [{ text: "finished (+1)", cls: "is-done" }],
+                [{ text: "counter = 2 (EXACT!)", cls: "is-done" }, { text: "Lock owner: Thread B", cls: "is-act" }],
+                [{ text: "ADD 1 -> 2, WRITE counter = 2", cls: "is-done" }],
+                "<b>Step 6 (Thread B Writes):</b> Thread B increments <code>1</code> to <code>2</code> and writes it to shared memory."
+            ),
+            mk(
+                { 4: "is-cmp" },
+                [{ text: "done (+1)", cls: "is-done" }],
+                [{ text: "counter = 2 (no lost updates!)", cls: "is-done" }, { text: "Lock owner: FREE", cls: "is-done" }],
+                [{ text: "releases lock -> done (+1)", cls: "is-done" }],
+                "<b>Conclusion.</b> <code>with lock:</code> makes the 3-step read-modify-write sequence atomic across threads, guaranteeing <code>counter == 40000</code> across all 4 threads."
             ),
         ];
     },

@@ -1479,6 +1479,167 @@ pre.mermaid {
     fill: none;
 }
 
+/* stepping through a code listing: one row per source line */
+
+.codeviz {
+    display: block;
+    max-width: 640px;
+    margin: 0 auto;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #0d1116;
+    padding: 8px 0;
+    text-align: left;
+}
+
+.cline {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 1px 10px 1px 0;
+    border-left: 3px solid transparent;
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    transition: background 0.18s ease;
+}
+
+.cline-no {
+    color: #4a5561;
+    font-size: 11px;
+    text-align: right;
+}
+
+.cline-src {
+    color: #b9c6d3;
+    white-space: pre;
+}
+
+.cline.is-act {
+    background: rgba(224, 175, 104, 0.16);
+    border-left-color: var(--accent);
+}
+
+.cline.is-act .cline-src {
+    color: #f3f8fc;
+}
+
+.cline.is-done .cline-src {
+    color: #6d7986;
+}
+
+.cline.is-out {
+    background: rgba(244, 135, 113, 0.14);
+    border-left-color: var(--red);
+}
+
+.cline.is-cmp {
+    background: rgba(115, 201, 145, 0.12);
+    border-left-color: var(--green);
+}
+
+/* side-by-side panels: call stack, queues, scope chains, live state */
+
+.panes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: stretch;
+}
+
+.viz-stage > svg + .panes,
+.viz-stage > .codeviz + .panes {
+    margin-top: 12px;
+}
+
+.pane {
+    flex: 1 1 170px;
+    min-width: 155px;
+    max-width: 280px;
+    padding: 8px 9px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface-raised);
+}
+
+.pane-title {
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.pane-items {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 62px;
+}
+
+.pane.is-stack .pane-items {
+    justify-content: flex-end;
+}
+
+.pane-item {
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #10151a;
+    color: var(--text);
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.35;
+    white-space: normal;
+    word-break: break-word;
+    transition: background 0.18s ease;
+}
+
+.pane-item.is-act {
+    color: var(--page);
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 600;
+}
+
+.pane-item.is-cmp {
+    color: var(--page);
+    background: var(--blue);
+    border-color: var(--blue);
+}
+
+.pane-item.is-done {
+    color: var(--page);
+    background: var(--green);
+    border-color: var(--green);
+}
+
+.pane-item.is-out {
+    color: var(--page);
+    background: var(--red);
+    border-color: var(--red);
+}
+
+.pane-item.is-ghost {
+    color: #58636f;
+    border-style: dashed;
+    background: transparent;
+}
+
+.pane-empty {
+    display: grid;
+    place-items: center;
+    min-height: 62px;
+    color: #4a5561;
+    font-size: 11px;
+    font-style: italic;
+}
+
 /* ------------------------------------------------------------- tables */
 
 .table-wrap {
