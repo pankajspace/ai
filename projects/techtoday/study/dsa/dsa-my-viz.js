@@ -23362,10 +23362,10 @@ window.DSA_VIZ_PLUGINS.push((api) => {
     VIZ["my-t43-q02"] = {
         title: "Morris Inorder Traversal — Connect & Disconnect Predecessor Threads (9-Node Tree)",
         legend: [
-            ["lg-act", "curr"],
+            ["lg-act", "curr / executing line"],
             ["lg-cmp", "pre / + LINK"],
-            ["lg-done", "visited / ↑ FOLLOW"],
-            ["lg-out", "✂ CUT thread"],
+            ["lg-done", "visited / ↑ FOLLOW / condition true"],
+            ["lg-out", "✂ CUT / condition false / loop stop"],
         ],
         build() {
             // Exact 9-node tree from Q2's Python & JavaScript code:
@@ -23378,23 +23378,68 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             //    40        65
             // Inorder output: [10, 30, 40, 45, 50, 60, 65, 80, 90]
             const nodes = [
-                { v: 50, x: 330, y: 42,  l: 1,    r: 2    }, // 0
-                { v: 30, x: 175, y: 110, l: 3,    r: 4    }, // 1
-                { v: 80, x: 485, y: 110, l: 5,    r: 6    }, // 2
-                { v: 10, x: 95,  y: 182, l: null, r: null }, // 3
-                { v: 45, x: 255, y: 182, l: 7,    r: null }, // 4
-                { v: 60, x: 405, y: 182, l: null, r: 8    }, // 5
-                { v: 90, x: 565, y: 182, l: null, r: null }, // 6
-                { v: 40, x: 210, y: 254, l: null, r: null }, // 7
-                { v: 65, x: 450, y: 254, l: null, r: null }, // 8
+                { v: 50, x: 270, y: 40,  l: 1,    r: 2    }, // 0
+                { v: 30, x: 132, y: 108, l: 3,    r: 4    }, // 1
+                { v: 80, x: 408, y: 108, l: 5,    r: 6    }, // 2
+                { v: 10, x: 58,  y: 178, l: null, r: null }, // 3
+                { v: 45, x: 204, y: 178, l: 7,    r: null }, // 4
+                { v: 60, x: 336, y: 178, l: null, r: 8    }, // 5
+                { v: 90, x: 482, y: 178, l: null, r: null }, // 6
+                { v: 40, x: 162, y: 248, l: null, r: null }, // 7
+                { v: 65, x: 378, y: 248, l: null, r: null }, // 8
             ];
             const R = 19;
             // Custom curved control points for each temporary predecessor thread
             const threadCtrl = {
-                "4-0": [322, 120], // 45 -> 50
-                "3-1": [162, 166], // 10 -> 30
-                "7-4": [268, 240], // 40 -> 45
-                "8-2": [514, 194], // 65 -> 80
+                "4-0": [268, 118], // 45 -> 50
+                "3-1": [122, 162], // 10 -> 30
+                "7-4": [218, 234], // 40 -> 45
+                "8-2": [438, 190], // 65 -> 80
+            };
+
+            const codeLines = [
+                "while curr:",
+                "    if not curr.left:            # Case 1: no left",
+                "        result.append(curr.data) # visit curr",
+                "        curr = curr.right        # right / ↑ thread",
+                "    else:                        # Case 2: has left",
+                "        pre = curr.left",
+                "        while pre.right and pre.right != curr:",
+                "            pre = pre.right",
+                "        if not pre.right:        # Case 2a: no thread",
+                "            pre.right = curr     # + LINK thread",
+                "            curr = curr.left     # descend left",
+                "        else:                    # Case 2b: thread exists",
+                "            pre.right = None     # ✂ CUT thread",
+                "            result.append(curr.data) # visit curr",
+                "            curr = curr.right    # move right",
+            ];
+
+            const renderCodePanel = (codeMarks = {}, branch = "", branchCls = "is-act", checks = []) => {
+                const pill = branch
+                    ? `<span class="viz-code-pill ${branchCls}">${esc(branch)}</span>`
+                    : "";
+                const codePanel = `<div class="viz-code-panel">`
+                    + `<div class="viz-code-head"><span>Python — Morris Inorder</span>${pill}</div>`
+                    + codeHTML(codeLines, codeMarks)
+                    + `</div>`;
+
+                const condRows = checks
+                    .map(({ line, expr, res, cls = "is-exec" }) =>
+                        `<div class="viz-cond-row">`
+                        + `<span class="viz-cond-line">${esc(line)}</span>`
+                        + `<span class="viz-cond-expr">${esc(expr)}</span>`
+                        + `<span class="viz-cond-res ${cls}">${esc(res)}</span>`
+                        + `</div>`
+                    )
+                    .join("");
+
+                const condBox = `<div class="viz-cond-box">`
+                    + `<div class="viz-code-head"><span>Condition &amp; Branch Trace</span></div>`
+                    + `<div class="viz-cond-list">${condRows}</div>`
+                    + `</div>`;
+
+                return `<div class="viz-code-col">${codePanel}${condBox}</div>`;
             };
 
             const drawMorrisTree = ({ states = {}, subs = {}, edgeStates = {}, threads = [] }) => {
@@ -23484,7 +23529,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     }
                 });
 
-                return svgHTML(660, 296, body);
+                return svgHTML(540, 286, body);
             };
 
             const frames = [];
@@ -23499,6 +23544,10 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 preRight = null,
                 edgeStates = {},
                 threads = [],
+                codeMarks = {},
+                branch = "",
+                branchCls = phaseCls,
+                checks = [],
                 note = "",
             }) => {
                 const states = {};
@@ -23544,13 +23593,15 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     resMarks[i] = i === result.length - 1 ? "is-act" : "is-done";
                 });
 
+                const visualCol = `<div class="viz-visual-col">`
+                    + drawMorrisTree({ states, subs, edgeStates, threads })
+                    + rowHTML("step", chipsHTML(stepItems, stepMarks))
+                    + rowHTML("threads", chipsHTML(tLabels, tMarks))
+                    + rowHTML("result", chipsHTML(result, resMarks))
+                    + `</div>`;
+
                 frames.push({
-                    stage: stackHTML(
-                        drawMorrisTree({ states, subs, edgeStates, threads }),
-                        rowHTML("step", chipsHTML(stepItems, stepMarks)),
-                        rowHTML("threads", chipsHTML(tLabels, tMarks)),
-                        rowHTML("result", chipsHTML(result, resMarks))
-                    ),
+                    stage: `<div class="viz-split">${visualCol}${renderCodePanel(codeMarks, branch, branchCls, checks)}</div>`,
                     note,
                 });
             };
@@ -23560,7 +23611,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 curr: 0,
                 phase: "START",
                 phaseCls: "is-act",
-                note: "<b>Start at root <code>curr = 50</code>.</b> Morris Traversal visits all 9 nodes in inorder (<code>Left → Root → Right</code>) in <b>O(1) extra space</b> by temporarily linking each node's <b>inorder predecessor</b> back to <code>curr</code>, then disconnecting the link once the left subtree is done.",
+                branch: "Loop Entry",
+                codeMarks: { 0: "is-act" },
+                checks: [
+                    { line: "init", expr: "curr = root (50), result = []", res: "START", cls: "is-exec" },
+                    { line: "L1", expr: "while curr:  →  50 is not None", res: "True", cls: "is-true" },
+                ],
+                note: "<b>Start at root <code>curr = 50</code>.</b> Line 1 (<code>while curr:</code>) is <code>True</code>. Morris Traversal visits all 9 nodes in inorder (<code>Left → Root → Right</code>) in <b>O(1) extra space</b> by temporarily linking each node's <b>inorder predecessor</b> back to <code>curr</code>, then disconnecting the link once the left subtree is done.",
             });
 
             // 2. Find pre of 50 — step 1 (pre = 30)
@@ -23571,7 +23628,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 phaseCls: "is-cmp",
                 preRight: "30.right = 45 (walk right)",
                 edgeStates: { "0-1": "e-pre" },
-                note: "<code>50.left</code> exists, so find the <b>inorder predecessor</b> of <code>50</code> (rightmost node in <code>50</code>'s left subtree). Start <code>pre = 50.left = 30</code>. Since <code>30.right</code> is <code>45</code> (not <code>None</code>), walk right.",
+                branch: "Case 2: Find Pre",
+                codeMarks: { 1: "is-out", 4: "is-cmp", 5: "is-act", 6: "is-cmp", 7: "is-act" },
+                checks: [
+                    { line: "L2", expr: "if not curr.left:  (50.left = 30)", res: "False → else", cls: "is-false" },
+                    { line: "L6", expr: "pre = curr.left", res: "pre = 30", cls: "is-link" },
+                    { line: "L7", expr: "pre.right (45) and 45 != 50", res: "True → walk right", cls: "is-true" },
+                ],
+                note: "<code>if not curr.left</code> is <code>False</code> (<code>50.left = 30</code>), so enter <b>Case 2 (<code>else</code>)</b>. Set <code>pre = 30</code>; on Line 7, <code>30.right</code> is <code>45</code> (neither <code>None</code> nor <code>curr</code>), so keep walking right.",
             });
 
             // 3. Find pre of 50 — step 2 (pre = 45)
@@ -23582,7 +23646,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 phaseCls: "is-cmp",
                 preRight: "45.right == None",
                 edgeStates: { "0-1": "e-pre", "1-4": "e-pre" },
-                note: "<code>pre</code> walks right to <code>45</code>. Now <code>45.right</code> is <code>None</code>! So <code>45</code> is the <b>inorder predecessor</b> of <code>50</code> (the last node visited before <code>50</code>).",
+                branch: "Case 2: Pre Found",
+                codeMarks: { 6: "is-out", 7: "is-act" },
+                checks: [
+                    { line: "L8", expr: "pre = pre.right", res: "pre = 45", cls: "is-link" },
+                    { line: "L7", expr: "pre.right (None) and ...", res: "False → STOP", cls: "is-false" },
+                ],
+                note: "Line 8 advances <code>pre = 45</code>. Re-checking Line 7: <code>45.right</code> is <code>None</code>, so the inner <code>while</code> loop stops! <code>45</code> is the <b>inorder predecessor</b> of <code>50</code>.",
             });
 
             // 4. CONNECT 45.right = 50
@@ -23594,7 +23664,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 preRight: "45.right = 50",
                 edgeStates: { "0-1": "e-pre", "1-4": "e-pre" },
                 threads: [{ from: 4, to: 0, mode: "connect", badge: "+ LINK" }],
-                note: "<b>Case 2a (First visit to <code>50</code>):</b> Because <code>45.right</code> is <code>None</code>, <b>connect</b> temporary thread <code>45.right = 50</code>! This acts like a return bookmark so after finishing <code>45</code>, we can jump straight back to <code>50</code> without a stack.",
+                branch: "Case 2a: Link Thread",
+                codeMarks: { 8: "is-cmp", 9: "is-act" },
+                checks: [
+                    { line: "L9", expr: "if not pre.right:  (45.right is None)", res: "True → Case 2a", cls: "is-true" },
+                    { line: "L10", expr: "pre.right = curr", res: "45.right = 50", cls: "is-link" },
+                ],
+                note: "<b>Case 2a (Line 9 is <code>True</code>):</b> Because <code>45.right</code> is <code>None</code>, this is our first visit to <code>50</code>. Line 10 <b>connects</b> temporary thread <code>45.right = 50</code> as a return bookmark.",
             });
 
             // 5. Descend left to curr = 30
@@ -23604,7 +23680,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 phaseCls: "is-act",
                 edgeStates: { "0-1": "e-act" },
                 threads: [{ from: 4, to: 0, mode: "active" }],
-                note: "Now descend into the left subtree: <code>curr = 50.left = 30</code>. The thread <code>45 → 50</code> stays parked in violet.",
+                branch: "Case 2a: Go Left",
+                codeMarks: { 8: "is-cmp", 10: "is-act" },
+                checks: [
+                    { line: "L9", expr: "Inside Case 2a (if not pre.right)", res: "active", cls: "is-true" },
+                    { line: "L11", expr: "curr = curr.left", res: "curr = 30", cls: "is-exec" },
+                ],
+                note: "Line 11 descends into the left subtree: <code>curr = 50.left = 30</code>. The thread <code>45 → 50</code> stays parked in violet until <code>45</code> is visited.",
             });
 
             // 6. Find pre of 30 (pre = 10)
@@ -23616,7 +23698,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 preRight: "10.right == None",
                 edgeStates: { "1-3": "e-pre" },
                 threads: [{ from: 4, to: 0, mode: "active" }],
-                note: "At <code>curr = 30</code>, <code>30.left</code> exists (<code>10</code>). Set <code>pre = 10</code>. Since <code>10.right</code> is already <code>None</code>, <code>10</code> is the inorder predecessor of <code>30</code>.",
+                branch: "Case 2: Find Pre",
+                codeMarks: { 1: "is-out", 4: "is-cmp", 5: "is-act", 6: "is-out" },
+                checks: [
+                    { line: "L2", expr: "if not curr.left:  (30.left = 10)", res: "False → else", cls: "is-false" },
+                    { line: "L6", expr: "pre = curr.left", res: "pre = 10", cls: "is-link" },
+                    { line: "L7", expr: "pre.right (None) and ...", res: "False → STOP", cls: "is-false" },
+                ],
+                note: "At <code>curr = 30</code>, <code>30.left = 10</code> fails Line 2 → enter <b>Case 2</b>. Line 6 sets <code>pre = 10</code>; Line 7 stops immediately because <code>10.right</code> is already <code>None</code>.",
             });
 
             // 7. CONNECT 10.right = 30
@@ -23631,7 +23720,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     { from: 4, to: 0, mode: "active" },
                     { from: 3, to: 1, mode: "connect", badge: "+ LINK" },
                 ],
-                note: "<b>Case 2a (First visit to <code>30</code>):</b> Connect thread <code>10.right = 30</code>. Notice TWO threads now coexist simultaneously (<code>45 → 50</code> and <code>10 → 30</code>), replacing a 2-frame call stack in <code>O(1)</code> space!",
+                branch: "Case 2a: Link Thread",
+                codeMarks: { 8: "is-cmp", 9: "is-act" },
+                checks: [
+                    { line: "L9", expr: "if not pre.right:  (10.right is None)", res: "True → Case 2a", cls: "is-true" },
+                    { line: "L10", expr: "pre.right = curr", res: "10.right = 30", cls: "is-link" },
+                ],
+                note: "<b>Case 2a (Line 9 is <code>True</code>):</b> Line 10 links <code>10.right = 30</code>. Notice TWO threads now coexist simultaneously (<code>45 → 50</code> and <code>10 → 30</code>), replacing a 2-frame call stack in <code>O(1)</code> space!",
             });
 
             // 8. Descend left to curr = 10
@@ -23644,7 +23739,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     { from: 4, to: 0, mode: "active" },
                     { from: 3, to: 1, mode: "active" },
                 ],
-                note: "Descend left to <code>curr = 30.left = 10</code>.",
+                branch: "Case 2a: Go Left",
+                codeMarks: { 8: "is-cmp", 10: "is-act" },
+                checks: [
+                    { line: "L9", expr: "Inside Case 2a (if not pre.right)", res: "active", cls: "is-true" },
+                    { line: "L11", expr: "curr = curr.left", res: "curr = 10", cls: "is-exec" },
+                ],
+                note: "Line 11 descends left to <code>curr = 30.left = 10</code>.",
             });
 
             // 9. Visit 10 (no left child)
@@ -23658,7 +23759,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     { from: 4, to: 0, mode: "active" },
                     { from: 3, to: 1, mode: "active" },
                 ],
-                note: "<b>Case 1 (<code>10.left == None</code>):</b> No left subtree! Visit <code>10</code> → append to <code>result = [10]</code>. Next we execute <code>curr = curr.right</code>.",
+                branch: "Case 1: No Left",
+                codeMarks: { 1: "is-cmp", 2: "is-act" },
+                checks: [
+                    { line: "L2", expr: "if not curr.left:  (10.left is None)", res: "True → Case 1", cls: "is-true" },
+                    { line: "L3", expr: "result.append(10)", res: "result = [10]", cls: "is-exec" },
+                ],
+                note: "<b>Case 1 (Line 2 is <code>True</code>):</b> <code>10.left == None</code> — no left subtree! Line 3 visits <code>10</code> → append to <code>result = [10]</code>. Next Line 4 runs <code>curr = curr.right</code>.",
             });
 
             // 10. FOLLOW thread 10 -> 30 UP
@@ -23670,7 +23777,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     { from: 4, to: 0, mode: "active" },
                     { from: 3, to: 1, mode: "follow", badge: "↑ FOLLOW" },
                 ],
-                note: "<code>curr = 10.right</code> follows our temporary thread straight back up to <code>curr = 30</code>!",
+                branch: "Case 1: Follow ↑",
+                codeMarks: { 1: "is-cmp", 3: "is-act" },
+                checks: [
+                    { line: "L2", expr: "Inside Case 1 (10.left is None)", res: "active", cls: "is-true" },
+                    { line: "L4", expr: "curr = 10.right  (threaded!)", res: "curr = 30 ↑", cls: "is-exec" },
+                ],
+                note: "Line 4 (<code>curr = curr.right</code>) doesn't even know <code>10.right</code> is a thread — it simply follows the pointer straight back up to <code>curr = 30</code>!",
             });
 
             // 11. Re-find pre of 30 — DETECT existing thread!
@@ -23685,7 +23798,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     { from: 4, to: 0, mode: "active" },
                     { from: 3, to: 1, mode: "active" },
                 ],
-                note: "Back at <code>curr = 30</code>: <code>30.left</code> exists, so we scan <code>pre = 10</code>. This time the loop stops because <code>10.right == curr (30)</code> — proving we returned via our thread and <code>30</code>'s entire left subtree is already visited!",
+                branch: "Case 2: Thread Found!",
+                codeMarks: { 1: "is-out", 4: "is-cmp", 5: "is-act", 6: "is-out" },
+                checks: [
+                    { line: "L2", expr: "if not curr.left:  (30.left = 10)", res: "False → else", cls: "is-false" },
+                    { line: "L6", expr: "pre = 30.left", res: "pre = 10", cls: "is-link" },
+                    { line: "L7", expr: "pre.right != curr  (30 != 30)", res: "False → STOP!", cls: "is-false" },
+                ],
+                note: "Back at <code>curr = 30</code>: Line 7's second guard (<code>pre.right != curr</code>) is what saves us from an infinite loop! It evaluates <code>False</code> because <code>10.right == 30</code> — proving we returned via our thread and <code>30</code>'s left subtree is done!",
             });
 
             // 12. DISCONNECT (CUT) 10.right = None
@@ -23699,7 +23819,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     { from: 4, to: 0, mode: "active" },
                     { from: 3, to: 1, mode: "cut", badge: "✂ CUT" },
                 ],
-                note: "<b>Case 2b (Disconnect thread):</b> Set <code>10.right = None</code> to sever the temporary thread and restore node <code>10</code> to its original untouched state.",
+                branch: "Case 2b: Cut Thread",
+                codeMarks: { 8: "is-out", 11: "is-out", 12: "is-act" },
+                checks: [
+                    { line: "L9", expr: "if not pre.right:  (10.right is 30)", res: "False → Case 2b", cls: "is-false" },
+                    { line: "L13", expr: "pre.right = None", res: "10.right = None ✂", cls: "is-exec" },
+                ],
+                note: "<b>Case 2b (Line 9 is <code>False</code> → enter Line 12 <code>else</code>):</b> Because <code>10.right</code> is NOT <code>None</code>, Line 13 sets <code>10.right = None</code> to sever the temporary thread and restore node <code>10</code>.",
             });
 
             // 13. Visit 30 & move right to 45
@@ -23711,7 +23837,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 phaseCls: "is-done",
                 edgeStates: { "1-4": "e-act" },
                 threads: [{ from: 4, to: 0, mode: "active" }],
-                note: "Thread <code>10 → 30</code> is gone! Visit <code>30</code> (<code>result = [10, 30]</code>) and move right to <code>curr = 30.right = 45</code>.",
+                branch: "Case 2b: Visit & Right",
+                codeMarks: { 11: "is-out", 13: "is-act", 14: "is-act" },
+                checks: [
+                    { line: "L12", expr: "Inside Case 2b (else: thread cut)", res: "left done", cls: "is-true" },
+                    { line: "L14", expr: "result.append(30)", res: "result = [10, 30]", cls: "is-exec" },
+                    { line: "L15", expr: "curr = 30.right", res: "curr = 45", cls: "is-exec" },
+                ],
+                note: "Still inside <b>Case 2b</b> after cutting <code>10 → 30</code>: Line 14 visits <code>30</code> (<code>result = [10, 30]</code>) and Line 15 moves right to <code>curr = 30.right = 45</code>.",
             });
 
             // 14. Find pre of 45 (pre = 40)
@@ -23723,7 +23856,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 preRight: "40.right == None",
                 edgeStates: { "4-7": "e-pre" },
                 threads: [{ from: 4, to: 0, mode: "active" }],
-                note: "At <code>curr = 45</code>: <code>45.left</code> exists (<code>40</code>). Notice <code>45</code> STILL keeps its own outgoing thread <code>45 → 50</code> while we find <code>45</code>'s predecessor: <code>pre = 40</code> (<code>40.right == None</code>).",
+                branch: "Case 2: Find Pre",
+                codeMarks: { 1: "is-out", 4: "is-cmp", 5: "is-act", 6: "is-out" },
+                checks: [
+                    { line: "L2", expr: "if not curr.left:  (45.left = 40)", res: "False → else", cls: "is-false" },
+                    { line: "L6", expr: "pre = 45.left", res: "pre = 40", cls: "is-link" },
+                    { line: "L7", expr: "pre.right (None) and ...", res: "False → STOP", cls: "is-false" },
+                ],
+                note: "At <code>curr = 45</code>: Line 2 is <code>False</code> (<code>45.left = 40</code>). Notice <code>45</code> STILL keeps its outgoing thread <code>45 → 50</code> while Line 6–7 finds <code>45</code>'s own predecessor <code>pre = 40</code> (<code>40.right == None</code>).",
             });
 
             // 15. CONNECT 40.right = 45
@@ -23738,7 +23878,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     { from: 4, to: 0, mode: "active" },
                     { from: 7, to: 4, mode: "connect", badge: "+ LINK" },
                 ],
-                note: "<b>Case 2a (First visit to <code>45</code>):</b> Connect thread <code>40.right = 45</code>. Now nested threads <code>40 → 45 → 50</code> form a clean breadcrumb trail all the way back to the root!",
+                branch: "Case 2a: Link Thread",
+                codeMarks: { 8: "is-cmp", 9: "is-act" },
+                checks: [
+                    { line: "L9", expr: "if not pre.right:  (40.right is None)", res: "True → Case 2a", cls: "is-true" },
+                    { line: "L10", expr: "pre.right = curr", res: "40.right = 45", cls: "is-link" },
+                ],
+                note: "<b>Case 2a (Line 9 is <code>True</code>):</b> Line 10 links <code>40.right = 45</code>. Now nested threads <code>40 → 45 → 50</code> form a clean breadcrumb trail all the way back to the root!",
             });
 
             // 16. Descend to 40 & visit 40
@@ -23753,7 +23899,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     { from: 4, to: 0, mode: "active" },
                     { from: 7, to: 4, mode: "active" },
                 ],
-                note: "Descend left to <code>curr = 40</code>. Since <code>40.left</code> is <code>None</code> (Case 1), visit <code>40</code> → <code>result = [10, 30, 40]</code>.",
+                branch: "Case 1: No Left",
+                codeMarks: { 10: "is-done", 1: "is-cmp", 2: "is-act" },
+                checks: [
+                    { line: "L11", expr: "curr = 45.left  (previous step)", res: "curr = 40", cls: "is-exec" },
+                    { line: "L2", expr: "if not curr.left:  (40.left is None)", res: "True → Case 1", cls: "is-true" },
+                    { line: "L3", expr: "result.append(40)", res: "result = [..., 40]", cls: "is-exec" },
+                ],
+                note: "Line 11 descended to <code>curr = 40</code>. Next loop iteration: Line 2 (<code>not 40.left</code>) is <code>True</code> (<b>Case 1</b>), so Line 3 visits <code>40</code> → <code>result = [10, 30, 40]</code>.",
             });
 
             // 17. FOLLOW thread 40 -> 45 UP
@@ -23765,7 +23918,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     { from: 4, to: 0, mode: "active" },
                     { from: 7, to: 4, mode: "follow", badge: "↑ FOLLOW" },
                 ],
-                note: "Execute <code>curr = 40.right</code> — following the thread climbs straight back up to <code>curr = 45</code>!",
+                branch: "Case 1: Follow ↑",
+                codeMarks: { 1: "is-cmp", 3: "is-act" },
+                checks: [
+                    { line: "L2", expr: "Inside Case 1 (40.left is None)", res: "active", cls: "is-true" },
+                    { line: "L4", expr: "curr = 40.right  (threaded!)", res: "curr = 45 ↑", cls: "is-exec" },
+                ],
+                note: "Line 4 runs <code>curr = 40.right</code> — following the thread climbs straight back up to <code>curr = 45</code>!",
             });
 
             // 18. Detect & DISCONNECT 40.right = None
@@ -23780,7 +23939,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                     { from: 4, to: 0, mode: "active" },
                     { from: 7, to: 4, mode: "cut", badge: "✂ CUT" },
                 ],
-                note: "<b>Case 2b (Disconnect thread):</b> At <code>curr = 45</code>, scanning <code>45.left</code> finds <code>pre = 40</code> with <code>40.right == 45</code>. Cut thread <code>40.right = None</code>!",
+                branch: "Case 2b: Cut Thread",
+                codeMarks: { 6: "is-out", 8: "is-out", 11: "is-out", 12: "is-act" },
+                checks: [
+                    { line: "L7", expr: "pre = 40; pre.right != 45 (45 != 45)", res: "False → STOP!", cls: "is-false" },
+                    { line: "L9", expr: "if not pre.right:  (40.right is 45)", res: "False → Case 2b", cls: "is-false" },
+                    { line: "L13", expr: "pre.right = None", res: "40.right = None ✂", cls: "is-exec" },
+                ],
+                note: "<b>Case 2b (Disconnect thread):</b> At <code>curr = 45</code>, Line 7 stops at <code>pre = 40</code> because <code>40.right == 45</code>. Line 9 is <code>False</code> → enter <code>else</code>, and Line 13 cuts <code>40.right = None</code>!",
             });
 
             // 19. Visit 45 & FOLLOW thread 45 -> 50 UP!
@@ -23791,7 +23957,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 phase: "VISIT 45 → FOLLOW ↑",
                 phaseCls: "is-done",
                 threads: [{ from: 4, to: 0, mode: "follow", badge: "↑ FOLLOW" }],
-                note: "Visit <code>45</code> → <code>result = [10, 30, 40, 45]</code>, then execute <code>curr = 45.right</code>. Because <code>45.right</code> was threaded back in Step 4, <code>curr</code> leaps all the way back up to root <code>50</code>!",
+                branch: "Case 2b: Visit & ↑",
+                codeMarks: { 11: "is-out", 13: "is-act", 14: "is-act" },
+                checks: [
+                    { line: "L14", expr: "result.append(45)", res: "result = [..., 45]", cls: "is-exec" },
+                    { line: "L15", expr: "curr = 45.right  (thread from Step 4!)", res: "curr = 50 ↑", cls: "is-exec" },
+                ],
+                note: "Line 14 visits <code>45</code> → <code>result = [10, 30, 40, 45]</code>. Then Line 15 runs <code>curr = 45.right</code> — because <code>45.right</code> was threaded back in Step 4, <code>curr</code> leaps all the way back up to root <code>50</code>!",
             });
 
             // 20. Re-find pre of 50 (multi-hop walk 30 -> 45) — DETECT thread!
@@ -23803,7 +23975,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 preRight: "45.right == 50 (== curr)",
                 edgeStates: { "0-1": "e-pre", "1-4": "e-pre" },
                 threads: [{ from: 4, to: 0, mode: "active" }],
-                note: "Back at root <code>curr = 50</code>: <code>pre</code> walks <code>30 → 45</code> and stops because <code>45.right == 50</code>! This confirms <code>50</code>'s entire left subtree (<code>10, 30, 40, 45</code>) is finished.",
+                branch: "Case 2: Thread Found!",
+                codeMarks: { 1: "is-out", 4: "is-cmp", 5: "is-act", 6: "is-out", 7: "is-act" },
+                checks: [
+                    { line: "L2", expr: "if not curr.left:  (50.left = 30)", res: "False → else", cls: "is-false" },
+                    { line: "L6–8", expr: "pre walks 30 → 45", res: "pre = 45", cls: "is-link" },
+                    { line: "L7", expr: "pre.right != curr  (50 != 50)", res: "False → STOP!", cls: "is-false" },
+                ],
+                note: "Back at root <code>curr = 50</code>: Lines 6–8 walk <code>pre: 30 → 45</code>, and Line 7 stops on <code>45.right != 50</code> being <code>False</code>! This confirms <code>50</code>'s entire left subtree (<code>10, 30, 40, 45</code>) is finished.",
             });
 
             // 21. DISCONNECT 45.right = None
@@ -23814,7 +23993,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 phaseCls: "is-out",
                 preRight: "45.right = None",
                 threads: [{ from: 4, to: 0, mode: "cut", badge: "✂ CUT" }],
-                note: "<b>Case 2b (Disconnect thread):</b> Sever <code>45.right = None</code>. The entire left half of the tree is now 100% restored with zero temporary links left!",
+                branch: "Case 2b: Cut Thread",
+                codeMarks: { 8: "is-out", 11: "is-out", 12: "is-act" },
+                checks: [
+                    { line: "L9", expr: "if not pre.right:  (45.right is 50)", res: "False → Case 2b", cls: "is-false" },
+                    { line: "L13", expr: "pre.right = None", res: "45.right = None ✂", cls: "is-exec" },
+                ],
+                note: "<b>Case 2b (Line 9 is <code>False</code>):</b> Line 13 severs <code>45.right = None</code>. The entire left half of the tree is now 100% restored with zero temporary links left!",
             });
 
             // 22. Visit root 50 & move right to 80
@@ -23825,7 +24010,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 phase: "VISIT 50 → RIGHT",
                 phaseCls: "is-done",
                 edgeStates: { "0-2": "e-act" },
-                note: "Visit root <code>50</code> → <code>result = [10, 30, 40, 45, 50]</code>, and step right into the right subtree: <code>curr = 50.right = 80</code>.",
+                branch: "Case 2b: Visit & Right",
+                codeMarks: { 11: "is-out", 13: "is-act", 14: "is-act" },
+                checks: [
+                    { line: "L14", expr: "result.append(50)", res: "result = [..., 50]", cls: "is-exec" },
+                    { line: "L15", expr: "curr = 50.right  (real right child)", res: "curr = 80", cls: "is-exec" },
+                ],
+                note: "Line 14 visits root <code>50</code> → <code>result = [10, 30, 40, 45, 50]</code>, and Line 15 steps right into the right subtree: <code>curr = 50.right = 80</code>.",
             });
 
             // 23. Find pre of 80 (multi-hop walk 60 -> 65)
@@ -23836,7 +24027,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 phaseCls: "is-cmp",
                 preRight: "65.right == None",
                 edgeStates: { "2-5": "e-pre", "5-8": "e-pre" },
-                note: "At <code>curr = 80</code>: <code>80.left</code> exists (<code>60</code>). Walk right (<code>60 → 65</code>) until <code>65.right == None</code>. So <code>pre = 65</code> is the inorder predecessor of <code>80</code>.",
+                branch: "Case 2: Find Pre",
+                codeMarks: { 1: "is-out", 4: "is-cmp", 5: "is-act", 6: "is-out", 7: "is-act" },
+                checks: [
+                    { line: "L2", expr: "if not curr.left:  (80.left = 60)", res: "False → else", cls: "is-false" },
+                    { line: "L6–8", expr: "pre walks 60 → 65", res: "pre = 65", cls: "is-link" },
+                    { line: "L7", expr: "pre.right (None) and ...", res: "False → STOP", cls: "is-false" },
+                ],
+                note: "At <code>curr = 80</code>: Line 2 is <code>False</code> (<code>80.left = 60</code>). Lines 6–8 walk right (<code>60 → 65</code>) until Line 7 stops at <code>65.right == None</code>.",
             });
 
             // 24. CONNECT 65.right = 80
@@ -23848,7 +24046,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 preRight: "65.right = 80",
                 edgeStates: { "2-5": "e-pre", "5-8": "e-pre" },
                 threads: [{ from: 8, to: 2, mode: "connect", badge: "+ LINK" }],
-                note: "<b>Case 2a (First visit to <code>80</code>):</b> Connect thread <code>65.right = 80</code>, then descend left to <code>curr = 80.left = 60</code>.",
+                branch: "Case 2a: Link Thread",
+                codeMarks: { 8: "is-cmp", 9: "is-act", 10: "is-act" },
+                checks: [
+                    { line: "L9", expr: "if not pre.right:  (65.right is None)", res: "True → Case 2a", cls: "is-true" },
+                    { line: "L10", expr: "pre.right = curr", res: "65.right = 80", cls: "is-link" },
+                    { line: "L11", expr: "curr = 80.left", res: "curr = 60", cls: "is-exec" },
+                ],
+                note: "<b>Case 2a (Line 9 is <code>True</code>):</b> Line 10 connects thread <code>65.right = 80</code>, and Line 11 descends left to <code>curr = 80.left = 60</code>.",
             });
 
             // 25. Visit 60 & follow REAL right edge to 65
@@ -23860,7 +24065,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 phaseCls: "is-done",
                 edgeStates: { "5-8": "e-act" },
                 threads: [{ from: 8, to: 2, mode: "active" }],
-                note: "At <code>curr = 60</code>: <code>60.left == None</code> (Case 1). Visit <code>60</code> → <code>result = [..., 60]</code>, then step <code>curr = 60.right = 65</code> — notice <code>curr = curr.right</code> moves seamlessly along a <b>real</b> right edge here!",
+                branch: "Case 1: No Left",
+                codeMarks: { 1: "is-cmp", 2: "is-act", 3: "is-act" },
+                checks: [
+                    { line: "L2", expr: "if not curr.left:  (60.left is None)", res: "True → Case 1", cls: "is-true" },
+                    { line: "L3", expr: "result.append(60)", res: "result = [..., 60]", cls: "is-exec" },
+                    { line: "L4", expr: "curr = 60.right  (real right edge)", res: "curr = 65", cls: "is-exec" },
+                ],
+                note: "At <code>curr = 60</code>: Line 2 is <code>True</code> (<code>60.left == None</code> → <b>Case 1</b>). Line 3 visits <code>60</code>, then Line 4 (<code>curr = 60.right = 65</code>) moves seamlessly along a <b>real</b> right edge!",
             });
 
             // 26. Visit 65 & FOLLOW thread 65 -> 80 UP
@@ -23871,7 +24083,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 phase: "VISIT 65 → FOLLOW ↑",
                 phaseCls: "is-done",
                 threads: [{ from: 8, to: 2, mode: "follow", badge: "↑ FOLLOW" }],
-                note: "At <code>curr = 65</code>: <code>65.left == None</code>! Visit <code>65</code> → <code>result = [..., 60, 65]</code>, then <code>curr = 65.right</code> follows the thread straight back up to <code>curr = 80</code>!",
+                branch: "Case 1: Visit & ↑",
+                codeMarks: { 1: "is-cmp", 2: "is-act", 3: "is-act" },
+                checks: [
+                    { line: "L2", expr: "if not curr.left:  (65.left is None)", res: "True → Case 1", cls: "is-true" },
+                    { line: "L3", expr: "result.append(65)", res: "result = [..., 65]", cls: "is-exec" },
+                    { line: "L4", expr: "curr = 65.right  (threaded!)", res: "curr = 80 ↑", cls: "is-exec" },
+                ],
+                note: "At <code>curr = 65</code>: Line 2 is <code>True</code> (<code>65.left == None</code>). Line 3 visits <code>65</code>, then Line 4 follows thread <code>65.right</code> straight back up to <code>curr = 80</code>!",
             });
 
             // 27. Re-find pre = 65 & DISCONNECT 65.right = None
@@ -23883,7 +24102,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 preRight: "65.right == 80 → None",
                 edgeStates: { "2-5": "e-pre", "5-8": "e-pre" },
                 threads: [{ from: 8, to: 2, mode: "cut", badge: "✂ CUT" }],
-                note: "<b>Case 2b (Disconnect thread):</b> Back at <code>curr = 80</code>, <code>pre</code> walks <code>60 → 65</code> and detects <code>65.right == 80</code>. Cut <code>65.right = None</code>, restoring node <code>65</code>!",
+                branch: "Case 2b: Cut Thread",
+                codeMarks: { 6: "is-out", 8: "is-out", 11: "is-out", 12: "is-act" },
+                checks: [
+                    { line: "L7", expr: "pre: 60 → 65; 65.right != 80", res: "False → STOP!", cls: "is-false" },
+                    { line: "L9", expr: "if not pre.right:  (65.right is 80)", res: "False → Case 2b", cls: "is-false" },
+                    { line: "L13", expr: "pre.right = None", res: "65.right = None ✂", cls: "is-exec" },
+                ],
+                note: "<b>Case 2b (Disconnect thread):</b> Back at <code>curr = 80</code>, Lines 6–8 walk <code>60 → 65</code> and Line 7 stops at <code>65.right == 80</code>. Line 9 is <code>False</code> → Line 13 cuts <code>65.right = None</code>!",
             });
 
             // 28. Visit 80 & step to 90
@@ -23894,7 +24120,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 phase: "VISIT 80 → RIGHT",
                 phaseCls: "is-done",
                 edgeStates: { "2-6": "e-act" },
-                note: "Visit <code>80</code> (<code>result = [..., 80]</code>) and move right to <code>curr = 80.right = 90</code>. Zero active threads remain.",
+                branch: "Case 2b: Visit & Right",
+                codeMarks: { 11: "is-out", 13: "is-act", 14: "is-act" },
+                checks: [
+                    { line: "L14", expr: "result.append(80)", res: "result = [..., 80]", cls: "is-exec" },
+                    { line: "L15", expr: "curr = 80.right", res: "curr = 90", cls: "is-exec" },
+                ],
+                note: "Line 14 visits <code>80</code> (<code>result = [..., 80]</code>) and Line 15 moves right to <code>curr = 80.right = 90</code>. Zero active threads remain.",
             });
 
             // 29. Visit 90 & Conclusion
@@ -23904,7 +24136,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 curr: null,
                 phase: "DONE",
                 phaseCls: "is-done",
-                note: "<b>Conclusion.</b> At <code>90</code>, <code>90.left == None</code> → visit <code>90</code> and advance to <code>90.right = None</code>. Final inorder: <code>[10, 30, 40, 45, 50, 60, 65, 80, 90]</code>. All 4 predecessor threads (<code>45→50</code>, <code>10→30</code>, <code>40→45</code>, <code>65→80</code>) were cleanly connected and disconnected — <code>O(N)</code> time and <code>O(1)</code> auxiliary space!",
+                branch: "Loop Exit",
+                codeMarks: { 0: "is-out", 1: "is-done", 2: "is-done", 3: "is-done" },
+                checks: [
+                    { line: "L2–4", expr: "90.left is None → visit 90, curr = 90.right", res: "curr = None", cls: "is-true" },
+                    { line: "L1", expr: "while curr:  (curr is None)", res: "False → RETURN", cls: "is-false" },
+                ],
+                note: "<b>Conclusion.</b> At <code>90</code>, Line 2 (<code>not 90.left</code>) is <code>True</code> → visit <code>90</code> and advance to <code>90.right = None</code>. Then Line 1 (<code>while curr:</code>) becomes <code>False</code> and exits! Final inorder: <code>[10, 30, 40, 45, 50, 60, 65, 80, 90]</code>. All 4 predecessor threads (<code>45→50</code>, <code>10→30</code>, <code>40→45</code>, <code>65→80</code>) were cleanly connected and disconnected — <code>O(N)</code> time and <code>O(1)</code> auxiliary space!",
             });
 
             return frames;
