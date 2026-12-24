@@ -11,7 +11,7 @@ Navigation: [TechToday](../../index.html) · [← Home](../../index.html)
 
 Docker, Kubernetes, CI/CD, IaC, observability and reliability for application developers — taught with interactive animations
 
-- **DevOps Course (Basic → Advanced)** — Forty-four sections on one page written from an application developer's point of view, with mental models, 38 interactive animations, and runnable code with outputs as comments. Covers Basic (DORA metrics, Git & lockfiles, Docker, multi-stage builds, Compose, signals, Kubernetes Deployments, probes, resources, ConfigMaps/Secrets, Services/Ingress, CI, `kubectl` debugging, observability) through Advanced (Linux/OverlayFS/cgroups, multi-arch registries, hardening, K8s control plane/workloads/networking/PDBs/autoscaling/Helm/Kustomize, GitHub Actions OIDC, Terraform, canary/GitOps, feature flags, zero-downtime DB migrations, secrets rotation, Prometheus/OpenTelemetry, SLOs, postmortems, supply-chain security, cheat sheet, and troubleshooting playbook). [Start learning →](devops-course.html)
+- **DevOps Course (Basic → Advanced)** — 44 topics (16 Basic, 28 Advanced) with 38 animations and runnable configs — covering Docker, Kubernetes, CI/CD, Terraform, GitOps, observability, SLOs, zero-downtime migrations, security, and troubleshooting. [Start learning →](devops-course.html)
 
 ---
 

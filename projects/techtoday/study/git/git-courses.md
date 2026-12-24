@@ -11,7 +11,7 @@ Navigation: [TechToday](../../index.html) · [← Home](../../index.html)
 
 Three trees, a graph of immutable snapshots, and a handful of pointers — every command explained as a move on that structure, with animations.
 
-1. **[Git Course](git-course.html)** — 43 animated sections on one page: **Basic** (the three trees, snapshot commits, branch pointers, config & `.gitignore`, `add -p`, diffs & log, restore/reset/revert, merging, conflicts, rebase, stash, cherry-pick, remotes, tags, and reflog) through **Advanced** (`.git/` internals, blobs/trees/DAG, `packed-refs`, pathspecs & `.gitattributes`, revision ranges, `histogram` & `range-diff`, archaeology, `ort` merges, `zdiff3` & `rerere`, interactive rebase & `--update-refs`, refspecs, `--force-with-lease`, hooks, bisect, worktrees, partial clone & sparse checkout, packfiles, SSH signing, and `git-filter-repo`).
+1. **[Git Course](git-course.html)** — 43 animated topics (Basic to Advanced) — covering the three trees, branching, merging, rebase, stash, reflog, `.git/` internals, packfiles, bisect, worktrees, hooks, sparse checkout, and signing.
 
 ---
 

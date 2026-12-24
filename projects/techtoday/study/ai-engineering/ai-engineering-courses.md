@@ -11,7 +11,7 @@ Navigation: [TechToday](../../index.html) · [← Home](../../index.html)
 
 Building reliable systems on models you did not train — prompting, retrieval, agents, evaluation, cost and security
 
-- **[AI Engineering Course](ai-engineering-course.html)** — 53 sections across Basic (15 everyday topics: tokens, context windows, sampling, prompting, structured output, tools & MCP, context engineering, embeddings, RAG, agent loops, workflows, evals, caching and guardrails) and Advanced (38 deep-dive topics: transformers, BPE internals, RLHF/DPO/GRPO, prefill/decode & KV cache, reasoning models, constrained decoding, MCP security, harness engineering, hybrid/Graph/SQL RAG, durable checkpointing, multi-agent patterns & A2A, LLM-as-judge calibration, LoRA/QLoRA, speculative decoding & vLLM serving, cost engineering, voice AI and the OWASP LLM Top 10), with 27 interactive animations and runnable code.
+- **[AI Engineering Course](ai-engineering-course.html)** — 53 topics (15 Basic, 38 Advanced) with 27 animations and runnable code — covering tokenization, prompting, tool calling, MCP, RAG, agents, evals, transformers, RLHF, serving, and LLM security.
 
 ---
 

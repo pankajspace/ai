@@ -13,7 +13,7 @@ Frames, addresses, routing, TCP, DNS, HTTP and TLS — explained with animations
 
 ### Computer Networking Course
 
-One complete 52-section course in two levels. **Basic (Topics 1–14)** covers everyday mental models and animations: encapsulation, MAC addresses and switching, ARP, subnets and CIDR, routing and NAT, sockets and ports, TCP connection management, retransmission, flow and congestion control, DNS, HTTP/1.1 through HTTP/3, TLS, load balancers, CDNs, and a debugging ladder. **Advanced (Topics 15–52)** goes deep into Ethernet framing, VLANs and spanning tree, IPv4 and IPv6, subnetting arithmetic, MTU and fragmentation, OSPF and BGP, NAT and DHCP, the socket API, TCP internals and tuning, DNS in depth, HTTP/2 and QUIC, TLS and the PKI, cloud networking, security, and a performance-debugging playbook.
+52 topics (14 Basic, 38 Advanced) with animations — covering encapsulation, ARP, subnets, routing, NAT, sockets, TCP internals, DNS, HTTP/1.1–3, QUIC, TLS/PKI, load balancers, and debugging.
 
 [Start learning →](networking-course.html)
 

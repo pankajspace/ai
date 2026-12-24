@@ -13,7 +13,7 @@ Semantic document engineering, cascade & layout solver internals, accessibility,
 
 ### HTML & CSS Course
 
-Basic (16 topics): browser rendering pipeline, document skeleton & script loading, semantic landmarks & heading hierarchy, responsive media & accessible data tables, native forms & validation, cascade & specificity `(A, B, C)`, box model & margin collapse, fluid `clamp()` & `100dvh` units, colors & elevation, typography, positioning, Flexbox, CSS Grid, media queries, and custom-property transitions. Advanced (32 topics): HTML5 parser error recovery, the Accessibility Tree & WCAG, roving `tabindex` & focus management, Top-Layer `<dialog>` & Popover API, inline SVG `viewBox` & `pathLength`, `@layer` & `@scope`, relational `:has()`, BFC & stacking contexts, intrinsic sizing & logical properties, `subgrid`, `@container` queries, CSS Anchor Positioning, 3D transforms, `@starting-style` discrete transitions, scroll-driven animations & View Transitions, FLIP & Core Web Vitals (`content-visibility`), perceptual `oklch()` & `color-mix()`, variable fonts, `@property` design tokens, Shadow DOM, `forced-colors` & `@media print`, HTML/CSS security, DevTools diagnostics, and defensive CSS.
+48 topics (16 Basic, 32 Advanced) — covering semantic HTML, forms, accessibility, cascade, Flexbox, Grid, container queries, `@layer`, `:has()`, animations, Core Web Vitals, Shadow DOM, and defensive CSS.
 
 [Start learning →](html-css-course.html)
 

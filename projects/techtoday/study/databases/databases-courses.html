@@ -111,35 +111,7 @@
                             <h3>Database Systems Course</h3>
                         </div>
                         <p>
-                            Basic (16 topics): relational model &amp; constraints, 1NF&ndash;BCNF normalization vs
-                            denormalization, physical data types &amp; <code>NULL</code> three-valued logic,
-                            <code>SELECT</code> execution order, inner/outer/semi/anti joins, <code>GROUP BY</code>
-                            &amp; <code>HAVING</code> aggregations, <code>OVER (PARTITION BY ... ORDER BY ...)</code>
-                            window functions, CTEs &amp; recursive hierarchies, idempotent
-                            <code>INSERT ... ON CONFLICT</code> &amp; <code>RETURNING</code> mutations, heap files vs
-                            composite B-Tree index layout, reading <code>EXPLAIN (ANALYZE, BUFFERS)</code> plans, ACID
-                            guarantees &amp; isolation anomalies, row locks &amp; keyset pagination, SQL injection
-                            prevention &amp; pooling, ORM N+1 antipatterns &amp; migrations, and choosing SQL vs
-                            KV/Document/Columnar/Time-Series/Search engines. Advanced (34 topics): memory hierarchy
-                            &amp; Direct I/O, slotted pages &amp; TOAST, buffer pools (<code>LRU-K</code>, Clock-Sweep,
-                            Dirty-Page writeback), B+Tree splits &amp; Latch Crabbing, LSM-Trees (MemTable, SSTables,
-                            Bloom filters, Leveled vs Size-Tiered compaction), hash/GIN/GiST/BRIN indexes, relational
-                            algebra rewrites, System-R dynamic programming &amp; Cascades cost estimation,
-                            Hash/Merge/Index Nested-Loop joins, Volcano pull vs vectorized SIMD &amp; JIT execution,
-                            columnar storage (Parquet, RLE, Roaring Bitmaps, Late Materialization), Strict 2PL &amp;
-                            Wound-Wait deadlock detection, MVCC snapshot visibility &amp; PostgreSQL <code>VACUUM</code>
-                            vs MySQL Undo Logs, Optimistic OCC &amp; Serializable Snapshot Isolation (<code>SSI</code>),
-                            ARIES write-ahead logging (Steal/No-Force, Redo/Undo, Fuzzy Checkpoints), group commit &amp;
-                            doublewrite buffers, leader-follower replication, Raft/Multi-Paxos consensus, quorum dynamo
-                            (<code>R + W &gt; N</code>, Vector Clocks, Merkle Anti-Entropy), range vs consistent-hash
-                            sharding, 2PC vs Saga transactions, Spanner TrueTime &amp; Calvin deterministic ordering,
-                            Snowflake/BigQuery disaggregated cloud warehouses, Apache Iceberg/Delta Lake lakehouses,
-                            Kafka + Flink streaming materialized views, Graph (<code>CSR</code>) &amp; Time-Series
-                            (<code>Gorilla</code>) engines, HNSW &amp; IVF-PQ vector similarity search, Debezium CDC
-                            &amp; transactional outbox, PgBouncer transaction pooling, expand-contract zero-downtime
-                            schema migrations, PITR backup verification, Row-Level Security (<code>RLS</code>) &amp;
-                            envelope encryption, tail-latency observability (<code>pg_stat_statements</code>), and
-                            multi-tenant isolation &amp; FinOps.
+                            50 topics (16 Basic, 34 Advanced) with animations and runnable SQL &mdash; covering relational modeling, joins, window functions, B+Trees, LSM-Trees, EXPLAIN, ACID, MVCC, WAL, Raft, sharding, and operations.
                         </p>
                         <a href="databases-course.html">Start learning &rarr;</a>
                     </div>

@@ -13,7 +13,7 @@ Visual explanations, real-world mental models, algorithmic paradigms & complexit
 
 ### DSA Course
 
-Complete two-level course covering 51 topics across 10 units: Basic visual mental models and animations (Big-O, arrays, strings, linked lists, stacks, queues, hash tables, trees, graphs, searching, sorting, problem-solving philosophies) through Advanced internals, complexity proofs, dynamic programming, union-find, shortest paths, segment trees, string algorithms, and interview patterns.
+51 topics across Basic & Advanced with animations — covering arrays, linked lists, stacks, queues, trees, graphs, sorting, DP, union-find, segment trees, and interview patterns.
 
 [Start learning →](dsa-course.html)
 
@@ -25,13 +25,13 @@ Fast-track Scaler DSA curriculum covering 56 topics across 5 units: time complex
 
 ### DSA My Advanced Course
 
-Complete Scaler Basic & Advanced curriculum (63 topics, 5 units): theory, questions, assignments & problems across prefix sums, sliding windows, recursion, modular math, hashing, binary search on answers, linked lists, trees, Morris traversal, backtracking, heaps, DP & graphs.
+63 topics across Basic & Advanced — covering theory, questions, and problems on sliding windows, binary search, recursion, trees, Morris traversal, backtracking, heaps, DP, and graphs.
 
 [Start learning →](dsa-my-advanced-course.html)
 
 ### Recursion Course
 
-Complete Basic & Advanced mastery (44 topics, 8 units, 139 concept questions, 188 animations): self-similarity, 4 visualization lenses, call stack frames, Leap of Faith, 5-step blueprint, trees, linked lists, classic multi-contract puzzles, backtracking (subsets, combinations, permutations, N-Queens, grids), graph 3-color DFS, recursive descent parsing, Master Theorem, memoization-to-DP bridge, TCO, trampolines, explicit stacks, cheat sheet & decision playbook.
+44 topics (139 questions, 188 animations) — covering call stacks, Leap of Faith, trees, backtracking, N-Queens, graph DFS, Master Theorem, memoization-to-DP, trampolines, and playbooks.
 
 [Start learning →](recursion/recursion-course.html)
 

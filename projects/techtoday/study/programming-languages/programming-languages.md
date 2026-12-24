@@ -13,19 +13,19 @@ Deep-dive language internals, runtime architectures, OOP patterns & asynchronous
 
 ### Python Course
 
-Basic (16 topics): variables, operators, strings, control flow, loops, collections, comprehensions, functions, classes, error handling, modules, file I/O, and venvs. Advanced (26 topics): CPython memory & GC, closures, pattern matching, MRO, dunder methods, descriptors, dataclasses, generators, decorators, typing, stdlib, asyncio, concurrency & GIL, packaging, and testing.
+42 topics (16 Basic, 26 Advanced) — covering core syntax, collections, functions, OOP, CPython internals, descriptors, generators, decorators, typing, asyncio, GIL concurrency, and testing.
 
 [Start learning →](python/python-course.html)
 
 ### Python My Course
 
-Fast-track essentials covering variables, type hints, keywords, operators, loops, strings, lists, dictionaries, tuples, sets, unpacking & destructuring, comprehensions, sorting, functions, error handling, OOP, modules, virtual environments, env vars, logging, the collections module, custom containers, generics, generators, context managers & file I/O, decorators, regex, async/await, and parallel processing.
+Fast-track Python essentials covering variables, types, loops, collections, comprehensions, functions, OOP, modules, logging, generators, decorators, regex, async/await, and parallel processing.
 
 [Start learning →](python/python-my-course.html)
 
 ### JavaScript Course
 
-Basic (16 topics): engines & runtimes, types, scope & TDZ, equality & coercion, strings, loops, objects, array methods, functions, destructuring, errors, promises, modules, DOM, and fetch. Advanced (30 topics): ASI, call stack, closures, `this`, descriptors, prototypes, classes & private fields, `Proxy` & `Reflect`, collections, symbols, generators, TypedArrays, regex, event loop, Web Workers, GC, Node.js, testing, and performance.
+46 topics (16 Basic, 30 Advanced) — covering types, scope, closures, prototypes, classes, Proxy, generators, promises, the event loop, DOM, fetch, Web Workers, Node.js, and performance.
 
 [Start learning →](javascript/javascript-course.html)
 

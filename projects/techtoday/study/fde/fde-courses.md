@@ -13,7 +13,7 @@ Embedded delivery, customer discovery, production AI inside someone else's const
 
 ### FDE Course
 
-Basic (15 topics): origins, adjacent roles, engagement loop, three-layer discovery and data profiling, day-one shipping and throwaway prototypes, ontologies, grounding, agent guardrails, human-in-the-loop, golden-set evals, integration wall, observability, handover and the decomposition interview. Advanced (47 topics): KV cache, context engineering and prompt caching, hybrid and graph retrieval, reranking, CI/drift evals, multimodal RAG, LangGraph, multi-agent systems, MCP, LoRA, quantisation, legacy pipelines, text-to-SQL, entitlements, deployment topologies and compliance, guardrails, gateways, on-call runbooks, scoping and economics, adoption and platform feedback, customer politics and getting hired.
+62 topics (15 Basic, 47 Advanced) — covering customer discovery, rapid prototyping, ontologies, hybrid/graph RAG, multi-agent systems, MCP, evals, guardrails, compliance, on-call runbooks, and adoption.
 
 [Start learning →](fde-course.html)
 

@@ -13,7 +13,7 @@ Processes, scheduling, virtual memory, concurrency, file systems & I/O — expla
 
 ### Operating Systems Course
 
-Basic (14 topics): system calls, processes and threads, CPU scheduling, virtual memory and paging, the memory hierarchy, locks and deadlock, IPC, file systems, interrupts, and containers. Advanced (34 topics): traps and kernel architectures, fork/exec, context switching, MLFQ and CFS/EEVDF, NUMA, futexes, semaphores, multi-level page tables and TLB, allocators, MESI, signals, journalling, io_uring, SSDs, seccomp, and Linux performance debugging.
+48 topics (14 Basic, 34 Advanced) — covering syscalls, processes, threads, CPU scheduling, virtual memory, locks, deadlocks, IPC, file systems, page tables, futexes, `io_uring`, containers, and Linux debugging.
 
 [Start learning →](os-course.html)
 
