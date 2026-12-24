@@ -2808,21 +2808,45 @@ pre.is-collapsible-code:not(.is-code-collapsed) .code-toggle {
     border-color: rgba(224, 175, 104, 0.25);
 }
 
+pre.is-collapsible-code:not(.is-code-collapsed) {
+    padding: 0;
+}
+
 pre.is-collapsible-code .pre-code-label {
-    display: none;
+    display: flex;
+    align-items: center;
+    padding: 6px 88px 6px 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     font-family: "Avenir Next", Avenir, sans-serif;
     font-size: 12px;
     font-weight: 600;
     color: #f2c98a;
     letter-spacing: 0.03em;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease;
+}
+
+pre.is-collapsible-code:not(.is-code-collapsed) .pre-code-label:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+pre.is-collapsible-code:not(.is-code-collapsed) > code {
+    padding: 12px 14px;
 }
 
 pre.is-collapsible-code:not(.is-code-collapsed) .pre-code-toggle {
     position: absolute;
-    top: 5px;
-    right: 48px;
+    top: 6px;
+    right: 52px;
     z-index: 2;
     margin: 0;
+}
+
+pre.is-collapsible-code:not(.is-code-collapsed) .copy-code {
+    top: 6px;
+    right: 8px;
 }
 
 pre.is-collapsible-code.is-code-collapsed {
@@ -2836,6 +2860,9 @@ pre.is-collapsible-code.is-code-collapsed {
 pre.is-collapsible-code.is-code-collapsed .pre-code-label {
     display: inline-flex;
     align-items: center;
+    padding: 0;
+    background: transparent;
+    border-bottom: none;
 }
 
 pre.is-collapsible-code.is-code-collapsed .pre-code-toggle {

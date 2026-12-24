@@ -3241,6 +3241,11 @@ document.querySelectorAll(".code-tabs").forEach((wrap) => {
             setCodeOpen(entry, pre.classList.contains("is-code-collapsed"));
         });
 
+        label.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setCodeOpen(entry, pre.classList.contains("is-code-collapsed"));
+        });
+
         pre.addEventListener("click", (e) => {
             if (!pre.classList.contains("is-code-collapsed")) return;
             if (e.target.closest(".code-toggle")) return;
