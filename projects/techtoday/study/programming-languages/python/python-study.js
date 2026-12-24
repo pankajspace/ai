@@ -1752,82 +1752,6 @@ document.querySelectorAll("[data-viz]").forEach(mountViz);
     window.addEventListener("hashchange", openHashTarget);
 })();
 
-/* ------------------------------------------- collapsible question solutions */
-
-(() => {
-    const TOGGLE_SVG =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line><line class="code-toggle-v" x1="12" y1="5" x2="12" y2="19"></line></svg>';
-
-    const solutions = [];
-
-    const setSolutionOpen = (entry, open) => {
-        entry.wrap.classList.toggle("is-solution-collapsed", !open);
-        entry.title.setAttribute("aria-expanded", String(open));
-        entry.btn.setAttribute("aria-expanded", String(open));
-        const label = open ? "Hide solution" : "Show solution";
-        entry.btn.setAttribute("aria-label", label);
-        entry.btn.title = label;
-        if (open) entry.body.removeAttribute("hidden");
-        else entry.body.setAttribute("hidden", "until-found");
-    };
-
-    document.querySelectorAll(".worked-solution").forEach((wrap, i) => {
-        const title = wrap.querySelector(":scope > .solution-title-toggle");
-        const body = wrap.querySelector(":scope > .solution-body");
-        if (!title || !body) return;
-
-        if (!body.id) body.id = `worked-solution-body-${i}`;
-        title.setAttribute("aria-controls", body.id);
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "code-toggle";
-        btn.setAttribute("aria-controls", body.id);
-        btn.innerHTML = TOGGLE_SVG;
-        title.append(btn);
-
-        const entry = { wrap, title, body, btn };
-        body.addEventListener("beforematch", () => setSolutionOpen(entry, true));
-        setSolutionOpen(entry, false);
-        solutions.push(entry);
-
-        const toggle = () => setSolutionOpen(entry, wrap.classList.contains("is-solution-collapsed"));
-
-        btn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            toggle();
-        });
-
-        title.addEventListener("click", (e) => {
-            if (e.target.closest(".code-toggle") || e.target.closest("a")) return;
-            toggle();
-        });
-
-        title.addEventListener("keydown", (e) => {
-            if (e.key !== "Enter" && e.key !== " ") return;
-            if (e.target.closest(".code-toggle")) return;
-            e.preventDefault();
-            toggle();
-        });
-    });
-
-    document.addEventListener("click", (e) => {
-        const action = e.target.closest("[data-course-action]")?.dataset.courseAction;
-        if (action === "expand-all" || action === "collapse-all") {
-            solutions.forEach((entry) => setSolutionOpen(entry, action === "expand-all"));
-        }
-    });
-
-    const openHashSolution = () => {
-        const id = decodeURIComponent(window.location.hash.slice(1));
-        const wrap = id && document.getElementById(id)?.closest(".worked-solution");
-        const entry = wrap && solutions.find((s) => s.wrap === wrap);
-        if (entry) setSolutionOpen(entry, true);
-    };
-    openHashSolution();
-    window.addEventListener("hashchange", openHashSolution);
-})();
-
 /* ------------------------------------------------- shared header behaviour */
 
 (() => {
@@ -1983,78 +1907,527 @@ document.querySelectorAll(".code-tabs").forEach((wrap) => {
     window.addEventListener("hashchange", () => openAndScrollTo(window.location.hash));
 })();
 
-/* === UNIT TOC SYNC START === */
+/* ---------------- collapsible solutions, code snippets & animations */
+
 (() => {
-    const tocList = document.querySelector(".topic-menu .table-of-contents");
-    if (!tocList) return;
+    const LANG_NAMES = {
+        python: "Python",
+        javascript: "JavaScript",
+        typescript: "TypeScript",
+        java: "Java",
+        c: "C",
+        go: "Go",
+        rust: "Rust",
+        sql: "SQL",
+        bash: "Bash",
+        yaml: "YAML",
+        json: "JSON",
+        hcl: "HCL",
+        proto: "Protobuf",
+        graphql: "GraphQL",
+        html: "HTML",
+        ini: "INI",
+        toml: "TOML",
+        dockerfile: "Dockerfile",
+        text: "Output",
+    };
+    const TOGGLE_SVG =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line><line class="code-toggle-v" x1="12" y1="5" x2="12" y2="19"></line></svg>';
+    const codeBlocks = [];
 
-    if (!tocList.querySelector("li.toc-unit-heading")) {
-        const dividers = [...document.querySelectorAll("article.study .unit-divider")];
-        dividers.forEach((div) => {
-            let nextEl = div.nextElementSibling;
-            while (nextEl && !nextEl.classList.contains("topic-section") && !nextEl.classList.contains("unit-divider")) {
-                nextEl = nextEl.nextElementSibling;
-            }
-            if (!nextEl || !nextEl.classList.contains("topic-section")) return;
-            const h2 = nextEl.querySelector("h2[id]");
-            if (!h2) return;
-            const topicLink = tocList.querySelector(`a[href="#${CSS.escape(h2.id)}"]`);
-            const topicLi = topicLink?.closest("li");
-            if (!topicLi) return;
-
-            const badgeText = div.querySelector(".unit-divider-badge")?.textContent.trim() || "";
-            const titleEl = div.querySelector(".unit-divider-title");
-            const titleText = titleEl
-                ? [...titleEl.childNodes]
-                      .filter((n) => n.nodeType === 3 || !n.classList?.contains("headerlink"))
-                      .map((n) => n.textContent)
-                      .join("")
-                      .trim()
-                : "";
-            if (!badgeText && !titleText) return;
-
-            const unitLi = document.createElement("li");
-            unitLi.className = "toc-unit-heading";
-            const unitA = document.createElement("a");
-            unitA.className = "toc-unit-link";
-            unitA.href = div.id ? `#${div.id}` : `#${h2.id}`;
-            if (badgeText) {
-                const bSpan = document.createElement("span");
-                bSpan.className = "toc-unit-badge";
-                bSpan.textContent = badgeText;
-                unitA.append(bSpan);
-            }
-            if (titleText) {
-                const tSpan = document.createElement("span");
-                tSpan.className = "toc-unit-title";
-                tSpan.textContent = titleText;
-                unitA.append(tSpan);
-            }
-            unitLi.append(unitA);
-            topicLi.before(unitLi);
-        });
-    }
-
-    const unitLis = [...tocList.querySelectorAll("li.toc-unit-heading")];
-    if (!unitLis.length) return;
-
-    const syncActiveUnit = () => {
-        const activeLink = tocList.querySelector("li:not(.toc-unit-heading):not(.toc-level-heading) > a.is-active");
-        let activeUnit = null;
-        if (activeLink) {
-            let prev = activeLink.closest("li")?.previousElementSibling;
-            while (prev) {
-                if (prev.classList.contains("toc-unit-heading")) {
-                    activeUnit = prev;
-                    break;
-                }
-                prev = prev.previousElementSibling;
-            }
-        }
-        unitLis.forEach((u) => u.classList.toggle("is-active-unit", u === activeUnit));
+    const makeToggleBtn = (extraClass = "") => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = extraClass ? `code-toggle ${extraClass}` : "code-toggle";
+        btn.setAttribute("aria-expanded", "false");
+        btn.setAttribute("aria-label", "Show code");
+        btn.title = "Show code";
+        btn.innerHTML = TOGGLE_SVG;
+        return btn;
     };
 
-    window.addEventListener("scroll", syncActiveUnit, { passive: true });
-    syncActiveUnit();
+    const setCodeOpen = (entry, open) => {
+        entry.el.classList.toggle("is-code-collapsed", !open);
+        entry.btn.setAttribute("aria-expanded", String(open));
+        const label = open ? "Hide code" : "Show code";
+        entry.btn.setAttribute("aria-label", label);
+        entry.btn.title = label;
+        if (open) {
+            entry.body.removeAttribute("hidden");
+        } else {
+            entry.body.setAttribute("hidden", "until-found");
+        }
+    };
+
+    const NON_SOLUTION_HEADINGS = new Set([
+        "input / output",
+        "input/output",
+        "input/output examples",
+        "explanation",
+        "dry run",
+        "diagrams",
+        "theory",
+        "theory / observations",
+        "constraints",
+        "scenario-based question",
+    ]);
+
+    const findSolutionTitle = (wrap) => {
+        const worked = wrap.closest(".worked");
+        if (!worked) return null;
+        let prev = wrap.previousElementSibling;
+        while (prev) {
+            if (/^H[4-6]$/.test(prev.tagName)) {
+                const txt = prev.textContent.replace(/#$/, "").trim().toLowerCase();
+                if (NON_SOLUTION_HEADINGS.has(txt)) return null;
+                return prev.classList.contains("solution-title-toggle") ? null : prev;
+            }
+            if (
+                prev.classList.contains("code-tabs") ||
+                prev.classList.contains("worked-q") ||
+                prev.tagName === "B"
+            ) {
+                return null;
+            }
+            prev = prev.previousElementSibling;
+        }
+        return null;
+    };
+
+    // 1. All .code-tabs blocks (named solutions inside .worked, or plain .code-tabs)
+    document.querySelectorAll(".code-tabs").forEach((wrap) => {
+        let bar = wrap.querySelector(":scope > .tab-bar");
+        const panes = [...wrap.querySelectorAll(":scope > .tab-pane")];
+        if (!panes.length) return;
+
+        if (!bar) {
+            bar = document.createElement("div");
+            bar.className = "tab-bar";
+            const lang = panes[0].dataset.lang || "text";
+            const tab = document.createElement("span");
+            tab.className = "tab";
+            tab.setAttribute("aria-selected", "true");
+            tab.textContent = LANG_NAMES[lang] || lang;
+            bar.append(tab);
+            wrap.prepend(bar);
+        }
+
+        const titleEl = findSolutionTitle(wrap);
+        const btn = makeToggleBtn();
+
+        if (titleEl) {
+            titleEl.classList.add("solution-title-toggle");
+            titleEl.append(btn);
+            wrap.classList.add("has-solution-title");
+
+            // Group any explanation prose between titleEl and wrap, wrap itself,
+            // and any trailing solution notes into one collapsible .solution-body.
+            const solBody = document.createElement("div");
+            solBody.className = "solution-body";
+
+            const toMove = [];
+            let cur = titleEl.nextElementSibling;
+            while (cur && cur !== wrap) {
+                toMove.push(cur);
+                cur = cur.nextElementSibling;
+            }
+            toMove.push(wrap);
+
+            let next = wrap.nextElementSibling;
+            while (next) {
+                if (
+                    next.classList.contains("viz") ||
+                    next.classList.contains("code-tabs") ||
+                    next.classList.contains("solution-title-toggle") ||
+                    next.classList.contains("solution-body")
+                ) {
+                    break;
+                }
+                if (/^H[4-6]$/.test(next.tagName)) {
+                    const txt = next.textContent.replace(/#$/, "").trim().toLowerCase();
+                    if (!NON_SOLUTION_HEADINGS.has(txt)) break;
+                }
+                toMove.push(next);
+                next = next.nextElementSibling;
+            }
+
+            titleEl.after(solBody);
+            solBody.append(...toMove);
+
+            const entry = { el: titleEl, body: solBody, btn };
+            solBody.addEventListener("beforematch", () => setCodeOpen(entry, true));
+            setCodeOpen(entry, false);
+            codeBlocks.push(entry);
+
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                setCodeOpen(entry, titleEl.classList.contains("is-code-collapsed"));
+            });
+
+            titleEl.addEventListener("click", (e) => {
+                if (e.target.closest(".code-toggle") || e.target.closest(".headerlink")) return;
+                setCodeOpen(entry, titleEl.classList.contains("is-code-collapsed"));
+            });
+        } else {
+            const body = document.createElement("div");
+            body.className = "code-body";
+            body.append(...panes);
+            wrap.append(body);
+
+            bar.append(btn);
+
+            const entry = { el: wrap, body, btn };
+            body.addEventListener("beforematch", () => setCodeOpen(entry, true));
+            setCodeOpen(entry, false);
+            codeBlocks.push(entry);
+
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                setCodeOpen(entry, wrap.classList.contains("is-code-collapsed"));
+            });
+
+            bar.addEventListener("click", (e) => {
+                if (e.target.closest(".code-toggle")) return;
+                if (e.target.closest("button.tab")) {
+                    if (wrap.classList.contains("is-code-collapsed")) {
+                        setCodeOpen(entry, true);
+                    }
+                    return;
+                }
+                setCodeOpen(entry, wrap.classList.contains("is-code-collapsed"));
+            });
+        }
+    });
+
+    // 2. Wrap question description elements that appear before the first solution/code
+    document.querySelectorAll(".worked").forEach((card) => {
+        const container = card.querySelector(":scope > .worked-body") || card;
+        const firstSol = container.querySelector(":scope > .solution-title-toggle, :scope > .code-tabs");
+        if (!firstSol) return;
+
+        const descNodes = [];
+        for (const child of [...container.children]) {
+            if (child === firstSol) break;
+            if (
+                child.tagName === "B" ||
+                child.classList.contains("worked-q") ||
+                child.classList.contains("worked-arrow") ||
+                child.classList.contains("viz") ||
+                child.classList.contains("question-desc")
+            ) {
+                continue;
+            }
+            descNodes.push(child);
+        }
+
+        if (descNodes.length) {
+            const descWrap = document.createElement("div");
+            descWrap.className = "question-desc";
+            firstSol.before(descWrap);
+            descWrap.append(...descNodes);
+        }
+    });
+
+    // 3. Standalone <pre><code data-lang="..."> outside .code-tabs and .mermaid-fig
+    document.querySelectorAll("pre").forEach((pre) => {
+        if (pre.closest(".code-tabs") || pre.closest(".mermaid-fig")) return;
+        const code = pre.querySelector(":scope > code");
+        if (!code) return;
+
+        const lang = code.dataset.lang || "text";
+        const label = document.createElement("span");
+        label.className = "pre-code-label";
+        label.textContent = LANG_NAMES[lang] || lang;
+
+        const btn = makeToggleBtn("pre-code-toggle");
+        pre.classList.add("is-collapsible-code");
+        pre.prepend(label);
+        pre.append(btn);
+
+        const entry = { el: pre, body: code, btn };
+        code.addEventListener("beforematch", () => setCodeOpen(entry, true));
+        setCodeOpen(entry, false);
+        codeBlocks.push(entry);
+
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setCodeOpen(entry, pre.classList.contains("is-code-collapsed"));
+        });
+
+        pre.addEventListener("click", (e) => {
+            if (!pre.classList.contains("is-code-collapsed")) return;
+            if (e.target.closest(".code-toggle")) return;
+            setCodeOpen(entry, true);
+        });
+    });
+
+    // 4. Collapsible animations (.viz)
+    const vizBlocks = [];
+
+    const setVizOpen = (entry, open) => {
+        entry.el.classList.toggle("is-viz-collapsed", !open);
+        entry.btn.setAttribute("aria-expanded", String(open));
+        const label = open ? "Hide animation" : "Show animation";
+        entry.btn.setAttribute("aria-label", label);
+        entry.btn.title = label;
+        if (open) {
+            entry.body.removeAttribute("hidden");
+        } else {
+            const playBtn = entry.body.querySelector(".viz-btn.is-primary");
+            if (playBtn && playBtn.textContent.trim() === "Pause") {
+                playBtn.click();
+            }
+            entry.body.setAttribute("hidden", "until-found");
+        }
+    };
+
+    document.querySelectorAll(".viz").forEach((viz) => {
+        const head = viz.querySelector(":scope > .viz-head");
+        if (!head) return;
+        const rest = [...viz.children].filter((child) => child !== head);
+        if (!rest.length) return;
+
+        const body = document.createElement("div");
+        body.className = "viz-body";
+        body.append(...rest);
+        viz.append(body);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "viz-toggle";
+        btn.setAttribute("aria-expanded", "false");
+        btn.setAttribute("aria-label", "Show animation");
+        btn.title = "Show animation";
+        btn.innerHTML = TOGGLE_SVG;
+        head.append(btn);
+
+        viz.classList.add("is-collapsible-viz");
+        const entry = { el: viz, body, btn };
+        body.addEventListener("beforematch", () => setVizOpen(entry, true));
+        setVizOpen(entry, false);
+        vizBlocks.push(entry);
+
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setVizOpen(entry, viz.classList.contains("is-viz-collapsed"));
+        });
+
+        head.addEventListener("click", (e) => {
+            if (e.target.closest(".viz-toggle") || e.target.closest("select")) return;
+            setVizOpen(entry, viz.classList.contains("is-viz-collapsed"));
+        });
+    });
+
+    // 4b. Group Theory subheadings (h3/h4) into sleek collapsible .theory-block concept cards
+    const theoryBlocks = [];
+
+    const setTheoryBlockOpen = (entry, open) => {
+        entry.el.classList.toggle("is-theory-collapsed", !open);
+        entry.head.setAttribute("aria-expanded", String(open));
+        entry.btn.setAttribute("aria-expanded", String(open));
+        const label = open ? "Collapse sub-section" : "Expand sub-section";
+        entry.btn.setAttribute("aria-label", label);
+        entry.btn.title = label;
+        if (open) {
+            entry.body.removeAttribute("hidden");
+        } else {
+            entry.body.setAttribute("hidden", "until-found");
+        }
+    };
+
+    const theoryBodies = new Set([
+        ...document.querySelectorAll('.part-section:has(.ind-theory) > .part-body'),
+        ...document.querySelectorAll('.part-body[id$="-theory"]'),
+    ]);
+
+    theoryBodies.forEach((partBody) => {
+        const hasH3 = Boolean(partBody.querySelector(":scope > h3"));
+        const hasH4 = Boolean(partBody.querySelector(":scope > h4"));
+        const headingTag = hasH3 ? "H3" : hasH4 ? "H4" : null;
+        if (!headingTag) return;
+
+        const children = [...partBody.children];
+        let i = 0;
+        while (i < children.length) {
+            const node = children[i];
+            if (node.tagName !== headingTag) {
+                i++;
+                continue;
+            }
+
+            const block = document.createElement("div");
+            block.className = "theory-block";
+
+            const head = document.createElement("div");
+            head.className = "theory-block-head";
+            head.setAttribute("role", "button");
+            head.setAttribute("tabindex", "0");
+            head.setAttribute("aria-expanded", "true");
+
+            const pip = document.createElement("span");
+            pip.className = "theory-block-pip";
+            pip.setAttribute("aria-hidden", "true");
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "theory-block-toggle";
+            btn.setAttribute("aria-expanded", "true");
+            btn.setAttribute("aria-label", "Collapse sub-section");
+            btn.title = "Collapse sub-section";
+            btn.innerHTML = TOGGLE_SVG;
+
+            const body = document.createElement("div");
+            body.className = "theory-block-body";
+
+            const bodyNodes = [];
+            let j = i + 1;
+            while (j < children.length && children[j].tagName !== headingTag) {
+                bodyNodes.push(children[j]);
+                j++;
+            }
+
+            node.before(block);
+            head.append(pip, node, btn);
+            body.append(...bodyNodes);
+            block.append(head, body);
+
+            const entry = { el: block, head, body, btn };
+            body.addEventListener("beforematch", () => setTheoryBlockOpen(entry, true));
+            setTheoryBlockOpen(entry, true);
+            theoryBlocks.push(entry);
+
+            const toggleBlock = () => {
+                setTheoryBlockOpen(entry, block.classList.contains("is-theory-collapsed"));
+            };
+
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                toggleBlock();
+            });
+
+            head.addEventListener("click", (e) => {
+                if (e.target.closest(".theory-block-toggle") || e.target.closest(".headerlink")) return;
+                toggleBlock();
+            });
+
+            head.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggleBlock();
+                }
+            });
+
+            i = j;
+        }
+    });
+
+    // 5. Sync with toolbar Expand All / Collapse All and #hash deep links
+    document.addEventListener("click", (e) => {
+        const action = e.target.closest("[data-course-action]")?.dataset.courseAction;
+        if (action === "expand-all") {
+            codeBlocks.forEach((entry) => setCodeOpen(entry, true));
+            vizBlocks.forEach((entry) => setVizOpen(entry, true));
+            theoryBlocks.forEach((entry) => setTheoryBlockOpen(entry, true));
+        } else if (action === "collapse-all") {
+            codeBlocks.forEach((entry) => setCodeOpen(entry, false));
+            vizBlocks.forEach((entry) => setVizOpen(entry, false));
+        }
+    });
+
+    const openHashLeaf = () => {
+        const id = decodeURIComponent(window.location.hash.slice(1));
+        if (!id) return;
+        const target = document.getElementById(id);
+        if (!target) return;
+        const codeEntry = codeBlocks.find(
+            (entry) => entry.el === target || entry.el.contains(target) || entry.body.contains(target)
+        );
+        if (codeEntry) setCodeOpen(codeEntry, true);
+        const vizEntry = vizBlocks.find(
+            (entry) => entry.el === target || entry.body.contains(target)
+        );
+        if (vizEntry) setVizOpen(vizEntry, true);
+        const theoryEntry = theoryBlocks.find(
+            (entry) => entry.el === target || entry.el.contains(target) || entry.body.contains(target)
+        );
+        if (theoryEntry) setTheoryBlockOpen(theoryEntry, true);
+    };
+    openHashLeaf();
+    window.addEventListener("hashchange", openHashLeaf);
+
+    // 6. Sidebar TOC unit indication fallback & active-unit highlight sync
+    (() => {
+        const tocList = document.querySelector(".topic-menu .table-of-contents");
+        if (!tocList) return;
+
+        // If unit headers weren't pre-rendered in HTML, insert them before the first topic of each unit
+        if (!tocList.querySelector("li.toc-unit-heading")) {
+            const dividers = [...document.querySelectorAll("article.study .unit-divider")];
+            dividers.forEach((div) => {
+                let nextEl = div.nextElementSibling;
+                while (nextEl && !nextEl.classList.contains("topic-section") && !nextEl.classList.contains("unit-divider")) {
+                    nextEl = nextEl.nextElementSibling;
+                }
+                if (!nextEl || !nextEl.classList.contains("topic-section")) return;
+                const h2 = nextEl.querySelector("h2[id]");
+                if (!h2) return;
+                const topicLink = tocList.querySelector(`a[href="#${CSS.escape(h2.id)}"]`);
+                const topicLi = topicLink?.closest("li");
+                if (!topicLi) return;
+
+                const badgeText = div.querySelector(".unit-divider-badge")?.textContent.trim() || "";
+                const titleEl = div.querySelector(".unit-divider-title");
+                const titleText = titleEl
+                    ? [...titleEl.childNodes]
+                          .filter((n) => n.nodeType === 3 || !n.classList?.contains("headerlink"))
+                          .map((n) => n.textContent)
+                          .join("")
+                          .trim()
+                    : "";
+                if (!badgeText && !titleText) return;
+
+                const unitLi = document.createElement("li");
+                unitLi.className = "toc-unit-heading";
+                const unitA = document.createElement("a");
+                unitA.className = "toc-unit-link";
+                unitA.href = div.id ? `#${div.id}` : `#${h2.id}`;
+                if (badgeText) {
+                    const bSpan = document.createElement("span");
+                    bSpan.className = "toc-unit-badge";
+                    bSpan.textContent = badgeText;
+                    unitA.append(bSpan);
+                }
+                if (titleText) {
+                    const tSpan = document.createElement("span");
+                    tSpan.className = "toc-unit-title";
+                    tSpan.textContent = titleText;
+                    unitA.append(tSpan);
+                }
+                unitLi.append(unitA);
+                topicLi.before(unitLi);
+            });
+        }
+
+        const unitLis = [...tocList.querySelectorAll("li.toc-unit-heading")];
+        if (!unitLis.length) return;
+
+        const syncActiveUnit = () => {
+            const activeLink = tocList.querySelector("li:not(.toc-unit-heading):not(.toc-level-heading) > a.is-active");
+            let activeUnit = null;
+            if (activeLink) {
+                let prev = activeLink.closest("li")?.previousElementSibling;
+                while (prev) {
+                    if (prev.classList.contains("toc-unit-heading")) {
+                        activeUnit = prev;
+                        break;
+                    }
+                    prev = prev.previousElementSibling;
+                }
+            }
+            unitLis.forEach((u) => u.classList.toggle("is-active-unit", u === activeUnit));
+        };
+
+        window.addEventListener("scroll", syncActiveUnit, { passive: true });
+        syncActiveUnit();
+    })();
 })();
-/* === UNIT TOC SYNC END === */

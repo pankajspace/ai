@@ -29,6 +29,7 @@
             <details class="topic-menu-panel">
                 <summary>Topics</summary>
                 <ol class="table-of-contents table-of-contents-numbered">
+                    <li class="toc-level-heading toc-level-basic" aria-hidden="true">Basic</li>
                     <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-1"><span class="toc-unit-badge">Unit 1</span><span class="toc-unit-title">Daily Syntax &amp; Logic</span></a></li>
                     <li><a href="#1-variables-types-and-casting">Variables, Types &amp; Casting</a></li>
                     <li><a href="#2-type-hints">Type Hints</a></li>
@@ -53,6 +54,7 @@
                     <li><a href="#17-virtual-environments">Virtual Environments</a></li>
                     <li><a href="#18-environment-variables-and-configuration">Environment Variables &amp; Configuration</a></li>
                     <li><a href="#19-logging">Logging</a></li>
+                    <li class="toc-level-heading toc-level-advanced" aria-hidden="true">Advanced</li>
                     <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-6"><span class="toc-unit-badge">Unit 6</span><span class="toc-unit-title">Collections &amp; Generics</span></a></li>
                     <li><a href="#20-collections-module">The collections Module</a></li>
                     <li><a href="#21-collection-abcs-and-custom-containers">Collection ABCs &amp; Custom Containers</a></li>
@@ -68,7 +70,7 @@
                 </ol>
             </details>
         </nav>
-        <script>if (window.matchMedia("(min-width: 961px)").matches) document.querySelector(".topic-menu .topic-menu-panel").open = true;</script>
+        <script>if (window.matchMedia("(min-width: 961px)").matches) { const p = document.querySelector(".topic-menu-panel"); if (p) p.open = true; }</script>
         <article class="study">
             <h1 id="python-my-course">Python My Course<a class="headerlink" href="#python-my-course"
                     title="Permanent link">#</a></h1>
@@ -76,7 +78,9 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>28 Topics</span>
+                    <a class="level-pill level-pill-basic" href="#basic">Basic &middot; 19 Topics</a>
+                    <span class="dot">&bull;</span>
+                    <a class="level-pill level-pill-advanced" href="#advanced">Advanced &middot; 9 Topics</a>
                     <span class="dot">&bull;</span>
                     <span>Daily Essentials, Clean Examples &amp; Practical Questions</span>
                 </div>
@@ -97,6 +101,13 @@
                     <span>Collapse All</span>
                 </button>
             </div>
+
+            <!-- ==== BASIC -->
+            <div class="level-group level-basic">
+                <div class="level-divider level-basic" id="basic">
+                    <div class="level-divider-badge">Level 1 &middot; Topics 1&ndash;19</div>
+                    <h2 class="level-divider-title">Basic<a class="headerlink" href="#basic" title="Permanent link">#</a></h2>
+                </div>
 
             <!-- ============================================================ Unit 1 -->
             <div class="unit-divider" id="unit-1">
@@ -169,8 +180,7 @@
                                     </p>
                                 </div>
                             </div>
-                            <div class="highlight">
-                                <pre><code data-lang="python"># Variables
+                            <pre><code data-lang="python"># Variables
 user_name = "Pankaj"
 user_age = 30
 user_height = 5.10
@@ -197,7 +207,6 @@ print(bool(user_session), type(bool(user_session))) # False &lt;class 'bool'&gt;
 if isinstance(user_age, int):
     print("user_age is an integer")  # user_age is an integer
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Fast Prototyping:</b> Dynamic typing lets you assign
                                     and manipulate values without repetitive type declarations.</li>
@@ -237,18 +246,12 @@ if isinstance(user_age, int):
                                 <b>Q1</b>
                                 <p class="worked-q">Given a mixed list of values containing numbers, numeric strings,
                                     and non-numeric strings, compute the sum of all valid integers.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Sum Valid Integers</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Iterate over the list, try converting each value to an integer using
+                                <h4 id="1-variables-types-and-casting-q1-answer-sum-valid-integers" class="theory-subheading">Answer — Sum Valid Integers<a class="headerlink" href="#1-variables-types-and-casting-q1-answer-sum-valid-integers" title="Permanent link">#</a></h4>
+                                <p>Iterate over the list, try converting each value to an integer using
                                             <code>int()</code>, and add valid integers to a running total while ignoring invalid
                                             inputs.
                                         </p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">def sum_valid_integers(items: list) -&gt; int:
     total = 0
@@ -266,8 +269,6 @@ print("Sum valid integers passed!")  # Sum valid integers passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -339,7 +340,7 @@ print("Sum valid integers passed!")  # Sum valid integers passed!
                                         catch dangerous mismatches before opening the valve.</p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>Basic variable annotations:</strong>
                                     <code>name: str = &quot;Pankaj&quot;</code>, <code>age: int = 30</code>,
                                     <code>is_active: bool = True</code>.
@@ -365,8 +366,7 @@ print("Sum valid integers passed!")  # Sum valid integers passed!
                                     <code>Literal[&quot;json&quot;, &quot;text&quot;]</code> (exact allowed values).
                                 </li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">from __future__ import annotations
+                            <pre><code data-lang="python">from __future__ import annotations
 from typing import Callable, Any, Literal
 
 ## 1. Basic variable annotations
@@ -418,9 +418,8 @@ user = find_user(101)
 if user is not None:
     print(f"Found: {user['name']}")  # Found: Alice
 </code></pre>
-                            </div>
                             <p>Type hints you will meet constantly in real codebases (and in older code written before Python 3.10):</p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong><code>from __future__ import annotations</code>:</strong> Placed at the top of a module, it postpones evaluation of all annotations, so <code>str | None</code> works on older Python versions and a class can reference itself in its own method signatures.</li>
                                 <li><strong>Legacy <code>typing</code> spellings:</strong> <code>Optional[str]</code> is <code>str | None</code>, <code>Union[int, str]</code> is <code>int | str</code>, and <code>List[str]</code> / <code>Dict[str, Any]</code> are <code>list[str]</code> / <code>dict[str, Any]</code>. Read them fluently, but prefer the modern forms in new code.</li>
                                 <li><strong><code>Any</code>:</strong> Opts a value out of type checking — handy for raw JSON (<code>dict[str, Any]</code>), but use it sparingly.</li>
@@ -428,8 +427,7 @@ if user is not None:
                                 <li><strong><code>TypeVar</code>:</strong> Links input and output types in generic functions: <code>def first(items: list[T]) -&gt; T</code>. Topic 22 covers generics in depth.</li>
                                 <li><strong><code>TypedDict</code> &amp; Pydantic:</strong> Describe dictionary shapes (<code>typing.TypedDict</code>) and validated models (the third-party Pydantic library).</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">from __future__ import annotations
+                            <pre><code data-lang="python">from __future__ import annotations
 
 from collections.abc import Iterable
 from typing import Any, Optional, TypeVar
@@ -463,7 +461,6 @@ class Node:
 
 print(Node(1, Node(2)).next_node.value)  # 2
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Catch Bugs Early &amp; Instant IDE Autocomplete:</b>
                                     Static analysis tools catch <code>NoneType</code> errors, wrong argument counts, and
@@ -510,19 +507,13 @@ print(Node(1, Node(2)).next_node.value)  # 2
                                     (<code>int</code>), and account balance (<code>float</code>). If any key is missing
                                     or conversion fails, return <code>None</code>.
                                 </p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Validate and Parse Record</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Access required dictionary keys inside a
+                                <h4 id="2-type-hints-q1-answer-validate-and-parse-record" class="theory-subheading">Answer — Validate and Parse Record<a class="headerlink" href="#2-type-hints-q1-answer-validate-and-parse-record" title="Permanent link">#</a></h4>
+                                <p>Access required dictionary keys inside a
                                             <code>try / except (KeyError, ValueError, TypeError)</code> block, cast each field
                                             to its expected type, and return the validated tuple. Return <code>None</code> if an
                                             exception occurs.
                                         </p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">from typing import Any
 
@@ -549,8 +540,6 @@ print("Parse record with type hints passed!")  # Parse record with type hints pa
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -622,13 +611,13 @@ print("Parse record with type hints passed!")  # Parse record with type hints pa
                                     </p>
                                 </div>
                             </div>
-                            <h4>Classification of Python Keywords</h4>
+                            <h4 id="3-keywords-in-python-classification-of-python-keywords" class="theory-subheading">Classification of Python Keywords<a class="headerlink" href="#3-keywords-in-python-classification-of-python-keywords" title="Permanent link">#</a></h4>
                             <p>Python features 35 standard keywords and a few soft keywords (such as <code>match</code>,
                                 <code>case</code>, <code>_</code>, and <code>type</code>, which act as keywords only in
                                 specific contexts like pattern matching or type statements, while remaining valid
                                 variable names elsewhere). They are grouped by their functionality:
                             </p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>Value Keywords (<code>True</code>, <code>False</code>,
                                         <code>None</code>):</strong> Represent boolean states and the absence of a value
                                     (singletons).</li>
@@ -660,8 +649,7 @@ print("Parse record with type hints passed!")  # Parse record with type hints pa
                                         <code>await</code>):</strong> Clean up resource allocations (context managers)
                                     and write asynchronous, non-blocking coroutines.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import keyword
+                            <pre><code data-lang="python">import keyword
 
 # 1. Inspecting reserved and soft keywords dynamically
 print(f"All standard keywords: {keyword.kwlist}")
@@ -684,7 +672,6 @@ class_name = "Mathematics"
 type_ = "geometry"
 print(f"Variables: {class_name}, {type_}")  # Variables: Mathematics, geometry
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Compact, Readable Grammar:</b> Python's concise
                                     keyword vocabulary reads like structured English, making control flow, error
@@ -758,7 +745,7 @@ print(f"Variables: {class_name}, {type_}")  # Variables: Mathematics, geometry
                                         class="big-o o-good">and, or, not, 18 &lt;= age &lt; 65</code></li>
                             </ul>
                             <p>Python features rich, expressive operators across several key categories:</p>
-                            <ul>
+                            <ul class="theory-list">
                                 <li><strong>True Division (<code>/</code>), Floor Division (<code>//</code>), and Modulo
                                         (<code>%</code>):</strong> <code>/</code> always produces a floating-point
                                     result (<code>10 / 2 == 5.0</code>). <code>//</code> divides and truncates down
@@ -799,7 +786,7 @@ print(f"Variables: {class_name}, {type_}")  # Variables: Mathematics, geometry
                                     </p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>True division (<code>/</code>):</strong> Always returns a float, even with
                                     evenly divisible integers (e.g. <code>10 / 2 == 5.0</code>,
                                     <code>7 / 2 == 3.5</code>).
@@ -845,8 +832,7 @@ print(f"Variables: {class_name}, {type_}")  # Variables: Mathematics, geometry
                                 <li><strong>Walrus operator (<code>:=</code>):</strong> Assigns a variable inline within
                                     an expression, e.g. <code>if (n := len(data)) &gt; 0:</code>.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python"># 1. Arithmetic, Division (/, //, %), Exponentiation (**), and divmod()
+                            <pre><code data-lang="python"># 1. Arithmetic, Division (/, //, %), Exponentiation (**), and divmod()
 print(10 / 2)     # 5.0 (True division ALWAYS returns a float)
 print(7 / 2)      # 3.5
 print(7 // 2)     # 3   (Floor division truncates towards -infinity)
@@ -975,7 +961,6 @@ payload = "sensor_alpha_online"
 if (length := len(payload)) &gt; 10:
     print(f"Payload accepted with {length} characters.")  # Payload accepted with 19 characters.
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Rich Mathematical &amp; Expressive Operators:</b> The
                                     distinction between <code>/</code> (float) and <code>//</code> (integer floor),
@@ -1021,16 +1006,10 @@ if (length := len(payload)) &gt; 10:
                                 <p class="worked-q">Given an integer, return "Fizz" if it's divisible by 3, "Buzz" if
                                     divisible by 5, "FizzBuzz" if divisible by both, or the number as a string
                                     otherwise.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — FizzBuzz</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Check divisibility by both 3 and 5 first (using <code>% 15 == 0</code>), then check 3
+                                <h4 id="4-operators-truthiness-and-conditionals-q1-answer-fizzbuzz" class="theory-subheading">Answer — FizzBuzz<a class="headerlink" href="#4-operators-truthiness-and-conditionals-q1-answer-fizzbuzz" title="Permanent link">#</a></h4>
+                                <p>Check divisibility by both 3 and 5 first (using <code>% 15 == 0</code>), then check 3
                                             and 5 individually.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">def fizz_buzz(n: int) -&gt; str:
     if n % 15 == 0:
@@ -1051,8 +1030,6 @@ print("FizzBuzz passed!")  # FizzBuzz passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -1117,12 +1094,12 @@ print("FizzBuzz passed!")  # FizzBuzz passed!
                                 </div>
                             </div>
 
-                            <h3>Understanding <code>range()</code> in Depth</h3>
+                            <h4 id="5-loops-and-iteration-understanding-range-in-depth" class="theory-subheading">Understanding <code>range()</code> in Depth<a class="headerlink" href="#5-loops-and-iteration-understanding-range-in-depth" title="Permanent link">#</a></h4>
                             <p>In Python, <code>range()</code> generates an immutable arithmetic sequence of integers on
                                 demand. Rather than allocating and storing an entire list in memory, <code>range</code>
                                 is an immutable sequence type that produces numbers lazily when requested by the loop.
                             </p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>Single Argument <code>range(stop)</code>:</strong> Generates numbers from
                                     <code>0</code> up to <code>stop - 1</code>. For example, <code>range(5)</code>
                                     yields <code>0, 1, 2, 3, 4</code>.
@@ -1157,8 +1134,7 @@ print("FizzBuzz passed!")  # FizzBuzz passed!
                                     step divisibility with arithmetic instead of scanning elements sequentially.</li>
                             </ol>
 
-                            <div class="highlight">
-                                <pre><code data-lang="python">fruits = ["apple", "banana", "orange"]
+                            <pre><code data-lang="python">fruits = ["apple", "banana", "orange"]
 
 # Direct iteration
 for fruit in fruits:
@@ -1228,14 +1204,12 @@ while count &gt; 0:
 # Countdown: 2
 # Countdown: 1
 </code></pre>
-                            </div>
                             <p>Two more loop tools that appear in search and retry logic:</p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong><code>for ... else</code>:</strong> The <code>else</code> block runs only when the loop finishes without hitting <code>break</code> — a clean way to express "searched everything and found nothing".</li>
                                 <li><strong><code>reversed(seq)</code>:</strong> Iterates a sequence backwards without copying it (e.g. newest messages first).</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python"># for ... else: else runs only if the loop did NOT break
+                            <pre><code data-lang="python"># for ... else: else runs only if the loop did NOT break
 for attempt in range(1, 4):
     if attempt == 2:
         print(f"Succeeded on attempt {attempt}")
@@ -1254,7 +1228,6 @@ else:
 messages = ["hi", "how are you?", "fine"]
 print([m for m in reversed(messages)])  # ['fine', 'how are you?', 'hi']
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Clean Syntax &amp; O(1) Memory:</b> Direct iteration
                                     prevents off-by-one errors, while <code>range()</code> generates sequences of any
@@ -1299,17 +1272,11 @@ print([m for m in reversed(messages)])  # ['fine', 'how are you?', 'hi']
                                 <b>Q1</b>
                                 <p class="worked-q">Given a list of numbers, find the index of the first negative
                                     number, or return -1 if none exists.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Find First Negative Index</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Use <code>enumerate()</code> to inspect both index and number, and
+                                <h4 id="5-loops-and-iteration-q1-answer-find-first-negative-index" class="theory-subheading">Answer — Find First Negative Index<a class="headerlink" href="#5-loops-and-iteration-q1-answer-find-first-negative-index" title="Permanent link">#</a></h4>
+                                <p>Use <code>enumerate()</code> to inspect both index and number, and
                                             <code>return idx</code> as soon as a negative value is encountered.
                                         </p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">def find_first_negative(numbers: list[int]) -&gt; int:
     for idx, num in enumerate(numbers):
@@ -1325,8 +1292,6 @@ print("Find first negative passed!")  # Find first negative passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -1401,7 +1366,7 @@ print("Find first negative passed!")  # Find first negative passed!
                                     </p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><code>f"{name}"</code>: Embeds variable or expression inside text (f-strings).</li>
                                 <li><code>f"{price:.2f}"</code>: Formats float with 2 decimal places.</li>
                                 <li>Membership operators <code>in</code> and <code>not in</code>: Substring checks
@@ -1421,8 +1386,7 @@ print("Find first negative passed!")  # Find first negative passed!
                                 <li><code>s.startswith(prefix)</code> and <code>s.endswith(suffix)</code>: Checks prefix
                                     or suffix.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python"># 1. Modern f-strings and string operators (+, *)
+                            <pre><code data-lang="python"># 1. Modern f-strings and string operators (+, *)
 product = "Coffee Mug"
 price = 12.994
 print(f"Item: {product} | Cost: ${price:.2f}")  # Item: Coffee Mug | Cost: $12.99
@@ -1469,9 +1433,8 @@ if user_input is None:
 status = "active"
 print(status == "active")  # True (always use == for string comparisons)
 </code></pre>
-                            </div>
                             <p>The part after the colon in an f-string is a <strong>format specifier</strong>. These are the ones used most for reports, metrics tables, and logs:</p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>Decimals:</strong> <code>{x:.2f}</code> fixed decimals, <code>{x:,.2f}</code> adds thousands separators, <code>{n:,}</code> for integers.</li>
                                 <li><strong>Percentages:</strong> <code>{ratio:.1%}</code> multiplies by 100 and appends <code>%</code> (<code>0.457</code> → <code>45.7%</code>).</li>
                                 <li><strong>Signs &amp; zero padding:</strong> <code>{delta:+.1f}</code> always shows the sign; <code>{n:03d}</code> pads with zeros (<code>007</code>).</li>
@@ -1479,8 +1442,7 @@ print(status == "active")  # True (always use == for string comparisons)
                                 <li><strong>Debugging:</strong> <code>{value!r}</code> uses <code>repr()</code> (shows quotes), and <code>{value=}</code> prints the expression and its value (Python 3.8+).</li>
                                 <li><strong><code>textwrap.dedent</code>:</strong> Removes common indentation from triple-quoted strings, keeping multi-line prompts readable inside functions.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import textwrap
+                            <pre><code data-lang="python">import textwrap
 
 price, ratio, big, delta = 1234.5678, 0.4567, 12_500_000, 3.27
 print(f"{price:.2f}")   # 1234.57
@@ -1510,11 +1472,10 @@ def build_prompt(question: str) -&gt; str:
 print(build_prompt("What is RAG?").splitlines())
 # ['You are a helpful assistant.', 'Question: What is RAG?']
 </code></pre>
-                            </div>
-                            <h3>String &harr; List Conversion Methods</h3>
+                            <h4 id="6-everyday-string-operations-string-list-conversion-methods" class="theory-subheading">String &harr; List Conversion Methods<a class="headerlink" href="#6-everyday-string-operations-string-list-conversion-methods" title="Permanent link">#</a></h4>
                             <p>Converting between strings and lists is one of the most frequent operations in parsing, formatting, and text processing.</p>
                             <p><strong>String &rarr; List:</strong></p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><code>list(s)</code> or <code>[*s]</code>: Splits a string into a list of individual characters (<code>list("Python")</code> &rarr; <code>['P', 'y', 't', 'h', 'o', 'n']</code>).</li>
                                 <li><code>s.split()</code> (no arguments): Splits on any run of whitespace (spaces, tabs, newlines) and strips leading/trailing whitespace. Contrast with <code>s.split(" ")</code>, which splits on every single space and keeps empty strings <code>""</code>.</li>
                                 <li><code>s.split(sep, maxsplit=n)</code> &amp; <code>s.rsplit(sep, maxsplit=n)</code>: Splits by a delimiter from the left or right, capping the number of splits (e.g. <code>"role=admin=super".split("=", 1)</code> &rarr; <code>['role', 'admin=super']</code>).</li>
@@ -1524,14 +1485,13 @@ print(build_prompt("What is RAG?").splitlines())
                                 <li><code>json.loads(s)</code> / <code>ast.literal_eval(s)</code>: Parses a serialized list string like <code>'["rag", "evals"]'</code> or <code>"[1, 2, 3]"</code> back into a real Python <code>list</code> (never use <code>eval()</code> on untrusted input).</li>
                             </ol>
                             <p><strong>List &rarr; String:</strong></p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><code>sep.join(list_of_strings)</code>: The standard, O(n) way to join a list of strings (<code>"".join(chars)</code>, <code>", ".join(tags)</code>, <code>"\n".join(lines)</code>).</li>
                                 <li><strong>Non-string elements</strong> (<code>sep.join(map(str, items))</code> or <code>sep.join(str(x) for x in items)</code>): <code>.join()</code> raises <code>TypeError</code> if any element is not a <code>str</code> (like <code>int</code>, <code>float</code>, or <code>None</code>), so convert items to <code>str</code> first.</li>
                                 <li><code>str(items)</code> vs <code>json.dumps(items)</code>: <code>str([10, 20, 30])</code> returns the Python literal <code>"[10, 20, 30]"</code> (handy for debugging); <code>json.dumps(items)</code> produces valid JSON <code>'["rag", "evals"]'</code> for APIs and storage.</li>
                                 <li><strong>Loop performance rule:</strong> Avoid building strings with <code>out += piece</code> inside a loop; collect pieces in a <code>list</code> and call <code>"".join(parts)</code> once at the end.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import ast
+                            <pre><code data-lang="python">import ast
 import json
 import re
 
@@ -1569,7 +1529,6 @@ print(" - ".join(str(n) for n in nums))        # 10 - 20 - 30
 print(str(nums))                               # [10, 20, 30]
 print(json.dumps(["rag", "evals"]))            # ["rag", "evals"]
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Clean F-strings &amp; Native Operators:</b> F-strings
                                     and operators like <code>in</code>, <code>+</code>, and <code>*</code> make text
@@ -1614,18 +1573,12 @@ print(json.dumps(["rag", "evals"]))            # ["rag", "evals"]
                                 <b>Q1</b>
                                 <p class="worked-q">Write a function that normalizes a full name by removing extra
                                     spaces and capitalizing each word. Safely handle None input.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Normalize Name</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Check if the input <code>is None</code>, use <code>s.split()</code> to automatically
+                                <h4 id="6-everyday-string-operations-q1-answer-normalize-name" class="theory-subheading">Answer — Normalize Name<a class="headerlink" href="#6-everyday-string-operations-q1-answer-normalize-name" title="Permanent link">#</a></h4>
+                                <p>Check if the input <code>is None</code>, use <code>s.split()</code> to automatically
                                             split words by any amount of consecutive whitespace, title-case each word with
                                             <code>.capitalize()</code>, and re-join with a single space.
                                         </p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">def normalize_name(raw_name: str) -&gt; str:
     if raw_name is None:
@@ -1642,21 +1595,13 @@ print("Normalize name passed!")  # Normalize name passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                             <div class="worked">
                                 <b>Q2</b>
                                 <p class="worked-q">Write a function <code>parse_and_format_ids(raw)</code> that takes a messy comma-, semicolon-, or whitespace-separated string of integer IDs (e.g. <code>" 30, 10; 20  10 , 30 "</code>), extracts them into unique integers in ascending order, and returns them as a <code>" | "</code>-joined string.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Parse and Format IDs (String &harr; List)</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Split on any run of commas, semicolons, or whitespace with <code>re.split(r"[,;\s]+", ...)</code>, filter out empty tokens, convert to <code>int</code> inside a set comprehension to deduplicate, sort ascending, and join with <code>map(str, ...)</code>.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="6-everyday-string-operations-q2-answer-parse-and-format-ids-string-list" class="theory-subheading">Answer — Parse and Format IDs (String &harr; List)<a class="headerlink" href="#6-everyday-string-operations-q2-answer-parse-and-format-ids-string-list" title="Permanent link">#</a></h4>
+                                <p>Split on any run of commas, semicolons, or whitespace with <code>re.split(r"[,;\s]+", ...)</code>, filter out empty tokens, convert to <code>int</code> inside a set comprehension to deduplicate, sort ascending, and join with <code>map(str, ...)</code>.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">import re
 
@@ -1672,8 +1617,6 @@ print("Parse and format IDs passed!")  # Parse and format IDs passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -1747,8 +1690,7 @@ print("Parse and format IDs passed!")  # Parse and format IDs passed!
                                         (<code>append()</code>) is quick and easy.</p>
                                 </div>
                             </div>
-                            <div class="highlight">
-                                <pre><code data-lang="python">todos = ["buy groceries", "pay electric bill", "walk dog"]
+                            <pre><code data-lang="python">todos = ["buy groceries", "pay electric bill", "walk dog"]
 
 # Modifying lists
 todos.append("read book")       # Adds to end
@@ -1775,7 +1717,6 @@ print(text[::-1])  # gnicils nohtyP
 if "buy groceries" in todos:
     print("Don't forget the milk!")  # Don't forget the milk!
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Flexible &amp; General Purpose:</b> Lists can grow,
                                     shrink, and hold mixed data types effortlessly.</li>
@@ -1813,16 +1754,10 @@ if "buy groceries" in todos:
                                 <b>Q1</b>
                                 <p class="worked-q">Given a list of numbers, return a new list with all duplicate values
                                     removed while preserving the original order of first appearance.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Deduplicate While Preserving Order</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Keep a <code>seen</code> set to track items already added, and build a new list
+                                <h4 id="7-lists-and-slicing-q1-answer-deduplicate-while-preserving-order" class="theory-subheading">Answer — Deduplicate While Preserving Order<a class="headerlink" href="#7-lists-and-slicing-q1-answer-deduplicate-while-preserving-order" title="Permanent link">#</a></h4>
+                                <p>Keep a <code>seen</code> set to track items already added, and build a new list
                                             appending items only when they haven't been seen yet.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">def deduplicate_preserve_order(items: list) -&gt; list:
     seen = set()
@@ -1840,8 +1775,6 @@ print("Deduplicate passed!")  # Deduplicate passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -1903,8 +1836,7 @@ print("Deduplicate passed!")  # Deduplicate passed!
                                         phone number and address are the values.</p>
                                 </div>
                             </div>
-                            <div class="highlight">
-                                <pre><code data-lang="python">user = {
+                            <pre><code data-lang="python">user = {
     "name": "Sarah Connor",
     "role": "Engineer",
     "level": 3
@@ -1938,17 +1870,15 @@ for key, value in user.items():
 del user["level"]
 print("level" in user)  # False
 </code></pre>
-                            </div>
                             <p>The <code>collections</code> module and modern dict syntax remove most hand-written counting and grouping code:</p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong><code>Counter(iterable)</code>:</strong> Counts hashable items; <code>.most_common(n)</code> returns the top <code>n</code> pairs, and missing keys count as <code>0</code> instead of raising <code>KeyError</code>.</li>
                                 <li><strong><code>defaultdict(list)</code>:</strong> Creates a default value the first time a key is touched — perfect for grouping (<code>groups[key].append(item)</code>) without <code>if key not in groups</code> checks.</li>
                                 <li><strong><code>d.setdefault(key, default)</code>:</strong> Returns the existing value or inserts and returns the default.</li>
                                 <li><strong>Dict comprehension:</strong> <code>{k: v for k, v in d.items() if cond}</code> builds or filters dictionaries in one line.</li>
                                 <li><strong>Merge operators (3.9+):</strong> <code>defaults | overrides</code> returns a merged dict (right side wins); <code>config |= overrides</code> updates in place.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">from collections import Counter, defaultdict
+                            <pre><code data-lang="python">from collections import Counter, defaultdict
 
 # Counting with Counter
 labels = ["bug", "billing", "bug", "feature", "bug"]
@@ -1974,7 +1904,6 @@ print({k: v for k, v in prices.items() if v &gt;= 1})  # {'apple': 1.2, 'mango':
 defaults = {"temperature": 0.2, "max_tokens": 512}
 print(defaults | {"temperature": 0.7})  # {'temperature': 0.7, 'max_tokens': 512}
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Instant Key Lookups:</b> Dictionaries are the fastest
                                     and most natural way to structure associated data and configuration mappings.</li>
@@ -2013,17 +1942,11 @@ print(defaults | {"temperature": 0.7})  # {'temperature': 0.7, 'max_tokens': 512
                                 <b>Q1</b>
                                 <p class="worked-q">Given a list of words, count how many times each word appears and
                                     return a dictionary of word counts.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Word Frequency Counter</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Iterate over the words and update a frequency count dictionary using
+                                <h4 id="8-dictionaries-q1-answer-word-frequency-counter" class="theory-subheading">Answer — Word Frequency Counter<a class="headerlink" href="#8-dictionaries-q1-answer-word-frequency-counter" title="Permanent link">#</a></h4>
+                                <p>Iterate over the words and update a frequency count dictionary using
                                             <code>.get(word, 0) + 1</code>.
                                         </p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">def count_word_frequencies(words: list[str]) -&gt; dict[str, int]:
     counts = {}
@@ -2039,21 +1962,13 @@ print("Word frequency passed!")  # Word frequency passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                             <div class="worked">
                                 <b>Q2</b>
                                 <p class="worked-q">Given evaluation records as <code>(stage, latency_ms)</code> tuples, return <code>(stage, count, average_ms)</code> for each stage, ordered by count (highest first). Average to one decimal place.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Group &amp; Aggregate with collections</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Use <code>Counter</code> to count stages (its <code>.most_common()</code> gives the ordering) and a <code>defaultdict(int)</code> to accumulate total latency per stage, then compute averages in a list comprehension.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="8-dictionaries-q2-answer-group-aggregate-with-collections" class="theory-subheading">Answer — Group &amp; Aggregate with collections<a class="headerlink" href="#8-dictionaries-q2-answer-group-aggregate-with-collections" title="Permanent link">#</a></h4>
+                                <p>Use <code>Counter</code> to count stages (its <code>.most_common()</code> gives the ordering) and a <code>defaultdict(int)</code> to accumulate total latency per stage, then compute averages in a list comprehension.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">from collections import Counter, defaultdict
 
@@ -2073,8 +1988,6 @@ print("Summarize latency passed!")  # Summarize latency passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -2141,8 +2054,7 @@ print("Summarize latency passed!")  # Summarize latency passed!
                                         takes a fraction of a second.</p>
                                 </div>
                             </div>
-                            <div class="highlight">
-                                <pre><code data-lang="python"># Tuples for fixed records and unpacking
+                            <pre><code data-lang="python"># Tuples for fixed records and unpacking
 user_coordinate = (37.7749, -122.4194)
 lat, lon = user_coordinate
 print(f"Latitude: {lat}, Longitude: {lon}")  # Latitude: 37.7749, Longitude: -122.4194
@@ -2172,7 +2084,6 @@ ops_team = {"bob", "david"}
 print(dev_team &amp; ops_team)  # {'bob'}
 print(dev_team | ops_team)  # {'alice', 'bob', 'charlie', 'david'}
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Automatic Deduplication &amp; Speed:</b> Converting a
                                     list to a set strips duplicates instantly, and <code>val in set</code> is much
@@ -2209,16 +2120,10 @@ print(dev_team | ops_team)  # {'alice', 'bob', 'charlie', 'david'}
                                 <b>Q1</b>
                                 <p class="worked-q">Given two lists of user IDs, return a list of all user IDs that
                                     appear in both lists.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Find Common Users</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Convert both lists to sets and take their intersection using the <code>&amp;</code>
+                                <h4 id="9-tuples-and-sets-q1-answer-find-common-users" class="theory-subheading">Answer — Find Common Users<a class="headerlink" href="#9-tuples-and-sets-q1-answer-find-common-users" title="Permanent link">#</a></h4>
+                                <p>Convert both lists to sets and take their intersection using the <code>&amp;</code>
                                             operator.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">def find_common_users(group_a: list[str], group_b: list[str]) -&gt; list[str]:
     return list(set(group_a) &amp; set(group_b))
@@ -2232,8 +2137,6 @@ print("Common users passed!")  # Common users passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -2300,8 +2203,7 @@ print("Common users passed!")  # Common users passed!
                                         single pile automatically.</p>
                                 </div>
                             </div>
-                            <div class="highlight">
-                                <pre><code data-lang="python"># 1. Multiple assignment and variable swap
+                            <pre><code data-lang="python"># 1. Multiple assignment and variable swap
 a, b = 10, 20
 a, b = b, a
 print(f"Swapped: a={a}, b={b}")  # Swapped: a=20, b=10
@@ -2327,7 +2229,6 @@ user_settings = {"theme": "dark", "timeout": 60}
 active_settings = {**default_settings, **user_settings}
 print(active_settings)  # {'theme': 'dark', 'notifications': True, 'timeout': 60}
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Expressive &amp; Clean Syntax:</b> Eliminates clunky
                                     temporary variables, index lookups like <code>row[0]</code>, and verbose slice
@@ -2378,19 +2279,13 @@ print(active_settings)  # {'theme': 'dark', 'notifications': True, 'timeout': 60
                                     that uses destructuring to calculate the total amount spent per currency for all
                                     &quot;COMPLETED&quot; transactions.
                                 </p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Extract Successful Totals with Destructuring</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Loop through transactions using nested destructuring
+                                <h4 id="10-unpacking-and-destructuring-q1-answer-extract-successful-totals-with-destructuring" class="theory-subheading">Answer — Extract Successful Totals with Destructuring<a class="headerlink" href="#10-unpacking-and-destructuring-q1-answer-extract-successful-totals-with-destructuring" title="Permanent link">#</a></h4>
+                                <p>Loop through transactions using nested destructuring
                                             <code>for _tx_id, _customer, (amount, currency), status in transactions:</code>. If
                                             status is &quot;COMPLETED&quot;, accumulate <code>amount</code> into the dictionary
                                             for that <code>currency</code>.
                                         </p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">def extract_successful_totals(transactions: list[tuple]) -&gt; dict[str, float]:
     totals = {}
@@ -2411,8 +2306,6 @@ print("Extract successful totals passed!")  # Extract successful totals passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -2477,8 +2370,7 @@ print("Extract successful totals passed!")  # Extract successful totals passed!
                                         the filter drop directly into the box in one smooth motion.</p>
                                 </div>
                             </div>
-                            <div class="highlight">
-                                <pre><code data-lang="python"># Example 1: Squaring numbers
+                            <pre><code data-lang="python"># Example 1: Squaring numbers
 numbers = [1, 2, 3, 4, 5]
 squares = [n * n for n in numbers]
 print(squares)  # [1, 4, 9, 16, 25]
@@ -2496,16 +2388,14 @@ print(clean_tags)  # ['python', 'fastapi', 'sql']
 labels = ["Even" if n % 2 == 0 else "Odd" for n in numbers]
 print(labels)  # ['Odd', 'Even', 'Odd', 'Even', 'Odd']
 </code></pre>
-                            </div>
                             <p>The same syntax builds dictionaries and sets, flattens nested lists, and (without brackets) produces lazy generator expressions:</p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>Dict comprehension:</strong> <code>{key_expr: value_expr for item in items}</code> — build lookups such as <code>{u["id"]: u for u in users}</code>.</li>
                                 <li><strong>Set comprehension:</strong> <code>{expr for item in items}</code> — unique values, e.g. distinct domains or sources.</li>
                                 <li><strong>Flattening:</strong> <code>[x for row in rows for x in row]</code> — read the <code>for</code> clauses left to right, exactly like nested loops.</li>
                                 <li><strong>Generator expression:</strong> <code>sum(len(d) for d in docs)</code> — no brackets, no intermediate list (see topic 23).</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python"># Dict comprehension: build a lookup table
+                            <pre><code data-lang="python"># Dict comprehension: build a lookup table
 users = [{"id": 1, "name": "Ana"}, {"id": 2, "name": "Raj"}]
 by_id = {u["id"]: u["name"] for u in users}
 print(by_id)  # {1: 'Ana', 2: 'Raj'}
@@ -2523,7 +2413,6 @@ print(flat)  # ['d1', 'd2', 'd3']
 # Generator expression: no brackets, no intermediate list
 print(sum(len(doc) for doc in flat))  # 6
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Clean &amp; Expressive:</b> Turns repetitive 4-line
                                     accumulator loops into a single self-explanatory statement.</li>
@@ -2562,16 +2451,10 @@ print(sum(len(doc) for doc in flat))  # 6
                                 <b>Q1</b>
                                 <p class="worked-q">Given a list of file names, return a list containing only the .csv
                                     files converted to lowercase.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Filter CSV Files</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Use a list comprehension filtering with <code>.endswith(".csv")</code> and
+                                <h4 id="11-list-comprehensions-q1-answer-filter-csv-files" class="theory-subheading">Answer — Filter CSV Files<a class="headerlink" href="#11-list-comprehensions-q1-answer-filter-csv-files" title="Permanent link">#</a></h4>
+                                <p>Use a list comprehension filtering with <code>.endswith(".csv")</code> and
                                             transforming with <code>.lower()</code>.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">def get_csv_files(filenames: list[str]) -&gt; list[str]:
     return [name.lower() for name in filenames if name.lower().endswith(".csv")]
@@ -2583,8 +2466,6 @@ print("Filter CSV files passed!")  # Filter CSV files passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -2657,7 +2538,7 @@ print("Filter CSV files passed!")  # Filter CSV files passed!
                                         choose whether to print them A-to-Z or Z-to-A.</p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>Lists (In-Place vs New List):</strong>
                                     <code>scores.sort()</code> modifies the list in place and returns <code>None</code>
                                     (<code>scores.sort(reverse=True)</code> for descending).
@@ -2697,8 +2578,7 @@ print("Filter CSV files passed!")  # Filter CSV files passed!
                                     in the "Largest Number" problem).
                                 </li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python"># 1. Lists: in-place .sort() vs sorted()
+                            <pre><code data-lang="python"># 1. Lists: in-place .sort() vs sorted()
 scores = [45, 12, 89, 33, 70]
 asc_scores = sorted(scores)
 desc_scores = sorted(scores, reverse=True)
@@ -2816,7 +2696,6 @@ largest_num = "".join(sorted(str_nums, key=cmp_to_key(largest_number_comparator)
 print(f"Largest number arrangement: {largest_num}")
 # Largest number arrangement: 9534330
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Stable &amp; Universal Timsort:</b> Python uses
                                     Timsort (<code>O(n log n)</code>), which is guaranteed to be stable (preserving the
@@ -2863,14 +2742,9 @@ print(f"Largest number arrangement: {largest_num}")
                                     by their number of factors. If two numbers have the same number of factors, break the
                                     tie by sorting them by their numeric value in ascending order. Also support
                                     descending order.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Sort Numbers by Factors</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Count the divisors of each integer efficiently up to <code>&radic;n</code>. In Python,
-                                            this can be implemented in two ways:
+                                <h4 id="12-sorting-in-python-q1-answer-sort-numbers-by-factors" class="theory-subheading">Answer — Sort Numbers by Factors<a class="headerlink" href="#12-sorting-in-python-q1-answer-sort-numbers-by-factors" title="Permanent link">#</a></h4>
+                                <p>Count the divisors of each integer efficiently up to <code>&radic;n</code>. In Python,
+                                            this can be implemented in two ways:</p>
                                             <ol>
                                                 <li><strong>Idiomatic Key Function (Recommended):</strong> Return a tuple
                                                     <code>(count_factors(x), x)</code> to the <code>key</code> parameter. Python
@@ -2879,8 +2753,7 @@ print(f"Largest number arrangement: {largest_num}")
                                                     <code>(a, b)</code> returning <code>-1</code>, <code>0</code>, or <code>1</code>,
                                                     and adapt it using <code>functools.cmp_to_key()</code>.</li>
                                         </ol>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">from functools import cmp_to_key
 
@@ -2935,8 +2808,6 @@ print("Sorting by factors passed!")      # Sorting by factors passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -3007,7 +2878,7 @@ print("Sorting by factors passed!")      # Sorting by factors passed!
                             <p>Beyond fixed positional and default arguments, Python provides <code>*args</code> and
                                 <code>**kwargs</code> for handling arbitrary numbers of inputs:
                             </p>
-                            <ul>
+                            <ul class="theory-list">
                                 <li><code>*args</code> collects any extra positional arguments into a
                                     <code>tuple</code>.
                                 </li>
@@ -3030,7 +2901,7 @@ print("Sorting by factors passed!")      # Sorting by factors passed!
                                     </p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li>Positional arguments: <code>def add(a, b): return a + b</code></li>
                                 <li>Default arguments:
                                     <code>def greet(name, greeting=&quot;Hello&quot;): return f&quot;{greeting}, {name}&quot;</code>
@@ -3056,8 +2927,7 @@ print("Sorting by factors passed!")      # Sorting by factors passed!
                                 <li>Multiple return values: <code>return width, height</code> (returns a tuple that can
                                     be unpacked).</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python"># 1. Default parameters and multiple return values
+                            <pre><code data-lang="python"># 1. Default parameters and multiple return values
 def calculate_total(subtotal: float, tax_rate: float = 0.08) -&gt; float:
     return round(subtotal * (1 + tax_rate), 2)
 
@@ -3105,17 +2975,15 @@ def log_call(fn, *args, **kwargs):
 
 print(log_call(calculate_total, 200.0, 0.10))  # 220.0
 </code></pre>
-                            </div>
                             <p>A few more function features used heavily in library and agent code:</p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>Keyword-only parameters:</strong> Everything after a bare <code>*</code> must be passed by name (<code>def search(query, *, top_k=5)</code>), so call sites stay readable and argument order can change safely.</li>
                                 <li><strong><code>lambda</code>:</strong> A one-expression anonymous function for <code>key=</code> arguments, callbacks, and small dispatch tables: <code>max(docs, key=lambda d: d["score"])</code>.</li>
                                 <li><strong>Closures &amp; <code>nonlocal</code>:</strong> An inner function remembers variables from its enclosing function; <code>nonlocal</code> lets it rebind them (counters, factories, decorators).</li>
                                 <li><strong><code>global</code>:</strong> Rebinds a module-level variable from inside a function. Prefer passing values or using a class — global mutable state is hard to test.</li>
                                 <li><strong>Mutable default gotcha:</strong> Defaults are evaluated once, at definition time: <code>def add(item, items=[])</code> shares one list across calls. Use <code>items: list | None = None</code> and create the list inside.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python"># Keyword-only parameters: everything after * must be named
+                            <pre><code data-lang="python"># Keyword-only parameters: everything after * must be named
 def search(query: str, *, top_k: int = 5, rerank: bool = False) -&gt; str:
     return f"{query!r} top_k={top_k} rerank={rerank}"
 
@@ -3158,10 +3026,9 @@ print(add_bad("b"))  # ['a', 'b'] (the same list is shared between calls!)
 add_good("a")
 print(add_good("b"))  # ['b']
 </code></pre>
-                            </div>
-                            <h3>Functional Tools: <code>map()</code>, <code>filter()</code>, <code>reduce()</code> &amp; Similar Helpers</h3>
+                            <h4 id="13-functions-and-arguments-functional-tools-map-filter-reduce" class="theory-subheading">Functional Tools: <code>map()</code>, <code>filter()</code>, <code>reduce()</code> &amp; Similar Helpers<a class="headerlink" href="#13-functions-and-arguments-functional-tools-map-filter-reduce" title="Permanent link">#</a></h4>
                             <p>Because Python functions are first-class objects, you can pass any callable (built-in, <code>def</code>, or <code>lambda</code>) into higher-order helpers that transform, select, pair, or fold iterables:</p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><code>map(fn, iterable, ...)</code>: Lazily applies <code>fn</code> to every element and returns a single-use iterator (wrap in <code>list(...)</code> to materialize). Accepts multiple iterables in parallel (<code>map(pow, bases, exps)</code> stops at the shortest). Shines when passing an existing callable directly without a <code>lambda</code>, e.g. <code>list(map(int, tokens))</code> or <code>list(map(str.strip, lines))</code>.</li>
                                 <li><code>filter(predicate, iterable)</code>: Lazily yields only items where <code>predicate(item)</code> is truthy. Passing <code>None</code> as the predicate (<code>filter(None, items)</code>) strips all falsy values (<code>""</code>, <code>0</code>, <code>None</code>, <code>[]</code>).</li>
                                 <li><code>functools.reduce(fn, iterable[, initial])</code>: Folds an iterable left-to-right into a single value by repeatedly calling <code>fn(accumulator, item)</code>. Always supply <code>initial</code> when the iterable may be empty (otherwise <code>reduce</code> raises <code>TypeError</code>). For standard aggregations, prefer clearer built-ins: <code>sum()</code>, <code>math.prod()</code>, <code>min()</code>, <code>max()</code>, <code>any()</code>, or <code>all()</code>.</li>
@@ -3171,8 +3038,7 @@ print(add_good("b"))  # ['b']
                                 <li><code>functools.partial(fn, *args, **kwargs)</code> &amp; <code>operator</code> module: <code>partial</code> freezes arguments to create a specialized callable without a <code>lambda</code> (<code>parse_hex = partial(int, base=16)</code>). Pair with <code>operator.add</code>, <code>operator.mul</code>, <code>operator.itemgetter</code>, or <code>operator.attrgetter</code> for fast, readable pipelines.</li>
                                 <li><strong>Comprehensions vs <code>map</code>/<code>filter</code>:</strong> Prefer a list comprehension or generator expression whenever <code>map</code>/<code>filter</code> would require a <code>lambda</code> (<code>[n * 2 for n in nums if n % 2 == 0]</code>). Reach for <code>map</code>/<code>filter</code> when passing an existing function directly (<code>map(str.strip, lines)</code>) or building a lazy iterator pipeline.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">from functools import partial, reduce
+                            <pre><code data-lang="python">from functools import partial, reduce
 from itertools import accumulate, filterfalse, starmap
 import math
 import operator
@@ -3214,7 +3080,6 @@ print(list(map(parse_hex, ["ff", "10", "a"])))        # [255, 16, 10]
 doubled_evens = [n * 2 for n in nums if n % 2 == 0]
 print(doubled_evens)                                  # [4, 8]
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Maximum API Flexibility:</b> <code>*args</code> and
                                     <code>**kwargs</code> let you create wrappers, middleware, and flexible helper
@@ -3258,18 +3123,12 @@ print(doubled_evens)                                  # [4, 8]
                                 <b>Q1</b>
                                 <p class="worked-q">Write a function that calculates a bill's tip amount based on bill
                                     total and a percentage, defaulting to 15% tip.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Calculate Tip</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Define a function taking <code>bill: float</code> and
+                                <h4 id="13-functions-and-arguments-q1-answer-calculate-tip" class="theory-subheading">Answer — Calculate Tip<a class="headerlink" href="#13-functions-and-arguments-q1-answer-calculate-tip" title="Permanent link">#</a></h4>
+                                <p>Define a function taking <code>bill: float</code> and
                                             <code>percentage: float = 15.0</code>, computing
                                             <code>bill * (percentage / 100)</code>.
                                         </p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">def calculate_tip(bill: float, percentage: float = 15.0) -&gt; float:
     if bill &lt; 0:
@@ -3284,26 +3143,18 @@ print("Calculate tip passed!")  # Calculate tip passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                             <div class="worked">
                                 <b>Q2</b>
                                 <p class="worked-q">Write a URL builder function build_query_url(base_url, *paths,
                                     **params) that accepts a base URL, any number of path segments via *paths, and query
                                     parameters via **params, returning a cleanly formatted URL.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Build Query URL with *args and **kwargs</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Strip trailing slashes from <code>base_url</code>, join any non-empty
+                                <h4 id="13-functions-and-arguments-q2-answer-build-query-url-with-args-and-kwargs" class="theory-subheading">Answer — Build Query URL with *args and **kwargs<a class="headerlink" href="#13-functions-and-arguments-q2-answer-build-query-url-with-args-and-kwargs" title="Permanent link">#</a></h4>
+                                <p>Strip trailing slashes from <code>base_url</code>, join any non-empty
                                             <code>paths</code> with forward slashes, and format sorted <code>params</code> into
                                             a query string joined by <code>&amp;</code> following a <code>?</code>.
                                         </p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">def build_query_url(base_url: str, *paths: str, **params: str) -&gt; str:
     url = base_url.rstrip("/")
@@ -3325,21 +3176,13 @@ print("Build query URL passed!")  # Build query URL passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                             <div class="worked">
                                 <b>Q3</b>
                                 <p class="worked-q">Given a list of raw order records <code>[{"item": "pen", "price": "2.50", "qty": "4", "cancelled": False}, ...]</code>, compute the total revenue of non-cancelled orders using a functional pipeline (<code>filter</code> + <code>map</code> + <code>reduce</code>), and show the equivalent Pythonic generator + <code>sum()</code> version.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Order Revenue with filter, map, and reduce</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Filter out cancelled records with <code>filter</code>, map each remaining order to <code>float(price) * int(qty)</code>, and fold with <code>reduce(operator.add, ..., 0.0)</code> (passing <code>0.0</code> as the initial value so empty input returns <code>0.0</code> instead of raising <code>TypeError</code>). Compare with the single-pass <code>sum(...)</code> generator expression.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="13-functions-and-arguments-q3-answer-order-revenue-with-filter-map-and-reduce" class="theory-subheading">Answer — Order Revenue with filter, map, and reduce<a class="headerlink" href="#13-functions-and-arguments-q3-answer-order-revenue-with-filter-map-and-reduce" title="Permanent link">#</a></h4>
+                                <p>Filter out cancelled records with <code>filter</code>, map each remaining order to <code>float(price) * int(qty)</code>, and fold with <code>reduce(operator.add, ..., 0.0)</code> (passing <code>0.0</code> as the initial value so empty input returns <code>0.0</code> instead of raising <code>TypeError</code>). Compare with the single-pass <code>sum(...)</code> generator expression.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">from functools import reduce
 import operator
@@ -3368,8 +3211,6 @@ print("Total revenue passed!")  # Total revenue passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -3434,8 +3275,7 @@ print("Total revenue passed!")  # Total revenue passed!
                                         gets hurt.</p>
                                 </div>
                             </div>
-                            <div class="highlight">
-                                <pre><code data-lang="python">from __future__ import annotations
+                            <pre><code data-lang="python">from __future__ import annotations
 
 # 1. Parsing with error handling (get_age)
 def get_age(age: str) -&gt; int | None:
@@ -3476,17 +3316,15 @@ def parse_percentage(val: str) -&gt; float:
 
 print(parse_percentage("85.5"))  # 85.5
 </code></pre>
-                            </div>
                             <p>Production code (agents, tools, APIs) relies on a few more error-handling patterns:</p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong><code>try / except / else / finally</code>:</strong> The <code>else</code> block runs only when no exception was raised, keeping the <code>try</code> block focused on the one risky line.</li>
                                 <li><strong>Custom exception classes:</strong> Subclass <code>Exception</code> to create a domain-specific hierarchy (<code>class AssessorError(Exception)</code>, <code>class LLMResponseError(AssessorError)</code>); catching the base class catches every subclass.</li>
                                 <li><strong><code>raise NewError(...) from err</code>:</strong> Chains exceptions: the original error is kept in <code>__cause__</code>, and the traceback shows both — essential when translating low-level errors into meaningful ones.</li>
                                 <li><strong>Bare <code>raise</code>:</strong> Inside <code>except</code>, re-raises the current exception unchanged after logging or cleanup.</li>
                                 <li><strong>Error boundaries:</strong> Tools called by an LLM agent should catch expected errors and return an error message (often JSON) instead of crashing the whole agent loop.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import json
+                            <pre><code data-lang="python">import json
 
 # Custom exception hierarchy for a package
 class AssessorError(Exception):
@@ -3525,7 +3363,6 @@ def safe_tool(payload: str) -&gt; str:
 print(safe_tool('{"b": 1, "a": 2}'))  # {"ok": true, "keys": ["a", "b"]}
 print(safe_tool("oops"))              # {"ok": false, "error": "Model returned invalid JSON"}
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Prevents Application Crashes:</b> Catching specific
                                     errors lets services log failures and return fallback responses without taking down
@@ -3565,17 +3402,11 @@ print(safe_tool("oops"))              # {"ok": false, "error": "Model returned i
                                 <b>Q1</b>
                                 <p class="worked-q">Write a function that safely divides two numbers and returns None if
                                     division by zero occurs.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Safe Division</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Wrap the division operation <code>a / b</code> inside a
+                                <h4 id="14-everyday-error-handling-q1-answer-safe-division" class="theory-subheading">Answer — Safe Division<a class="headerlink" href="#14-everyday-error-handling-q1-answer-safe-division" title="Permanent link">#</a></h4>
+                                <p>Wrap the division operation <code>a / b</code> inside a
                                             <code>try / except ZeroDivisionError</code> block.
                                         </p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">def safe_divide(a: float, b: float):
     try:
@@ -3591,21 +3422,13 @@ print("Safe divide passed!")  # Safe divide passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                             <div class="worked">
                                 <b>Q2</b>
                                 <p class="worked-q">Write <code>parse_port(value: str) -&gt; int</code> that raises a custom <code>ConfigError</code> when the value is not an integer (chained from the original <code>ValueError</code>) or is outside the range 1–65535.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Custom Exception with Chaining</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Define <code>class ConfigError(Exception)</code>. Convert with <code>int()</code> inside <code>try</code>, and in <code>except ValueError as err:</code> use <code>raise ConfigError(...) from err</code>. Check the range after a successful conversion.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="14-everyday-error-handling-q2-answer-custom-exception-with-chaining" class="theory-subheading">Answer — Custom Exception with Chaining<a class="headerlink" href="#14-everyday-error-handling-q2-answer-custom-exception-with-chaining" title="Permanent link">#</a></h4>
+                                <p>Define <code>class ConfigError(Exception)</code>. Convert with <code>int()</code> inside <code>try</code>, and in <code>except ValueError as err:</code> use <code>raise ConfigError(...) from err</code>. Check the range after a successful conversion.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">class ConfigError(Exception):
     pass
@@ -3633,8 +3456,6 @@ print("Parse port passed!")  # Parse port passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -3724,7 +3545,7 @@ print("Parse port passed!")  # Parse port passed!
                                     </p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><code>class Name:</code>: Defines a class template. Class names conventionally use
                                     CapWords / PascalCase.</li>
                                 <li><code>def __init__(self, ...):</code>: The initializer method that runs
@@ -3760,15 +3581,14 @@ print("Parse port passed!")  # Parse port passed!
                                     In a diamond (<code>D(B, C)</code>), calling <code>super()</code> inside <code>B</code>
                                     delegates to sibling <code>C</code>, not grandparent <code>A</code>! To work properly,
                                     all classes in the hierarchy must:
-                                    <ul>
+                                    <ul class="theory-list">
                                         <li>Call <code>super().__init__(**kwargs)</code> rather than hardcoding parent names like <code>ParentA.__init__(self)</code>.</li>
                                         <li>Accept <code>**kwargs</code> and pass remaining unconsumed keyword arguments up the chain so sibling classes receive their needed parameters.</li>
                                         <li>Let the top-level base class pass any remaining keyword arguments to <code>object.__init__(**kwargs)</code>.</li>
                                     </ul>
                                 </li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python"># 1. Defining a class with __init__ and methods
+                            <pre><code data-lang="python"># 1. Defining a class with __init__ and methods
 class BankAccount:
     bank_name = "TechBank"  # Class attribute (shared)
 
@@ -3851,9 +3671,8 @@ copier = Copier(device_id="DEV-101", resolution_dpi=1200, print_speed_ppm=35, is
 print(copier.device_id, copier.resolution_dpi, copier.print_speed_ppm, copier.is_color)
 # DEV-101 1200 35 True
 </code></pre>
-                            </div>
                             <p>Everyday class features beyond <code>__init__</code> and inheritance:</p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong><code>@property</code>:</strong> Exposes a computed or read-only attribute accessed without parentheses (<code>doc.title</code>). Add an <code>@name.setter</code> to validate assignments.</li>
                                 <li><strong><code>@classmethod</code>:</strong> Receives the class (<code>cls</code>) instead of an instance; the standard way to write alternative constructors such as <code>Store.load(path)</code> or <code>Config.from_json(raw)</code>.</li>
                                 <li><strong><code>@staticmethod</code>:</strong> A plain helper function namespaced inside the class; it needs neither <code>self</code> nor <code>cls</code>.</li>
@@ -3861,8 +3680,7 @@ print(copier.device_id, copier.resolution_dpi, copier.print_speed_ppm, copier.is
                                 <li><strong>More dunder methods:</strong> <code>__len__</code> enables <code>len(obj)</code>, <code>__eq__</code> customises <code>==</code>, and <code>__iter__</code> makes objects loopable.</li>
                                 <li><strong><code>getattr</code> / <code>hasattr</code> / <code>setattr</code>:</strong> Read or write attributes by name at runtime (<code>getattr(resp, "usage", None)</code>), common when handling optional fields on SDK response objects.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import json
+                            <pre><code data-lang="python">import json
 
 class Embedder:
     """Base class: subclasses must implement embed()."""
@@ -3913,7 +3731,6 @@ except NotImplementedError:
 # Dynamic attribute access with safe defaults
 print(getattr(emb, "dim", None), hasattr(emb, "usage"), getattr(emb, "usage", "n/a"))  # 3 False n/a
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Encapsulation &amp; Cohesion:</b> Bundling state and
                                     behavior together keeps related logic organized, avoids scattered helper functions,
@@ -3967,13 +3784,8 @@ print(getattr(emb, "dim", None), hasattr(emb, "usage"), getattr(emb, "usage", "n
                                     quantity, and price. Add methods to restock items, record sales (raising a
                                     ValueError if stock is insufficient), and calculate the total inventory valuation.
                                 </p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Inventory Item Class</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Define an <code>InventoryItem</code> class initialized with <code>name: str</code>,
+                                <h4 id="15-object-oriented-programming-q1-answer-inventory-item-class" class="theory-subheading">Answer — Inventory Item Class<a class="headerlink" href="#15-object-oriented-programming-q1-answer-inventory-item-class" title="Permanent link">#</a></h4>
+                                <p>Define an <code>InventoryItem</code> class initialized with <code>name: str</code>,
                                             <code>quantity: int = 0</code>, and <code>unit_price: float = 0.0</code>. Validate
                                             that quantity and price are non-negative. Provide <code>.restock(amount)</code> to
                                             increase quantity, <code>.sell(amount)</code> to decrease quantity (raising
@@ -3981,8 +3793,7 @@ print(getattr(emb, "dim", None), hasattr(emb, "usage"), getattr(emb, "usage", "n
                                             <code>.total_value()</code> returning <code>round(quantity * unit_price, 2)</code>.
                                             Add <code>__repr__</code> for clear debugging.
                                         </p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">class InventoryItem:
     def __init__(self, name: str, quantity: int = 0, unit_price: float = 0.0):
@@ -4030,8 +3841,6 @@ print("Inventory item passed!")  # Inventory item passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                             <div class="worked">
                                 <b>Q2</b>
@@ -4042,13 +3851,8 @@ print("Inventory item passed!")  # Inventory item passed!
                                     attributes properly, the root Device initializer executes exactly once without duplicate
                                     calls, and a cooperative diagnostics method delegates across the entire Method Resolution
                                     Order (MRO).</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Diamond Inheritance with Cooperative super()</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>In Python multiple inheritance, when a derived class <code>Copier</code> inherits from
+                                <h4 id="15-object-oriented-programming-q2-answer-diamond-inheritance-with-cooperative-super" class="theory-subheading">Answer — Diamond Inheritance with Cooperative super()<a class="headerlink" href="#15-object-oriented-programming-q2-answer-diamond-inheritance-with-cooperative-super" title="Permanent link">#</a></h4>
+                                <p>In Python multiple inheritance, when a derived class <code>Copier</code> inherits from
                                             both <code>Scanner</code> and <code>Printer</code>, and both inherit from <code>Device</code>,
                                             the inheritance hierarchy forms a diamond shape (<code>Copier &rarr; Scanner, Printer &rarr; Device</code>).
                                         </p>
@@ -4070,9 +3874,7 @@ print("Inventory item passed!")  # Inventory item passed!
                                                     When <code>Scanner</code> calls <code>super().diagnostics()</code>, MRO directs the call
                                                     to sibling <code>Printer</code>, not <code>Device</code>, ensuring every subsystem is tested.</li>
                                             </ol>
-                                        </p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">class Device:
     init_count = 0
@@ -4146,21 +3948,13 @@ print("Diamond problem solution passed!")  # Diamond problem solution passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                             <div class="worked">
                                 <b>Q3</b>
                                 <p class="worked-q">Implement a <code>Temperature</code> class that stores Celsius, validates assignments through a property setter (nothing below absolute zero, -273.15 °C), exposes a read-only <code>fahrenheit</code> property, and provides a <code>from_fahrenheit</code> class-method constructor.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Properties &amp; Class Methods</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Store the value in <code>self._celsius</code>, assign through <code>self.celsius = ...</code> in <code>__init__</code> so the setter validates it, compute <code>fahrenheit</code> in a <code>@property</code> without a setter, and return <code>cls(...)</code> from the <code>@classmethod</code>.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="15-object-oriented-programming-q3-answer-properties-class-methods" class="theory-subheading">Answer — Properties &amp; Class Methods<a class="headerlink" href="#15-object-oriented-programming-q3-answer-properties-class-methods" title="Permanent link">#</a></h4>
+                                <p>Store the value in <code>self._celsius</code>, assign through <code>self.celsius = ...</code> in <code>__init__</code> so the setter validates it, compute <code>fahrenheit</code> in a <code>@property</code> without a setter, and return <code>cls(...)</code> from the <code>@classmethod</code>.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">class Temperature:
     def __init__(self, celsius: float):
@@ -4198,8 +3992,6 @@ print("Temperature property passed!")  # Temperature property passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -4284,7 +4076,7 @@ print("Temperature property passed!")  # Temperature property passed!
                                     </p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong><code>import module_name</code>:</strong> Imports the entire module under
                                     its namespace (e.g. <code>import math; math.sqrt(16)</code>).</li>
                                 <li><strong><code>from module_name import function_name</code>:</strong> Imports
@@ -4307,8 +4099,7 @@ print("Temperature property passed!")  # Temperature property passed!
                                     deserializing JSON, <code>datetime</code> for timestamps, and <code>math</code> for
                                     mathematical functions.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import json
+                            <pre><code data-lang="python">import json
 import math
 from datetime import datetime
 from pathlib import Path
@@ -4342,27 +4133,22 @@ def run_app():
 if __name__ == "__main__":
     run_app()
 </code></pre>
-                            </div>
                             <p>Multi-file projects organise modules into <strong>packages</strong> — the layout used by every project folder:</p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>Packages:</strong> A folder with an <code>__init__.py</code> file is a package; <code>__init__.py</code> can be empty or re-export the package's public names.</li>
                                 <li><strong>Relative imports:</strong> Inside a package, <code>from .config import settings</code> imports a sibling module and <code>from ..utils import chunk</code> goes up one level. They only work when the file is imported as part of a package.</li>
                                 <li><strong><code>python -m package.module</code>:</strong> Runs a module as part of its package from the project root. Running <code>python package/module.py</code> directly breaks relative imports with "attempted relative import with no known parent package".</li>
                                 <li><strong><code>sys.path</code> tweaks:</strong> Scripts and notebooks sometimes call <code>sys.path.insert(0, project_root)</code> so sibling folders become importable; prefer running from the project root with <code>-m</code> or installing the project with <code>pip install -e .</code>.</li>
                                 <li><strong>Optional / lazy imports:</strong> Import heavy optional dependencies inside the function that needs them, or wrap them in <code>try / except ImportError</code> to fall back gracefully.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="text">project/
+                            <div class="ascii">project/
 ├── run_assessor.py          # entry point: from assessor.graph import build_graph
 └── assessor/
     ├── __init__.py          # marks the folder as a package
     ├── config.py
     ├── llm.py               # from .config import settings
-    └── graph.py             # from .llm import call_llm
-</code></pre>
-                            </div>
-                            <div class="highlight">
-                                <pre><code data-lang="python"># assessor/llm.py: relative imports inside a package
+    └── graph.py             # from .llm import call_llm</div>
+                            <pre><code data-lang="python"># assessor/llm.py: relative imports inside a package
 from .config import settings  # sibling module in the same package
 from . import prompts         # import a sibling module object
 
@@ -4381,7 +4167,6 @@ def mean(values: list[float]) -&gt; float:
         return float(np.mean(values))
     return sum(values) / len(values)
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Clean Namespaces &amp; Reusability:</b> Modules
                                     separate concerns, prevent variable name collisions, and let teams share tested code
@@ -4429,18 +4214,12 @@ def mean(values: list[float]) -&gt; float:
                                     If the JSON is malformed or any required key is missing, raise a descriptive
                                     ValueError.
                                 </p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Load and Validate Config</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Use <code>json.loads()</code> to deserialize the input string inside a
+                                <h4 id="16-modules-and-imports-q1-answer-load-and-validate-config" class="theory-subheading">Answer — Load and Validate Config<a class="headerlink" href="#16-modules-and-imports-q1-answer-load-and-validate-config" title="Permanent link">#</a></h4>
+                                <p>Use <code>json.loads()</code> to deserialize the input string inside a
                                             <code>try / except json.JSONDecodeError</code> block, verify the parsed object is a
                                             dictionary, and check that each required key exists in the parsed data.
                                         </p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">import json
 
@@ -4482,8 +4261,6 @@ print("Load config passed!")  # Load config passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -4555,9 +4332,8 @@ print("Load config passed!")  # Load config passed!
                                         simply step outside or delete the kitchen folder without leaving any mess.</p>
                                 </div>
                             </div>
-                            <h4>Using</h4>
-                            <div class="highlight">
-                                <pre><code data-lang="bash"># Create a virtual environment named `.venv`
+                            <h4 id="17-virtual-environments-using" class="theory-subheading">Using<a class="headerlink" href="#17-virtual-environments-using" title="Permanent link">#</a></h4>
+                            <pre><code data-lang="bash"># Create a virtual environment named `.venv`
 python3 -m venv .venv
 
 # Activate the virtual environment
@@ -4566,8 +4342,7 @@ source .venv/bin/activate  # On Windows use `.venv\Scripts\activate`
 # Install dependencies from `requirements.txt` if it exists
 pip install -r requirements.txt
 </code></pre>
-                            </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong><code>python3 -m venv .venv</code>:</strong> Uses Python's built-in
                                     <code>venv</code> module to create an isolated environment in a directory named
                                     <code>.venv</code>.
@@ -4589,8 +4364,7 @@ pip install -r requirements.txt
                                     in Python to programmatically verify that execution is isolated inside a virtual
                                     environment.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import re
+                            <pre><code data-lang="python">import re
 import sys
 from pathlib import Path
 
@@ -4616,7 +4390,6 @@ if req_file.exists():
     print(f"Project requirements ({len(dependencies)} packages): {dependencies}")
     # Project requirements (3 packages): ['fastapi&gt;=0.110.0', 'uvicorn~=0.28.0', 'requests==2.31.0']
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Clean Project Isolation &amp; Reproducibility:</b>
                                     Keeps conflicting package versions strictly separated per project and enables
@@ -4664,17 +4437,11 @@ if req_file.exists():
                                     <code>{"fastapi": "&gt;=0.110.0", "requests": "==2.31.0"}</code>). Ignore comments
                                     and empty lines.
                                 </p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Parse Requirements File</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Iterate over the lines, strip whitespace, ignore empty lines and comment lines
+                                <h4 id="17-virtual-environments-q1-answer-parse-requirements-file" class="theory-subheading">Answer — Parse Requirements File<a class="headerlink" href="#17-virtual-environments-q1-answer-parse-requirements-file" title="Permanent link">#</a></h4>
+                                <p>Iterate over the lines, strip whitespace, ignore empty lines and comment lines
                                             starting with <code>#</code>, then parse package names and version specifiers (such
                                             as <code>==</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>~=</code>).</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">import re
 
@@ -4714,8 +4481,6 @@ print("Parse requirements passed!")  # Parse requirements passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -4774,7 +4539,7 @@ print("Parse requirements passed!")  # Parse requirements passed!
                                     <p>The engine (your code) is identical for every driver. Each driver adjusts the seat and mirrors (environment variables) for their own trip without opening the hood. A car that refuses to start without its key (failing fast on a missing secret) is far safer than one that stalls halfway down the motorway.</p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong><code>os.getenv("NAME", "default")</code>:</strong> Returns the value, or the default (<code>None</code> if omitted) when the variable is missing. Use it for optional settings.</li>
                                 <li><strong><code>os.environ["NAME"]</code>:</strong> <code>os.environ</code> is a dict-like mapping; indexing it raises <code>KeyError</code> when the variable is missing, which suits required secrets.</li>
                                 <li><strong>Values are strings:</strong> Convert explicitly with <code>int()</code> / <code>float()</code>, split lists on commas, and parse booleans with <code>value.lower() in {"1", "true", "yes", "on"}</code>, because <code>bool("false")</code> is <code>True</code>.</li>
@@ -4784,8 +4549,7 @@ print("Parse requirements passed!")  # Parse requirements passed!
                                 <li><strong>Inheritance:</strong> Child processes (<code>subprocess</code>, worker pools) inherit a copy of the parent's environment. Changing <code>os.environ</code> affects only the current process and the children it starts afterwards, never the parent shell.</li>
                                 <li><strong>Never log secrets:</strong> Log the names of loaded settings, not their values; if a key must be shown, mask it as <code>sk-****7890</code>.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import os
+                            <pre><code data-lang="python">import os
 import sys
 
 # 1. Reading variables: values are ALWAYS strings, so convert explicitly
@@ -4835,7 +4599,6 @@ except SystemExit as exc:  # caught here only to show the message
 child_env = {**os.environ, "LOG_LEVEL": "DEBUG"}  # extend without mutating os.environ
 print(child_env["LOG_LEVEL"], "LOG_LEVEL" in os.environ)  # DEBUG False
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Same Code, Any Environment:</b> Separating configuration from code lets one codebase run locally, in CI, and in production by swapping variables, and secrets stay out of git and out of code reviews.</li>
                                 <li class="is-bad"><b>Weakness — Stringly-Typed and Easy to Leak:</b> Every value is an untyped string, so a typo in a variable name silently falls back to the default and <code>bool(os.getenv("DEBUG"))</code> is <code>True</code> even for <code>"false"</code>. Committing <code>.env</code> or logging the full configuration leaks credentials.</li>
@@ -4867,15 +4630,9 @@ print(child_env["LOG_LEVEL"], "LOG_LEVEL" in os.environ)  # DEBUG False
                             <div class="worked">
                                 <b>Q1</b>
                                 <p class="worked-q">Write <code>load_settings(env)</code> that reads <code>OPENAI_API_KEY</code> (required), <code>MODEL_NAME</code> (default <code>"gpt-4o-mini"</code>), <code>TEMPERATURE</code> (float, default <code>0.2</code>, must be between 0 and 2), and <code>DEBUG</code> (true for <code>1/true/yes/on</code>). Collect every problem and raise a single <code>ValueError</code> listing them. Accept the environment as a mapping so the function is testable (pass <code>os.environ</code> in production).</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Validated Settings Loader</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Read each key with <code>env.get(key, default)</code>, append error messages to a list instead of raising immediately, convert <code>TEMPERATURE</code> inside <code>try / except ValueError</code>, and raise once at the end if the error list is non-empty.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="18-environment-variables-and-configuration-q1-answer-validated-settings-loader" class="theory-subheading">Answer — Validated Settings Loader<a class="headerlink" href="#18-environment-variables-and-configuration-q1-answer-validated-settings-loader" title="Permanent link">#</a></h4>
+                                <p>Read each key with <code>env.get(key, default)</code>, append error messages to a list instead of raising immediately, convert <code>TEMPERATURE</code> inside <code>try / except ValueError</code>, and raise once at the end if the error list is non-empty.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">from collections.abc import Mapping
 
@@ -4921,8 +4678,6 @@ print("Load settings passed!")  # Load settings passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -4981,7 +4736,7 @@ print("Load settings passed!")  # Load settings passed!
                                     <p>Every officer (module) writes entries into the logbook, each tagged routine, notice, warning, or emergency. The captain decides how much to read: in calm waters only warnings and emergencies, during an investigation every routine entry too. Copies of the important pages are sent to headquarters (a log file or service) automatically.</p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>Configure once:</strong> Call <code>logging.basicConfig(level=..., format=...)</code> only in the entry-point script. Library modules never configure logging; they only create loggers.</li>
                                 <li><strong>One logger per module:</strong> <code>logger = logging.getLogger(__name__)</code> names the logger after its module (for example <code>rag.retriever</code>), so every line shows where it came from and levels can be tuned per package.</li>
                                 <li><strong>Levels:</strong> <code>DEBUG &lt; INFO &lt; WARNING &lt; ERROR &lt; CRITICAL</code>; records below the configured level are dropped. The root logger defaults to <code>WARNING</code>, which is why <code>logger.info()</code> prints nothing until logging is configured.</li>
@@ -4992,8 +4747,7 @@ print("Load settings passed!")  # Load settings passed!
                                 <li><strong>Quiet noisy libraries:</strong> <code>logging.getLogger("httpx").setLevel(logging.WARNING)</code> silences a chatty dependency without touching your own logs. Read the overall level from an environment variable such as <code>LOG_LEVEL</code>.</li>
                                 <li><strong><code>print</code> vs <code>logging</code>:</strong> Use <code>print()</code> for output a user or a pipe consumes, and <code>logging</code> (which writes to stderr by default) for diagnostics you may want to silence, redirect, or ship to a log service.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import logging
+                            <pre><code data-lang="python">import logging
 import os
 import sys
 
@@ -5049,7 +4803,6 @@ logging.getLogger().addHandler(file_handler)
 logger.error("Vendor API returned %d", 503)  # goes to the console AND app.log
 # ERROR   rag.retriever: Vendor API returned 503
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Configurable Diagnostics Without Code Changes:</b> One environment variable switches between quiet production logs and verbose debugging, every line carries its level and source module, and the same records can go to the console, rotating files, and a central log service at once.</li>
                                 <li class="is-bad"><b>Weakness — Global State and Silent Misconfiguration:</b> Logging configuration is process-wide, so a library that calls <code>basicConfig()</code> or adds its own handlers causes duplicate or missing lines. Forgetting to configure logging leaves <code>INFO</code> messages invisible, and careless messages can leak secrets or personal data.</li>
@@ -5081,15 +4834,9 @@ logger.error("Vendor API returned %d", 503)  # goes to the console AND app.log
                             <div class="worked">
                                 <b>Q1</b>
                                 <p class="worked-q">Write <code>setup_logging(name, level="INFO", stream=None) -&gt; logging.Logger</code> that configures a named logger with a single stream handler and the format <code>LEVEL name: message</code>. Calling it twice must not duplicate output, and an unknown level name must raise <code>ValueError</code>.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Idempotent Logger Setup</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Look the level up in <code>logging.getLevelNamesMapping()</code> (Python 3.11+). Remove any existing handlers before adding the new one, set <code>propagate = False</code> so the root logger does not print the line again, and test by passing an <code>io.StringIO</code> as the stream.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="19-logging-q1-answer-idempotent-logger-setup" class="theory-subheading">Answer — Idempotent Logger Setup<a class="headerlink" href="#19-logging-q1-answer-idempotent-logger-setup" title="Permanent link">#</a></h4>
+                                <p>Look the level up in <code>logging.getLevelNamesMapping()</code> (Python 3.11+). Remove any existing handlers before adding the new one, set <code>propagate = False</code> so the root logger does not print the line again, and test by passing an <code>io.StringIO</code> as the stream.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">import io
 import logging
@@ -5132,21 +4879,13 @@ print("Setup logging passed!")  # Setup logging passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                             <div class="worked">
                                 <b>Q2</b>
                                 <p class="worked-q">Write a <code>logging.Filter</code> subclass <code>RedactSecrets(secrets)</code> that replaces every occurrence of the given secret values (API keys, passwords) with <code>***</code> before a log line is written, including values passed as <code>%s</code> arguments.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Redact Secrets with a Logging Filter</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Override <code>filter(self, record)</code>: build the final text with <code>record.getMessage()</code>, replace each non-empty secret, store the result back in <code>record.msg</code> with <code>record.args = None</code>, and return <code>True</code> to keep the record. Attach the filter to the handler so it covers every logger that writes through it.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="19-logging-q2-answer-redact-secrets-with-a-logging-filter" class="theory-subheading">Answer — Redact Secrets with a Logging Filter<a class="headerlink" href="#19-logging-q2-answer-redact-secrets-with-a-logging-filter" title="Permanent link">#</a></h4>
+                                <p>Override <code>filter(self, record)</code>: build the final text with <code>record.getMessage()</code>, replace each non-empty secret, store the result back in <code>record.msg</code> with <code>record.args = None</code>, and return <code>True</code> to keep the record. Attach the filter to the handler so it covers every logger that writes through it.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">import io
 import logging
@@ -5185,13 +4924,20 @@ print("Redact secrets passed!")  # Redact secrets passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
+
+            </div>
+
+            <!-- ==== ADVANCED -->
+            <div class="level-group level-advanced">
+                <div class="level-divider level-advanced" id="advanced">
+                    <div class="level-divider-badge">Level 2 &middot; Topics 20&ndash;28</div>
+                    <h2 class="level-divider-title">Advanced<a class="headerlink" href="#advanced" title="Permanent link">#</a></h2>
+                </div>
 
             <!-- ============================================================ Unit 6 -->
             <div class="unit-divider" id="unit-6">
@@ -5255,7 +5001,7 @@ print("Redact secrets passed!")  # Redact secrets passed!
                                     <p>A plain <code>list</code> or <code>dict</code> is a universal screwdriver: it can do almost anything, slowly. The <code>collections</code> module is the rest of the toolbox: a conveyor belt that loads from both ends (<code>deque</code>), labelled storage boxes (<code>namedtuple</code>), a tally counter (<code>Counter</code>), a shelf that remembers what was used last (<code>OrderedDict</code>), and transparent stacked overlays where the top sheet wins (<code>ChainMap</code>).</p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong><code>deque</code>:</strong> A double-ended queue with O(1) <code>append</code>, <code>appendleft</code>, <code>pop</code>, and <code>popleft</code>. Use it instead of <code>list.pop(0)</code> or <code>list.insert(0, x)</code>, which are O(n). Indexing into the middle is O(n), so it is not a list replacement.</li>
                                 <li><strong><code>deque(maxlen=n)</code>:</strong> A bounded buffer: appending to a full deque silently drops the item at the opposite end. Ideal for "last N messages", rolling averages, and recent-log buffers.</li>
                                 <li><strong><code>namedtuple</code>:</strong> Creates a tuple subclass with named fields: readable (<code>hit.score</code>), immutable, hashable, and as light as a tuple. <code>_replace()</code> returns a modified copy and <code>_asdict()</code> converts to a dict. <code>typing.NamedTuple</code> is the class-syntax version with type hints.</li>
@@ -5265,8 +5011,7 @@ print("Redact secrets passed!")  # Redact secrets passed!
                                 <li><strong><code>ChainMap</code>:</strong> Searches several mappings in order and returns the first hit, without copying them. Writes go to the first mapping only. Use it for layered configuration and scoped variable lookups.</li>
                                 <li><strong><code>UserDict</code> / <code>UserList</code>:</strong> Wrapper classes designed for subclassing when you need a customised dict or list; the next topic explains why subclassing <code>dict</code> directly is risky.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">from collections import ChainMap, Counter, OrderedDict, defaultdict, deque, namedtuple
+                            <pre><code data-lang="python">from collections import ChainMap, Counter, OrderedDict, defaultdict, deque, namedtuple
 
 # 1. deque: O(1) appends and pops at BOTH ends (list.pop(0) is O(n))
 tasks = deque(["embed", "index"])
@@ -5319,7 +5064,6 @@ print(config["model"], config["temperature"], config["top_k"])  # gpt-4o-mini 0.
 defaults["model"] = "gpt-4o"  # ChainMap is a live view of the underlying dicts
 print(config["model"])  # gpt-4o
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Fast, Tested Building Blocks:</b> Each container encodes a common pattern (queues, bounded buffers, records, tallies, LRU ordering, layered lookups) with C-level performance, so code is shorter, faster, and harder to get wrong than hand-written equivalents.</li>
                                 <li class="is-bad"><b>Weakness — Easy to Pick the Wrong One:</b> A <code>deque</code> is slow for random indexing, <code>namedtuple</code> instances cannot be modified, a <code>defaultdict</code> silently creates keys on every read with <code>[]</code>, and <code>ChainMap</code> writes only to the first mapping, which surprises people who expect it to update the defaults.</li>
@@ -5351,15 +5095,9 @@ print(config["model"])  # gpt-4o
                             <div class="worked">
                                 <b>Q1</b>
                                 <p class="worked-q">Implement an <code>LRUCache(capacity)</code> class with <code>get(key)</code> (returning <code>None</code> when missing) and <code>put(key, value)</code>. When the cache is full, adding a new key must evict the least recently used entry. Both operations should be O(1).</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — LRU Cache with OrderedDict</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Store entries in an <code>OrderedDict</code>. On every <code>get</code> hit and every <code>put</code>, call <code>move_to_end(key)</code> so the most recently used key sits at the end. After inserting, if <code>len</code> exceeds the capacity, evict the oldest with <code>popitem(last=False)</code>.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="20-collections-module-q1-answer-lru-cache-with-ordereddict" class="theory-subheading">Answer — LRU Cache with OrderedDict<a class="headerlink" href="#20-collections-module-q1-answer-lru-cache-with-ordereddict" title="Permanent link">#</a></h4>
+                                <p>Store entries in an <code>OrderedDict</code>. On every <code>get</code> hit and every <code>put</code>, call <code>move_to_end(key)</code> so the most recently used key sits at the end. After inserting, if <code>len</code> exceeds the capacity, evict the oldest with <code>popitem(last=False)</code>.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">from collections import OrderedDict
 
@@ -5394,21 +5132,13 @@ print("LRU cache passed!")  # LRU cache passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                             <div class="worked">
                                 <b>Q2</b>
                                 <p class="worked-q">Write a <code>RateLimiter(max_calls, window)</code> class whose <code>allow(now)</code> method returns <code>True</code> if a call is allowed at timestamp <code>now</code> (at most <code>max_calls</code> within any <code>window</code> seconds), and <code>False</code> otherwise. This is the classic way to stay under an LLM provider's requests-per-minute limit.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Sliding-Window Rate Limiter with deque</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Keep accepted timestamps in a <code>deque</code>, oldest on the left. On each call, <code>popleft()</code> every timestamp that has fallen outside the window, then allow the call (and <code>append(now)</code>) only if fewer than <code>max_calls</code> remain.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="20-collections-module-q2-answer-sliding-window-rate-limiter-with-deque" class="theory-subheading">Answer — Sliding-Window Rate Limiter with deque<a class="headerlink" href="#20-collections-module-q2-answer-sliding-window-rate-limiter-with-deque" title="Permanent link">#</a></h4>
+                                <p>Keep accepted timestamps in a <code>deque</code>, oldest on the left. On each call, <code>popleft()</code> every timestamp that has fallen outside the window, then allow the call (and <code>append(now)</code>) only if fewer than <code>max_calls</code> remain.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">from collections import deque
 
@@ -5435,8 +5165,6 @@ print("Rate limiter passed!")  # Rate limiter passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -5495,7 +5223,7 @@ print("Rate limiter passed!")  # Rate limiter passed!
                                     <p>A hospital does not care which family a doctor comes from, only that they can diagnose and prescribe. <code>Sequence</code> and <code>Mapping</code> are job descriptions: any object that can do the required tasks (<code>__getitem__</code>, <code>__len__</code>) gets the job. Subclassing the ABC is like completing an accredited training course: do the core modules and you are certified for all the related skills automatically.</p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>The hierarchy:</strong> <code>Iterable</code> (<code>__iter__</code>) → <code>Collection</code> (adds <code>__len__</code> and <code>__contains__</code>) → <code>Sequence</code> (indexed and ordered) / <code>Mapping</code> (key → value) / <code>Set</code>. The <code>Mutable...</code> variants add methods that change the container.</li>
                                 <li><strong>Accept abstract, return concrete:</strong> Annotate parameters with the most general ABC that works (<code>Iterable</code>, <code>Sequence</code>, <code>Mapping</code>) and return concrete types (<code>list</code>, <code>dict</code>). Callers can pass tuples, ranges, or <code>os.environ</code> without converting first.</li>
                                 <li><strong><code>isinstance</code> with ABCs:</strong> <code>isinstance(x, Mapping)</code> is true for <code>dict</code>, <code>OrderedDict</code>, <code>os.environ</code>, and your own mappings; checking <code>type(x) is dict</code> rejects all of them.</li>
@@ -5505,8 +5233,7 @@ print("Rate limiter passed!")  # Rate limiter passed!
                                 <li><strong>Do not subclass <code>dict</code> to change behaviour:</strong> The C implementation of <code>dict.__init__</code>, <code>update()</code>, and <code>setdefault()</code> bypasses an overridden <code>__setitem__</code>, so the customisation is applied inconsistently. Subclass <code>collections.UserDict</code> or <code>MutableMapping</code> instead.</li>
                                 <li><strong>Slices are your job:</strong> In a custom <code>__getitem__</code>, <code>obj[1:3]</code> passes a <code>slice</code> object; handle it with <code>range(*index.indices(len(self)))</code>, and support negative indices by adding <code>len(self)</code>.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">from collections import UserDict
+                            <pre><code data-lang="python">from collections import UserDict
 from collections.abc import Iterable, Mapping, MutableMapping, Sequence, Sized
 
 # 1. isinstance checks against capabilities, not concrete classes
@@ -5571,7 +5298,6 @@ print(LowerUserDict({"Model": 1}))  # {'model': 1}  &lt;- consistent everywhere
 print(sorted(MutableMapping.__abstractmethods__))
 # ['__delitem__', '__getitem__', '__iter__', '__len__', '__setitem__']
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Write Five Methods, Get Twenty:</b> ABCs turn a small, focused implementation into a container that behaves exactly like the built-ins: it works with <code>in</code>, <code>for</code>, <code>len()</code>, <code>reversed()</code>, and <code>dict</code> helpers, passes <code>isinstance</code> checks, and plugs into any function annotated with <code>Sequence</code> or <code>Mapping</code>.</li>
                                 <li class="is-bad"><b>Weakness — Inherited Helpers Can Be Slow:</b> The free methods are written generically in Python on top of your core methods, so <code>__contains__</code> on a custom <code>Sequence</code> scans every item (O(n)). Override them when you have a faster implementation, and remember that custom containers are slower than the built-ins they imitate.</li>
@@ -5603,15 +5329,9 @@ print(sorted(MutableMapping.__abstractmethods__))
                             <div class="worked">
                                 <b>Q1</b>
                                 <p class="worked-q">Implement <code>CaseInsensitiveDict</code>, a <code>MutableMapping</code> for HTTP headers: lookups, membership, updates, and deletes ignore key case, but iteration returns keys in the casing they were last set with. Support construction from a mapping and from keyword arguments.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Case-Insensitive Headers Dict</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Store entries in an internal dict keyed by <code>key.lower()</code>, holding <code>(original_key, value)</code> tuples. Implement the five abstract methods of <code>MutableMapping</code>; then <code>get</code>, <code>pop</code>, <code>update</code>, <code>in</code>, and <code>items()</code> all work automatically, and the constructor can simply call <code>self.update(...)</code>.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="21-collection-abcs-and-custom-containers-q1-answer-case-insensitive-headers-dict" class="theory-subheading">Answer — Case-Insensitive Headers Dict<a class="headerlink" href="#21-collection-abcs-and-custom-containers-q1-answer-case-insensitive-headers-dict" title="Permanent link">#</a></h4>
+                                <p>Store entries in an internal dict keyed by <code>key.lower()</code>, holding <code>(original_key, value)</code> tuples. Implement the five abstract methods of <code>MutableMapping</code>; then <code>get</code>, <code>pop</code>, <code>update</code>, <code>in</code>, and <code>items()</code> all work automatically, and the constructor can simply call <code>self.update(...)</code>.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">from collections.abc import Iterator, Mapping, MutableMapping
 
@@ -5651,21 +5371,13 @@ print("Case-insensitive dict passed!")  # Case-insensitive dict passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                             <div class="worked">
                                 <b>Q2</b>
                                 <p class="worked-q">Implement <code>TextChunks(text, size, overlap=0)</code>, a read-only <code>Sequence</code> of overlapping text chunks for a RAG pipeline. Chunks are computed on demand, and the class must support <code>len()</code>, positive and negative indexing, slicing (returning a list), iteration, and <code>in</code>.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Lazy Overlapping Text Chunks</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Each chunk starts <code>size - overlap</code> characters after the previous one. Compute the chunk count with ceiling division in <code>__len__</code>. In <code>__getitem__</code>, handle a <code>slice</code> with <code>range(*index.indices(len(self)))</code>, normalise negative indices, and raise <code>IndexError</code> when out of range, because iteration relies on that <code>IndexError</code> to stop.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="21-collection-abcs-and-custom-containers-q2-answer-lazy-overlapping-text-chunks" class="theory-subheading">Answer — Lazy Overlapping Text Chunks<a class="headerlink" href="#21-collection-abcs-and-custom-containers-q2-answer-lazy-overlapping-text-chunks" title="Permanent link">#</a></h4>
+                                <p>Each chunk starts <code>size - overlap</code> characters after the previous one. Compute the chunk count with ceiling division in <code>__len__</code>. In <code>__getitem__</code>, handle a <code>slice</code> with <code>range(*index.indices(len(self)))</code>, normalise negative indices, and raise <code>IndexError</code> when out of range, because iteration relies on that <code>IndexError</code> to stop.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">from collections.abc import Sequence
 
@@ -5700,8 +5412,6 @@ print("Text chunks passed!")  # Text chunks passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -5760,7 +5470,7 @@ print("Text chunks passed!")  # Text chunks passed!
                                     <p>A shipping container is built once, but each one is labelled with what it holds: "bananas" or "laptops". The label (<code>Stack[str]</code>) lets inspectors (type checkers) spot a laptop being loaded into the banana container before the ship leaves. The container itself (the runtime object) does not read the label, so a careless worker can still sneak the wrong cargo in if nobody checks.</p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>Type parameter:</strong> A placeholder such as <code>T</code> that stands for "some type, decided at each use". Using the same <code>T</code> in several places (parameter and return) ties those types together.</li>
                                 <li><strong>3.12+ syntax:</strong> <code>def first[T](items: Sequence[T]) -&gt; T</code>, <code>class Stack[T]:</code>, and <code>type Pair[T] = tuple[T, T]</code>. The parameters are scoped to that function, class, or alias, so no module-level <code>TypeVar</code> is needed.</li>
                                 <li><strong>Legacy syntax:</strong> <code>T = TypeVar("T")</code>, then <code>def first(items: Sequence[T]) -&gt; T</code> and <code>class Stack(Generic[T])</code>. It means exactly the same and is required for Python 3.11 and earlier.</li>
@@ -5771,8 +5481,7 @@ print("Text chunks passed!")  # Text chunks passed!
                                 <li><strong>Variance in one sentence:</strong> <code>list[int]</code> is not a <code>list[float]</code> (a function could append a float to it), but <code>Sequence[int]</code> is a <code>Sequence[float]</code> because sequences are read-only; another reason to accept <code>Sequence</code> instead of <code>list</code> in parameters.</li>
                                 <li><strong>Newer additions:</strong> Python 3.13 added default values for type parameters (<code>class Box[T = str]</code>), and <code>ParamSpec</code> (<code>[**P]</code>) types decorators that preserve the wrapped function's signature.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">from collections.abc import Callable, Hashable, Iterable, Sequence
+                            <pre><code data-lang="python">from collections.abc import Callable, Hashable, Iterable, Sequence
 from typing import Protocol, TypeVar
 
 # 1. Generic function (Python 3.12+ syntax): T is filled in at each call site
@@ -5852,7 +5561,6 @@ def swap[T](pair: Pair[T]) -&gt; Pair[T]:
 print(swap(("q", "a")))  # ('a', 'q')
 print(Stack.__type_params__, Pair.__value__)  # (T,) tuple[T, T]
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Reusable Code That Keeps Its Types:</b> One generic class or helper serves every element type while the type checker still knows exactly what goes in and what comes out, giving precise autocomplete and catching mixed-type bugs before the code runs.</li>
                                 <li class="is-bad"><b>Weakness — Static Only, and Easy to Over-Engineer:</b> Generic annotations are ignored at runtime, so they protect you only if a type checker actually runs. Deep stacks of type parameters, bounds, and protocols can make simple code hard to read; add generics when a function or class is genuinely reused across types.</li>
@@ -5884,15 +5592,9 @@ print(Stack.__type_params__, Pair.__value__)  # (T,) tuple[T, T]
                             <div class="worked">
                                 <b>Q1</b>
                                 <p class="worked-q">Implement a generic <code>Registry[T]</code> for an agent framework: <code>register(name, item)</code> stores an item (raising <code>ValueError</code> for duplicate names), <code>get(name)</code> returns it with its precise type (raising a <code>KeyError</code> that lists the available names), and <code>names()</code> returns the sorted names. Show it holding both tool functions and model prices.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Generic Registry</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Declare <code>class Registry[T]:</code> and store items in <code>self._items: dict[str, T]</code>. Annotate <code>register(self, name: str, item: T)</code> and <code>get(self, name: str) -&gt; T</code>. Re-raise a missing key with <code>raise KeyError(...) from None</code> to hide the internal traceback, then create <code>Registry[Callable[[str], str]]</code> and <code>Registry[float]</code> instances.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="22-generics-q1-answer-generic-registry" class="theory-subheading">Answer — Generic Registry<a class="headerlink" href="#22-generics-q1-answer-generic-registry" title="Permanent link">#</a></h4>
+                                <p>Declare <code>class Registry[T]:</code> and store items in <code>self._items: dict[str, T]</code>. Annotate <code>register(self, name: str, item: T)</code> and <code>get(self, name: str) -&gt; T</code>. Re-raise a missing key with <code>raise KeyError(...) from None</code> to hide the internal traceback, then create <code>Registry[Callable[[str], str]]</code> and <code>Registry[float]</code> instances.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">from collections.abc import Callable
 
@@ -5939,21 +5641,13 @@ print("Registry passed!")  # Registry passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                             <div class="worked">
                                 <b>Q2</b>
                                 <p class="worked-q">Write a generic <code>top_k(items, k, key)</code> that returns the <code>k</code> items with the highest <code>key(item)</code> score, preserving the element type, for example to rank retrieved chunks. Do it without sorting the whole input.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Generic Top-K with heapq</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Use the signature <code>def top_k[T](items: Iterable[T], k: int, key: Callable[[T], float]) -&gt; list[T]</code> and delegate to <code>heapq.nlargest(k, items, key=key)</code>, which runs in O(n log k). Return <code>[]</code> when <code>k &lt;= 0</code>.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="22-generics-q2-answer-generic-top-k-with-heapq" class="theory-subheading">Answer — Generic Top-K with heapq<a class="headerlink" href="#22-generics-q2-answer-generic-top-k-with-heapq" title="Permanent link">#</a></h4>
+                                <p>Use the signature <code>def top_k[T](items: Iterable[T], k: int, key: Callable[[T], float]) -&gt; list[T]</code> and delegate to <code>heapq.nlargest(k, items, key=key)</code>, which runs in O(n log k). Return <code>[]</code> when <code>k &lt;= 0</code>.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">import heapq
 from collections.abc import Callable, Iterable
@@ -5973,8 +5667,6 @@ print("Top-k passed!")  # Top-k passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -6043,7 +5735,7 @@ print("Top-k passed!")  # Top-k passed!
                                     <p>A list is a water tank: you must fill the whole tank before anyone drinks, and it takes space for every litre. A generator is a tap: water is produced only when someone opens it, one glass at a time, and the pipe never needs to hold the whole reservoir. Once the reservoir behind a tap is drained, though, you cannot rewind it — you need a new tap.</p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong><code>yield</code>:</strong> Turns a function into a generator. Calling it runs nothing yet; the body executes up to the next <code>yield</code> each time a value is requested.</li>
                                 <li><strong>Paused state:</strong> Local variables survive between yields, so a generator naturally remembers where it was.</li>
                                 <li><strong>Single-use:</strong> A generator is exhausted after one pass. Call the generator function again (or use a list) if you need to iterate twice.</li>
@@ -6054,8 +5746,7 @@ print("Top-k passed!")  # Top-k passed!
                                 <li><strong>Pipelines:</strong> Chain generators (read → clean → filter → batch) so each item flows through every stage without building intermediate lists.</li>
                                 <li><strong><code>itertools</code>:</strong> Ready-made lazy helpers: <code>islice</code>, <code>chain</code>, <code>groupby</code>, and <code>batched</code> (Python 3.12+).</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import itertools
+                            <pre><code data-lang="python">import itertools
 from collections.abc import Iterator
 
 # 1. Generator function: values are produced lazily, one per next()
@@ -6105,7 +5796,6 @@ def non_empty(lines: Iterator[str]) -&gt; Iterator[str]:
 raw = "alpha\n\n  beta  \ngamma\n"
 print(list(non_empty(read_lines(raw))))  # ['alpha', 'beta', 'gamma']
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Constant Memory &amp; Composability:</b> Generators process one item at a time, so a 10 GB log file or an endless token stream uses the same memory as a tiny one, and small generator stages compose into readable pipelines.</li>
                                 <li class="is-bad"><b>Weakness — Single-Use and Lazy Errors:</b> Generators have no <code>len()</code> or indexing, are exhausted after one loop, and defer errors until values are consumed. Printing one shows <code>&lt;generator object ...&gt;</code> instead of its contents.</li>
@@ -6137,15 +5827,9 @@ print(list(non_empty(read_lines(raw))))  # ['alpha', 'beta', 'gamma']
                             <div class="worked">
                                 <b>Q1</b>
                                 <p class="worked-q">Write a generator <code>read_jsonl(lines)</code> that yields parsed records from JSON Lines text (one JSON object per line), skipping blank and malformed lines. Use it to compute the average <code>total_ms</code> without loading all records into a list.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Stream JSON Lines</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Loop over the lines, <code>strip()</code> each one, skip empty lines, and <code>yield json.loads(line)</code> inside a <code>try / except json.JSONDecodeError</code> block. Accumulate a running total and count while iterating.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="23-generators-and-iterators-q1-answer-stream-json-lines" class="theory-subheading">Answer — Stream JSON Lines<a class="headerlink" href="#23-generators-and-iterators-q1-answer-stream-json-lines" title="Permanent link">#</a></h4>
+                                <p>Loop over the lines, <code>strip()</code> each one, skip empty lines, and <code>yield json.loads(line)</code> inside a <code>try / except json.JSONDecodeError</code> block. Accumulate a running total and count while iterating.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">import json
 from collections.abc import Iterable, Iterator
@@ -6179,8 +5863,6 @@ print("Read JSONL generator passed!")  # Read JSONL generator passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -6239,7 +5921,7 @@ print("Read JSONL generator passed!")  # Read JSONL generator passed!
                                     <p>When you slide your key card into the slot by the door, the lights and AC switch on. When you leave — calmly, in a hurry, or during a fire alarm — pulling the card out switches everything off automatically. A <code>with</code> block is that slot: entering acquires the resource, and leaving always releases it, no matter how you leave.</p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong><code>with open(path, mode, encoding="utf-8") as f:</code>:</strong> Opens a file and always closes it, even if an exception is raised inside the block.</li>
                                 <li><strong>File modes:</strong> <code>"r"</code> read (default), <code>"w"</code> create/overwrite, <code>"a"</code> append, <code>"x"</code> create only (fails if the file exists); add <code>"b"</code> for binary data (<code>"rb"</code>).</li>
                                 <li><strong>Reading:</strong> <code>f.read()</code> loads everything; <code>for line in f:</code> streams line by line with constant memory.</li>
@@ -6250,8 +5932,7 @@ print("Read JSONL generator passed!")  # Read JSONL generator passed!
                                 <li><strong>Custom context managers:</strong> Decorate a generator with <code>@contextlib.contextmanager</code> and wrap the <code>yield</code> in <code>try / finally</code>, or implement <code>__enter__</code> / <code>__exit__</code> on a class.</li>
                                 <li><strong>Multiple resources:</strong> <code>with open(src) as fin, open(dst, "w") as fout:</code> manages both in one statement.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import csv
+                            <pre><code data-lang="python">import csv
 import json
 import time
 from contextlib import contextmanager
@@ -6334,7 +6015,6 @@ except TimeoutError as err:
 # closed span generate
 # Caught: LLM timed out
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Deterministic Cleanup:</b> Files are closed, locks released, and transactions committed or rolled back even when exceptions occur, with far less boilerplate than hand-written <code>try / finally</code> blocks.</li>
                                 <li class="is-bad"><b>Weakness — Encoding &amp; Overwrite Surprises:</b> Omitting <code>encoding="utf-8"</code> uses the platform default (e.g. cp1252 on Windows), causing <code>UnicodeDecodeError</code> on emojis or non-English text. Mode <code>"w"</code> silently truncates existing files, and <code>f.read()</code> loads huge files fully into memory.</li>
@@ -6366,15 +6046,9 @@ except TimeoutError as err:
                             <div class="worked">
                                 <b>Q1</b>
                                 <p class="worked-q">Write a context manager <code>atomic_write(path)</code> that yields a file handle to a temporary file and only replaces the target file if the <code>with</code> block completes without errors, so a crash never leaves a half-written config file behind.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Atomic File Write</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Write to a sibling <code>.tmp</code> file inside the <code>try</code> block, call <code>os.replace(tmp, path)</code> after the <code>yield</code> succeeds (an atomic rename on the same filesystem), and delete any leftover temp file in <code>finally</code>.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="24-context-managers-and-file-io-q1-answer-atomic-file-write" class="theory-subheading">Answer — Atomic File Write<a class="headerlink" href="#24-context-managers-and-file-io-q1-answer-atomic-file-write" title="Permanent link">#</a></h4>
+                                <p>Write to a sibling <code>.tmp</code> file inside the <code>try</code> block, call <code>os.replace(tmp, path)</code> after the <code>yield</code> succeeds (an atomic rename on the same filesystem), and delete any leftover temp file in <code>finally</code>.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">import os
 from contextlib import contextmanager
@@ -6411,8 +6085,6 @@ print("Atomic write passed!")  # Atomic write passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -6471,7 +6143,7 @@ print("Atomic write passed!")  # Atomic write passed!
                                     <p>The gift (your function) stays exactly the same. The wrapping counter adds a box, a ribbon, and a greeting card around it (logging, timing, retries, caching). The recipient still opens the same gift — they just get some extras around it, and you can wrap any gift the same way without changing the gift itself.</p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>Functions are objects:</strong> Pass them around like data: <code>handlers = {"add": add}</code>, <code>apply(fn, x)</code>.</li>
                                 <li><strong><code>@decorator</code> syntax:</strong> <code>@log_calls</code> placed above <code>def add(...)</code> is exactly <code>add = log_calls(add)</code>.</li>
                                 <li><strong>Wrapper signature:</strong> Define <code>def wrapper(*args, **kwargs):</code> and call <code>fn(*args, **kwargs)</code> so the decorator works with any function signature.</li>
@@ -6481,8 +6153,7 @@ print("Atomic write passed!")  # Atomic write passed!
                                 <li><strong><code>@functools.lru_cache(maxsize=N)</code>:</strong> Memoizes results of pure functions with hashable arguments; inspect with <code>.cache_info()</code> and reset with <code>.cache_clear()</code>.</li>
                                 <li><strong>Stacking order:</strong> Decorators apply bottom-up: <code>@a</code> over <code>@b</code> over <code>def f</code> means <code>f = a(b(f))</code>.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import functools
+                            <pre><code data-lang="python">import functools
 
 # 1. A basic decorator: log every call and its result
 def log_calls(fn):
@@ -6561,7 +6232,6 @@ print(fetch_price("AAPL"))
 print(fetch_price("AAPL"))  # 189.5 (served from cache, no API call)
 print(fetch_price.cache_info().hits)  # 1
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Write Cross-Cutting Logic Once:</b> Logging, timing, retries, caching, auth checks, and tool registration are written once and applied to any function with a single line, keeping business logic clean.</li>
                                 <li class="is-bad"><b>Weakness — Hidden Behavior &amp; Lost Metadata:</b> Forgetting <code>@functools.wraps</code> hides the original name and docstring (breaking <code>@tool</code> descriptions and debugging). <code>lru_cache</code> needs hashable arguments, never expires entries, and caching impure functions returns stale data.</li>
@@ -6593,15 +6263,9 @@ print(fetch_price.cache_info().hits)  # 1
                             <div class="worked">
                                 <b>Q1</b>
                                 <p class="worked-q">Implement a <code>memoize</code> decorator (without using <code>lru_cache</code>) that caches results for both positional and keyword arguments, preserves the function name, and exposes the cache as <code>fn.cache</code>. Use it to compute <code>fib(50)</code> instantly.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Memoize Decorator</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Build a hashable key from <code>args</code> and <code>tuple(sorted(kwargs.items()))</code>, store results in a dictionary captured by the wrapper's closure, and decorate the wrapper with <code>@functools.wraps(fn)</code>.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="25-decorators-q1-answer-memoize-decorator" class="theory-subheading">Answer — Memoize Decorator<a class="headerlink" href="#25-decorators-q1-answer-memoize-decorator" title="Permanent link">#</a></h4>
+                                <p>Build a hashable key from <code>args</code> and <code>tuple(sorted(kwargs.items()))</code>, store results in a dictionary captured by the wrapper's closure, and decorate the wrapper with <code>@functools.wraps(fn)</code>.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">import functools
 
@@ -6632,8 +6296,6 @@ print("Memoize decorator passed!")  # Memoize decorator passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -6692,7 +6354,7 @@ print("Memoize decorator passed!")  # Memoize decorator passed!
                                     <p>Scanning a beach by hand (manual string slicing) means digging up every square metre. A metal detector tuned to "coins between 2 and 3 cm" beeps only where something matches the shape you described. A regex is that tuned detector: describe the shape once, and it finds (or replaces) every match in the text.</p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>Raw strings:</strong> Always write patterns as <code>r"\d+"</code> so backslashes reach the regex engine unchanged.</li>
                                 <li><strong>Building blocks:</strong> <code>\d</code> digit, <code>\w</code> word character, <code>\s</code> whitespace, <code>.</code> any character, <code>[A-Z]</code> a character class, <code>^</code> / <code>$</code> anchors, and <code>\b</code> word boundary.</li>
                                 <li><strong>Quantifiers:</strong> <code>*</code> (0+), <code>+</code> (1+), <code>?</code> (0 or 1), <code>{2,4}</code>; add <code>?</code> for non-greedy matching (<code>.*?</code>).</li>
@@ -6703,8 +6365,7 @@ print("Memoize decorator passed!")  # Memoize decorator passed!
                                 <li><strong>Flags:</strong> <code>re.I</code> ignore case, <code>re.S</code> (<code>re.DOTALL</code>) lets <code>.</code> match newlines, <code>re.M</code> makes <code>^</code> / <code>$</code> match on every line.</li>
                                 <li><strong><code>re.compile</code> &amp; <code>re.escape</code>:</strong> Compile patterns reused in loops once at module level; escape user input with <code>re.escape(text)</code> to match it literally.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import json
+                            <pre><code data-lang="python">import json
 import re
 
 # 1. search with named groups, fullmatch for validation
@@ -6735,7 +6396,6 @@ print(json.loads(block.group(1)))  # {'risk': 'high', 'score': 87}
 print(re.split(r"[,;|]\s*", "rag, agents;mcp|evals"))  # ['rag', 'agents', 'mcp', 'evals']
 print(re.escape("price (USD)?"))                       # price\ \(USD\)\?
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Powerful Pattern Matching in One Line:</b> A single pattern replaces dozens of lines of manual slicing and looping, compiled patterns are fast, and regex is the standard tool for PII redaction, log parsing, and cleaning LLM output.</li>
                                 <li class="is-bad"><b>Weakness — Hard to Read and Easy to Over-Match:</b> Dense patterns are hard to maintain, greedy <code>.*</code> silently grabs too much, nested quantifiers can cause catastrophic backtracking, and regex is the wrong tool for parsing nested HTML or JSON — use a real parser for those.</li>
@@ -6767,15 +6427,9 @@ print(re.escape("price (USD)?"))                       # price\ \(USD\)\?
                             <div class="worked">
                                 <b>Q1</b>
                                 <p class="worked-q">Write <code>extract_json(reply: str) -&gt; dict | None</code> that extracts the first JSON object from an LLM reply. The JSON may be wrapped in a fenced code block (with or without a <code>json</code> language tag) or embedded directly in prose. Return <code>None</code> if nothing parseable is found.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Extract JSON from LLM Reply</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Try a fenced-block pattern first (<code>re.I | re.S</code>, non-greedy <code>\{.*?\}</code>), then fall back to the widest brace span <code>\{.*\}</code>. Attempt <code>json.loads()</code> on each candidate and catch <code>json.JSONDecodeError</code>.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="26-regular-expressions-q1-answer-extract-json-from-llm-reply" class="theory-subheading">Answer — Extract JSON from LLM Reply<a class="headerlink" href="#26-regular-expressions-q1-answer-extract-json-from-llm-reply" title="Permanent link">#</a></h4>
+                                <p>Try a fenced-block pattern first (<code>re.I | re.S</code>, non-greedy <code>\{.*?\}</code>), then fall back to the widest brace span <code>\{.*\}</code>. Attempt <code>json.loads()</code> on each candidate and catch <code>json.JSONDecodeError</code>.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">import json
 import re
@@ -6806,8 +6460,6 @@ print("Extract JSON passed!")  # Extract JSON passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -6891,7 +6543,7 @@ print("Extract JSON passed!")  # Extract JSON passed!
                                         time.</p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong><code>async def</code>:</strong> Declares an asynchronous coroutine
                                     function. Calling it does not run the code immediately; it returns a coroutine
                                     object.</li>
@@ -6916,8 +6568,7 @@ print("Extract JSON passed!")  # Extract JSON passed!
                                     <code>multiprocessing</code> to run tasks on separate CPU cores.
                                 </li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import asyncio
+                            <pre><code data-lang="python">import asyncio
 import time
 
 # Asynchronous coroutine simulating non-blocking network I/O
@@ -6955,17 +6606,15 @@ async def main():
 if __name__ == "__main__":
     asyncio.run(main())
 </code></pre>
-                            </div>
                             <p>Async SDKs (MCP clients, A2A agents, <code>httpx.AsyncClient</code>, streaming LLM responses) add a few more tools:</p>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong><code>async with</code>:</strong> Async context managers (<code>__aenter__</code> / <code>__aexit__</code>) open and close network sessions, e.g. <code>async with ClientSession(read, write) as session:</code>.</li>
                                 <li><strong><code>async for</code>:</strong> Consumes async iterators and async generators, such as streamed LLM tokens or agent events.</li>
                                 <li><strong><code>asyncio.Semaphore(n)</code>:</strong> Limits how many coroutines run a section at once — respect API rate limits while still using <code>gather()</code>.</li>
                                 <li><strong><code>asyncio.wait_for(coro, timeout)</code>:</strong> Cancels a slow operation and raises <code>TimeoutError</code>.</li>
                                 <li><strong><code>await asyncio.to_thread(fn, *args)</code>:</strong> Runs blocking synchronous code in a worker thread without freezing the event loop.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import asyncio
+                            <pre><code data-lang="python">import asyncio
 import time
 
 class FakeSession:  # stands in for an MCP ClientSession or httpx.AsyncClient
@@ -7016,7 +6665,6 @@ async def main():
 
 asyncio.run(main())
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Massive I/O Concurrency with Low Overhead:</b> A
                                     single process can easily manage tens of thousands of concurrent network connections
@@ -7064,21 +6712,15 @@ asyncio.run(main())
                                     <code>asyncio.sleep()</code>, and return a dictionary mapping each service name to
                                     its health status.
                                 </p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Concurrent Service Health Checker</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Define a helper coroutine
+                                <h4 id="27-async-and-await-q1-answer-concurrent-service-health-checker" class="theory-subheading">Answer — Concurrent Service Health Checker<a class="headerlink" href="#27-async-and-await-q1-answer-concurrent-service-health-checker" title="Permanent link">#</a></h4>
+                                <p>Define a helper coroutine
                                             <code>ping_endpoint(name: str, delay: float) -&gt; tuple[str, str]</code> that
                                             awaits <code>asyncio.sleep(delay)</code> and returns <code>(name, "healthy")</code>.
                                             In <code>check_all_services</code>, construct task coroutines for each endpoint,
                                             execute them concurrently with <code>await asyncio.gather(*tasks)</code>, and
                                             convert the returned list of tuples into a dictionary.
                                         </p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">import asyncio
 
@@ -7107,8 +6749,6 @@ asyncio.run(run_tests())
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -7167,7 +6807,7 @@ asyncio.run(run_tests())
                                     <p>Threads are several cooks sharing one stove (the GIL). While one cook waits for the oven timer, another uses the stove, so recipes full of waiting finish much faster, but only one cook can stir at any moment. Processes are separate kitchens, each with its own stove: true simultaneous cooking for chopping-heavy work, at the cost of renting more kitchens and carrying ingredients between them (pickling data between processes).</p>
                                 </div>
                             </div>
-                            <ol>
+                            <ol class="theory-ordered-list">
                                 <li><strong>Concurrency vs parallelism:</strong> Concurrency makes progress on many tasks by interleaving them (threads waiting on I/O, <code>asyncio</code>); parallelism executes on several CPU cores at the same instant (processes).</li>
                                 <li><strong>I/O-bound → threads:</strong> <code>ThreadPoolExecutor</code> from <code>concurrent.futures</code> is the simplest choice for blocking calls (HTTP with <code>requests</code>, database drivers, file reads) in synchronous code. Size <code>max_workers</code> to the number of simultaneous requests the remote service tolerates.</li>
                                 <li><strong>CPU-bound → processes:</strong> <code>ProcessPoolExecutor</code> (or <code>multiprocessing.Pool</code>) runs work in separate interpreters on all cores. Arguments and results are pickled, so pass top-level functions (not lambdas) and keep payloads small.</li>
@@ -7178,8 +6818,7 @@ asyncio.run(run_tests())
                                 <li><strong>Choosing a tool:</strong> Thousands of concurrent network calls in async code → <code>asyncio</code>; a handful to a few hundred blocking calls in sync code → threads; heavy pure-Python computation → processes. NumPy, PyTorch, and similar libraries already release the GIL and use several cores internally.</li>
                                 <li><strong>Free-threaded Python:</strong> Python 3.13 introduced an optional build without the GIL (<code>python3.13t</code>), officially supported from 3.14 (<code>python3.14t</code>). On it, threads run CPU-bound Python code in parallel; <code>sys._is_gil_enabled()</code> reports which mode you are in. The standard build still has the GIL.</li>
                             </ol>
-                            <div class="highlight">
-                                <pre><code data-lang="python">import math
+                            <pre><code data-lang="python">import math
 import queue
 import sys
 import threading
@@ -7261,7 +6900,6 @@ def main() -&gt; None:
 if __name__ == "__main__":  # REQUIRED for process pools (workers re-import this module)
     main()
 </code></pre>
-                            </div>
                             <ul class="card-grid">
                                 <li class="is-good"><b>Strength — Use Every Core and Hide I/O Latency:</b> <code>concurrent.futures</code> gives one simple API for threads and processes: switching <code>ThreadPoolExecutor</code> to <code>ProcessPoolExecutor</code> is often a one-word change, and pools handle worker startup, result ordering, and exception propagation for you.</li>
                                 <li class="is-bad"><b>Weakness — Overhead, Pickling and Race Conditions:</b> Processes are slow to start and must pickle every argument and result, so tiny tasks can run slower in parallel than sequentially. Threads give no speed-up for CPU-bound code on the standard interpreter, and shared mutable state without locks causes rare, hard-to-reproduce bugs.</li>
@@ -7293,15 +6931,9 @@ if __name__ == "__main__":  # REQUIRED for process pools (workers re-import this
                             <div class="worked">
                                 <b>Q1</b>
                                 <p class="worked-q">Write <code>fetch_all(urls, fetch, max_workers=5)</code> that calls a blocking <code>fetch(url)</code> function for every URL concurrently using a thread pool. Return two dictionaries, successful results and error messages, both keyed by URL, so that one failing URL never cancels the rest.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — Concurrent Fetch with Error Collection</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Submit each URL with <code>pool.submit(fetch, url)</code> and keep a <code>{future: url}</code> mapping. Iterate over <code>as_completed(...)</code>, call <code>future.result()</code> inside <code>try / except Exception</code>, and record either the result or <code>f"{type(err).__name__}: {err}"</code>.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="28-parallel-processing-q1-answer-concurrent-fetch-with-error-collection" class="theory-subheading">Answer — Concurrent Fetch with Error Collection<a class="headerlink" href="#28-parallel-processing-q1-answer-concurrent-fetch-with-error-collection" title="Permanent link">#</a></h4>
+                                <p>Submit each URL with <code>pool.submit(fetch, url)</code> and keep a <code>{future: url}</code> mapping. Iterate over <code>as_completed(...)</code>, call <code>future.result()</code> inside <code>try / except Exception</code>, and record either the result or <code>f"{type(err).__name__}: {err}"</code>.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">import time
 from collections.abc import Callable
@@ -7341,21 +6973,13 @@ print("Fetch all passed!")  # Fetch all passed!
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                             <div class="worked">
                                 <b>Q2</b>
                                 <p class="worked-q">Write <code>count_primes_parallel(limit, workers=4)</code> that counts the primes below <code>limit</code> by splitting the range into chunks and processing them in parallel with a process pool. Check that it returns the same answer as a sequential count.</p>
-                                <div class="worked-solution">
-                                    <div class="solution-title-toggle" role="button" tabindex="0" aria-expanded="false">
-                                        <span class="solution-title-text">Answer — CPU-Bound Map-Reduce with ProcessPoolExecutor</span>
-                                    </div>
-                                    <div class="solution-body">
-                                        <div class="solution-explanation">
-                                        <p>Write a top-level worker <code>count_range((start, stop))</code> (process pools can only pickle top-level functions), split <code>0..limit</code> into more chunks than workers so one slow chunk does not leave cores idle, then return <code>sum(pool.map(count_range, chunks))</code>. Put the test code under <code>if __name__ == "__main__":</code>.</p>
-                                        </div>
-                                        <div class="code-tabs">
+                                <h4 id="28-parallel-processing-q2-answer-cpu-bound-map-reduce-with-processpoolexecutor" class="theory-subheading">Answer — CPU-Bound Map-Reduce with ProcessPoolExecutor<a class="headerlink" href="#28-parallel-processing-q2-answer-cpu-bound-map-reduce-with-processpoolexecutor" title="Permanent link">#</a></h4>
+                                <p>Write a top-level worker <code>count_range((start, stop))</code> (process pools can only pickle top-level functions), split <code>0..limit</code> into more chunks than workers so one slow chunk does not leave cores idle, then return <code>sum(pool.map(count_range, chunks))</code>. Put the test code under <code>if __name__ == "__main__":</code>.</p>
+                                <div class="code-tabs">
                                     <div class="tab-pane" data-lang="python">
                                         <pre><code data-lang="python">import math
 from concurrent.futures import ProcessPoolExecutor
@@ -7388,8 +7012,6 @@ if __name__ == "__main__":
 </code></pre>
                                     </div>
                                         </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -7404,6 +7026,7 @@ if __name__ == "__main__":
             </blockquote>
 
 
+            </div>
         </article>
     </main>
     <footer class="study-footer">TechToday Python Study Library</footer>
