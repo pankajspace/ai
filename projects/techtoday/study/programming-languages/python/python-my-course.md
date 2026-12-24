@@ -4676,88 +4676,103 @@ Key everyday patterns:
 8. Choosing a tool: Thousands of concurrent network calls in async code → `asyncio`; a handful to a few hundred blocking calls in sync code → threads; heavy pure-Python computation → processes. NumPy, PyTorch, and similar libraries already release the GIL and use several cores internally.
 9. Free-threaded Python: Python 3.13 introduced an optional build without the GIL (`python3.13t`), officially supported from 3.14 (`python3.14t`). On it, threads run CPU-bound Python code in parallel; `sys._is_gil_enabled()` reports which mode you are in. The standard build still has the GIL.
 
+#### `ThreadPoolExecutor` — Simple I/O-Bound Example
+
+Use `ThreadPoolExecutor` when tasks spend their time waiting on network requests, database queries, or disk I/O.
+
 ```python
-import math
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+def fetch_page(page_id: int) -> str:
+    time.sleep(0.2)  # simulates blocking I/O (HTTP, DB, disk) — releases the GIL
+    return f"page-{page_id}"
+
+# 1. pool.map() — simplest way; returns results in INPUT order
+with ThreadPoolExecutor(max_workers=3) as pool:
+    pages = list(pool.map(fetch_page, [1, 2, 3]))
+print(pages)  # ['page-1', 'page-2', 'page-3']
+
+# 2. pool.submit() + as_completed() — handle each result as soon as it finishes
+def wait_and_tag(seconds: float) -> str:
+    time.sleep(seconds)
+    return f"done-{seconds}s"
+
+with ThreadPoolExecutor(max_workers=3) as pool:
+    futures = [pool.submit(wait_and_tag, d) for d in (0.3, 0.1, 0.2)]
+    finished = [f.result() for f in as_completed(futures)]
+print(finished)  # ['done-0.1s', 'done-0.2s', 'done-0.3s']
+```
+
+#### `ProcessPoolExecutor` — Simple CPU-Bound Example
+
+Use `ProcessPoolExecutor` for CPU-heavy pure-Python work so each worker runs in its own interpreter and CPU core. Keep worker functions at top level and guard execution with `if __name__ == "__main__":`.
+
+```python
+from concurrent.futures import ProcessPoolExecutor
+
+# Must be a top-level function so worker processes can pickle it
+def sum_of_squares(n: int) -> int:
+    return sum(i * i for i in range(n))
+
+if __name__ == "__main__":  # REQUIRED: worker processes re-import this file
+    inputs = [10_000, 20_000, 30_000, 40_000]
+
+    # 1. pool.map() — distributes work across CPU cores; returns results in INPUT order
+    with ProcessPoolExecutor() as pool:  # max_workers defaults to the CPU count
+        results = list(pool.map(sum_of_squares, inputs))
+    print(results)  # [333283335000, 2666466670000, 8999550005000, 21332533340000]
+
+    # 2. pool.submit() — run a single CPU task and read its Future with .result()
+    with ProcessPoolExecutor(max_workers=2) as pool:
+        future = pool.submit(sum_of_squares, 1_000)
+        print(future.result())  # 332833500
+```
+
+#### Thread Safety: `threading.Lock`, `queue.Queue` & GIL Check
+
+Protect shared mutable state with a `Lock`, pass work cleanly between threads with a thread-safe `queue.Queue`, and check whether the GIL is active.
+
+```python
 import queue
 import sys
 import threading
-import time
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 
-def fake_api_call(doc_id: int) -> str:
-    time.sleep(0.2)  # blocking I/O (HTTP, DB, disk) releases the GIL while waiting
-    return f"doc-{doc_id}"
+# 1. Shared mutable state between threads needs a Lock
+counter = 0
+lock = threading.Lock()
 
-def is_prime(n: int) -> bool:  # pure-Python CPU work holds the GIL
-    if n < 2:
-        return False
-    return all(n % d for d in range(2, math.isqrt(n) + 1))
+def add_many(times: int) -> None:
+    global counter
+    for _ in range(times):
+        with lock:  # += is read-modify-write, not atomic
+            counter += 1
 
-def count_primes(bounds: tuple[int, int]) -> int:
-    start, stop = bounds
-    return sum(1 for n in range(start, stop) if is_prime(n))
+threads = [threading.Thread(target=add_many, args=(10_000,)) for _ in range(4)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()  # wait for every thread to finish
+print(counter)  # 40000
 
-def main() -> None:
-    # 1. Sequential baseline: 5 blocking calls x 0.2s each
-    t0 = time.perf_counter()
-    results = [fake_api_call(i) for i in range(5)]
-    print(f"sequential: {time.perf_counter() - t0:.1f}s")  # sequential: 1.0s
+# 2. queue.Queue: thread-safe producer/consumer hand-off
+jobs: queue.Queue[str | None] = queue.Queue()
+done: list[str] = []
 
-    # 2. ThreadPoolExecutor.map for I/O-bound work: results keep INPUT order
-    t0 = time.perf_counter()
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        results = list(pool.map(fake_api_call, range(5)))
-    print(results)  # ['doc-0', 'doc-1', 'doc-2', 'doc-3', 'doc-4']
-    print(f"threads: {time.perf_counter() - t0:.1f}s")  # threads: 0.2s
+def worker() -> None:
+    while (item := jobs.get()) is not None:  # None is the "stop" signal
+        done.append(item.upper())
 
-    # 3. submit + as_completed: handle each result as soon as it finishes
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        futures = {pool.submit(time.sleep, d): d for d in (0.3, 0.1, 0.2)}
-        print([futures[f] for f in as_completed(futures)])  # [0.1, 0.2, 0.3]
+consumer = threading.Thread(target=worker)
+consumer.start()
+for text in ["chunk-a", "chunk-b", "chunk-c"]:
+    jobs.put(text)
+jobs.put(None)
+consumer.join()
+print(done)  # ['CHUNK-A', 'CHUNK-B', 'CHUNK-C']
 
-    # 4. ProcessPoolExecutor for CPU-bound work: one interpreter (and GIL) per core
-    chunks = [(i, i + 50_000) for i in range(0, 200_000, 50_000)]
-    with ProcessPoolExecutor() as pool:  # max_workers defaults to the CPU count
-        print(sum(pool.map(count_primes, chunks)))  # 17984
-
-    # 5. Shared mutable state between threads needs a Lock
-    counter = 0
-    lock = threading.Lock()
-
-    def add_many(times: int) -> None:
-        nonlocal counter
-        for _ in range(times):
-            with lock:  # += is read-modify-write, not atomic
-                counter += 1
-
-    threads = [threading.Thread(target=add_many, args=(10_000,)) for _ in range(4)]
-    for t in threads:
-        t.start()
-    for t in threads:
-        t.join()  # wait for every thread to finish
-    print(counter)  # 40000
-
-    # 6. queue.Queue: thread-safe producer/consumer hand-off
-    jobs: queue.Queue[str | None] = queue.Queue()
-    done: list[str] = []
-
-    def worker() -> None:
-        while (item := jobs.get()) is not None:  # None is the "stop" signal
-            done.append(item.upper())
-
-    consumer = threading.Thread(target=worker)
-    consumer.start()
-    for text in ["chunk-a", "chunk-b", "chunk-c"]:
-        jobs.put(text)
-    jobs.put(None)
-    consumer.join()
-    print(done)  # ['CHUNK-A', 'CHUNK-B', 'CHUNK-C']
-
-    # 7. Is the GIL on? (False only on a free-threaded build such as python3.14t)
-    print(getattr(sys, "_is_gil_enabled", lambda: True)())  # True
-
-if __name__ == "__main__":  # REQUIRED for process pools (workers re-import this module)
-    main()
+# 3. Is the GIL on? (False only on a free-threaded build such as python3.14t)
+print(getattr(sys, "_is_gil_enabled", lambda: True)())  # True
 ```
 
 - **Strength — Use Every Core and Hide I/O Latency** `concurrent.futures` gives one simple API for threads and processes: switching `ThreadPoolExecutor` to `ProcessPoolExecutor` is often a one-word change, and pools handle worker startup, result ordering, and exception propagation for you.
