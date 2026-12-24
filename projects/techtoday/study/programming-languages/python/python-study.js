@@ -532,7 +532,10 @@ const panesHTML = (panes) =>
             const items = (p.items || []).map((it) => (typeof it === "string" ? { text: it } : it));
             const body = items.length
                 ? `<div class="pane-items">${items
-                    .map((it) => `<div class="pane-item${it.cls ? ` ${it.cls}` : ""}">${esc(it.text)}</div>`)
+                    .map((it) => {
+                        const cls = it.cls || it.state;
+                        return `<div class="pane-item${cls ? ` ${cls}` : ""}">${esc(it.text)}</div>`;
+                    })
                     .join("")}</div>`
                 : `<div class="pane-empty">${esc(p.empty || "empty")}</div>`;
             return `<div class="pane${p.stack ? " is-stack" : ""}"><div class="pane-title">${esc(p.title)}</div>${body}</div>`;
@@ -846,7 +849,7 @@ VIZ["loop-iteration"] = {
             f({ 0: "is-done", 1: "is-cmp" }, "<code>i=1, n=4</code>: <code>4 % 2 != 0</code> is <code>False</code>."),
             f({ 0: "is-done", 1: "is-done", 2: "is-cmp" }, "<code>i=2, n=6</code>: <code>6 % 2 != 0</code> is <code>False</code>."),
             f({ 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-cmp" }, "<code>i=3, n=8</code>: <code>8 % 2 != 0</code> is <code>False</code>."),
-            f({ 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }, 'Loop exhausted without hitting <code>break</code> → <code>else:</code> runs and prints <code>"All even"</code>. <b>Conclusion.</b> Think of loop <code>else</code> as "no-break".'),
+            f({ 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done" }, '<b>Conclusion.</b> Loop exhausted without hitting <code>break</code> → <code>else:</code> runs and prints <code>"All even"</code>. Think of loop <code>else</code> as "no-break".'),
         ];
     },
 };
@@ -1183,10 +1186,10 @@ VIZ["mro-diamond"] = {
     legend: [["lg-act", "active in super()"], ["lg-done", "visited once"], ["lg-idle", "pending"]],
     build() {
         const nodes = {
-            D: { x: 250, y: 12,  w: 130, h: 42, label: "1. Diamond" },
-            L: { x: 110, y: 74,  w: 130, h: 42, label: "2. Left" },
-            R: { x: 390, y: 74,  w: 130, h: 42, label: "3. Right" },
-            B: { x: 250, y: 136, w: 130, h: 42, label: "4. Base" },
+            D: { x: 250, y: 10,  w: 130, h: 42, label: "1. Diamond" },
+            L: { x: 64,  y: 94,  w: 130, h: 42, label: "2. Left" },
+            R: { x: 436, y: 94,  w: 130, h: 42, label: "3. Right" },
+            B: { x: 250, y: 178, w: 130, h: 42, label: "4. Base" },
         };
         const edges = [
             { a: "D", b: "L", id: "dl", label: "super()" },
@@ -1195,7 +1198,7 @@ VIZ["mro-diamond"] = {
             { a: "D", b: "R", id: "dr" },
             { a: "L", b: "B", id: "lb" },
         ];
-        const f = (st, note) => ({ stage: scene(630, 190, nodes, edges, st), note });
+        const f = (st, note) => ({ stage: scene(630, 232, nodes, edges, st), note });
         return [
             f({ e: { lr: "hide" } }, "Diamond inheritance: both <code>Left</code> and <code>Right</code> inherit from <code>Base</code>."),
             f({ n: { D: "n-act" }, e: { lr: "hide" } }, "Call <code>Diamond().trace()</code> -> starts at <code>Diamond</code>, calls <code>super().trace()</code>."),
@@ -2128,6 +2131,448 @@ VIZ["lock-and-queue"] = {
                 [{ text: "counter = 2 (no lost updates!)", cls: "is-done" }, { text: "Lock owner: FREE", cls: "is-done" }],
                 [{ text: "releases lock -> done (+1)", cls: "is-done" }],
                 "<b>Conclusion.</b> <code>with lock:</code> makes the 3-step read-modify-write sequence atomic across threads, guaranteeing <code>counter == 40000</code> across all 4 threads."
+            ),
+        ];
+    },
+};
+
+
+/* ---- 33. Set operations & O(1) membership vs O(n) list scan ---- */
+VIZ["set-operations"] = {
+    title: "Sets: O(1) Hash Membership vs List Scan & Set Math (|, &, -, ^)",
+    legend: [
+        ["lg-act", "checking / active"],
+        ["lg-cmp", "in both / hashed"],
+        ["lg-done", "matched / in result"],
+        ["lg-out", "excluded / missed"],
+    ],
+    options: [
+        { value: "ops", label: "Set Math: |  &  -  ^" },
+        { value: "lookup", label: "x in set O(1) vs x in list O(n)" },
+    ],
+    build(opt = "ops") {
+        if (opt === "lookup") {
+            const arr = ["cat", "dog", "fox", "owl", "yak"];
+            const mk = (marks, tags, setPane, note) => ({
+                stage:
+                    cellsHTML(arr, marks, tags) +
+                    panesHTML([
+                        { title: "list lookup ('yak' in lst)", items: [{ text: "scans left-to-right: O(n)", cls: marks[4] === "is-done" ? "is-done" : "is-out" }] },
+                        { title: "set lookup ('yak' in s)", items: setPane },
+                    ]),
+                note,
+            });
+            return [
+                mk({ 0: "is-active" }, { 0: "i=0" }, [{ text: "hash('yak') -> bucket 4", cls: "is-act" }], "<b>Step 1:</b> Searching for <code>'yak'</code>. The <code>list</code> checks index <code>0 ('cat')</code> while the <code>set</code> computes <code>hash('yak')</code> directly."),
+                mk({ 0: "is-out", 1: "is-active" }, { 1: "i=1" }, [{ text: "bucket[4] == 'yak' -> True!", cls: "is-done" }], "<b>Step 2:</b> The <code>set</code> ALREADY found <code>'yak'</code> in <b>1 step (O(1))</b>! Meanwhile, the <code>list</code> is still comparing index <code>1 ('dog')</code>."),
+                mk({ 0: "is-out", 1: "is-out", 2: "is-active" }, { 2: "i=2" }, [{ text: "Done in 1 probe (O(1))", cls: "is-done" }], "<b>Step 3:</b> The <code>list</code> checks index <code>2 ('fox')</code> — miss."),
+                mk({ 0: "is-out", 1: "is-out", 2: "is-out", 3: "is-active" }, { 3: "i=3" }, [{ text: "Done in 1 probe (O(1))", cls: "is-done" }], "<b>Step 4:</b> The <code>list</code> checks index <code>3 ('owl')</code> — miss."),
+                mk({ 0: "is-out", 1: "is-out", 2: "is-out", 3: "is-out", 4: "is-done" }, { 4: "hit!" }, [{ text: "1 step vs 5 steps!", cls: "is-done" }], "<b>Conclusion.</b> Convert a lookup collection to a <code>set</code> whenever you check <code>x in collection</code> repeatedly — <code>O(1)</code> hash jump beats <code>O(n)</code> linear scan."),
+            ];
+        }
+        const mk = (aItems, bItems, resTitle, resItems, note) => ({
+            stage: panesHTML([
+                { title: "A = {'py', 'sql', 'git'}", items: aItems },
+                { title: "B = {'sql', 'git', 'go'}", items: bItems },
+                { title: resTitle, items: resItems },
+            ]),
+            note,
+        });
+        return [
+            mk(
+                [{ text: "'py'" }, { text: "'sql'" }, { text: "'git'" }],
+                [{ text: "'sql'" }, { text: "'git'" }, { text: "'go'" }],
+                "Set Operations",
+                [{ text: "Pick: |  &  -  ^", cls: "is-ghost" }],
+                "Start with two unique-element sets: <code>A = {'py', 'sql', 'git'}</code> and <code>B = {'sql', 'git', 'go'}</code>."
+            ),
+            mk(
+                [{ text: "'py'", cls: "is-done" }, { text: "'sql'", cls: "is-done" }, { text: "'git'", cls: "is-done" }],
+                [{ text: "'sql'", cls: "is-done" }, { text: "'git'", cls: "is-done" }, { text: "'go'", cls: "is-done" }],
+                "Union: A | B",
+                [{ text: "'py'", cls: "is-done" }, { text: "'sql'", cls: "is-done" }, { text: "'git'", cls: "is-done" }, { text: "'go'", cls: "is-done" }],
+                "<b>Union (<code>A | B</code>):</b> Combines every element from either set, automatically deduplicating <code>'sql'</code> and <code>'git'</code>."
+            ),
+            mk(
+                [{ text: "'py'", cls: "is-out" }, { text: "'sql'", cls: "is-cmp" }, { text: "'git'", cls: "is-cmp" }],
+                [{ text: "'sql'", cls: "is-cmp" }, { text: "'git'", cls: "is-cmp" }, { text: "'go'", cls: "is-out" }],
+                "Intersection: A & B",
+                [{ text: "'sql'", cls: "is-done" }, { text: "'git'", cls: "is-done" }],
+                "<b>Intersection (<code>A &amp; B</code>):</b> Keeps only elements present in <b>both</b> sets → <code>{'sql', 'git'}</code>."
+            ),
+            mk(
+                [{ text: "'py'", cls: "is-done" }, { text: "'sql'", cls: "is-out" }, { text: "'git'", cls: "is-out" }],
+                [{ text: "'sql'", cls: "is-out" }, { text: "'git'", cls: "is-out" }, { text: "'go'", cls: "is-ghost" }],
+                "Difference: A - B",
+                [{ text: "'py'", cls: "is-done" }],
+                "<b>Difference (<code>A - B</code>):</b> Items in <code>A</code> that are NOT in <code>B</code> → <code>{'py'}</code> (note <code>B - A</code> would be <code>{'go'}</code>)."
+            ),
+            mk(
+                [{ text: "'py'", cls: "is-done" }, { text: "'sql'", cls: "is-out" }, { text: "'git'", cls: "is-out" }],
+                [{ text: "'sql'", cls: "is-out" }, { text: "'git'", cls: "is-out" }, { text: "'go'", cls: "is-done" }],
+                "Symmetric Diff: A ^ B",
+                [{ text: "'py'", cls: "is-done" }, { text: "'go'", cls: "is-done" }],
+                "<b>Conclusion.</b> <b>Symmetric difference (<code>A ^ B</code>)</b> keeps elements in exactly one set (<code>{'py', 'go'}</code>). Set operators express membership logic cleanly in one line."
+            ),
+        ];
+    },
+};
+
+/* ---- 34. Star Unpacking & Destructuring ---- */
+VIZ["star-unpacking"] = {
+    title: "Unpacking & Destructuring: first, *middle, last = data",
+    legend: [
+        ["lg-act", "binding target"],
+        ["lg-cmp", "starred *middle capture"],
+        ["lg-done", "bound variable"],
+    ],
+    options: [
+        { value: "seq", label: "Sequence: first, *mid, last" },
+        { value: "dict", label: "Dict merge: {**defaults, **overrides}" },
+    ],
+    build(opt = "seq") {
+        if (opt === "dict") {
+            const mk = (d1, d2, out, note) => ({
+                stage: panesHTML([
+                    { title: "defaults", items: d1 },
+                    { title: "overrides", items: d2 },
+                    { title: "cfg = {**defaults, **overrides}", items: out, empty: "{ }" },
+                ]),
+                note,
+            });
+            return [
+                mk(
+                    [{ text: "'model': 'gpt-4o-mini'" }, { text: "'temp': 0.7" }, { text: "'retries': 2" }],
+                    [{ text: "'temp': 0.0" }, { text: "'timeout': 30" }],
+                    [],
+                    "Start with two dicts: <code>defaults</code> and <code>overrides</code>. Neither original dict will be mutated."
+                ),
+                mk(
+                    [{ text: "'model': 'gpt-4o-mini'", cls: "is-act" }, { text: "'temp': 0.7", cls: "is-act" }, { text: "'retries': 2", cls: "is-act" }],
+                    [{ text: "'temp': 0.0" }, { text: "'timeout': 30" }],
+                    [{ text: "'model': 'gpt-4o-mini'", cls: "is-done" }, { text: "'temp': 0.7", cls: "is-cmp" }, { text: "'retries': 2", cls: "is-done" }],
+                    "<b>Step 1:</b> <code>**defaults</code> unpacks all key-value pairs from <code>defaults</code> into the new dict."
+                ),
+                mk(
+                    [{ text: "'model': 'gpt-4o-mini'", cls: "is-done" }, { text: "'temp': 0.7", cls: "is-out" }, { text: "'retries': 2", cls: "is-done" }],
+                    [{ text: "'temp': 0.0", cls: "is-act" }, { text: "'timeout': 30" }],
+                    [{ text: "'model': 'gpt-4o-mini'", cls: "is-done" }, { text: "'temp': 0.0 (overwritten!)", cls: "is-act" }, { text: "'retries': 2", cls: "is-done" }],
+                    "<b>Step 2:</b> <code>**overrides</code> unpacks next — matching key <code>'temp'</code> overwrites <code>0.7</code> with <code>0.0</code> (rightmost wins!)."
+                ),
+                mk(
+                    [{ text: "'model': 'gpt-4o-mini'", cls: "is-done" }, { text: "'temp': 0.7", cls: "is-ghost" }, { text: "'retries': 2", cls: "is-done" }],
+                    [{ text: "'temp': 0.0", cls: "is-done" }, { text: "'timeout': 30", cls: "is-act" }],
+                    [{ text: "'model': 'gpt-4o-mini'", cls: "is-done" }, { text: "'temp': 0.0", cls: "is-done" }, { text: "'retries': 2", cls: "is-done" }, { text: "'timeout': 30", cls: "is-done" }],
+                    "<b>Conclusion.</b> <code>{**defaults, **overrides}</code> (or <code>defaults | overrides</code> in Python 3.9+) merges dicts cleanly with rightmost keys winning and originals untouched."
+                ),
+            ];
+        }
+        const vals = [10, 20, 30, 40, 50];
+        const mk = (marks, tags, varsPane, note) => ({
+            stage:
+                cellsHTML(vals, marks, tags) +
+                panesHTML([
+                    { title: "Pattern", items: [{ text: "first, *middle, last = vals", cls: "is-cmp" }] },
+                    { title: "Bound Variables", items: varsPane, empty: "(unbound)" },
+                ]),
+            note,
+        });
+        return [
+            mk({}, {}, [], "Evaluating <code>first, *middle, last = [10, 20, 30, 40, 50]</code>. Python matches fixed targets at both ends first, then gives everything in between to <code>*middle</code>."),
+            mk({ 0: "is-active" }, { 0: "first" }, [{ text: "first = 10", cls: "is-act" }], "<b>Step 1:</b> Bind leading fixed target: <code>first = 10</code> (index 0)."),
+            mk({ 0: "is-done", 4: "is-active" }, { 0: "first", 4: "last" }, [{ text: "first = 10", cls: "is-done" }, { text: "last = 50", cls: "is-act" }], "<b>Step 2:</b> Bind trailing fixed target from the right: <code>last = 50</code> (index 4)."),
+            mk({ 0: "is-done", 1: "is-cmp", 2: "is-cmp", 3: "is-cmp", 4: "is-done" }, { 0: "first", 2: "*middle", 4: "last" }, [{ text: "first = 10", cls: "is-done" }, { text: "middle = [20, 30, 40]", cls: "is-cmp" }, { text: "last = 50", cls: "is-done" }], "<b>Step 3:</b> The starred target <code>*middle</code> absorbs all remaining items into a <code>list</code> (even if 0 items remain → <code>[]</code>)."),
+            mk({ 0: "is-done", 1: "is-done", 2: "is-done", 3: "is-done", 4: "is-done" }, { 0: "first", 2: "*middle", 4: "last" }, [{ text: "first = 10", cls: "is-done" }, { text: "middle = [20, 30, 40]", cls: "is-done" }, { text: "last = 50", cls: "is-done" }], "<b>Conclusion.</b> Starred unpacking replaces error-prone manual indexing (<code>vals[0]</code>, <code>vals[1:-1]</code>, <code>vals[-1]</code>) and works on any iterable — lists, tuples, strings, and generators."),
+        ];
+    },
+};
+
+/* ---- 35. Python Sorting: key= function & Tuple Tie-Breaking ---- */
+VIZ["python-sorting"] = {
+    title: "sorted(users, key=lambda u: (u['score'], u['name'])) — Decorate-Sort-Undecorate",
+    legend: [
+        ["lg-act", "computing key"],
+        ["lg-cmp", "comparing key tuples"],
+        ["lg-done", "sorted output (stable)"],
+    ],
+    build() {
+        const mk = (orig, keys, out, note) => ({
+            stage: panesHTML([
+                { title: "Original List (untouched)", items: orig },
+                { title: "Key Projection: (score, name)", items: keys, empty: "not computed yet" },
+                { title: "sorted(...) Result", items: out, empty: "waiting..." },
+            ]),
+            note,
+        });
+        return [
+            mk(
+                [{ text: "('Zoe', 90)" }, { text: "('Amy', 80)" }, { text: "('Bob', 90)" }, { text: "('Dan', 80)" }],
+                [],
+                [],
+                "<b>Step 1:</b> <code>sorted(users, key=lambda u: (u[1], u[0]))</code> never mutates the original list. First it computes the sort key <b>once per item</b>."
+            ),
+            mk(
+                [{ text: "('Zoe', 90)", cls: "is-act" }, { text: "('Amy', 80)", cls: "is-act" }, { text: "('Bob', 90)", cls: "is-act" }, { text: "('Dan', 80)", cls: "is-act" }],
+                [{ text: "(90, 'Zoe')", cls: "is-act" }, { text: "(80, 'Amy')", cls: "is-act" }, { text: "(90, 'Bob')", cls: "is-act" }, { text: "(80, 'Dan')", cls: "is-act" }],
+                [],
+                "<b>Step 2 (Decorate):</b> Python evaluates <code>key(item)</code> exactly <code>N</code> times (O(N)), building lightweight key tuples <code>(score, name)</code>."
+            ),
+            mk(
+                [{ text: "('Zoe', 90)" }, { text: "('Amy', 80)" }, { text: "('Bob', 90)" }, { text: "('Dan', 80)" }],
+                [{ text: "(80, 'Amy')  <  (80, 'Dan')", cls: "is-cmp" }, { text: "(90, 'Bob')  <  (90, 'Zoe')", cls: "is-cmp" }],
+                [],
+                "<b>Step 3 (Compare Tuples):</b> Timsort compares element 0 (<code>score</code>) first; on ties (<code>80 == 80</code> and <code>90 == 90</code>), it automatically compares element 1 (<code>name</code>)!"
+            ),
+            mk(
+                [{ text: "('Zoe', 90)" }, { text: "('Amy', 80)" }, { text: "('Bob', 90)" }, { text: "('Dan', 80)" }],
+                [{ text: "(80, 'Amy')", cls: "is-done" }, { text: "(80, 'Dan')", cls: "is-done" }, { text: "(90, 'Bob')", cls: "is-done" }, { text: "(90, 'Zoe')", cls: "is-done" }],
+                [{ text: "1. ('Amy', 80)", cls: "is-done" }, { text: "2. ('Dan', 80)", cls: "is-done" }, { text: "3. ('Bob', 90)", cls: "is-done" }, { text: "4. ('Zoe', 90)", cls: "is-done" }],
+                "<b>Step 4 (Undecorate):</b> Timsort returns a brand-new list of the original objects ordered by their keys — preserving relative order of equal keys (<b>stable sort</b>)."
+            ),
+            mk(
+                [{ text: "('Zoe', 90) — unchanged!", cls: "is-ghost" }, { text: "('Amy', 80) — unchanged!", cls: "is-ghost" }, { text: "('Bob', 90) — unchanged!", cls: "is-ghost" }, { text: "('Dan', 80) — unchanged!", cls: "is-ghost" }],
+                [{ text: "O(N log N) Timsort", cls: "is-done" }, { text: "key() called only N times", cls: "is-done" }],
+                [{ text: "('Amy', 80), ('Dan', 80),", cls: "is-done" }, { text: "('Bob', 90), ('Zoe', 90)", cls: "is-done" }],
+                "<b>Conclusion.</b> Use <code>sorted(iterable, key=...)</code> for a new sorted list (any iterable) or <code>lst.sort(key=...)</code> to sort a list in-place (returns <code>None</code>). Tuple keys make multi-criteria tie-breaking effortless."
+            ),
+        ];
+    },
+};
+
+/* ---- 36. Modules & Imports Resolution Pipeline ---- */
+VIZ["python-import-pipeline"] = {
+    title: "What Happens on `import config`: sys.modules Cache -> sys.path -> Execute Once",
+    legend: [
+        ["lg-act", "active lookup"],
+        ["lg-cmp", "cache miss / searching"],
+        ["lg-done", "cached & bound"],
+    ],
+    build() {
+        const draw = (st) => {
+            let s = "";
+            s += boxHTML(14, 48, 124, 52, "import config", st.imp || "n-idle", "caller file");
+            s += boxHTML(176, 48, 134, 52, "sys.modules", st.cache || "n-idle", st.cacheSub || "module cache");
+            s += boxHTML(348, 48, 134, 52, "sys.path", st.path || "n-idle", "cwd -> venv -> stdlib");
+            s += boxHTML(518, 48, 128, 52, "config.py", st.exec || "n-idle", st.execSub || "run top-to-bottom");
+            s += arrowHTML(138, 74, 174, 74, st.a1 || "e-idle");
+            s += arrowHTML(310, 74, 346, 74, st.a2 || "e-idle");
+            s += arrowHTML(482, 74, 516, 74, st.a3 || "e-idle");
+            return svgHTML(660, 132, s);
+        };
+        const mk = (st, cachePane, nsPane, note) => ({
+            stage:
+                draw(st) +
+                panesHTML([
+                    { title: "sys.modules Cache", items: cachePane, empty: "('config' not loaded)" },
+                    { title: "Caller Namespace", items: nsPane, empty: "(unbound)" },
+                ]),
+            note,
+        });
+        return [
+            mk(
+                { imp: "n-act", cache: "n-cmp", a1: "e-act" },
+                [{ text: "'sys': <module>", cls: "is-ghost" }, { text: "'config': MISS!", cls: "is-cmp" }],
+                [],
+                "<b>Step 1 (Check Cache):</b> Python ALWAYS checks <code>sys.modules</code> first. On the first import, <code>'config'</code> is not in the cache yet."
+            ),
+            mk(
+                { imp: "n-idle", cache: "n-cmp", path: "n-act", a2: "e-act" },
+                [{ text: "'config': MISS -> searching...", cls: "is-cmp" }],
+                [],
+                "<b>Step 2 (Search <code>sys.path</code>):</b> Python searches directories in order: your script's folder → <code>PYTHONPATH</code> → standard library → <code>site-packages</code> (never name your file <code>json.py</code> or it will shadow stdlib!)."
+            ),
+            mk(
+                { path: "n-done", exec: "n-act", execSub: "__name__ == 'config'", a3: "e-act" },
+                [{ text: "'config': <module> (loading)", cls: "is-act" }],
+                [],
+                "<b>Step 3 (Execute Once):</b> Found <code>config.py</code>! Python creates a module object, registers it in <code>sys.modules</code>, and executes the file top-to-bottom with <code>__name__ == 'config'</code> (so <code>if __name__ == '__main__':</code> is skipped!)."
+            ),
+            mk(
+                { imp: "n-done", cache: "n-done", cacheSub: "cached!", exec: "n-done", a1: "e-done" },
+                [{ text: "'config': <module 'config'>", cls: "is-done" }],
+                [{ text: "config -> <module 'config'>", cls: "is-done" }],
+                "<b>Step 4 (Bind Name):</b> The name <code>config</code> is bound in your file's namespace pointing to the cached module object."
+            ),
+            mk(
+                { imp: "n-done", cache: "n-done", cacheSub: "CACHE HIT!", a1: "e-done" },
+                [{ text: "'config': HIT! (0ms, no re-run)", cls: "is-done" }],
+                [{ text: "2nd import reuses exact same object", cls: "is-done" }],
+                "<b>Conclusion.</b> Any later <code>import config</code> in any file gets an instant <code>sys.modules</code> cache hit — module code runs only once per process, which is why module-level singletons work."
+            ),
+        ];
+    },
+};
+
+/* ---- 37. Virtual Environments Isolation ---- */
+VIZ["venv-isolation"] = {
+    title: "Virtual Environments: How `source .venv/bin/activate` Isolates Dependencies",
+    legend: [
+        ["lg-act", "active interpreter / path"],
+        ["lg-cmp", "project .venv"],
+        ["lg-out", "global conflict avoided"],
+        ["lg-done", "isolated & reproducible"],
+    ],
+    build() {
+        const draw = (st) => {
+            let s = "";
+            s += boxHTML(26, 82, 186, 54, "Terminal ($PATH)", st.term || "n-idle", st.termSub || "runs python / pip");
+            s += boxHTML(356, 12, 276, 46, "System Python (global)", st.sys || "n-idle", "pydantic 1.10 (shared)");
+            s += boxHTML(356, 86, 276, 46, "Project A (.venv)", st.venvA || "n-idle", "pydantic 2.10 · fastapi");
+            s += boxHTML(356, 160, 276, 46, "Project B (.venv)", st.venvB || "n-idle", "pydantic 1.10 · legacy");
+            s += arrowHTML(212, 96, 354, 36, st.aSys || "e-idle");
+            s += arrowHTML(212, 109, 354, 109, st.aA || "e-idle");
+            s += arrowHTML(212, 122, 354, 182, st.aB || "e-idle");
+            return svgHTML(660, 224, s);
+        };
+        const mk = (st, pathPane, pkgPane, note) => ({
+            stage:
+                draw(st) +
+                panesHTML([
+                    { title: "Active $PATH & sys.prefix", items: pathPane },
+                    { title: "pip install / import Target", items: pkgPane },
+                ]),
+            note,
+        });
+        return [
+            mk(
+                { term: "n-act", sys: "n-out", aSys: "e-act", termSub: "before activate" },
+                [{ text: "which python -> /usr/bin/python3", cls: "is-out" }, { text: "Shared global site-packages", cls: "is-out" }],
+                [{ text: "Project A needs pydantic 2.x", cls: "is-cmp" }, { text: "Project B breaks on pydantic 2.x!", cls: "is-out" }],
+                "<b>Step 1 (No venv):</b> Without a virtual environment, every project shares one global <code>site-packages</code> — upgrading a library for Project A breaks Project B."
+            ),
+            mk(
+                { term: "n-act", venvA: "n-cmp", aA: "e-act", termSub: "python3 -m venv .venv" },
+                [{ text: "Created .venv/bin/python", cls: "is-cmp" }, { text: "Created .venv/lib/site-packages/", cls: "is-cmp" }],
+                [{ text: "Fresh empty site-packages folder", cls: "is-cmp" }],
+                "<b>Step 2 (Create):</b> <code>python3 -m venv .venv</code> creates a self-contained folder with its own <code>bin/python</code>, <code>bin/pip</code>, and private <code>site-packages</code>."
+            ),
+            mk(
+                { term: "n-done", venvA: "n-act", aA: "e-act", termSub: "(.venv) activated!" },
+                [{ text: "PATH = .venv/bin : /usr/bin : ...", cls: "is-done" }, { text: "which python -> .venv/bin/python", cls: "is-act" }],
+                [{ text: "pip install writes ONLY to .venv/", cls: "is-done" }],
+                "<b>Step 3 (Activate):</b> <code>source .venv/bin/activate</code> simply prepends <code>.venv/bin</code> to the front of your shell's <code>$PATH</code> so <code>python</code> and <code>pip</code> resolve inside the project."
+            ),
+            mk(
+                { term: "n-done", venvA: "n-done", venvB: "n-done", sys: "n-idle", aA: "e-done", aB: "e-done", termSub: "fully isolated" },
+                [{ text: "Project A -> ProjectA/.venv", cls: "is-done" }, { text: "Project B -> ProjectB/.venv", cls: "is-done" }],
+                [{ text: "Project A imports pydantic 2.10", cls: "is-done" }, { text: "Project B imports pydantic 1.10", cls: "is-done" }],
+                "<b>Conclusion.</b> Each project gets its own isolated dependency tree without touching System Python. Commit <code>requirements.txt</code> (or <code>pyproject.toml</code>), never commit <code>.venv/</code>."
+            ),
+        ];
+    },
+};
+
+/* ---- 38. Python Logging Pipeline: Level Filter -> Formatter -> Handlers ---- */
+VIZ["logging-pipeline"] = {
+    title: "Logging Pipeline: Severity Filter (level=INFO) -> Formatter -> Handlers",
+    legend: [
+        ["lg-act", "processing log record"],
+        ["lg-out", "dropped (below threshold)"],
+        ["lg-done", "formatted & emitted"],
+    ],
+    build() {
+        const draw = (st) => {
+            let s = "";
+            s += boxHTML(14, 52, 134, 52, st.callText || "logger.debug()", st.call || "n-idle", st.callSub || "severity = 10");
+            s += boxHTML(184, 52, 134, 52, "Level Filter", st.filt || "n-idle", "threshold: INFO (20)");
+            s += boxHTML(354, 52, 128, 52, "Formatter", st.fmt || "n-idle", "time | level | msg");
+            s += boxHTML(518, 16, 128, 44, "StreamHandler", st.h1 || "n-idle", "stderr console");
+            s += boxHTML(518, 92, 128, 44, "FileHandler", st.h2 || "n-idle", "app.log file");
+            s += arrowHTML(148, 78, 182, 78, st.a1 || "e-idle");
+            s += arrowHTML(318, 78, 352, 78, st.a2 || "e-idle");
+            s += arrowHTML(482, 72, 516, 40, st.a3 || "e-idle");
+            s += arrowHTML(482, 84, 516, 112, st.a4 || "e-idle");
+            return svgHTML(660, 152, s);
+        };
+        const mk = (st, lvlPane, outPane, note) => ({
+            stage:
+                draw(st) +
+                panesHTML([
+                    { title: "Severity Ladder", items: lvlPane },
+                    { title: "Emitted Output", items: outPane, empty: "(nothing emitted)" },
+                ]),
+            note,
+        });
+        return [
+            mk(
+                { call: "n-act", filt: "n-out", a1: "e-act", callText: "logger.debug()", callSub: "level = 10" },
+                [{ text: "DEBUG (10) < INFO (20) -> DROPPED", cls: "is-out" }, { text: "INFO (20) · WARNING (30) · ERROR (40)", cls: "is-ghost" }],
+                [],
+                "<b>Step 1 (DEBUG dropped):</b> Logger level is <code>INFO (20)</code>. <code>logger.debug('raw payload')</code> has level <code>10 &lt; 20</code>, so it is dropped immediately with near-zero overhead (use lazy <code>%s</code> formatting!)."
+            ),
+            mk(
+                { call: "n-act", filt: "n-done", fmt: "n-act", a1: "e-done", a2: "e-act", callText: "logger.info()", callSub: "level = 20" },
+                [{ text: "INFO (20) >= INFO (20) -> PASS!", cls: "is-done" }],
+                [{ text: "Formatting: 2026-12-24 INFO Started", cls: "is-act" }],
+                "<b>Step 2 (INFO passes):</b> <code>logger.info('Started')</code> meets the threshold (<code>20 &gt;= 20</code>), passes into the <code>Formatter</code>, and gets timestamp + logger name + level attached."
+            ),
+            mk(
+                { call: "n-done", filt: "n-done", fmt: "n-done", h1: "n-done", h2: "n-done", a1: "e-done", a2: "e-done", a3: "e-done", a4: "e-done", callText: "logger.info()", callSub: "level = 20" },
+                [{ text: "Emitted to BOTH handlers", cls: "is-done" }],
+                [{ text: "stderr: 21:00 | INFO | Started", cls: "is-done" }, { text: "app.log: 21:00 | INFO | Started", cls: "is-done" }],
+                "<b>Step 3 (Fan-out to Handlers):</b> A single log call can write simultaneously to console (<code>StreamHandler</code>) and rotating files (<code>FileHandler</code>) without changing application code."
+            ),
+            mk(
+                { call: "n-out", filt: "n-done", fmt: "n-done", h1: "n-done", h2: "n-done", a1: "e-act", a2: "e-done", a3: "e-done", a4: "e-done", callText: "logger.exception()", callSub: "level = 40 + TB" },
+                [{ text: "ERROR (40) >= INFO (20) -> PASS + Traceback!", cls: "is-out" }],
+                [{ text: "stderr + app.log: ERROR Failed", cls: "is-out" }, { text: "Traceback (most recent call last)...", cls: "is-done" }],
+                "<b>Conclusion.</b> Inside an <code>except</code> block, <code>logger.exception('Failed')</code> logs at <code>ERROR</code> level AND automatically attaches the full stack trace — far more maintainable than scattered <code>print()</code> calls."
+            ),
+        ];
+    },
+};
+
+/* ---- 39. Generics & TypeVar Binding ---- */
+VIZ["generics-typevar"] = {
+    title: "Generics (class Box[T]): Static Type Binding vs Zero Runtime Overhead",
+    legend: [
+        ["lg-act", "binding T"],
+        ["lg-cmp", "type checker (mypy/pyright)"],
+        ["lg-out", "static type bug caught!"],
+        ["lg-done", "verified safe"],
+    ],
+    build() {
+        const lines = [
+            "class Box[T]:",
+            "    def __init__(self, value: T) -> None: self.value = value",
+            "    def get(self) -> T: return self.value",
+            "int_box: Box[int] = Box(42)          # T binds to int",
+            "x: int = int_box.get()               # OK: returns int",
+            "y: str = int_box.get()               # ERROR: int != str!",
+        ];
+        const mk = (marks, bindPane, checkPane, note) => ({
+            stage:
+                codeHTML(lines, marks) +
+                panesHTML([
+                    { title: "Type Parameter Binding", items: bindPane },
+                    { title: "Static Checker vs Runtime", items: checkPane },
+                ]),
+            note,
+        });
+        return [
+            mk(
+                { 0: "is-act", 1: "is-act", 2: "is-act" },
+                [{ text: "T = unbound type variable", cls: "is-cmp" }],
+                [{ text: "One reusable class for ANY type T", cls: "is-cmp" }],
+                "<b>Step 1 (Generic Blueprint):</b> <code>class Box[T]:</code> (Python 3.12+ syntax; or <code>Generic[T]</code> with <code>TypeVar</code>) declares a placeholder type <code>T</code> linking <code>__init__</code>'s input to <code>get()</code>'s return type."
+            ),
+            mk(
+                { 3: "is-act" },
+                [{ text: "int_box -> T := int", cls: "is-act" }, { text: "get() now returns int", cls: "is-done" }],
+                [{ text: "Box(42) matches Box[int]", cls: "is-done" }],
+                "<b>Step 2 (Specialize <code>T</code>):</b> Creating <code>Box(42)</code> binds <code>T = int</code> for <code>int_box</code>. Unlike <code>Any</code>, the type information is preserved instead of erased."
+            ),
+            mk(
+                { 4: "is-cmp" },
+                [{ text: "T = int -> int_box.get(): int", cls: "is-done" }],
+                [{ text: "x: int = int -> PASS!", cls: "is-done" }],
+                "<b>Step 3 (Safe Usage):</b> <code>x: int = int_box.get()</code> passes static checking and gives full IDE autocomplete for <code>int</code> methods."
+            ),
+            mk(
+                { 5: "is-out" },
+                [{ text: "T = int -> returns int", cls: "is-cmp" }, { text: "Expected str, got int!", cls: "is-out" }],
+                [{ text: "mypy/pyright flags bug BEFORE running!", cls: "is-out" }, { text: "At runtime: Box[int] is zero overhead", cls: "is-done" }],
+                "<b>Conclusion.</b> Generics preserve exact element types through containers and helper functions so static checkers catch mismatches before production — without duplicating classes per type."
             ),
         ];
     },

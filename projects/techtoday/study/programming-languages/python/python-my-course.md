@@ -69,6 +69,8 @@ In Python, variables are names that point to values in memory. You don't specify
 >
 > A variable is simply a sticky note label you slap onto a jar. If you write `count = 5`, the label `count` is stuck to a jar holding the number 5. You can move that label to another jar anytime (`count = "five"`).
 
+> **Interactive animation:** `name-binding`
+
 Key everyday functions:
 1. `type(x)`: Returns the type of variable `x`
 2. `isinstance(x, int)`: Returns `True` if `x` is an integer (preferred over `type(x) == int`)
@@ -400,6 +402,8 @@ Every object in Python also has an innate truth value: empty collections (`[]`, 
 >
 > The equality operator `==` is like checking if two people are wearing identical outfits: if both shirts and shoes match, `a == b` is `True`. The identity operator `is` is like checking their government ID numbers: even if identical twins wear the exact same clothes, they are two separate people in memory (`a is b` is `False`). You only use `is` when checking if two references point to the exact same unique individual in memory (most notably `x is None`).
 
+> **Interactive animation:** `short-circuit`
+
 Key everyday operators and patterns:
 1. **True division (`/`):** Always returns a float, even with evenly divisible integers (e.g. `10 / 2 == 5.0`, `7 / 2 == 3.5`).
 2. **Floor division (`//`):** Divides and rounds down to the nearest integer floor (e.g. `7 // 2 == 3`, `10 // 3 == 3`, `-7 // 2 == -4`). Ideal for pagination calculations: `total_pages = (total_items + per_page - 1) // per_page`.
@@ -602,6 +606,8 @@ Python loops iterate directly over items in a collection, rather than keeping tr
 >
 > In older languages, running a loop is like saying: "Look at seat 0, who is there? Now look at seat 1, who is there?" In Python, the loop is like reading down the attendee roster directly: "Alice, Bob, Charlie."
 
+> **Interactive animation:** `loop-iteration`
+
 Key iteration patterns:
 1. `for item in items:`: Standard collection loop
 2. `for i in range(5):`: Loops 5 times (producing numbers 0, 1, 2, 3, 4)
@@ -773,6 +779,8 @@ Strings are one of the most commonly used data types in Python. Python strings a
 > **Picture it — A Template Letter with Fill-in Blanks**
 >
 > An f-string `f"Hello {name}, your total is ${price:.2f}"` is like a printed letter with blank brackets. Python reads the variables, formats them directly into the blanks, and produces the final letter in a single pass. The `in` operator is like using Ctrl+F on the document to quickly see if a keyword appears anywhere on the page.
+
+> **Interactive animation:** `string-slicing`
 
 Most commonly used string methods and operators:
 1. `f"{name}"`: Embeds variable or expression inside text (f-strings)
@@ -1020,6 +1028,8 @@ The same slice syntax works on strings: `text[start:stop:step]` extracts a subst
 >
 > A list is a row of numbered wagons hooked together. Wagon `0` is the front, wagon `-1` is the caboose. Hooking an extra wagon to the end (`append()`) is quick and easy.
 
+> **Interactive animation:** `list-resize`
+
 Common list operations:
 1. `items[0]`: First item
 2. `items[-1]`: Last item
@@ -1112,6 +1122,8 @@ A `dict` (dictionary) stores data in key-value pairs. Looking up a value by its 
 > **Picture it — A Contact Book on Your Phone**
 >
 > Instead of flipping through everyone's phone numbers in order, you type "Sarah" and her contact details appear immediately. The contact name is the key; the phone number and address are the values.
+
+> **Interactive animation:** `dict-hash-lookup`
 
 Common dictionary operations:
 1. `d[key]`: Gets value (raises `KeyError` if key does not exist)
@@ -1273,6 +1285,8 @@ A `tuple` is an ordered, immutable sequence written with parentheses `(1, 2)`. O
 >
 > A GPS location `(latitude, longitude)` is a tuple: latitude and longitude are permanently paired together; changing one without the other makes no sense. A security gate scanner is a set: it holds a list of authorized employee badge IDs; duplicate scans are ignored, and checking if an ID is valid takes a fraction of a second.
 
+> **Interactive animation:** `set-operations`
+
 Key operations:
 1. `point = (10, 20)`: Creates a tuple
 2. `x, y = point`: Unpacks tuple into variables
@@ -1361,6 +1375,8 @@ Unpacking (often called destructuring) allows you to extract elements from itera
 > **Picture it — A Card Dealer Distributing Hands**
 >
 > Imagine a card dealer laying out cards onto labelled player mats. Instead of picking up the deck, finding card 0, and walking it over to Player A, then finding card 1 and handing it to Player B, the dealer deals the cards across the table in one swift motion (`player_a, player_b = deal()`). With a starred variable (`*bench`), any remaining cards are collected into a single pile automatically.
+
+> **Interactive animation:** `star-unpacking`
 
 Common unpacking patterns:
 1. Sequence unpacking: `x, y = (10, 20)` or `a, b, c = [1, 2, 3]`
@@ -1454,6 +1470,8 @@ A list comprehension provides a concise, readable way to create a new list by tr
 > **Picture it — A Filtering Sieve on a Production Line**
 >
 > A standard `for` loop is like an inspector inspecting each widget, deciding if it meets standards, and walking it over to place it into a bin. A list comprehension is a conveyor belt with a built-in filter: pieces that pass the filter drop directly into the box in one smooth motion.
+
+> **Interactive animation:** `comprehension-pipeline`
 
 Common patterns:
 1. Basic transformation: `[x * 2 for x in numbers]`
@@ -1553,6 +1571,8 @@ Python provides two primary mechanisms for ordering data: the built-in `sorted()
 > **Picture it — Organizing a Physical Bookshelf vs Printing an Ordered Catalog**
 >
 > Using `list.sort()` is like physically walking up to your bookcase and rearranging the books directly on the shelf into alphabetical order: the original arrangement is altered in-place, and no new bookcase is created. Using `sorted()` is like leaving the shelf untouched and printing out a fresh, organized index on paper. You can generate that printed index from any collection — books on a shelf, a box of loose bookmarks (set), an immutable display case (tuple), or an index card drawer (dictionary) — and choose whether to print them A-to-Z or Z-to-A.
+
+> **Interactive animation:** `python-sorting`
 
 Key everyday sorting patterns across basic data structures:
 
@@ -1817,6 +1837,8 @@ Beyond fixed positional and default arguments, Python provides `*args` and `**kw
 > **Picture it — A Blender with an Open Hopper and Labeled Spice Rack**
 >
 > Standard parameters are the fixed measuring cup slots on top of a blender. `*args` is an open hopper where you can drop in as many loose fruit pieces as you want (they all land inside a basket together as a tuple). `**kwargs` is a spice rack where every ingredient arrives labeled with its own name tag (stored neatly inside a dictionary).
+
+> **Interactive animation:** `call-stack-defaults`
 
 Key everyday patterns:
 1. Positional arguments: `def add(a, b): return a + b`
@@ -2107,6 +2129,8 @@ Errors happen: an API returns bad text, a user types letters into a number field
 >
 > The code inside `try:` is the gymnast performing high on the trapeze. If they perform the routine smoothly, they finish and dismount. If they slip (an error occurs), the `except:` safety net catches them safely so nobody gets hurt.
 
+> **Interactive animation:** `exception-propagation`
+
 Key patterns:
 1. `try ... except ValueError as e:`: Catches specific conversion errors
 2. `except (KeyError, IndexError):`: Catches multiple possible lookup errors
@@ -2303,6 +2327,8 @@ Python passes the instance itself explicitly as the first parameter to methods, 
 > **Picture it — An Architectural Blueprint vs Built Houses**
 >
 > A class is the architectural blueprint for a house: it specifies that every house has bedrooms, bathrooms, and a front door, and defines how the doorbell works. An object (instance) is an actual physical house built on a specific lot with its own address, wall color, and occupants. You can build dozens of unique houses (`house1`, `house2`) from the exact same blueprint.
+
+> **Interactive animation:** `class-instance-lookup`
 
 Key everyday OOP concepts:
 1. `class Name:`: Defines a class template. Class names conventionally use CapWords / PascalCase.
@@ -2617,6 +2643,8 @@ print("Diamond problem solution passed!")  # Diamond problem solution passed!
 
 </details>
 
+> **Interactive animation:** `mro-diamond`
+
 **Interview question**
 
 *Implement a `Temperature` class that stores Celsius, validates assignments through a property setter (nothing below absolute zero, -273.15 °C), exposes a read-only `fahrenheit` property, and provides a `from_fahrenheit` class-method constructor.*
@@ -2692,6 +2720,8 @@ A module in Python is simply a `.py` file containing functions, classes, and var
 > **Picture it — A Professional Toolbox with Labeled Drawers**
 >
 > Instead of dumping every wrench, hammer, screwdriver, and nail onto your workbench all at once (which causes clutter and confusion), a workshop organizes tools into labeled drawers. When you need a measuring tape, you open the `math` drawer; when you need to serialize data, you open the `json` drawer. If you only need one specific screwdriver, you take just that tool (`from toolbox import screwdriver`) without cluttering your workbench.
+
+> **Interactive animation:** `python-import-pipeline`
 
 Key import patterns and practices:
 1. `import module_name`: Imports the entire module under its namespace (e.g. `import math; math.sqrt(16)`).
@@ -2851,6 +2881,8 @@ A virtual environment is a self-contained, isolated directory tree containing a 
 > **Picture it — A Dedicated Apartment Kitchen vs. A Shared Public Canteen**
 >
 > Imagine sharing one giant global kitchen with every tenant in a city. If project A needs Chef salt v1 and project B demands Chef salt v2, their conflicting ingredients ruin each other's recipes. A virtual environment is your project's private kitchen: you stock exactly the spices and utensils your specific recipe needs without interfering with anyone else. When you leave the project, you simply step outside or delete the kitchen folder without leaving any mess.
+
+> **Interactive animation:** `venv-isolation`
 
 ### Using
 
@@ -3123,6 +3155,8 @@ It has four moving parts: **loggers** (the objects you call, named after modules
 >
 > Every officer (module) writes entries into the logbook, each tagged routine, notice, warning, or emergency. The captain decides how much to read: in calm waters only warnings and emergencies, during an investigation every routine entry too. Copies of the important pages are sent to headquarters (a log file or service) automatically.
 
+> **Interactive animation:** `logging-pipeline`
+
 Key everyday patterns:
 1. Configure once: Call `logging.basicConfig(level=..., format=...)` only in the entry-point script. Library modules never configure logging; they only create loggers.
 2. One logger per module: `logger = logging.getLogger(__name__)` names the logger after its module (for example `rag.retriever`), so every line shows where it came from and levels can be tuned per package.
@@ -3326,6 +3360,8 @@ In AI projects they show up everywhere: `deque(maxlen=n)` keeps the last few cha
 >
 > A plain `list` or `dict` is a universal screwdriver: it can do almost anything, slowly. The `collections` module is the rest of the toolbox: a conveyor belt that loads from both ends (`deque`), labelled storage boxes (`namedtuple`), a tally counter (`Counter`), a shelf that remembers what was used last (`OrderedDict`), and transparent stacked overlays where the top sheet wins (`ChainMap`).
 
+> **Interactive animation:** `deque-vs-list`
+
 Key everyday patterns:
 1. `deque`: A double-ended queue with O(1) `append`, `appendleft`, `pop`, and `popleft`. Use it instead of `list.pop(0)` or `list.insert(0, x)`, which are O(n). Indexing into the middle is O(n), so it is not a list replacement.
 2. `deque(maxlen=n)`: A bounded buffer: appending to a full deque silently drops the item at the opposite end. Ideal for "last N messages", rolling averages, and recent-log buffers.
@@ -3498,6 +3534,8 @@ ABCs have two everyday uses. In type hints and `isinstance` checks they let func
 > **Picture it — A Job Description, Not a Family Name**
 >
 > A hospital does not care which family a doctor comes from, only that they can diagnose and prescribe. `Sequence` and `Mapping` are job descriptions: any object that can do the required tasks (`__getitem__`, `__len__`) gets the job. Subclassing the ABC is like completing an accredited training course: do the core modules and you are certified for all the related skills automatically.
+
+> **Interactive animation:** `dunder-dispatch`
 
 Key everyday patterns:
 1. The hierarchy: `Iterable` (`__iter__`) → `Collection` (adds `__len__` and `__contains__`) → `Sequence` (indexed and ordered) / `Mapping` (key → value) / `Set`. The `Mutable...` variants add methods that change the container.
@@ -3696,6 +3734,8 @@ Python 3.12 introduced a compact syntax (PEP 695): type parameters go in square 
 > **Picture it — A Labelled Shipping Container**
 >
 > A shipping container is built once, but each one is labelled with what it holds: "bananas" or "laptops". The label (`Stack[str]`) lets inspectors (type checkers) spot a laptop being loaded into the banana container before the ship leaves. The container itself (the runtime object) does not read the label, so a careless worker can still sneak the wrong cargo in if nobody checks.
+
+> **Interactive animation:** `generics-typevar`
 
 Key everyday patterns:
 1. Type parameter: A placeholder such as `T` that stands for "some type, decided at each use". Using the same `T` in several places (parameter and return) ties those types together.
@@ -3909,6 +3949,8 @@ Generators let you process huge files, paginated APIs, or streaming LLM tokens w
 >
 > A list is a water tank: you must fill the whole tank before anyone drinks, and it takes space for every litre. A generator is a tap: water is produced only when someone opens it, one glass at a time, and the pipe never needs to hold the whole reservoir. Once the reservoir behind a tap is drained, though, you cannot rewind it — you need a new tap.
 
+> **Interactive animation:** `generator-yield`
+
 Key everyday patterns:
 1. `yield`: Turns a function into a generator. Calling it runs nothing yet; the body executes up to the next `yield` each time a value is requested.
 2. Paused state: Local variables survive between yields, so a generator naturally remembers where it was.
@@ -4042,6 +4084,8 @@ You will see `with` everywhere in real code: `with open(...)` for files, `with s
 > **Picture it — A Hotel Key-Card Slot**
 >
 > When you slide your key card into the slot by the door, the lights and AC switch on. When you leave — calmly, in a hurry, or during a fire alarm — pulling the card out switches everything off automatically. A `with` block is that slot: entering acquires the resource, and leaving always releases it, no matter how you leave.
+
+> **Interactive animation:** `context-manager-file`
 
 Key everyday patterns:
 1. `with open(path, mode, encoding="utf-8") as f:`: Opens a file and always closes it, even if an exception is raised inside the block.
@@ -4213,6 +4257,8 @@ Decorators are everywhere in AI and web projects: `@tool` turns a plain function
 >
 > The gift (your function) stays exactly the same. The wrapping counter adds a box, a ribbon, and a greeting card around it (logging, timing, retries, caching). The recipient still opens the same gift — they just get some extras around it, and you can wrap any gift the same way without changing the gift itself.
 
+> **Interactive animation:** `decorator-wrap`
+
 Key everyday patterns:
 1. Functions are objects: Pass them around like data: `handlers = {"add": add}`, `apply(fn, x)`.
 2. `@decorator` syntax: `@log_calls` placed above `def add(...)` is exactly `add = log_calls(add)`.
@@ -4372,6 +4418,8 @@ In AI projects regex is used constantly: pulling JSON out of an LLM reply, redac
 >
 > Scanning a beach by hand (manual string slicing) means digging up every square metre. A metal detector tuned to "coins between 2 and 3 cm" beeps only where something matches the shape you described. A regex is that tuned detector: describe the shape once, and it finds (or replaces) every match in the text.
 
+> **Interactive animation:** `regex-backtrack`
+
 Key everyday patterns:
 1. Raw strings: Always write patterns as `r"\d+"` so backslashes reach the regex engine unchanged.
 2. Building blocks: `\d` digit, `\w` word character, `\s` whitespace, `.` any character, `[A-Z]` a character class, `^` / `$` anchors, and `\b` word boundary.
@@ -4488,6 +4536,8 @@ Modern Python supports asynchronous programming via `async` and `await` and the 
 > **Picture it — A Fast-Order Chef with Kitchen Timers**
 >
 > In synchronous code, a chef puts bread in the toaster and stares blankly at it for 3 minutes before starting to boil water for tea. In asynchronous code (`async/await`), the chef pushes the toaster lever down (`await toast()`), immediately turns around to start the kettle (`await boil_water()`), and chops vegetables. When a timer dings, the chef picks up the finished item. One chef (a single thread), zero idle waiting time.
+
+> **Interactive animation:** `asyncio-event-loop`
 
 Key async patterns and concepts:
 1. `async def`: Declares an asynchronous coroutine function. Calling it does not run the code immediately; it returns a coroutine object.

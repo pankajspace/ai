@@ -180,6 +180,7 @@
                                     </p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="name-binding"></div>
                             <pre><code data-lang="python"># Variables
 user_name = "Pankaj"
 user_age = 30
@@ -786,6 +787,7 @@ print(f"Variables: {class_name}, {type_}")  # Variables: Mathematics, geometry
                                     </p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="short-circuit"></div>
                             <ol class="theory-ordered-list">
                                 <li><strong>True division (<code>/</code>):</strong> Always returns a float, even with
                                     evenly divisible integers (e.g. <code>10 / 2 == 5.0</code>,
@@ -1093,6 +1095,7 @@ print("FizzBuzz passed!")  # FizzBuzz passed!
                                         attendee roster directly: "Alice, Bob, Charlie."</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="loop-iteration"></div>
 
                             <h4 id="5-loops-and-iteration-understanding-range-in-depth" class="theory-subheading">Understanding <code>range()</code> in Depth<a class="headerlink" href="#5-loops-and-iteration-understanding-range-in-depth" title="Permanent link">#</a></h4>
                             <p>In Python, <code>range()</code> generates an immutable arithmetic sequence of integers on
@@ -1366,6 +1369,7 @@ print("Find first negative passed!")  # Find first negative passed!
                                     </p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="string-slicing"></div>
                             <ol class="theory-ordered-list">
                                 <li><code>f"{name}"</code>: Embeds variable or expression inside text (f-strings).</li>
                                 <li><code>f"{price:.2f}"</code>: Formats float with 2 decimal places.</li>
@@ -1690,6 +1694,7 @@ print("Parse and format IDs passed!")  # Parse and format IDs passed!
                                         (<code>append()</code>) is quick and easy.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="list-resize"></div>
                             <pre><code data-lang="python">todos = ["buy groceries", "pay electric bill", "walk dog"]
 
 # Modifying lists
@@ -1836,6 +1841,7 @@ print("Deduplicate passed!")  # Deduplicate passed!
                                         phone number and address are the values.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="dict-hash-lookup"></div>
                             <pre><code data-lang="python">user = {
     "name": "Sarah Connor",
     "role": "Engineer",
@@ -2054,6 +2060,7 @@ print("Summarize latency passed!")  # Summarize latency passed!
                                         takes a fraction of a second.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="set-operations"></div>
                             <pre><code data-lang="python"># Tuples for fixed records and unpacking
 user_coordinate = (37.7749, -122.4194)
 lat, lon = user_coordinate
@@ -2203,6 +2210,7 @@ print("Common users passed!")  # Common users passed!
                                         single pile automatically.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="star-unpacking"></div>
                             <pre><code data-lang="python"># 1. Multiple assignment and variable swap
 a, b = 10, 20
 a, b = b, a
@@ -2370,6 +2378,7 @@ print("Extract successful totals passed!")  # Extract successful totals passed!
                                         the filter drop directly into the box in one smooth motion.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="comprehension-pipeline"></div>
                             <pre><code data-lang="python"># Example 1: Squaring numbers
 numbers = [1, 2, 3, 4, 5]
 squares = [n * n for n in numbers]
@@ -2538,6 +2547,7 @@ print("Filter CSV files passed!")  # Filter CSV files passed!
                                         choose whether to print them A-to-Z or Z-to-A.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="python-sorting"></div>
                             <ol class="theory-ordered-list">
                                 <li><strong>Lists (In-Place vs New List):</strong>
                                     <code>scores.sort()</code> modifies the list in place and returns <code>None</code>
@@ -2901,6 +2911,7 @@ print("Sorting by factors passed!")      # Sorting by factors passed!
                                     </p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="call-stack-defaults"></div>
                             <ol class="theory-ordered-list">
                                 <li>Positional arguments: <code>def add(a, b): return a + b</code></li>
                                 <li>Default arguments:
@@ -3275,6 +3286,7 @@ print("Total revenue passed!")  # Total revenue passed!
                                         gets hurt.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="exception-propagation"></div>
                             <pre><code data-lang="python">from __future__ import annotations
 
 # 1. Parsing with error handling (get_age)
@@ -3545,6 +3557,7 @@ print("Parse port passed!")  # Parse port passed!
                                     </p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="class-instance-lookup"></div>
                             <ol class="theory-ordered-list">
                                 <li><code>class Name:</code>: Defines a class template. Class names conventionally use
                                     CapWords / PascalCase.</li>
@@ -3948,6 +3961,7 @@ print("Diamond problem solution passed!")  # Diamond problem solution passed!
 </code></pre>
                                     </div>
                                         </div>
+                                                            <div class="viz" data-viz="mro-diamond"></div>
                             </div>
                             <div class="worked">
                                 <b>Q3</b>
@@ -4076,6 +4090,7 @@ print("Temperature property passed!")  # Temperature property passed!
                                     </p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="python-import-pipeline"></div>
                             <ol class="theory-ordered-list">
                                 <li><strong><code>import module_name</code>:</strong> Imports the entire module under
                                     its namespace (e.g. <code>import math; math.sqrt(16)</code>).</li>
@@ -4332,6 +4347,7 @@ print("Load config passed!")  # Load config passed!
                                         simply step outside or delete the kitchen folder without leaving any mess.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="venv-isolation"></div>
                             <h4 id="17-virtual-environments-using" class="theory-subheading">Using<a class="headerlink" href="#17-virtual-environments-using" title="Permanent link">#</a></h4>
                             <pre><code data-lang="bash"># Create a virtual environment named `.venv`
 python3 -m venv .venv
@@ -4736,6 +4752,7 @@ print("Load settings passed!")  # Load settings passed!
                                     <p>Every officer (module) writes entries into the logbook, each tagged routine, notice, warning, or emergency. The captain decides how much to read: in calm waters only warnings and emergencies, during an investigation every routine entry too. Copies of the important pages are sent to headquarters (a log file or service) automatically.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="logging-pipeline"></div>
                             <ol class="theory-ordered-list">
                                 <li><strong>Configure once:</strong> Call <code>logging.basicConfig(level=..., format=...)</code> only in the entry-point script. Library modules never configure logging; they only create loggers.</li>
                                 <li><strong>One logger per module:</strong> <code>logger = logging.getLogger(__name__)</code> names the logger after its module (for example <code>rag.retriever</code>), so every line shows where it came from and levels can be tuned per package.</li>
@@ -5001,6 +5018,7 @@ print("Redact secrets passed!")  # Redact secrets passed!
                                     <p>A plain <code>list</code> or <code>dict</code> is a universal screwdriver: it can do almost anything, slowly. The <code>collections</code> module is the rest of the toolbox: a conveyor belt that loads from both ends (<code>deque</code>), labelled storage boxes (<code>namedtuple</code>), a tally counter (<code>Counter</code>), a shelf that remembers what was used last (<code>OrderedDict</code>), and transparent stacked overlays where the top sheet wins (<code>ChainMap</code>).</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="deque-vs-list"></div>
                             <ol class="theory-ordered-list">
                                 <li><strong><code>deque</code>:</strong> A double-ended queue with O(1) <code>append</code>, <code>appendleft</code>, <code>pop</code>, and <code>popleft</code>. Use it instead of <code>list.pop(0)</code> or <code>list.insert(0, x)</code>, which are O(n). Indexing into the middle is O(n), so it is not a list replacement.</li>
                                 <li><strong><code>deque(maxlen=n)</code>:</strong> A bounded buffer: appending to a full deque silently drops the item at the opposite end. Ideal for "last N messages", rolling averages, and recent-log buffers.</li>
@@ -5223,6 +5241,7 @@ print("Rate limiter passed!")  # Rate limiter passed!
                                     <p>A hospital does not care which family a doctor comes from, only that they can diagnose and prescribe. <code>Sequence</code> and <code>Mapping</code> are job descriptions: any object that can do the required tasks (<code>__getitem__</code>, <code>__len__</code>) gets the job. Subclassing the ABC is like completing an accredited training course: do the core modules and you are certified for all the related skills automatically.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="dunder-dispatch"></div>
                             <ol class="theory-ordered-list">
                                 <li><strong>The hierarchy:</strong> <code>Iterable</code> (<code>__iter__</code>) → <code>Collection</code> (adds <code>__len__</code> and <code>__contains__</code>) → <code>Sequence</code> (indexed and ordered) / <code>Mapping</code> (key → value) / <code>Set</code>. The <code>Mutable...</code> variants add methods that change the container.</li>
                                 <li><strong>Accept abstract, return concrete:</strong> Annotate parameters with the most general ABC that works (<code>Iterable</code>, <code>Sequence</code>, <code>Mapping</code>) and return concrete types (<code>list</code>, <code>dict</code>). Callers can pass tuples, ranges, or <code>os.environ</code> without converting first.</li>
@@ -5470,6 +5489,7 @@ print("Text chunks passed!")  # Text chunks passed!
                                     <p>A shipping container is built once, but each one is labelled with what it holds: "bananas" or "laptops". The label (<code>Stack[str]</code>) lets inspectors (type checkers) spot a laptop being loaded into the banana container before the ship leaves. The container itself (the runtime object) does not read the label, so a careless worker can still sneak the wrong cargo in if nobody checks.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="generics-typevar"></div>
                             <ol class="theory-ordered-list">
                                 <li><strong>Type parameter:</strong> A placeholder such as <code>T</code> that stands for "some type, decided at each use". Using the same <code>T</code> in several places (parameter and return) ties those types together.</li>
                                 <li><strong>3.12+ syntax:</strong> <code>def first[T](items: Sequence[T]) -&gt; T</code>, <code>class Stack[T]:</code>, and <code>type Pair[T] = tuple[T, T]</code>. The parameters are scoped to that function, class, or alias, so no module-level <code>TypeVar</code> is needed.</li>
@@ -5735,6 +5755,7 @@ print("Top-k passed!")  # Top-k passed!
                                     <p>A list is a water tank: you must fill the whole tank before anyone drinks, and it takes space for every litre. A generator is a tap: water is produced only when someone opens it, one glass at a time, and the pipe never needs to hold the whole reservoir. Once the reservoir behind a tap is drained, though, you cannot rewind it — you need a new tap.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="generator-yield"></div>
                             <ol class="theory-ordered-list">
                                 <li><strong><code>yield</code>:</strong> Turns a function into a generator. Calling it runs nothing yet; the body executes up to the next <code>yield</code> each time a value is requested.</li>
                                 <li><strong>Paused state:</strong> Local variables survive between yields, so a generator naturally remembers where it was.</li>
@@ -5921,6 +5942,7 @@ print("Read JSONL generator passed!")  # Read JSONL generator passed!
                                     <p>When you slide your key card into the slot by the door, the lights and AC switch on. When you leave — calmly, in a hurry, or during a fire alarm — pulling the card out switches everything off automatically. A <code>with</code> block is that slot: entering acquires the resource, and leaving always releases it, no matter how you leave.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="context-manager-file"></div>
                             <ol class="theory-ordered-list">
                                 <li><strong><code>with open(path, mode, encoding="utf-8") as f:</code>:</strong> Opens a file and always closes it, even if an exception is raised inside the block.</li>
                                 <li><strong>File modes:</strong> <code>"r"</code> read (default), <code>"w"</code> create/overwrite, <code>"a"</code> append, <code>"x"</code> create only (fails if the file exists); add <code>"b"</code> for binary data (<code>"rb"</code>).</li>
@@ -6143,6 +6165,7 @@ print("Atomic write passed!")  # Atomic write passed!
                                     <p>The gift (your function) stays exactly the same. The wrapping counter adds a box, a ribbon, and a greeting card around it (logging, timing, retries, caching). The recipient still opens the same gift — they just get some extras around it, and you can wrap any gift the same way without changing the gift itself.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="decorator-wrap"></div>
                             <ol class="theory-ordered-list">
                                 <li><strong>Functions are objects:</strong> Pass them around like data: <code>handlers = {"add": add}</code>, <code>apply(fn, x)</code>.</li>
                                 <li><strong><code>@decorator</code> syntax:</strong> <code>@log_calls</code> placed above <code>def add(...)</code> is exactly <code>add = log_calls(add)</code>.</li>
@@ -6354,6 +6377,7 @@ print("Memoize decorator passed!")  # Memoize decorator passed!
                                     <p>Scanning a beach by hand (manual string slicing) means digging up every square metre. A metal detector tuned to "coins between 2 and 3 cm" beeps only where something matches the shape you described. A regex is that tuned detector: describe the shape once, and it finds (or replaces) every match in the text.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="regex-backtrack"></div>
                             <ol class="theory-ordered-list">
                                 <li><strong>Raw strings:</strong> Always write patterns as <code>r"\d+"</code> so backslashes reach the regex engine unchanged.</li>
                                 <li><strong>Building blocks:</strong> <code>\d</code> digit, <code>\w</code> word character, <code>\s</code> whitespace, <code>.</code> any character, <code>[A-Z]</code> a character class, <code>^</code> / <code>$</code> anchors, and <code>\b</code> word boundary.</li>
@@ -6543,6 +6567,7 @@ print("Extract JSON passed!")  # Extract JSON passed!
                                         time.</p>
                                 </div>
                             </div>
+                            <div class="viz" data-viz="asyncio-event-loop"></div>
                             <ol class="theory-ordered-list">
                                 <li><strong><code>async def</code>:</strong> Declares an asynchronous coroutine
                                     function. Calling it does not run the code immediately; it returns a coroutine
