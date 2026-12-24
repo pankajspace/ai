@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TechToday - Low Level Design Courses</title>
+    <meta name="description"
+        content="Complete Low Level Design (LLD) course — Basic first-principles modularity (Parnas information hiding, Ousterhout deep modules, GRASP, UML, DDD aggregates, type-driven design, Design by Contract, SOLID, clean APIs under Hyrum's Law, hexagonal boundaries, Vending Machine, Parking Lot, Board Game Engine) through Advanced depth (Goetz concurrency safety, lock striping, bounded queues, OCC/CAS, idempotency, deadlock ordering, backpressure, circuit breakers, LRU/LFU Cache, Rate Limiter, Async Logger, Task Scheduler, Pub/Sub Broker, Rules Engine, Elevator, Movie Ticket Booking, Interval Reservations, Ride-Hailing, Food Delivery, Splitwise, Double-Entry Ledger &amp; ATM, Chess, File System, Undo/Redo Editor, testability, refactoring, playbooks &amp; cheat sheet)." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../style.css" />
+</head>
+
+<body>
+    <header>
+        <nav class="nav container">
+            <a href="../../index.html" class="brand">
+                <span class="logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="../../index.html" class="nav-back-link">&larr; Home</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="project-shell" id="top">
+            <div class="container">
+                <div class="app-header">
+                    <div class="brand-wrapper">
+                        <div class="brand-icon" aria-hidden="true">
+                            <svg class="lld-icon" viewBox="0 0 24 24" width="24" height="24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="lldHeaderGrad" x1="2" y1="2" x2="22" y2="22"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#fbbf24" />
+                                        <stop offset="100%" stop-color="#f59e0b" />
+                                    </linearGradient>
+                                    <filter id="lldHeaderGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                        <feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#fbbf24"
+                                            flood-opacity="0.45" />
+                                    </filter>
+                                </defs>
+                                <circle cx="12" cy="12" r="6.2" fill="rgba(245, 158, 11, 0.18)"
+                                    stroke="url(#lldHeaderGrad)" stroke-width="1.6" filter="url(#lldHeaderGlow)" />
+                                <circle cx="12" cy="12" r="2.6" fill="#1e1e1e" stroke="url(#lldHeaderGrad)"
+                                    stroke-width="1.5" />
+                                <path
+                                    d="M12 2.5V4.8M12 19.2V21.5M2.5 12H4.8M19.2 12H21.5M5.3 5.3L6.9 6.9M17.1 17.1L18.7 18.7M5.3 18.7L6.9 17.1M17.1 6.9L18.7 5.3"
+                                    stroke="url(#lldHeaderGrad)" stroke-width="1.8" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="brand-title">Low Level Design</h1>
+                            <p class="brand-tagline">First-principles modularity, domain modeling, contracts, concurrency,
+                                real-world LLD case studies &amp; machine coding craft</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="container">
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="lldCardGrad" x1="2" y1="2" x2="22" y2="22"
+                                            gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#2dd4bf" />
+                                            <stop offset="50%" stop-color="#fbbf24" />
+                                            <stop offset="100%" stop-color="#c084fc" />
+                                        </linearGradient>
+                                        <filter id="lldCardGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                            <feDropShadow dx="0" dy="0" stdDeviation="1" flood-color="#fbbf24"
+                                                flood-opacity="0.45" />
+                                        </filter>
+                                    </defs>
+                                    <circle cx="12" cy="12" r="6.2" fill="rgba(251, 191, 36, 0.16)"
+                                        stroke="url(#lldCardGrad)" stroke-width="1.5" filter="url(#lldCardGlow)" />
+                                    <circle cx="12" cy="12" r="2.6" fill="#1e1e1e" stroke="url(#lldCardGrad)"
+                                        stroke-width="1.4" />
+                                    <path
+                                        d="M12 2.5V4.8M12 19.2V21.5M2.5 12H4.8M19.2 12H21.5M5.3 5.3L6.9 6.9M17.1 17.1L18.7 18.7M5.3 18.7L6.9 17.1M17.1 6.9L18.7 5.3"
+                                        stroke="url(#lldCardGrad)" stroke-width="1.7" stroke-linecap="round" />
+                                </svg>
+                            </span>
+                            <h3>Low Level Design Course</h3>
+                        </div>
+                        <p>
+                            Basic (15 topics): fighting complexity (Parnas information hiding &amp; Ousterhout deep
+                            modules vs classitis), scoping actors and invariants with injected clocks, GRASP
+                            responsibility assignment &amp; composition over inheritance, lightweight UML (Class,
+                            Sequence &amp; State diagrams), DDD Entities, Value Objects &amp; Aggregate Roots,
+                            type-driven design (<em>Parse, Don't Validate</em> &amp; unrepresentable illegal states),
+                            Bertrand Meyer's Design by Contract paired with SOLID &amp; Law of Demeter, Joshua Bloch
+                            API ergonomics, Hyrum's Law &amp; defining errors out of existence, Hexagonal Ports &amp;
+                            Adapters with Functional Core / Imperative Shell, pragmatic pattern selection, and three
+                            starter end-to-end systems (Vending Machine FSM, Parking Lot smallest-fit pools, and
+                            extensible Board Game Engine). Advanced (27 topics): Brian Goetz's concurrency safety
+                            ladder, mutexes, ReadWriteLocks, semaphores, condition variables &amp; lock striping,
+                            optimistic versioning (OCC/CAS) &amp; idempotency keys, canonical lock ordering &amp;
+                            bounded backpressure, domain events &amp; Circuit Breaker resilience, reusable
+                            infrastructure libraries (<code>O(1)</code> LRU/LFU/TTL Cache, Token Bucket &amp; Sliding
+                            Window Rate Limiter, priority-aware Async Logger, Min-Heap Task Scheduler, offset-tracked
+                            Pub/Sub Broker with DLQ, and Specification Rules Engine), contention-heavy systems
+                            (Elevator LOOK dispatch, Movie Ticket Booking TTL holds &amp; late-payment refunds,
+                            half-open <code>[start, end)</code> Interval Reservations, Ride-Hailing spatial grid
+                            dispatch, and Food Delivery price snapshots &amp; compensation), financial &amp; complex
+                            engines (Splitwise penny-exact splits &amp; debt simplification, immutable Double-Entry
+                            Ledger &amp; exact ATM cassette dispensing, Two-Stage Chess Engine, Composite+Specification
+                            In-Memory File System, and Reversible Command Undo/Redo Editor + Q&amp;A voting), plus
+                            testability with Fakes &amp; Contract Tests, refactoring &amp; Expand-Contract API
+                            evolution, a 7-archetype Problem-Solving Playbook, 6 Scratchpad Mental Models, Machine
+                            Coding tips &amp; pitfalls, and a copy-ready LLD Cheat Sheet.
+                        </p>
+                        <a href="lld-course.html">Start learning &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 TechToday.</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>

@@ -4,7 +4,7 @@
 3. Programming // done
 4. DSA // done
 5. Design Patterns // done
-6. LLD
+6. LLD // done
 7. HLD
 8. Git // done
 9. DevOps // done
