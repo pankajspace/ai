@@ -15,6 +15,8 @@ This skill builds a single unified course (`<slug>-course.md` + `<slug>-course.h
 
 **Mandatory companion reference:** Read [ui-components.md](ui-components.md) in this skill directory when scaffolding `<slug>-study.css` / `<slug>-study.js` (§5) and assembling the HTML components (§6). It holds the exact CSS and JavaScript blocks from `dsa-my-course.html`.
 
+**Think independantly and dont get influenced by the contents of this repo. Do research thoroughly and gather insights from multiple authoritative sources before designing the course.**
+
 Reference implementations (copy their architecture and visual polish; never invent a new design system):
 
 1. **DSA My Course (`dsa/dsa-my-course.md`, `projects/techtoday/study/dsa/dsa-my-course.md`, `projects/techtoday/study/dsa/dsa-my-course.html`, `projects/techtoday/study/dsa/dsa-my-viz.js`)**: Primary reference for UI, layout, atmospheric styling, 5-tier progressive-disclosure components (topic cards → de-boxed Theory/Questions rows → inline-header `.worked` question cards → `.question-desc` + amber-gold collapsible `.solution-title-toggle` / `.sol-complexity` / `.solution-body` & collapsible code blocks → collapsible `.viz` animations), clean numbered-list theory without bloated tables, rich commented code, and per-question multi-approach animations.
