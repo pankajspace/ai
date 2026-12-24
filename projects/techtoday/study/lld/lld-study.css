@@ -2098,7 +2098,7 @@ details.extra[open] {
     padding: 10px 14px 14px;
 }
 
-.topic-section.is-collapsed .topic-content {
+.topic-section.is-collapsed .topic-content:not([hidden="until-found"]) {
     display: none !important;
 }
 
@@ -2312,7 +2312,7 @@ details.extra[open] {
     padding-right: 0;
 }
 
-.part-section.is-collapsed .part-body {
+.part-section.is-collapsed .part-body:not([hidden="until-found"]) {
     display: none !important;
 }
 
@@ -2628,7 +2628,7 @@ details.extra[open] {
     padding: 10px 14px 14px;
 }
 
-.topic-section.is-collapsed .topic-content {
+.topic-section.is-collapsed .topic-content:not([hidden="until-found"]) {
     display: none !important;
 }
 
@@ -2808,7 +2808,7 @@ details.extra[open] {
     padding-right: 0;
 }
 
-.part-section.is-collapsed .part-body {
+.part-section.is-collapsed .part-body:not([hidden="until-found"]) {
     display: none !important;
 }
 
@@ -4238,3 +4238,422 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
     }
 }
 /* === UNIT TOC & COMPACT LAYOUT END === */
+
+/* ==========================================================================
+   Structured Theory UI — Editorial Spine, Concept Cards & Badged Lists
+   ========================================================================== */
+
+/* Theory body left violet guide rail matching .ind-theory */
+.part-section:has(.ind-theory) > .part-body,
+.part-body[id$="-theory"] {
+    margin: 3px 0 4px 4px;
+    padding: 8px 6px 6px 12px;
+    border-left: 2px solid rgba(167, 139, 250, 0.24);
+}
+
+/* Lead definition & theory prose */
+.part-section:has(.ind-theory) > .part-body > p,
+.part-body[id$="-theory"] > p {
+    color: #d4dde7;
+    font-size: 15.5px;
+    line-height: 1.65;
+    margin: 0 0 9px;
+}
+
+.part-section:has(.ind-theory) > .part-body > p:first-of-type,
+.part-body[id$="-theory"] > p:first-of-type {
+    color: #e6edf5;
+    font-size: 16px;
+}
+
+/* Inline code pills inside Theory (excludes code blocks & .big-o badges) */
+.part-section:has(.ind-theory) .part-body :not(pre) > code:not(.big-o),
+.part-body[id$="-theory"] :not(pre) > code:not(.big-o) {
+    background: rgba(139, 159, 255, 0.1);
+    border: 1px solid rgba(167, 139, 250, 0.22);
+    color: #c4d9ff;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.87em;
+}
+
+/* Concept Sub-Cards (.theory-block) grouped around h3/h4 subheadings */
+.theory-block {
+    margin: 8px 0;
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.045) 0%, rgba(15, 19, 26, 0.58) 100%);
+    border: 1px solid rgba(167, 139, 250, 0.16);
+    border-left: 3px solid rgba(167, 139, 250, 0.55);
+    border-radius: 7px;
+    overflow: hidden;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.theory-block:hover {
+    border-color: rgba(167, 139, 250, 0.28);
+    border-left-color: #a78bfa;
+}
+
+.theory-block:first-child {
+    margin-top: 2px;
+}
+
+.theory-block:last-child {
+    margin-bottom: 2px;
+}
+
+.theory-block-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px 6px 11px;
+    background: rgba(167, 139, 250, 0.055);
+    border-bottom: 1px solid rgba(167, 139, 250, 0.12);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease;
+}
+
+.theory-block-head:hover {
+    background: rgba(167, 139, 250, 0.095);
+}
+
+.theory-block-head:focus-visible {
+    outline: 2px solid #a78bfa;
+    outline-offset: -2px;
+}
+
+.theory-block.is-theory-collapsed .theory-block-head {
+    border-bottom-color: transparent;
+}
+
+.theory-block-pip {
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    transform: rotate(45deg);
+    background: #a78bfa;
+    box-shadow: 0 0 6px rgba(167, 139, 250, 0.65);
+    flex-shrink: 0;
+}
+
+.theory-block-head > h3,
+.theory-block-head > h4,
+.theory-block-head > .theory-subheading {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+    color: #ede9fe !important;
+    letter-spacing: 0.01em;
+    flex: 1;
+    min-width: 0;
+}
+
+.theory-block-toggle {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border-radius: 4px;
+    background: rgba(167, 139, 250, 0.08);
+    border: 1px solid rgba(167, 139, 250, 0.22);
+    color: #c4b5fd;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.theory-block-toggle:hover {
+    color: #ede9fe;
+    background: rgba(167, 139, 250, 0.18);
+    border-color: rgba(167, 139, 250, 0.4);
+}
+
+.theory-block-toggle svg {
+    width: 12px;
+    height: 12px;
+}
+
+.theory-block:not(.is-theory-collapsed) .theory-block-toggle .code-toggle-v {
+    transform: scaleY(0);
+}
+
+.theory-block-body {
+    padding: 8px 10px;
+}
+
+.theory-block-body[hidden]:not([hidden="until-found"]) {
+    display: none;
+}
+
+/* until-found keeps the box, so drop its padding while collapsed */
+.theory-block-body[hidden="until-found"] {
+    padding: 0;
+}
+
+.theory-block-body > p {
+    color: #cdd8e3;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 0 8px;
+}
+
+.theory-block-body > :last-child {
+    margin-bottom: 0 !important;
+}
+
+/* Numbered Rule Lists inside Theory — Monospace Violet Step Badges */
+.part-section:has(.ind-theory) .part-body > ol,
+.part-section:has(.ind-theory) .theory-block-body > ol,
+.part-body[id$="-theory"] > ol,
+.part-body[id$="-theory"] .theory-block-body > ol,
+.part-body[id$="-theory"] ol.theory-ordered-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 6px 0 8px;
+    counter-reset: theory-step;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.part-section:has(.ind-theory) .part-body > ol > li,
+.part-section:has(.ind-theory) .theory-block-body > ol > li,
+.part-body[id$="-theory"] > ol > li,
+.part-body[id$="-theory"] .theory-block-body > ol > li,
+.part-body[id$="-theory"] ol.theory-ordered-list > li {
+    counter-increment: theory-step;
+    position: relative;
+    margin: 0;
+    padding: 6px 10px 6px 38px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.055);
+    border-radius: 6px;
+    color: #cdd8e3;
+    font-size: 15px;
+    line-height: 1.55;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.part-section:has(.ind-theory) .part-body > ol > li:hover,
+.part-section:has(.ind-theory) .theory-block-body > ol > li:hover,
+.part-body[id$="-theory"] > ol > li:hover,
+.part-body[id$="-theory"] .theory-block-body > ol > li:hover,
+.part-body[id$="-theory"] ol.theory-ordered-list > li:hover {
+    background: rgba(167, 139, 250, 0.05);
+    border-color: rgba(167, 139, 250, 0.22);
+}
+
+.part-section:has(.ind-theory) .part-body > ol > li::before,
+.part-section:has(.ind-theory) .theory-block-body > ol > li::before,
+.part-body[id$="-theory"] > ol > li::before,
+.part-body[id$="-theory"] .theory-block-body > ol > li::before,
+.part-body[id$="-theory"] ol.theory-ordered-list > li::before {
+    content: counter(theory-step);
+    box-sizing: border-box;
+    position: absolute;
+    left: 8px;
+    top: 6px;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background: rgba(167, 139, 250, 0.12);
+    border: 1px solid rgba(167, 139, 250, 0.28);
+    color: #c4b5fd;
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* Styled Key-Point Bullet Lists inside Theory */
+.part-section:has(.ind-theory) .part-body > ul:not(.card-grid):not(.meta-strip),
+.part-section:has(.ind-theory) .theory-block-body > ul:not(.card-grid):not(.meta-strip),
+.part-body[id$="-theory"] > ul:not(.card-grid):not(.meta-strip),
+.part-body[id$="-theory"] .theory-block-body > ul:not(.card-grid):not(.meta-strip),
+.part-body[id$="-theory"] ul.theory-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 6px 0 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.part-section:has(.ind-theory) .part-body > ul:not(.card-grid):not(.meta-strip) > li,
+.part-section:has(.ind-theory) .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li,
+.part-body[id$="-theory"] > ul:not(.card-grid):not(.meta-strip) > li,
+.part-body[id$="-theory"] .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li,
+.part-body[id$="-theory"] ul.theory-list > li {
+    position: relative;
+    margin: 0;
+    padding: 6px 10px 6px 22px;
+    background: rgba(255, 255, 255, 0.016);
+    border: 1px solid rgba(255, 255, 255, 0.048);
+    border-left: 2px solid rgba(56, 189, 248, 0.38);
+    border-radius: 0 6px 6px 0;
+    color: #cdd8e3;
+    font-size: 15px;
+    line-height: 1.55;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.part-section:has(.ind-theory) .part-body > ul:not(.card-grid):not(.meta-strip) > li:hover,
+.part-section:has(.ind-theory) .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li:hover,
+.part-body[id$="-theory"] > ul:not(.card-grid):not(.meta-strip) > li:hover,
+.part-body[id$="-theory"] .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li:hover,
+.part-body[id$="-theory"] ul.theory-list > li:hover {
+    background: rgba(56, 189, 248, 0.045);
+    border-color: rgba(56, 189, 248, 0.2);
+    border-left-color: #38bdf8;
+}
+
+.part-section:has(.ind-theory) .part-body > ul:not(.card-grid):not(.meta-strip) > li::before,
+.part-section:has(.ind-theory) .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li::before,
+.part-body[id$="-theory"] > ul:not(.card-grid):not(.meta-strip) > li::before,
+.part-body[id$="-theory"] .theory-block-body > ul:not(.card-grid):not(.meta-strip) > li::before,
+.part-body[id$="-theory"] ul.theory-list > li::before {
+    content: "\25B8";
+    position: absolute;
+    left: 8px;
+    top: 6px;
+    color: #38bdf8;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+/* Keep nested lists inside theory list items clean & compact */
+.part-body[id$="-theory"] li > ol,
+.part-body[id$="-theory"] li > ul {
+    margin: 6px 0 2px;
+    padding-left: 20px;
+    list-style: disc;
+    display: block;
+}
+
+.part-body[id$="-theory"] li > ol {
+    list-style: decimal;
+}
+
+.part-body[id$="-theory"] li > ol > li,
+.part-body[id$="-theory"] li > ul > li {
+    padding: 2px 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+    font-size: 14.5px;
+}
+
+.part-body[id$="-theory"] li > ol > li::before,
+.part-body[id$="-theory"] li > ul > li::before {
+    content: none;
+}
+
+/* Crisp lead-in bold terms inside theory lists */
+.part-body[id$="-theory"] li > strong:first-child {
+    color: #f8fafc;
+}
+
+/* Refined ASCII traces & meta-strip pills inside Theory */
+.part-section:has(.ind-theory) .ascii,
+.part-body[id$="-theory"] .ascii {
+    margin: 7px 0 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    background: linear-gradient(180deg, rgba(11, 15, 22, 0.92) 0%, rgba(8, 10, 14, 0.96) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.16);
+    border-left: 3px solid rgba(56, 189, 248, 0.5);
+    border-radius: 0 6px 6px 0;
+}
+
+.part-section:has(.ind-theory) .meta-strip,
+.part-body[id$="-theory"] .meta-strip {
+    margin: 0 0 10px;
+    gap: 6px;
+}
+
+.part-section:has(.ind-theory) .meta-strip li,
+.part-body[id$="-theory"] .meta-strip li {
+    padding: 3px 8px;
+    font-size: 12px;
+    border-radius: 5px;
+    background: rgba(167, 139, 250, 0.055);
+    border: 1px solid rgba(167, 139, 250, 0.18);
+}
+
+@media (max-width: 720px) {
+    .part-section:has(.ind-theory) > .part-body,
+    .part-body[id$="-theory"] {
+        margin-left: 2px;
+        padding: 6px 4px 6px 9px;
+    }
+
+    .theory-block-body {
+        padding: 7px 8px;
+    }
+
+    .part-body[id$="-theory"] ol.theory-ordered-list > li,
+    .part-body[id$="-theory"] > ol > li,
+    .part-body[id$="-theory"] .theory-block-body > ol > li {
+        padding: 6px 8px 6px 34px;
+    }
+
+    .part-body[id$="-theory"] ol.theory-ordered-list > li::before,
+    .part-body[id$="-theory"] > ol > li::before,
+    .part-body[id$="-theory"] .theory-block-body > ol > li::before {
+        left: 7px;
+        top: 6px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .topic-section:not(.is-collapsed) > .topic-content,
+    .part-section:not(.is-collapsed) > .part-body {
+        animation: none !important;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Collapsed topics & parts stay searchable with browser Find.
+   hidden="until-found" keeps the box, so drop its spacing while collapsed.
+   ------------------------------------------------------------------ */
+.topic-content[hidden="until-found"],
+.part-body[hidden="until-found"] {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+
+/* Long summary values and complexity badges wrap on phones */
+@media (max-width: 640px) {
+    .meta-strip li,
+    .meta-strip li code,
+    .worked .solution-title-toggle .sol-complexity {
+        min-width: 0;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    /* Long identifiers in a title must not push its toggle off-screen */
+    .worked .solution-title-toggle {
+        overflow-wrap: anywhere;
+    }
+
+    /* Bleed no further than the 2% page gutter, which is under 10px on phones */
+    .topic-menu {
+        margin-inline: max(-10px, -2vw);
+        padding-inline: min(10px, 2vw);
+    }
+}
