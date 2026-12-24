@@ -23360,99 +23360,556 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
     /* ---- my-t43-q02: Morris Inorder Traversal ---- */
     VIZ["my-t43-q02"] = {
-        title: "Morris Inorder Traversal via Temporary Predecessor Threads",
+        title: "Morris Inorder Traversal — Connect & Disconnect Predecessor Threads (9-Node Tree)",
         legend: [
             ["lg-act", "curr"],
-            ["lg-cmp", "inorder predecessor (pre)"],
-            ["lg-done", "visited in result"],
+            ["lg-cmp", "pre / + LINK"],
+            ["lg-done", "visited / ↑ FOLLOW"],
+            ["lg-out", "✂ CUT thread"],
         ],
         build() {
+            // Exact 9-node tree from Q2's Python & JavaScript code:
+            //         50
+            //       /    \
+            //     30      80
+            //    /  \    /  \
+            //  10   45  60   90
+            //      /      \
+            //    40        65
+            // Inorder output: [10, 30, 40, 45, 50, 60, 65, 80, 90]
             const nodes = [
-                { v: 4, x: 260, y: 34, l: 1, r: 2 },
-                { v: 2, x: 145, y: 98, l: 3, r: 4 },
-                { v: 6, x: 380, y: 98, l: 5, r: null },
-                { v: 1, x: 85, y: 164, l: null, r: null },
-                { v: 3, x: 205, y: 164, l: null, r: null },
-                { v: 5, x: 320, y: 164, l: null, r: null },
+                { v: 50, x: 330, y: 42,  l: 1,    r: 2    }, // 0
+                { v: 30, x: 175, y: 110, l: 3,    r: 4    }, // 1
+                { v: 80, x: 485, y: 110, l: 5,    r: 6    }, // 2
+                { v: 10, x: 95,  y: 182, l: null, r: null }, // 3
+                { v: 45, x: 255, y: 182, l: 7,    r: null }, // 4
+                { v: 60, x: 405, y: 182, l: null, r: 8    }, // 5
+                { v: 90, x: 565, y: 182, l: null, r: null }, // 6
+                { v: 40, x: 210, y: 254, l: null, r: null }, // 7
+                { v: 65, x: 450, y: 254, l: null, r: null }, // 8
             ];
+            const R = 19;
+            // Custom curved control points for each temporary predecessor thread
+            const threadCtrl = {
+                "4-0": [322, 120], // 45 -> 50
+                "3-1": [162, 166], // 10 -> 30
+                "7-4": [268, 240], // 40 -> 45
+                "8-2": [514, 194], // 65 -> 80
+            };
+
+            const drawMorrisTree = ({ states = {}, subs = {}, edgeStates = {}, threads = [] }) => {
+                let body = "";
+                // 1. Real binary tree edges
+                nodes.forEach((nd, i) => {
+                    [nd.l, nd.r].forEach((ch) => {
+                        if (ch === null || ch === undefined) return;
+                        const t = nodes[ch];
+                        const dx = t.x - nd.x;
+                        const dy = t.y - nd.y;
+                        const len = Math.hypot(dx, dy) || 1;
+                        const key = `${i}-${ch}`;
+                        const est = edgeStates[key] || "e-idle";
+                        if (est === "e-pre") {
+                            body += `<line x1="${(nd.x + (dx / len) * R).toFixed(1)}" y1="${(nd.y + (dy / len) * R).toFixed(1)}" x2="${(t.x - (dx / len) * R).toFixed(1)}" y2="${(t.y - (dy / len) * R).toFixed(1)}" stroke="#8cc8ff" stroke-width="2.6"/>`;
+                        } else {
+                            body += edgeHTML(
+                                nd.x + (dx / len) * R,
+                                nd.y + (dy / len) * R,
+                                t.x - (dx / len) * R,
+                                t.y - (dy / len) * R,
+                                est
+                            );
+                        }
+                    });
+                });
+
+                // 2. Temporary predecessor threads with real directional arrowheads & state badges
+                // mode: "active" (parked violet) | "connect" (blue + LINK) | "follow" (green ↑ FOLLOW) | "cut" (red ✂ CUT)
+                threads.forEach(({ from, to, mode = "active", badge = "" }) => {
+                    const a = nodes[from];
+                    const b = nodes[to];
+                    const [cx, cy] = threadCtrl[`${from}-${to}`] || [Math.max(a.x, b.x) + 38, (a.y + b.y) / 2];
+
+                    const d1x = cx - a.x;
+                    const d1y = cy - a.y;
+                    const l1 = Math.hypot(d1x, d1y) || 1;
+                    const x1 = a.x + (d1x / l1) * (R + 2);
+                    const y1 = a.y + (d1y / l1) * (R + 2);
+
+                    const d2x = cx - b.x;
+                    const d2y = cy - b.y;
+                    const l2 = Math.hypot(d2x, d2y) || 1;
+                    const x2 = b.x + (d2x / l2) * (R + 3);
+                    const y2 = b.y + (d2y / l2) * (R + 3);
+
+                    const styleMap = {
+                        active:  { stroke: "#c586c0", dash: "5 4", width: 2.0 },
+                        connect: { stroke: "#8cc8ff", dash: "6 3", width: 2.8 },
+                        follow:  { stroke: "#73c991", dash: "",    width: 3.0 },
+                        cut:     { stroke: "#f48771", dash: "4 4", width: 2.8 },
+                    };
+                    const st = styleMap[mode] || styleMap.active;
+                    const dashAttr = st.dash ? ` stroke-dasharray="${st.dash}"` : "";
+
+                    body += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx} ${cy} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${st.stroke}" stroke-width="${st.width}"${dashAttr}/>`;
+
+                    // Arrowhead aligned to end tangent (x2 - cx, y2 - cy)
+                    const ang = Math.atan2(y2 - cy, x2 - cx);
+                    const hx = x2 - 9 * Math.cos(ang);
+                    const hy = y2 - 9 * Math.sin(ang);
+                    const wing = 5;
+                    const p1x = hx - wing * Math.sin(ang);
+                    const p1y = hy + wing * Math.cos(ang);
+                    const p2x = hx + wing * Math.sin(ang);
+                    const p2y = hy - wing * Math.cos(ang);
+                    body += `<path d="M${p1x.toFixed(1)} ${p1y.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${p2x.toFixed(1)} ${p2y.toFixed(1)}" fill="none" stroke="${st.stroke}" stroke-width="${st.width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+                    if (badge) {
+                        const mx = 0.25 * x1 + 0.5 * cx + 0.25 * x2;
+                        const my = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
+                        const bw = Math.max(52, badge.length * 6.8 + 14);
+                        body += `<rect x="${(mx - bw / 2).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="${bw.toFixed(1)}" height="18" rx="5" fill="#0b0f14" stroke="${st.stroke}" stroke-width="1.2"/>`;
+                        body += `<text x="${mx.toFixed(1)}" y="${(my + 0.5).toFixed(1)}" fill="${st.stroke}" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle" dominant-baseline="central">${esc(badge)}</text>`;
+                    }
+                });
+
+                // 3. Tree nodes (`curr` badge sits cleanly above the node so incoming thread arrowheads below never collide with it)
+                nodes.forEach((nd, i) => {
+                    const sub = subs[i] || "";
+                    if (sub === "curr" || sub === "curr/pre") {
+                        body += nodeHTML(nd.x, nd.y, String(nd.v), states[i] || "n-idle", R, "");
+                        body += `<text x="${nd.x}" y="${nd.y - R - 7}" fill="#e0af68" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">${esc(sub)}</text>`;
+                    } else {
+                        body += nodeHTML(nd.x, nd.y, String(nd.v), states[i] || "n-idle", R, sub);
+                    }
+                });
+
+                return svgHTML(660, 296, body);
+            };
+
             const frames = [];
             const result = [];
             const done = new Set();
-            let threads = [];
 
-            const snap = (currIdx, preIdx, note) => {
+            const snap = ({
+                curr = null,
+                pre = null,
+                phase = "",
+                phaseCls = "is-act",
+                preRight = null,
+                edgeStates = {},
+                threads = [],
+                note = "",
+            }) => {
                 const states = {};
                 const subs = {};
                 done.forEach((i) => {
                     states[i] = "n-done";
                 });
-                if (preIdx !== null) {
-                    states[preIdx] = "n-cmp";
-                    subs[preIdx] = "pre";
+                if (pre !== null) {
+                    states[pre] = "n-cmp";
+                    subs[pre] = "pre";
                 }
-                if (currIdx !== null) {
-                    states[currIdx] = "n-act";
-                    subs[currIdx] = preIdx === currIdx ? "curr/pre" : "curr";
+                if (curr !== null) {
+                    states[curr] = "n-act";
+                    subs[curr] = pre === curr ? "curr/pre" : "curr";
                 }
-                const threadLabels = threads.map(([a, b]) => `${nodes[a].v}.right → ${nodes[b].v}`);
+
+                // Step & pointer chips
+                const stepItems = [phase];
+                const stepMarks = { 0: phaseCls };
+                stepItems.push(curr !== null ? `curr = ${nodes[curr].v}` : "curr = None");
+                stepMarks[1] = curr !== null ? "is-act" : "is-done";
+                if (pre !== null) {
+                    stepItems.push(`pre = ${nodes[pre].v}`);
+                    stepMarks[stepItems.length - 1] = "is-cmp";
+                }
+                if (preRight !== null) {
+                    stepItems.push(preRight);
+                    stepMarks[stepItems.length - 1] = phase.includes("CUT") || phase.includes("DETECTED") ? "is-out" : "is-cmp";
+                }
+
+                // Thread status chips
+                const tLabels = [];
+                const tMarks = {};
+                threads.forEach(({ from, to, mode }) => {
+                    const idx = tLabels.length;
+                    const sym = mode === "cut" ? "✕" : "→";
+                    tLabels.push(`${nodes[from].v}.right ${sym} ${nodes[to].v}`);
+                    tMarks[idx] = mode === "cut" ? "is-out" : mode === "follow" ? "is-done" : mode === "connect" ? "is-act" : "is-cmp";
+                });
+
                 const resMarks = {};
                 result.forEach((_, i) => {
                     resMarks[i] = i === result.length - 1 ? "is-act" : "is-done";
                 });
+
                 frames.push({
                     stage: stackHTML(
-                        treeSVG(nodes, { w: 520, h: 208, states, subs, threads }),
-                        rowHTML("threads", chipsHTML(threadLabels, Object.fromEntries(threadLabels.map((_, i) => [i, "is-cmp"])))),
+                        drawMorrisTree({ states, subs, edgeStates, threads }),
+                        rowHTML("step", chipsHTML(stepItems, stepMarks)),
+                        rowHTML("threads", chipsHTML(tLabels, tMarks)),
                         rowHTML("result", chipsHTML(result, resMarks))
                     ),
                     note,
                 });
             };
 
-            snap(0, null, "Morris Traversal achieves <code>O(1)</code> extra space by wiring temporary threads from each node's inorder predecessor back to <code>curr</code>. Start at <code>curr = 4</code>.");
+            // 1. Initial state
+            snap({
+                curr: 0,
+                phase: "START",
+                phaseCls: "is-act",
+                note: "<b>Start at root <code>curr = 50</code>.</b> Morris Traversal visits all 9 nodes in inorder (<code>Left → Root → Right</code>) in <b>O(1) extra space</b> by temporarily linking each node's <b>inorder predecessor</b> back to <code>curr</code>, then disconnecting the link once the left subtree is done.",
+            });
 
-            threads = [[4, 0]];
-            snap(0, 4, "At <code>curr = 4</code>: left child exists, so find rightmost node in <code>4.left</code> → <code>pre = 3</code>. Since <code>3.right</code> is <code>None</code>, create thread <code>3.right = 4</code> and descend to <code>curr = 2</code>.");
+            // 2. Find pre of 50 — step 1 (pre = 30)
+            snap({
+                curr: 0,
+                pre: 1,
+                phase: "FIND PRE (1/2)",
+                phaseCls: "is-cmp",
+                preRight: "30.right = 45 (walk right)",
+                edgeStates: { "0-1": "e-pre" },
+                note: "<code>50.left</code> exists, so find the <b>inorder predecessor</b> of <code>50</code> (rightmost node in <code>50</code>'s left subtree). Start <code>pre = 50.left = 30</code>. Since <code>30.right</code> is <code>45</code> (not <code>None</code>), walk right.",
+            });
 
-            threads = [[4, 0], [3, 1]];
-            snap(1, 3, "At <code>curr = 2</code>: rightmost node in <code>2.left</code> is <code>pre = 1</code>. <code>1.right</code> is <code>None</code>, so create thread <code>1.right = 2</code> and descend to <code>curr = 1</code>.");
+            // 3. Find pre of 50 — step 2 (pre = 45)
+            snap({
+                curr: 0,
+                pre: 4,
+                phase: "FIND PRE (2/2)",
+                phaseCls: "is-cmp",
+                preRight: "45.right == None",
+                edgeStates: { "0-1": "e-pre", "1-4": "e-pre" },
+                note: "<code>pre</code> walks right to <code>45</code>. Now <code>45.right</code> is <code>None</code>! So <code>45</code> is the <b>inorder predecessor</b> of <code>50</code> (the last node visited before <code>50</code>).",
+            });
 
+            // 4. CONNECT 45.right = 50
+            snap({
+                curr: 0,
+                pre: 4,
+                phase: "CONNECT THREAD",
+                phaseCls: "is-cmp",
+                preRight: "45.right = 50",
+                edgeStates: { "0-1": "e-pre", "1-4": "e-pre" },
+                threads: [{ from: 4, to: 0, mode: "connect", badge: "+ LINK" }],
+                note: "<b>Case 2a (First visit to <code>50</code>):</b> Because <code>45.right</code> is <code>None</code>, <b>connect</b> temporary thread <code>45.right = 50</code>! This acts like a return bookmark so after finishing <code>45</code>, we can jump straight back to <code>50</code> without a stack.",
+            });
+
+            // 5. Descend left to curr = 30
+            snap({
+                curr: 1,
+                phase: "DESCEND LEFT",
+                phaseCls: "is-act",
+                edgeStates: { "0-1": "e-act" },
+                threads: [{ from: 4, to: 0, mode: "active" }],
+                note: "Now descend into the left subtree: <code>curr = 50.left = 30</code>. The thread <code>45 → 50</code> stays parked in violet.",
+            });
+
+            // 6. Find pre of 30 (pre = 10)
+            snap({
+                curr: 1,
+                pre: 3,
+                phase: "FIND PRE",
+                phaseCls: "is-cmp",
+                preRight: "10.right == None",
+                edgeStates: { "1-3": "e-pre" },
+                threads: [{ from: 4, to: 0, mode: "active" }],
+                note: "At <code>curr = 30</code>, <code>30.left</code> exists (<code>10</code>). Set <code>pre = 10</code>. Since <code>10.right</code> is already <code>None</code>, <code>10</code> is the inorder predecessor of <code>30</code>.",
+            });
+
+            // 7. CONNECT 10.right = 30
+            snap({
+                curr: 1,
+                pre: 3,
+                phase: "CONNECT THREAD",
+                phaseCls: "is-cmp",
+                preRight: "10.right = 30",
+                edgeStates: { "1-3": "e-pre" },
+                threads: [
+                    { from: 4, to: 0, mode: "active" },
+                    { from: 3, to: 1, mode: "connect", badge: "+ LINK" },
+                ],
+                note: "<b>Case 2a (First visit to <code>30</code>):</b> Connect thread <code>10.right = 30</code>. Notice TWO threads now coexist simultaneously (<code>45 → 50</code> and <code>10 → 30</code>), replacing a 2-frame call stack in <code>O(1)</code> space!",
+            });
+
+            // 8. Descend left to curr = 10
+            snap({
+                curr: 3,
+                phase: "DESCEND LEFT",
+                phaseCls: "is-act",
+                edgeStates: { "1-3": "e-act" },
+                threads: [
+                    { from: 4, to: 0, mode: "active" },
+                    { from: 3, to: 1, mode: "active" },
+                ],
+                note: "Descend left to <code>curr = 30.left = 10</code>.",
+            });
+
+            // 9. Visit 10 (no left child)
             done.add(3);
-            result.push("1");
-            snap(3, null, "At <code>curr = 1</code>: <code>curr.left</code> is <code>None</code>! Append <code>1</code> to <code>result</code> and follow <code>curr = 1.right</code> (our thread) back up to <code>2</code>.");
+            result.push("10");
+            snap({
+                curr: 3,
+                phase: "VISIT (NO LEFT)",
+                phaseCls: "is-done",
+                threads: [
+                    { from: 4, to: 0, mode: "active" },
+                    { from: 3, to: 1, mode: "active" },
+                ],
+                note: "<b>Case 1 (<code>10.left == None</code>):</b> No left subtree! Visit <code>10</code> → append to <code>result = [10]</code>. Next we execute <code>curr = curr.right</code>.",
+            });
 
-            threads = [[4, 0]];
+            // 10. FOLLOW thread 10 -> 30 UP
+            snap({
+                curr: 1,
+                phase: "FOLLOW THREAD ↑",
+                phaseCls: "is-done",
+                threads: [
+                    { from: 4, to: 0, mode: "active" },
+                    { from: 3, to: 1, mode: "follow", badge: "↑ FOLLOW" },
+                ],
+                note: "<code>curr = 10.right</code> follows our temporary thread straight back up to <code>curr = 30</code>!",
+            });
+
+            // 11. Re-find pre of 30 — DETECT existing thread!
+            snap({
+                curr: 1,
+                pre: 3,
+                phase: "THREAD DETECTED!",
+                phaseCls: "is-out",
+                preRight: "10.right == 30 (== curr)",
+                edgeStates: { "1-3": "e-pre" },
+                threads: [
+                    { from: 4, to: 0, mode: "active" },
+                    { from: 3, to: 1, mode: "active" },
+                ],
+                note: "Back at <code>curr = 30</code>: <code>30.left</code> exists, so we scan <code>pre = 10</code>. This time the loop stops because <code>10.right == curr (30)</code> — proving we returned via our thread and <code>30</code>'s entire left subtree is already visited!",
+            });
+
+            // 12. DISCONNECT (CUT) 10.right = None
+            snap({
+                curr: 1,
+                pre: 3,
+                phase: "DISCONNECT ✂",
+                phaseCls: "is-out",
+                preRight: "10.right = None",
+                threads: [
+                    { from: 4, to: 0, mode: "active" },
+                    { from: 3, to: 1, mode: "cut", badge: "✂ CUT" },
+                ],
+                note: "<b>Case 2b (Disconnect thread):</b> Set <code>10.right = None</code> to sever the temporary thread and restore node <code>10</code> to its original untouched state.",
+            });
+
+            // 13. Visit 30 & move right to 45
             done.add(1);
-            result.push("2");
-            snap(1, 3, "Back at <code>curr = 2</code>: scanning <code>2.left</code> finds <code>pre = 1</code> already pointing to <code>2</code>! Left subtree is done — cut thread <code>1.right = None</code>, visit <code>2</code>, and move <code>curr = 2.right = 3</code>.");
+            result.push("30");
+            snap({
+                curr: 4,
+                phase: "VISIT 30 → RIGHT",
+                phaseCls: "is-done",
+                edgeStates: { "1-4": "e-act" },
+                threads: [{ from: 4, to: 0, mode: "active" }],
+                note: "Thread <code>10 → 30</code> is gone! Visit <code>30</code> (<code>result = [10, 30]</code>) and move right to <code>curr = 30.right = 45</code>.",
+            });
 
+            // 14. Find pre of 45 (pre = 40)
+            snap({
+                curr: 4,
+                pre: 7,
+                phase: "FIND PRE",
+                phaseCls: "is-cmp",
+                preRight: "40.right == None",
+                edgeStates: { "4-7": "e-pre" },
+                threads: [{ from: 4, to: 0, mode: "active" }],
+                note: "At <code>curr = 45</code>: <code>45.left</code> exists (<code>40</code>). Notice <code>45</code> STILL keeps its own outgoing thread <code>45 → 50</code> while we find <code>45</code>'s predecessor: <code>pre = 40</code> (<code>40.right == None</code>).",
+            });
+
+            // 15. CONNECT 40.right = 45
+            snap({
+                curr: 4,
+                pre: 7,
+                phase: "CONNECT THREAD",
+                phaseCls: "is-cmp",
+                preRight: "40.right = 45",
+                edgeStates: { "4-7": "e-pre" },
+                threads: [
+                    { from: 4, to: 0, mode: "active" },
+                    { from: 7, to: 4, mode: "connect", badge: "+ LINK" },
+                ],
+                note: "<b>Case 2a (First visit to <code>45</code>):</b> Connect thread <code>40.right = 45</code>. Now nested threads <code>40 → 45 → 50</code> form a clean breadcrumb trail all the way back to the root!",
+            });
+
+            // 16. Descend to 40 & visit 40
+            done.add(7);
+            result.push("40");
+            snap({
+                curr: 7,
+                phase: "DESCEND & VISIT 40",
+                phaseCls: "is-done",
+                edgeStates: { "4-7": "e-act" },
+                threads: [
+                    { from: 4, to: 0, mode: "active" },
+                    { from: 7, to: 4, mode: "active" },
+                ],
+                note: "Descend left to <code>curr = 40</code>. Since <code>40.left</code> is <code>None</code> (Case 1), visit <code>40</code> → <code>result = [10, 30, 40]</code>.",
+            });
+
+            // 17. FOLLOW thread 40 -> 45 UP
+            snap({
+                curr: 4,
+                phase: "FOLLOW THREAD ↑",
+                phaseCls: "is-done",
+                threads: [
+                    { from: 4, to: 0, mode: "active" },
+                    { from: 7, to: 4, mode: "follow", badge: "↑ FOLLOW" },
+                ],
+                note: "Execute <code>curr = 40.right</code> — following the thread climbs straight back up to <code>curr = 45</code>!",
+            });
+
+            // 18. Detect & DISCONNECT 40.right = None
+            snap({
+                curr: 4,
+                pre: 7,
+                phase: "DISCONNECT ✂",
+                phaseCls: "is-out",
+                preRight: "40.right == 45 → None",
+                edgeStates: { "4-7": "e-pre" },
+                threads: [
+                    { from: 4, to: 0, mode: "active" },
+                    { from: 7, to: 4, mode: "cut", badge: "✂ CUT" },
+                ],
+                note: "<b>Case 2b (Disconnect thread):</b> At <code>curr = 45</code>, scanning <code>45.left</code> finds <code>pre = 40</code> with <code>40.right == 45</code>. Cut thread <code>40.right = None</code>!",
+            });
+
+            // 19. Visit 45 & FOLLOW thread 45 -> 50 UP!
             done.add(4);
-            result.push("3");
-            snap(4, null, "At <code>curr = 3</code>: <code>curr.left</code> is <code>None</code>! Append <code>3</code> to <code>result</code> and follow thread <code>3.right</code> back up to <code>curr = 4</code>.");
+            result.push("45");
+            snap({
+                curr: 0,
+                phase: "VISIT 45 → FOLLOW ↑",
+                phaseCls: "is-done",
+                threads: [{ from: 4, to: 0, mode: "follow", badge: "↑ FOLLOW" }],
+                note: "Visit <code>45</code> → <code>result = [10, 30, 40, 45]</code>, then execute <code>curr = 45.right</code>. Because <code>45.right</code> was threaded back in Step 4, <code>curr</code> leaps all the way back up to root <code>50</code>!",
+            });
 
-            threads = [];
+            // 20. Re-find pre of 50 (multi-hop walk 30 -> 45) — DETECT thread!
+            snap({
+                curr: 0,
+                pre: 4,
+                phase: "THREAD DETECTED!",
+                phaseCls: "is-out",
+                preRight: "45.right == 50 (== curr)",
+                edgeStates: { "0-1": "e-pre", "1-4": "e-pre" },
+                threads: [{ from: 4, to: 0, mode: "active" }],
+                note: "Back at root <code>curr = 50</code>: <code>pre</code> walks <code>30 → 45</code> and stops because <code>45.right == 50</code>! This confirms <code>50</code>'s entire left subtree (<code>10, 30, 40, 45</code>) is finished.",
+            });
+
+            // 21. DISCONNECT 45.right = None
+            snap({
+                curr: 0,
+                pre: 4,
+                phase: "DISCONNECT ✂",
+                phaseCls: "is-out",
+                preRight: "45.right = None",
+                threads: [{ from: 4, to: 0, mode: "cut", badge: "✂ CUT" }],
+                note: "<b>Case 2b (Disconnect thread):</b> Sever <code>45.right = None</code>. The entire left half of the tree is now 100% restored with zero temporary links left!",
+            });
+
+            // 22. Visit root 50 & move right to 80
             done.add(0);
-            result.push("4");
-            snap(0, 4, "Back at <code>curr = 4</code>: predecessor <code>pre = 3</code> has <code>3.right == 4</code>. Cut thread <code>3.right = None</code>, visit <code>4</code>, and advance to <code>curr = 4.right = 6</code>.");
+            result.push("50");
+            snap({
+                curr: 2,
+                phase: "VISIT 50 → RIGHT",
+                phaseCls: "is-done",
+                edgeStates: { "0-2": "e-act" },
+                note: "Visit root <code>50</code> → <code>result = [10, 30, 40, 45, 50]</code>, and step right into the right subtree: <code>curr = 50.right = 80</code>.",
+            });
 
-            threads = [[5, 2]];
-            snap(2, 5, "At <code>curr = 6</code>: predecessor in left subtree is <code>pre = 5</code> with <code>5.right == None</code>. Create thread <code>5.right = 6</code> and descend to <code>curr = 5</code>.");
+            // 23. Find pre of 80 (multi-hop walk 60 -> 65)
+            snap({
+                curr: 2,
+                pre: 8,
+                phase: "FIND PRE (60 → 65)",
+                phaseCls: "is-cmp",
+                preRight: "65.right == None",
+                edgeStates: { "2-5": "e-pre", "5-8": "e-pre" },
+                note: "At <code>curr = 80</code>: <code>80.left</code> exists (<code>60</code>). Walk right (<code>60 → 65</code>) until <code>65.right == None</code>. So <code>pre = 65</code> is the inorder predecessor of <code>80</code>.",
+            });
 
+            // 24. CONNECT 65.right = 80
+            snap({
+                curr: 2,
+                pre: 8,
+                phase: "CONNECT THREAD",
+                phaseCls: "is-cmp",
+                preRight: "65.right = 80",
+                edgeStates: { "2-5": "e-pre", "5-8": "e-pre" },
+                threads: [{ from: 8, to: 2, mode: "connect", badge: "+ LINK" }],
+                note: "<b>Case 2a (First visit to <code>80</code>):</b> Connect thread <code>65.right = 80</code>, then descend left to <code>curr = 80.left = 60</code>.",
+            });
+
+            // 25. Visit 60 & follow REAL right edge to 65
             done.add(5);
-            result.push("5");
-            snap(5, null, "At <code>curr = 5</code>: no left child! Visit <code>5</code> and follow thread <code>5.right</code> back up to <code>curr = 6</code>.");
+            result.push("60");
+            snap({
+                curr: 5,
+                phase: "VISIT 60 → REAL RIGHT",
+                phaseCls: "is-done",
+                edgeStates: { "5-8": "e-act" },
+                threads: [{ from: 8, to: 2, mode: "active" }],
+                note: "At <code>curr = 60</code>: <code>60.left == None</code> (Case 1). Visit <code>60</code> → <code>result = [..., 60]</code>, then step <code>curr = 60.right = 65</code> — notice <code>curr = curr.right</code> moves seamlessly along a <b>real</b> right edge here!",
+            });
 
-            threads = [];
+            // 26. Visit 65 & FOLLOW thread 65 -> 80 UP
+            done.add(8);
+            result.push("65");
+            snap({
+                curr: 2,
+                phase: "VISIT 65 → FOLLOW ↑",
+                phaseCls: "is-done",
+                threads: [{ from: 8, to: 2, mode: "follow", badge: "↑ FOLLOW" }],
+                note: "At <code>curr = 65</code>: <code>65.left == None</code>! Visit <code>65</code> → <code>result = [..., 60, 65]</code>, then <code>curr = 65.right</code> follows the thread straight back up to <code>curr = 80</code>!",
+            });
+
+            // 27. Re-find pre = 65 & DISCONNECT 65.right = None
+            snap({
+                curr: 2,
+                pre: 8,
+                phase: "DISCONNECT ✂",
+                phaseCls: "is-out",
+                preRight: "65.right == 80 → None",
+                edgeStates: { "2-5": "e-pre", "5-8": "e-pre" },
+                threads: [{ from: 8, to: 2, mode: "cut", badge: "✂ CUT" }],
+                note: "<b>Case 2b (Disconnect thread):</b> Back at <code>curr = 80</code>, <code>pre</code> walks <code>60 → 65</code> and detects <code>65.right == 80</code>. Cut <code>65.right = None</code>, restoring node <code>65</code>!",
+            });
+
+            // 28. Visit 80 & step to 90
             done.add(2);
-            result.push("6");
-            snap(2, 5, "Back at <code>curr = 6</code>: <code>pre = 5</code> already threads to <code>6</code>. Cut thread <code>5.right = None</code>, visit <code>6</code>, and step to <code>6.right = None</code>.");
+            result.push("80");
+            snap({
+                curr: 6,
+                phase: "VISIT 80 → RIGHT",
+                phaseCls: "is-done",
+                edgeStates: { "2-6": "e-act" },
+                note: "Visit <code>80</code> (<code>result = [..., 80]</code>) and move right to <code>curr = 80.right = 90</code>. Zero active threads remain.",
+            });
 
-            snap(null, null, "<b>Conclusion.</b> Traversal finishes with <code>result = [1, 2, 3, 4, 5, 6]</code> and every temporary thread removed. Each edge is traversed at most 3 times → <code>O(N)</code> time and <code>O(1)</code> auxiliary space.");
+            // 29. Visit 90 & Conclusion
+            done.add(6);
+            result.push("90");
+            snap({
+                curr: null,
+                phase: "DONE",
+                phaseCls: "is-done",
+                note: "<b>Conclusion.</b> At <code>90</code>, <code>90.left == None</code> → visit <code>90</code> and advance to <code>90.right = None</code>. Final inorder: <code>[10, 30, 40, 45, 50, 60, 65, 80, 90]</code>. All 4 predecessor threads (<code>45→50</code>, <code>10→30</code>, <code>40→45</code>, <code>65→80</code>) were cleanly connected and disconnected — <code>O(N)</code> time and <code>O(1)</code> auxiliary space!",
+            });
 
             return frames;
         },
     };
-
     /* ---- my-t43-q03: Node to Root Path in a Binary Tree ---- */
     VIZ["my-t43-q03"] = {
         title: "Node-to-Root Path via DFS + Backtracking (target = 6)",
