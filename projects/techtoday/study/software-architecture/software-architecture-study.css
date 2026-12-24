@@ -2944,8 +2944,8 @@ details.extra[open] {
     border-bottom-color: transparent;
 }
 
-.code-tabs .code-body[hidden],
-.code-tabs[hidden] {
+.code-tabs .code-body[hidden]:not([hidden="until-found"]),
+.code-tabs[hidden]:not([hidden="until-found"]) {
     display: none;
 }
 
@@ -3000,7 +3000,7 @@ details.extra[open] {
     border-radius: 0 0 6px 6px;
 }
 
-.worked .solution-body[hidden] {
+.worked .solution-body[hidden]:not([hidden="until-found"]) {
     display: none;
 }
 
@@ -3219,7 +3219,7 @@ pre.is-collapsible-code.is-code-collapsed .pre-code-toggle {
     margin: 0;
 }
 
-pre.is-collapsible-code.is-code-collapsed code,
+pre.is-collapsible-code.is-code-collapsed code:not([hidden="until-found"]),
 pre.is-collapsible-code.is-code-collapsed .copy-code {
     display: none;
 }
@@ -3387,7 +3387,7 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
     margin-bottom: 0;
 }
 
-.viz .viz-body[hidden] {
+.viz .viz-body[hidden]:not([hidden="until-found"]) {
     display: none;
 }
 
@@ -4660,4 +4660,23 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
         top: 5px;
         right: 6px;
     }
+}
+
+/* Collapsed solutions, code and animations stay searchable too. until-found keeps the
+   box (content-visibility needs a block), so drop its spacing while collapsed. */
+.worked .worked-body[hidden="until-found"],
+.worked .solution-body[hidden="until-found"],
+.code-tabs .code-body[hidden="until-found"],
+.viz .viz-body[hidden="until-found"],
+pre > code[hidden="until-found"] {
+    display: block;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+
+/* As a flex item the collapsed code would shrink to zero width, and browsers skip empty boxes */
+pre.is-collapsible-code.is-code-collapsed > code[hidden="until-found"] {
+    flex: 1 1 auto;
+    min-width: 1px;
 }
