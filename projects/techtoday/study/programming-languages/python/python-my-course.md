@@ -4680,6 +4680,8 @@ Key everyday patterns:
 
 Use `ThreadPoolExecutor` when tasks spend their time waiting on network requests, database queries, or disk I/O.
 
+> **Interactive animation:** `thread-pool-io`
+
 ```python
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -4708,6 +4710,8 @@ print(finished)  # ['done-0.1s', 'done-0.2s', 'done-0.3s']
 
 Use `ProcessPoolExecutor` for CPU-heavy pure-Python work so each worker runs in its own interpreter and CPU core. Keep worker functions at top level and guard execution with `if __name__ == "__main__":`.
 
+> **Interactive animation:** `process-pool-cpu`
+
 ```python
 from concurrent.futures import ProcessPoolExecutor
 
@@ -4732,6 +4736,8 @@ if __name__ == "__main__":  # REQUIRED: worker processes re-import this file
 #### Thread Safety: `threading.Lock`, `queue.Queue` & GIL Check
 
 Protect shared mutable state with a `Lock`, pass work cleanly between threads with a thread-safe `queue.Queue`, and check whether the GIL is active.
+
+> **Interactive animation:** `lock-and-queue`
 
 ```python
 import queue
