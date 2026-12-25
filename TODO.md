@@ -16,8 +16,8 @@
 15. Software Projects
 16. AI Engineering // done
 17. AI Demos // done
-18. Web Performance
-19. Web Security
+18. Web Performance // done
+19. Web Security // done
 20. FDE // done
 
 ### All Courses
