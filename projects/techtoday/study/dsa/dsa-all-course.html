@@ -1291,6 +1291,959 @@ console.log(compress("abc"));  // abc
                     </div>
                 </div>
 
+<!-- ====== 5: Singly Linked Lists ====== -->
+<section class="topic-section is-collapsed" id="sec-5-singly-linked-lists" data-topic="5-singly-linked-lists">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-5-singly-linked-lists">
+        <div class="topic-header-main">
+            <span class="topic-badge">5</span>
+            <h2 id="5-singly-linked-lists" class="topic-title">Singly Linked Lists<a class="headerlink" href="#5-singly-linked-lists" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-5-singly-linked-lists">
+        <div class="part-section is-collapsed" id="5-singly-linked-lists-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-5-singly-linked-lists-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#5-singly-linked-lists-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-5-singly-linked-lists-theory">
+                <ul class="meta-strip">
+                    <li><b>Insert at head</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Read index i</b> <code class="big-o o-bad">O(N)</code></li>
+                    <li><b>Delete after a known node</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Search</b> <code class="big-o o-bad">O(N)</code></li>
+                </ul>
+                <p>A linked list is a chain of nodes. Each node holds a value and a reference to the next node. The nodes can live anywhere in memory; only the links give them an order.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong><code>head</code> is the only way in.</strong> Lose it and you lose the list.</li>
+                    <li><strong>The last node points to nothing</strong>: <code>None</code> in Python, <code>null</code> in JavaScript.</li>
+                    <li><strong>Changing the list means changing links</strong>, never moving values.</li>
+                    <li><strong>No indexing.</strong> Reaching the i-th node means following <code>i</code> links.</li>
+                    <li><strong>Order of link changes matters.</strong> Save the next node before you overwrite a link, or the rest of the list is gone.</li>
+                </ol>
+                <div class="ascii">head -&gt; [1] -&gt; [2] -&gt; [3] -&gt; nothing
+Insert 9 after 1:   first  9.next = 1.next     then  1.next = 9</div>
+                <div class="viz" data-viz="all-t05-insert"></div>
+                <p>The three helpers below are used by every linked list question in this course.</p>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+def build(values):              # list of values -&gt; linked list
+    dummy = tail = ListNode()
+    for value in values:
+        tail.next = ListNode(value)
+        tail = tail.next
+    return dummy.next
+
+def to_list(node):              # linked list -&gt; list of values
+    out = []
+    while node:
+        out.append(node.val)
+        node = node.next
+    return out
+
+print(to_list(build([1, 2, 3])))  # [1, 2, 3]
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+function build(values) {        // array of values -&gt; linked list
+    const dummy = new ListNode();
+    let tail = dummy;
+    for (const value of values) tail = tail.next = new ListNode(value);
+    return dummy.next;
+}
+
+function toList(node) {         // linked list -&gt; array of values
+    const out = [];
+    for (; node; node = node.next) out.push(node.val);
+    return out;
+}
+
+console.log(toList(build([1, 2, 3])));  // [ 1, 2, 3 ]
+</code></pre></div>
+                </div>
+                <h4 id="5-singly-linked-lists-the-dummy-node" class="theory-subheading">The dummy node<a class="headerlink" href="#5-singly-linked-lists-the-dummy-node" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Deleting or inserting at the head is a special case, because no node comes before it.</li>
+                    <li>Put a <strong>dummy node</strong> in front of the head. Now every real node has a node before it, and the special case disappears.</li>
+                    <li>Return <code>dummy.next</code> at the end.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">🗝️</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a treasure hunt</b><p>Each clue tells you only where the next clue is. You cannot jump to clue 7, but adding a stop is easy: write one new clue and change one old one. If you erase a clue before copying it, the trail is lost.</p></div>
+                </div>
+                <h4 id="5-singly-linked-lists-how-to-approach-list-problems" class="theory-subheading">How to approach list problems<a class="headerlink" href="#5-singly-linked-lists-how-to-approach-list-problems" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Draw boxes and arrows, then cross out and redraw one arrow per line of code.</li>
+                    <li>Decide which pointers you need. Reversal uses <code>prev</code>, <code>cur</code> and <code>next</code>; deletion uses the node <strong>before</strong> the target.</li>
+                    <li>If the head can change, use a dummy node.</li>
+                    <li>To find the middle or detect a loop, move one pointer twice as fast as another (topic 12).</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Constant-time edits.</b> With the right node in hand, inserting and deleting touch one or two links.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Slow access and extra memory.</b> Every node stores a link, and nodes are scattered, so scans are slower than in arrays.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Test with an empty list, one node and two nodes. Most null-reference errors appear in one of those three.</p></div>
+                <div class="callout callout-interview"><p>A clean answer names each pointer and its job before writing any code.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="5-singly-linked-lists-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-5-singly-linked-lists-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#5-singly-linked-lists-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-5-singly-linked-lists-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Reverse a singly linked list</p>
+                    <p>Return the head of the list after reversing every link.</p>
+                    <div class="ascii">1 -&gt; 2 -&gt; 3 -&gt; 4   becomes   4 -&gt; 3 -&gt; 2 -&gt; 1</div>
+                    <h4 id="5-singly-linked-lists-q1-three-pointers" class="theory-subheading">1. Three pointers <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#5-singly-linked-lists-q1-three-pointers" title="Permanent link">#</a></h4>
+                    <p>Walk the list once. At each node remember <code>next</code>, point the node back at <code>prev</code>, then step forward. The invariant: everything behind <code>cur</code> is already reversed, and <code>prev</code> is its head.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Three pointers
+# Helpers from Theory above: build, to_list
+def reverse(head):
+    prev, cur = None, head
+    while cur:
+        following = cur.next    # save the rest before cutting the link
+        cur.next = prev
+        prev, cur = cur, following
+    return prev
+
+print(to_list(reverse(build([1, 2, 3, 4]))))  # [4, 3, 2, 1]
+print(to_list(reverse(build([]))))  # []
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - three pointers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Three pointers
+// Helpers from Theory above: build, toList
+function reverse(head) {
+    let prev = null, cur = head;
+    while (cur) {
+        const following = cur.next;   // save the rest before cutting the link
+        cur.next = prev;
+        prev = cur;
+        cur = following;
+    }
+    return prev;
+}
+
+console.log(toList(reverse(build([1, 2, 3, 4]))));  // [ 4, 3, 2, 1 ]
+console.log(toList(reverse(build([]))));  // []
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - three pointers
+</code></pre></div>
+                    </div>
+                    <h4 id="5-singly-linked-lists-q1-recursion" class="theory-subheading">2. Recursion <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#5-singly-linked-lists-q1-recursion" title="Permanent link">#</a></h4>
+                    <p>Trust the call to reverse everything after this node. The next node is then the tail of the reversed part, so make it point back to this node. <strong>Watch out:</strong> it uses one stack frame per node, so a list of 100,000 nodes overflows the stack.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Recursion
+# Helpers from Theory above: build, to_list
+def reverse(head):
+    if head is None or head.next is None:
+        return head
+    new_head = reverse(head.next)
+    head.next.next = head       # the old next node now points back
+    head.next = None
+    return new_head
+
+print(to_list(reverse(build([1, 2, 3, 4]))))  # [4, 3, 2, 1]
+print(to_list(reverse(build([]))))  # []
+
+# Time Complexity: O(N) - one call per node
+# Space Complexity: O(N) - the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Recursion
+// Helpers from Theory above: build, toList
+function reverse(head) {
+    if (!head || !head.next) return head;
+    const newHead = reverse(head.next);
+    head.next.next = head;      // the old next node now points back
+    head.next = null;
+    return newHead;
+}
+
+console.log(toList(reverse(build([1, 2, 3, 4]))));  // [ 4, 3, 2, 1 ]
+console.log(toList(reverse(build([]))));  // []
+
+// Time Complexity: O(N) - one call per node
+// Space Complexity: O(N) - the call stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t05-reverse"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Merge two sorted lists</p>
+                    <p>Join two sorted lists into one sorted list by relinking the existing nodes.</p>
+                    <div class="ascii">1 -&gt; 3 -&gt; 5   and   2 -&gt; 3 -&gt; 8   -&gt;   1 -&gt; 2 -&gt; 3 -&gt; 3 -&gt; 5 -&gt; 8</div>
+                    <h4 id="5-singly-linked-lists-q2-dummy-head-and-a-tail-pointer" class="theory-subheading">Dummy head and a tail pointer <span class="sol-complexity">T(N + M), S(1)</span><a class="headerlink" href="#5-singly-linked-lists-q2-dummy-head-and-a-tail-pointer" title="Permanent link">#</a></h4>
+                    <p>The next output node is always one of the two front nodes, so compare the fronts and attach the smaller. When one list runs out, attach the rest of the other in one step. The dummy node means you never ask "is this the first node?"</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Dummy head and a tail pointer
+# Helpers from Theory above: ListNode, build, to_list
+def merge(a, b):
+    dummy = tail = ListNode()
+    while a and b:
+        if a.val &lt;= b.val:
+            tail.next, a = a, a.next
+        else:
+            tail.next, b = b, b.next
+        tail = tail.next
+    tail.next = a or b          # the leftover part is already sorted
+    return dummy.next
+
+print(to_list(merge(build([1, 3, 5]), build([2, 3, 8]))))  # [1, 2, 3, 3, 5, 8]
+print(to_list(merge(build([]), build([4]))))  # [4]
+
+# Time Complexity: O(N + M) - each node is attached once
+# Space Complexity: O(1) - nodes are reused
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Dummy head and a tail pointer
+// Helpers from Theory above: ListNode, build, toList
+function merge(a, b) {
+    const dummy = new ListNode();
+    let tail = dummy;
+    while (a &amp;&amp; b) {
+        if (a.val &lt;= b.val) {
+            tail.next = a;
+            a = a.next;
+        } else {
+            tail.next = b;
+            b = b.next;
+        }
+        tail = tail.next;
+    }
+    tail.next = a ?? b;         // the leftover part is already sorted
+    return dummy.next;
+}
+
+console.log(toList(merge(build([1, 3, 5]), build([2, 3, 8]))));  // [ 1, 2, 3, 3, 5, 8 ]
+console.log(toList(merge(build([]), build([4]))));  // [ 4 ]
+
+// Time Complexity: O(N + M) - each node is attached once
+// Space Complexity: O(1) - nodes are reused
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t05-merge"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Partition a list around a value</p>
+                    <p>Move all nodes smaller than <code>x</code> before the nodes that are <code>x</code> or larger. Keep the original order inside each part.</p>
+                    <div class="ascii">1 -&gt; 4 -&gt; 3 -&gt; 2 -&gt; 5 -&gt; 2,  x = 3   -&gt;   1 -&gt; 2 -&gt; 2 -&gt; 4 -&gt; 3 -&gt; 5</div>
+                    <h4 id="5-singly-linked-lists-q3-two-chains-then-join" class="theory-subheading">Two chains, then join <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#5-singly-linked-lists-q3-two-chains-then-join" title="Permanent link">#</a></h4>
+                    <p>Deal the nodes into two separate chains, "small" and "large", like sorting letters into two trays. Then connect the end of the first to the start of the second. <strong>Watch out:</strong> end the large chain with nothing, otherwise an old link can create a loop.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Two chains, then join
+# Helpers from Theory above: ListNode, build, to_list
+def partition(head, x):
+    small = small_tail = ListNode()
+    large = large_tail = ListNode()
+    while head:
+        if head.val &lt; x:
+            small_tail.next = head
+            small_tail = head
+        else:
+            large_tail.next = head
+            large_tail = head
+        head = head.next
+    large_tail.next = None      # cut the old link
+    small_tail.next = large.next
+    return small.next
+
+print(to_list(partition(build([1, 4, 3, 2, 5, 2]), 3)))  # [1, 2, 2, 4, 3, 5]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two dummy nodes
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Two chains, then join
+// Helpers from Theory above: ListNode, build, toList
+function partition(head, x) {
+    const small = new ListNode(), large = new ListNode();
+    let smallTail = small, largeTail = large;
+    for (; head; head = head.next) {
+        if (head.val &lt; x) smallTail = smallTail.next = head;
+        else largeTail = largeTail.next = head;
+    }
+    largeTail.next = null;      // cut the old link
+    smallTail.next = large.next;
+    return small.next;
+}
+
+console.log(toList(partition(build([1, 4, 3, 2, 5, 2]), 3)));  // [ 1, 2, 2, 4, 3, 5 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two dummy nodes
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t05-partition"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Rotate a list to the right by K</p>
+                    <p>Move the last <code>k</code> nodes to the front.</p>
+                    <div class="ascii">1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 5,  k = 2   -&gt;   4 -&gt; 5 -&gt; 1 -&gt; 2 -&gt; 3</div>
+                    <h4 id="5-singly-linked-lists-q4-close-the-ring-then-cut-it" class="theory-subheading">Close the ring, then cut it <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#5-singly-linked-lists-q4-close-the-ring-then-cut-it" title="Permanent link">#</a></h4>
+                    <p>Join the tail to the head to make a circle. The list is the same circle with a different starting point, so walk <code>N - k</code> steps and cut there. <strong>Tip:</strong> use <code>k % N</code>, because rotating by <code>N</code> changes nothing.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Close the ring, then cut it
+# Helpers from Theory above: build, to_list
+def rotate(head, k):
+    if not head:
+        return None
+    length, tail = 1, head
+    while tail.next:
+        tail = tail.next
+        length += 1
+    tail.next = head                        # close the ring
+    for _ in range(length - k % length):
+        tail = tail.next                    # stop on the new tail
+    head = tail.next
+    tail.next = None                        # cut
+    return head
+
+print(to_list(rotate(build([1, 2, 3, 4, 5]), 2)))  # [4, 5, 1, 2, 3]
+print(to_list(rotate(build([1, 2, 3]), 3)))  # [1, 2, 3]
+
+# Time Complexity: O(N) - one pass for the length and one to the cut
+# Space Complexity: O(1) - a few pointers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Close the ring, then cut it
+// Helpers from Theory above: build, toList
+function rotate(head, k) {
+    if (!head) return null;
+    let length = 1, tail = head;
+    while (tail.next) {
+        tail = tail.next;
+        length++;
+    }
+    tail.next = head;                       // close the ring
+    for (let i = length - (k % length); i &gt; 0; i--) tail = tail.next;
+    head = tail.next;                       // tail stopped on the new tail
+    tail.next = null;                       // cut
+    return head;
+}
+
+console.log(toList(rotate(build([1, 2, 3, 4, 5]), 2)));  // [ 4, 5, 1, 2, 3 ]
+console.log(toList(rotate(build([1, 2, 3]), 3)));  // [ 1, 2, 3 ]
+
+// Time Complexity: O(N) - one pass for the length and one to the cut
+// Space Complexity: O(1) - a few pointers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t05-rotate"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 6: Stacks ====== -->
+<section class="topic-section is-collapsed" id="sec-6-stacks" data-topic="6-stacks">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-6-stacks">
+        <div class="topic-header-main">
+            <span class="topic-badge">6</span>
+            <h2 id="6-stacks" class="topic-title">Stacks<a class="headerlink" href="#6-stacks" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-6-stacks">
+        <div class="part-section is-collapsed" id="6-stacks-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-6-stacks-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#6-stacks-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-6-stacks-theory">
+                <ul class="meta-strip">
+                    <li><b>Push</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Pop</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Peek</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Search</b> <code class="big-o o-bad">O(N)</code></li>
+                </ul>
+                <p>A stack is a pile where you add and remove only at the top. The last item in is the first item out, written <strong>LIFO</strong>.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Three operations</strong>: <code>push</code> adds on top, <code>pop</code> removes the top, <code>peek</code> looks at the top.</li>
+                    <li><strong>Recent things first.</strong> Use a stack when the newest unfinished item must be handled before older ones.</li>
+                    <li><strong>Nesting is a stack.</strong> Brackets, function calls and undo history all close in the reverse order of opening.</li>
+                    <li><strong>Check for empty</strong> before <code>pop</code> or <code>peek</code>.</li>
+                </ol>
+                <div class="viz" data-viz="all-t06-basics"></div>
+                <h4 id="6-stacks-two-ways-to-build-one" class="theory-subheading">Two ways to build one<a class="headerlink" href="#6-stacks-two-ways-to-build-one" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Dynamic array.</strong> Push and pop at the end. It is the usual choice: <code>O(1)</code> amortized and cache friendly.</li>
+                    <li><strong>Linked list.</strong> Push and pop at the head. Every operation is <code>O(1)</code> with no resizing, but each item stores an extra link.</li>
+                </ol>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+stack = []
+stack.append("a")       # push
+stack.append("b")
+print(stack[-1])        # peek  # b
+print(stack.pop(), stack)  # b ['a']
+print(len(stack) == 0)  # False
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+const stack = [];
+stack.push("a");
+stack.push("b");
+console.log(stack.at(-1));      // peek  // b
+console.log(stack.pop(), stack);  // b [ 'a' ]
+console.log(stack.length === 0);  // false
+</code></pre></div>
+                </div>
+                <h4 id="6-stacks-the-call-stack" class="theory-subheading">The call stack<a class="headerlink" href="#6-stacks-the-call-stack" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Every function call pushes a <strong>frame</strong> with its arguments, local variables and return address.</li>
+                    <li>Returning pops the frame. Very deep recursion runs out of room, which is a stack overflow.</li>
+                    <li>Any recursive function can be rewritten with your own stack (topic 51).</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">🥞</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a stack of pancakes</b><p>You eat from the top and new pancakes land on the top. The first pancake cooked is the last one eaten. To picture a stack problem, draw the pile and ask what the top item is waiting for.</p></div>
+                </div>
+                <h4 id="6-stacks-how-to-recognise-a-stack-problem" class="theory-subheading">How to recognise a stack problem<a class="headerlink" href="#6-stacks-how-to-recognise-a-stack-problem" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Matching", "nested" or "valid" pairs: push openers, pop on closers.</li>
+                    <li>"Previous" or "next" greater element: a monotonic stack (topic 20).</li>
+                    <li>"Undo", "back" or "most recent": push every action.</li>
+                    <li>"Evaluate an expression": one stack for numbers and one for operators (topic 21).</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Simple and fast.</b> Every operation touches one end only.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Narrow access.</b> You cannot see anything under the top without removing it.</li>
+                </ul>
+                <div class="callout callout-warn"><p>In Python use a <code>list</code>, not <code>queue.LifoQueue</code>, for algorithm work. The second one adds locking that you do not need.</p></div>
+                <div class="callout callout-interview"><p>State what each entry on the stack means, for example "indexes still waiting for a larger value". That sentence is usually the whole solution.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="6-stacks-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-6-stacks-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#6-stacks-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-6-stacks-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Valid parentheses</p>
+                    <p>A string contains only <code>()[]{}</code>. Return true if every bracket is closed by the same type in the correct order.</p>
+                    <div class="ascii">"{[()]}" -&gt; true
+"(]"     -&gt; false
+"(("     -&gt; false</div>
+                    <h4 id="6-stacks-q1-push-openers-match-closers" class="theory-subheading">Push openers, match closers <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#6-stacks-q1-push-openers-match-closers" title="Permanent link">#</a></h4>
+                    <p>The most recent opener must be closed first, which is exactly what the top of the stack holds. A closer that does not match the top is an immediate failure. <strong>Watch out:</strong> the string is valid only if the stack is empty at the end.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Push openers, match closers
+def is_valid(s):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in s:
+        if ch not in pairs:
+            stack.append(ch)                 # an opener
+        elif not stack or stack.pop() != pairs[ch]:
+            return False
+    return not stack
+
+print(is_valid("{[()]}"), is_valid("(]"), is_valid("(("))  # True False False
+
+# Time Complexity: O(N) - each bracket is pushed and popped at most once
+# Space Complexity: O(N) - a string of only openers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Push openers, match closers
+function isValid(s) {
+    const pairs = { ")": "(", "]": "[", "}": "{" };
+    const stack = [];
+    for (const ch of s) {
+        if (!(ch in pairs)) stack.push(ch);              // an opener
+        else if (stack.pop() !== pairs[ch]) return false;
+    }
+    return stack.length === 0;
+}
+
+console.log(isValid("{[()]}"), isValid("(]"), isValid("(("));  // true false false
+
+// Time Complexity: O(N) - each bracket is pushed and popped at most once
+// Space Complexity: O(N) - a string of only openers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t06-brackets"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Build a stack from a linked list</p>
+                    <p>Implement <code>push</code>, <code>pop</code> and <code>peek</code> without a dynamic array.</p>
+                    <h4 id="6-stacks-q2-head-as-the-top" class="theory-subheading">Head as the top <span class="sol-complexity">T(1), S(N)</span><a class="headerlink" href="#6-stacks-q2-head-as-the-top" title="Permanent link">#</a></h4>
+                    <p>Inserting and removing at the head is <code>O(1)</code>, so the head is the top of the stack. Popping reads the head and moves it one node on.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Head as the top
+# Helpers from topic 5: ListNode
+class LinkedStack:
+    def __init__(self):
+        self.head = None
+
+    def push(self, value):
+        self.head = ListNode(value, self.head)
+
+    def pop(self):
+        if self.head is None:
+            return None
+        value, self.head = self.head.val, self.head.next
+        return value
+
+    def peek(self):
+        return self.head.val if self.head else None
+
+s = LinkedStack()
+s.push(1)
+s.push(2)
+print(s.peek(), s.pop(), s.pop(), s.pop())  # 2 2 1 None
+
+# Time Complexity: O(1) - every operation touches only the head
+# Space Complexity: O(N) - one node per item
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Head as the top
+// Helpers from topic 5: ListNode
+class LinkedStack {
+    head = null;
+
+    push(value) {
+        this.head = new ListNode(value, this.head);
+    }
+
+    pop() {
+        if (!this.head) return null;
+        const value = this.head.val;
+        this.head = this.head.next;
+        return value;
+    }
+
+    peek() {
+        return this.head ? this.head.val : null;
+    }
+}
+
+const s = new LinkedStack();
+s.push(1);
+s.push(2);
+console.log(s.peek(), s.pop(), s.pop(), s.pop());  // 2 2 1 null
+
+// Time Complexity: O(1) - every operation touches only the head
+// Space Complexity: O(N) - one node per item
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t06-linked"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Min stack</p>
+                    <p>Support <code>push</code>, <code>pop</code>, <code>top</code> and <code>get_min</code>, all in <code>O(1)</code>.</p>
+                    <div class="ascii">push 5, push 3, push 7, push 3  -&gt; min 3
+pop                             -&gt; min 3
+pop, pop                        -&gt; min 5</div>
+                    <h4 id="6-stacks-q3-store-the-minimum-with-every-item" class="theory-subheading">Store the minimum with every item <span class="sol-complexity">T(1), S(N)</span><a class="headerlink" href="#6-stacks-q3-store-the-minimum-with-every-item" title="Permanent link">#</a></h4>
+                    <p>The minimum of the pile depends only on what is below, so it can be saved at push time. Each entry is <code>(value, smallest so far)</code>. When the entry leaves, the old minimum is on top again without any search.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Store the minimum with every item
+class MinStack:
+    def __init__(self):
+        self.stack = []
+
+    def push(self, value):
+        smallest = min(value, self.stack[-1][1]) if self.stack else value
+        self.stack.append((value, smallest))
+
+    def pop(self):
+        return self.stack.pop()[0]
+
+    def get_min(self):
+        return self.stack[-1][1]
+
+s = MinStack()
+for value in [5, 3, 7, 3]:
+    s.push(value)
+print(s.get_min(), s.pop(), s.get_min())  # 3 3 3
+print(s.pop(), s.pop(), s.get_min())  # 7 3 5
+
+# Time Complexity: O(1) - each operation reads or writes the top
+# Space Complexity: O(N) - one extra number per item
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Store the minimum with every item
+class MinStack {
+    stack = [];
+
+    push(value) {
+        const below = this.stack.at(-1);
+        this.stack.push([value, below ? Math.min(value, below[1]) : value]);
+    }
+
+    pop() {
+        return this.stack.pop()[0];
+    }
+
+    getMin() {
+        return this.stack.at(-1)[1];
+    }
+}
+
+const s = new MinStack();
+for (const value of [5, 3, 7, 3]) s.push(value);
+console.log(s.getMin(), s.pop(), s.getMin());  // 3 3 3
+console.log(s.pop(), s.pop(), s.getMin());  // 7 3 5
+
+// Time Complexity: O(1) - each operation reads or writes the top
+// Space Complexity: O(N) - one extra number per item
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t06-min"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 7: Queues &amp; Circular Queues ====== -->
+<section class="topic-section is-collapsed" id="sec-7-queues-circular-queues" data-topic="7-queues-circular-queues">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-7-queues-circular-queues">
+        <div class="topic-header-main">
+            <span class="topic-badge">7</span>
+            <h2 id="7-queues-circular-queues" class="topic-title">Queues &amp; Circular Queues<a class="headerlink" href="#7-queues-circular-queues" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-7-queues-circular-queues">
+        <div class="part-section is-collapsed" id="7-queues-circular-queues-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-7-queues-circular-queues-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#7-queues-circular-queues-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-7-queues-circular-queues-theory">
+                <ul class="meta-strip">
+                    <li><b>Enqueue</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Dequeue</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Front</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Dequeue from a plain array</b> <code class="big-o o-bad">O(N)</code></li>
+                </ul>
+                <p>A queue is a line of waiting items. You add at the back and remove from the front, so the first item in is the first item out, written <strong>FIFO</strong>.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Two ends, two jobs.</strong> <code>enqueue</code> works at the back and <code>dequeue</code> at the front.</li>
+                    <li><strong>Fairness.</strong> Items leave in the order they arrived. That is why queues run task schedulers, message systems and breadth-first search.</li>
+                    <li><strong>Do not use a plain array as a queue.</strong> Removing index 0 shifts everything: <code>list.pop(0)</code> and <code>Array.shift()</code> can cost <code>O(N)</code>.</li>
+                    <li><strong>Use the right tool.</strong> Python has <code>collections.deque</code>. In JavaScript keep a <code>head</code> index and move it forward.</li>
+                </ol>
+                <div class="viz" data-viz="all-t07-basics"></div>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+from collections import deque
+
+q = deque()
+q.append("A")          # enqueue at the back
+q.append("B")
+print(q[0])            # look at the front  # A
+print(q.popleft(), list(q))  # A ['B']
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+class Queue {
+    items = [];
+    head = 0;
+
+    push(value) {
+        this.items.push(value);
+    }
+
+    shift() {
+        return this.head &lt; this.items.length ? this.items[this.head++] : undefined;
+    }
+
+    get size() {
+        return this.items.length - this.head;
+    }
+}
+
+const q = new Queue();
+q.push("A");
+q.push("B");
+console.log(q.items[q.head]);  // A
+console.log(q.shift(), q.items.slice(q.head));  // A [ 'B' ]
+</code></pre></div>
+                </div>
+                <h4 id="7-queues-circular-queues-circular-queues" class="theory-subheading">Circular queues<a class="headerlink" href="#7-queues-circular-queues-circular-queues" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>A <strong>ring buffer</strong> has a fixed number of slots. When an index passes the last slot it wraps to 0 with <code>% capacity</code>.</li>
+                    <li>Keep <code>head</code> and <code>size</code>. The next free slot is <code>(head + size) % capacity</code>.</li>
+                    <li>No element ever moves, so both operations are always <code>O(1)</code>.</li>
+                    <li>Ring buffers fit streaming audio, network cards and logs that keep only the last <code>K</code> entries.</li>
+                </ol>
+                <div class="ascii">capacity 4      [ 40 | 20 | 30 | .. ]     head = 1, size = 3
+                      ^head               order: 20, 30, then the ring wraps</div>
+                <div class="analogy">
+                    <span class="analogy-icon">🚌</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a bus stop</b><p>People join at the back and board from the front. A ring buffer is a round table with a fixed number of seats: when the guest at the front leaves, their seat is ready for the next arrival, and nobody has to shift along.</p></div>
+                </div>
+                <h4 id="7-queues-circular-queues-how-to-recognise-a-queue-problem" class="theory-subheading">How to recognise a queue problem<a class="headerlink" href="#7-queues-circular-queues-how-to-recognise-a-queue-problem" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Process in arrival order" or "first come, first served".</li>
+                    <li>"Level by level" or "fewest steps": breadth-first search uses a queue.</li>
+                    <li>"Last K items of a stream": a ring buffer or a deque.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Fair and predictable.</b> The oldest item always leaves next.</li>
+                    <li class="is-bad"><b>Weakness &mdash; No random access.</b> Searching for something in the middle costs <code>O(N)</code>.</li>
+                </ul>
+                <div class="callout callout-warn"><p>With a ring buffer, <code>head == tail</code> can mean either full or empty. Storing the size removes the doubt.</p></div>
+                <div class="callout callout-interview"><p>Say why the plain array version is slow before you show the ring buffer. The reason, shifting, matters more than the code.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="7-queues-circular-queues-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-7-queues-circular-queues-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#7-queues-circular-queues-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-7-queues-circular-queues-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Design a circular queue</p>
+                    <p>Implement a queue of fixed capacity with <code>enqueue</code>, <code>dequeue</code> and <code>front</code>. <code>enqueue</code> returns false when full, and <code>dequeue</code> returns false when empty.</p>
+                    <div class="ascii">capacity 3: enqueue 1, 2, 3 -&gt; true   enqueue 4 -&gt; false
+dequeue -&gt; true   enqueue 4 -&gt; true   front -&gt; 2</div>
+                    <h4 id="7-queues-circular-queues-q1-head-index-and-size" class="theory-subheading">Head index and size <span class="sol-complexity">T(1), S(K)</span><a class="headerlink" href="#7-queues-circular-queues-q1-head-index-and-size" title="Permanent link">#</a></h4>
+                    <p>Two numbers describe the ring completely. <code>head</code> marks the oldest item, and <code>size</code> tells how many follow it. Everything else is computed with <code>%</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Head index and size
+class CircularQueue:
+    def __init__(self, capacity):
+        self.data = [None] * capacity
+        self.head = 0
+        self.size = 0
+
+    def enqueue(self, value):
+        if self.size == len(self.data):
+            return False
+        self.data[(self.head + self.size) % len(self.data)] = value
+        self.size += 1
+        return True
+
+    def dequeue(self):
+        if self.size == 0:
+            return False
+        self.head = (self.head + 1) % len(self.data)
+        self.size -= 1
+        return True
+
+    def front(self):
+        return self.data[self.head] if self.size else None
+
+q = CircularQueue(3)
+print([q.enqueue(x) for x in [1, 2, 3, 4]])  # [True, True, True, False]
+print(q.dequeue(), q.enqueue(4), q.front(), q.data)  # True True 2 [4, 2, 3]
+
+# Time Complexity: O(1) - index arithmetic only
+# Space Complexity: O(K) - the fixed buffer
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Head index and size
+class CircularQueue {
+    constructor(capacity) {
+        this.data = Array(capacity).fill(null);
+        this.head = 0;
+        this.size = 0;
+    }
+
+    enqueue(value) {
+        if (this.size === this.data.length) return false;
+        this.data[(this.head + this.size) % this.data.length] = value;
+        this.size++;
+        return true;
+    }
+
+    dequeue() {
+        if (this.size === 0) return false;
+        this.head = (this.head + 1) % this.data.length;
+        this.size--;
+        return true;
+    }
+
+    front() {
+        return this.size ? this.data[this.head] : null;
+    }
+}
+
+const q = new CircularQueue(3);
+console.log([1, 2, 3, 4].map((x) =&gt; q.enqueue(x)));  // [ true, true, true, false ]
+console.log(q.dequeue(), q.enqueue(4), q.front(), q.data);  // true true 2 [ 4, 2, 3 ]
+
+// Time Complexity: O(1) - index arithmetic only
+// Space Complexity: O(K) - the fixed buffer
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t07-ring"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Build a queue from two stacks</p>
+                    <p>Implement a queue using only stack operations.</p>
+                    <div class="ascii">push 1, push 2, pop -&gt; 1, push 3, pop -&gt; 2, pop -&gt; 3</div>
+                    <h4 id="7-queues-circular-queues-q2-inbox-and-outbox" class="theory-subheading">Inbox and outbox <span class="sol-complexity">T(1) amortized, S(N)</span><a class="headerlink" href="#7-queues-circular-queues-q2-inbox-and-outbox" title="Permanent link">#</a></h4>
+                    <p>Pushing goes to the inbox. When the outbox is empty, pour the whole inbox into it; pouring reverses the order, so the oldest item ends on top. <strong>Tip:</strong> pour only when the outbox is empty, or the order breaks. Each item moves at most once, so the average cost stays constant.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Inbox and outbox
+class QueueFromStacks:
+    def __init__(self):
+        self.inbox, self.outbox = [], []
+
+    def push(self, value):
+        self.inbox.append(value)
+
+    def pop(self):
+        if not self.outbox:
+            while self.inbox:                       # reverse the order once
+                self.outbox.append(self.inbox.pop())
+        return self.outbox.pop()
+
+q = QueueFromStacks()
+q.push(1)
+q.push(2)
+first = q.pop()
+q.push(3)
+print(first, q.pop(), q.pop())  # 1 2 3
+
+# Time Complexity: O(1) amortized - each item is pushed twice and popped twice
+# Space Complexity: O(N) - the two stacks
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Inbox and outbox
+class QueueFromStacks {
+    inbox = [];
+    outbox = [];
+
+    push(value) {
+        this.inbox.push(value);
+    }
+
+    pop() {
+        if (!this.outbox.length) {
+            while (this.inbox.length) this.outbox.push(this.inbox.pop());  // reverse once
+        }
+        return this.outbox.pop();
+    }
+}
+
+const q = new QueueFromStacks();
+q.push(1);
+q.push(2);
+const first = q.pop();
+q.push(3);
+console.log(first, q.pop(), q.pop());  // 1 2 3
+
+// Time Complexity: O(1) amortized - each item is pushed twice and popped twice
+// Space Complexity: O(N) - the two stacks
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t07-two-stacks"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Count recent requests</p>
+                    <p><code>ping(t)</code> records a request at time <code>t</code> milliseconds and returns how many requests arrived in the last 3000 ms, including this one. Times only increase.</p>
+                    <div class="ascii">ping(1) -&gt; 1   ping(100) -&gt; 2   ping(3001) -&gt; 3   ping(3002) -&gt; 3</div>
+                    <h4 id="7-queues-circular-queues-q3-queue-of-timestamps" class="theory-subheading">Queue of timestamps <span class="sol-complexity">T(1) amortized, S(W)</span><a class="headerlink" href="#7-queues-circular-queues-q3-queue-of-timestamps" title="Permanent link">#</a></h4>
+                    <p>Old requests leave in the same order they arrived, so a queue is the natural fit. Remove from the front everything older than <code>t - 3000</code>; what is left is the answer. This is a sliding window over time.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Queue of timestamps
+from collections import deque
+
+class RecentCounter:
+    def __init__(self):
+        self.times = deque()
+
+    def ping(self, t):
+        self.times.append(t)
+        while self.times[0] &lt; t - 3000:
+            self.times.popleft()
+        return len(self.times)
+
+counter = RecentCounter()
+print([counter.ping(t) for t in [1, 100, 3001, 3002]])  # [1, 2, 3, 3]
+
+# Time Complexity: O(1) amortized - each timestamp enters and leaves once
+# Space Complexity: O(W) - the requests inside the window
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Queue of timestamps
+class RecentCounter {
+    times = [];
+    head = 0;                 // front of the queue
+
+    ping(t) {
+        this.times.push(t);
+        while (this.times[this.head] &lt; t - 3000) this.head++;
+        return this.times.length - this.head;
+    }
+}
+
+const counter = new RecentCounter();
+console.log([1, 100, 3001, 3002].map((t) =&gt; counter.ping(t)));  // [ 1, 2, 3, 3 ]
+
+// Time Complexity: O(1) amortized - each timestamp enters and leaves once
+// Space Complexity: O(W) - the requests inside the window
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t07-recent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
                 <div class="unit-divider" id="unit-4">
                     <div class="unit-divider-badge">Unit 4</div>
                     <div class="unit-divider-text">
@@ -1298,6 +2251,275 @@ console.log(compress("abc"));  // abc
                         <p class="unit-divider-desc">Trading memory for constant-time lookup.</p>
                     </div>
                 </div>
+
+<!-- ====== 8: Hash Sets &amp; Hash Maps ====== -->
+<section class="topic-section is-collapsed" id="sec-8-hash-sets-hash-maps" data-topic="8-hash-sets-hash-maps">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-8-hash-sets-hash-maps">
+        <div class="topic-header-main">
+            <span class="topic-badge">8</span>
+            <h2 id="8-hash-sets-hash-maps" class="topic-title">Hash Sets &amp; Hash Maps<a class="headerlink" href="#8-hash-sets-hash-maps" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-8-hash-sets-hash-maps">
+        <div class="part-section is-collapsed" id="8-hash-sets-hash-maps-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-8-hash-sets-hash-maps-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#8-hash-sets-hash-maps-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-8-hash-sets-hash-maps-theory">
+                <ul class="meta-strip">
+                    <li><b>Insert</b> <code class="big-o o-great">O(1) average</code></li>
+                    <li><b>Look up</b> <code class="big-o o-great">O(1) average</code></li>
+                    <li><b>Delete</b> <code class="big-o o-great">O(1) average</code></li>
+                    <li><b>Worst case</b> <code class="big-o o-bad">O(N)</code></li>
+                </ul>
+                <p>A <strong>hash set</strong> stores unique keys. A <strong>hash map</strong> stores a value for each unique key. Both answer "have I seen this?" in constant time on average, no matter how many keys they hold.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>How it works.</strong> A hash function turns the key into a number, and that number picks a slot in an array. Look-up jumps straight to the slot.</li>
+                    <li><strong>Set versus map.</strong> Use a set when presence is enough. Use a map when you must remember something about the key, such as its count or index.</li>
+                    <li><strong>Keys must be stable.</strong> Python requires hashable keys, such as numbers, strings and tuples. JavaScript <code>Map</code> compares objects by identity, so turn a pair into a string key.</li>
+                    <li><strong>Order.</strong> Python <code>dict</code> and JavaScript <code>Map</code> keep insertion order, but neither is sorted.</li>
+                    <li><strong>Average, not guaranteed.</strong> Many keys in the same slot make it slow. Topic 23 shows how tables avoid that.</li>
+                </ol>
+                <div class="viz" data-viz="all-t08-lookup"></div>
+                <h4 id="8-hash-sets-hash-maps-four-questions-a-map-answers" class="theory-subheading">Four questions a map answers<a class="headerlink" href="#8-hash-sets-hash-maps-four-questions-a-map-answers" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Seen before?</strong> Store keys in a set.</li>
+                    <li><strong>How many times?</strong> Store <code>key -&gt; count</code>.</li>
+                    <li><strong>Where?</strong> Store <code>key -&gt; index</code>.</li>
+                    <li><strong>Which group?</strong> Store <code>group key -&gt; list of members</code>.</li>
+                </ol>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+from collections import Counter
+
+seen = {3, 5}
+print(5 in seen, 7 in seen)  # True False
+counts = Counter("banana")
+print(counts["a"], counts["z"])  # 3 0
+index_of = {}
+for i, name in enumerate(["ann", "bob"]):
+    index_of[name] = i
+print(index_of.get("bob"), index_of.get("cat", -1))  # 1 -1
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+const seen = new Set([3, 5]);
+console.log(seen.has(5), seen.has(7));  // true false
+const counts = new Map();
+for (const ch of "banana") counts.set(ch, (counts.get(ch) ?? 0) + 1);
+console.log(counts.get("a"), counts.get("z") ?? 0);  // 3 0
+const indexOf = new Map(["ann", "bob"].map((name, i) =&gt; [name, i]));
+console.log(indexOf.get("bob"), indexOf.get("cat") ?? -1);  // 1 -1
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🧥</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a cloakroom</b><p>You hand over a coat and get ticket 42. Later the attendant walks straight to hook 42 instead of checking every coat. The hash function is the machine that prints the ticket from the coat itself.</p></div>
+                </div>
+                <h4 id="8-hash-sets-hash-maps-how-to-approach-problems-with-hashing" class="theory-subheading">How to approach problems with hashing<a class="headerlink" href="#8-hash-sets-hash-maps-how-to-approach-problems-with-hashing" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Write the brute force. If the inner loop is <strong>searching for a value</strong>, replace it with a map look-up.</li>
+                    <li>Decide what must be remembered from earlier elements, and make that the key.</li>
+                    <li>Check the map <strong>before</strong> inserting the current element when an element may not pair with itself.</li>
+                    <li>The price is <code>O(N)</code> memory. If memory is tight and the data is sorted, two pointers may do the same job.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Removes a loop.</b> A nested search of <code>O(N^2)</code> often becomes one pass of <code>O(N)</code>.</li>
+                    <li class="is-bad"><b>Weakness &mdash; No order.</b> You cannot ask for the smallest key or the next larger key. Use a balanced tree for that.</li>
+                </ul>
+                <div class="callout callout-warn"><p>A plain JavaScript object turns every key into a string and inherits names such as <code>constructor</code>. Use <code>Map</code> and <code>Set</code> for algorithm work.</p></div>
+                <div class="callout callout-interview"><p>Say "constant on average". It shows you know collisions exist.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="8-hash-sets-hash-maps-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-8-hash-sets-hash-maps-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#8-hash-sets-hash-maps-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-8-hash-sets-hash-maps-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Two sum</p>
+                    <p>Return the indexes of two numbers that add up to the target. Exactly one answer exists.</p>
+                    <div class="ascii">nums = [2, 7, 11, 15], target = 9  -&gt;  [0, 1]</div>
+                    <h4 id="8-hash-sets-hash-maps-q1-check-every-pair" class="theory-subheading">1. Check every pair <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#8-hash-sets-hash-maps-q1-check-every-pair" title="Permanent link">#</a></h4>
+                    <p>Try each pair until one matches. It needs no extra memory, but the inner loop is just a search, which is the part a map can replace.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Check every pair
+def two_sum(nums, target):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                return [i, j]
+
+print(two_sum([2, 7, 11, 15], 9))  # [0, 1]
+print(two_sum([3, 2, 4], 6))  # [1, 2]
+
+# Time Complexity: O(N^2) - all pairs
+# Space Complexity: O(1) - no extra storage
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Check every pair
+function twoSum(nums, target) {
+    for (let i = 0; i &lt; nums.length; i++) {
+        for (let j = i + 1; j &lt; nums.length; j++) {
+            if (nums[i] + nums[j] === target) return [i, j];
+        }
+    }
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));  // [ 0, 1 ]
+console.log(twoSum([3, 2, 4], 6));  // [ 1, 2 ]
+
+// Time Complexity: O(N^2) - all pairs
+// Space Complexity: O(1) - no extra storage
+</code></pre></div>
+                    </div>
+                    <h4 id="8-hash-sets-hash-maps-q1-one-pass-with-a-map" class="theory-subheading">2. One pass with a map <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#8-hash-sets-hash-maps-q1-one-pass-with-a-map" title="Permanent link">#</a></h4>
+                    <p>For each number the partner is known: <code>target - value</code>. Ask the map whether it has already appeared. <strong>Tip:</strong> look first and store second, so that <code>3 + 3 = 6</code> never uses the same 3 twice.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: One pass with a map
+def two_sum(nums, target):
+    index_of = {}
+    for i, value in enumerate(nums):
+        if target - value in index_of:
+            return [index_of[target - value], i]
+        index_of[value] = i
+
+print(two_sum([2, 7, 11, 15], 9))  # [0, 1]
+print(two_sum([3, 2, 4], 6))  # [1, 2]
+
+# Time Complexity: O(N) - one look-up per element
+# Space Complexity: O(N) - the map
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: One pass with a map
+function twoSum(nums, target) {
+    const indexOf = new Map();
+    for (let i = 0; i &lt; nums.length; i++) {
+        const partner = target - nums[i];
+        if (indexOf.has(partner)) return [indexOf.get(partner), i];
+        indexOf.set(nums[i], i);
+    }
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));  // [ 0, 1 ]
+console.log(twoSum([3, 2, 4], 6));  // [ 1, 2 ]
+
+// Time Complexity: O(N) - one look-up per element
+// Space Complexity: O(N) - the map
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t08-two-sum"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Group anagrams</p>
+                    <p>Put words that are rearrangements of each other into the same group.</p>
+                    <div class="ascii">["eat", "tea", "tan", "ate", "nat", "bat"]
+-&gt; [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]</div>
+                    <h4 id="8-hash-sets-hash-maps-q2-sorted-word-as-the-key" class="theory-subheading">Sorted word as the key <span class="sol-complexity">T(N * K log K), S(N * K)</span><a class="headerlink" href="#8-hash-sets-hash-maps-q2-sorted-word-as-the-key" title="Permanent link">#</a></h4>
+                    <p>Grouping needs a key that is the same for all members and different for others. Sorting the letters gives one. <strong>Tip:</strong> for long words, use the 26 letter counts as the key and save the sort.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Sorted word as the key
+from collections import defaultdict
+
+def group_anagrams(words):
+    groups = defaultdict(list)
+    for word in words:
+        groups["".join(sorted(word))].append(word)
+    return list(groups.values())
+
+print(group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"]))  # [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]
+
+# Time Complexity: O(N * K log K) - N words of length K, each sorted
+# Space Complexity: O(N * K) - all words are stored
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Sorted word as the key
+function groupAnagrams(words) {
+    const groups = new Map();
+    for (const word of words) {
+        const key = [...word].sort().join("");
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(word);
+    }
+    return [...groups.values()];
+}
+
+console.log(groupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"]));  // [ [ 'eat', 'tea', 'ate' ], [ 'tan', 'nat' ], [ 'bat' ] ]
+
+// Time Complexity: O(N * K log K) - N words of length K, each sorted
+// Space Complexity: O(N * K) - all words are stored
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t08-anagrams"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Longest run of consecutive numbers</p>
+                    <p>Return the length of the longest set of consecutive values. The array is not sorted, and the numbers may be anywhere in it.</p>
+                    <div class="ascii">[100, 4, 200, 1, 3, 2]  -&gt;  4      (1, 2, 3, 4)</div>
+                    <h4 id="8-hash-sets-hash-maps-q3-set-counting-only-from-the-start-of-a-run" class="theory-subheading">Set, counting only from the start of a run <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#8-hash-sets-hash-maps-q3-set-counting-only-from-the-start-of-a-run" title="Permanent link">#</a></h4>
+                    <p>Put everything in a set. A number starts a run only if <code>value - 1</code> is missing, so count upward from those numbers and ignore the rest. That check is what keeps the two loops linear: every number is counted in exactly one run.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Set, counting only from the start of a run
+def longest_run(nums):
+    values = set(nums)
+    best = 0
+    for value in values:
+        if value - 1 in values:
+            continue                # not the start of a run
+        length = 1
+        while value + length in values:
+            length += 1
+        best = max(best, length)
+    return best
+
+print(longest_run([100, 4, 200, 1, 3, 2]))  # 4
+print(longest_run([]))  # 0
+
+# Time Complexity: O(N) - each number is visited at most twice
+# Space Complexity: O(N) - the set
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Set, counting only from the start of a run
+function longestRun(nums) {
+    const values = new Set(nums);
+    let best = 0;
+    for (const value of values) {
+        if (values.has(value - 1)) continue;    // not the start of a run
+        let length = 1;
+        while (values.has(value + length)) length++;
+        best = Math.max(best, length);
+    }
+    return best;
+}
+
+console.log(longestRun([100, 4, 200, 1, 3, 2]));  // 4
+console.log(longestRun([]));  // 0
+
+// Time Complexity: O(N) - each number is visited at most twice
+// Space Complexity: O(N) - the set
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t08-run"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
                 <div class="unit-divider" id="unit-5">
                     <div class="unit-divider-badge">Unit 5</div>
@@ -1307,6 +2529,575 @@ console.log(compress("abc"));  // abc
                     </div>
                 </div>
 
+<!-- ====== 9: Binary &amp; N-ary Trees ====== -->
+<section class="topic-section is-collapsed" id="sec-9-binary-n-ary-trees" data-topic="9-binary-n-ary-trees">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-9-binary-n-ary-trees">
+        <div class="topic-header-main">
+            <span class="topic-badge">9</span>
+            <h2 id="9-binary-n-ary-trees" class="topic-title">Binary &amp; N-ary Trees<a class="headerlink" href="#9-binary-n-ary-trees" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-9-binary-n-ary-trees">
+        <div class="part-section is-collapsed" id="9-binary-n-ary-trees-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-9-binary-n-ary-trees-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#9-binary-n-ary-trees-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-9-binary-n-ary-trees-theory">
+                <ul class="meta-strip">
+                    <li><b>Visit every node</b> <code class="big-o o-good">O(N)</code></li>
+                    <li><b>Height of a balanced tree</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Height of a chain</b> <code class="big-o o-bad">O(N)</code></li>
+                </ul>
+                <p>A tree is a set of nodes connected without any loop. One node is the <strong>root</strong>, and every other node has exactly one parent. Folders on a disk, the HTML of a page and a company chart are all trees.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Vocabulary.</strong> A node with no children is a <strong>leaf</strong>. Nodes with the same parent are <strong>siblings</strong>. A node and everything under it form a <strong>subtree</strong>.</li>
+                    <li><strong>Edges.</strong> A tree with <code>N</code> nodes always has <code>N - 1</code> edges.</li>
+                    <li><strong>Depth</strong> is the distance from the root down to a node. <strong>Height</strong> is the longest distance from a node down to a leaf. In this course the height counts nodes, so a single node has height 1.</li>
+                    <li><strong>A binary tree</strong> allows at most two children, called left and right. An <strong>N-ary tree</strong> allows any number, stored in a list.</li>
+                    <li><strong>Trees are recursive.</strong> Each child is the root of a smaller tree, so most solutions say: solve the children, then combine.</li>
+                </ol>
+                <div class="viz" data-viz="all-t09-terms"></div>
+                <h4 id="9-binary-n-ary-trees-shapes-worth-knowing" class="theory-subheading">Shapes worth knowing<a class="headerlink" href="#9-binary-n-ary-trees-shapes-worth-knowing" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Full</strong>: every node has 0 or 2 children.</li>
+                    <li><strong>Complete</strong>: every level is full except possibly the last, which fills from the left. Heaps have this shape.</li>
+                    <li><strong>Perfect</strong>: every level is full. Height <code>h</code> gives <code>2^h - 1</code> nodes, so half of the nodes are leaves.</li>
+                    <li><strong>Balanced</strong>: left and right heights differ by at most 1 at every node, so the height is <code>O(log N)</code>.</li>
+                    <li><strong>Skewed</strong>: every node has one child. It is a linked list in disguise, with height <code>N</code>.</li>
+                </ol>
+                <div class="ascii">Full          Complete        Perfect         Skewed
+   1              1               1            1
+  / \            / \             / \            \
+ 2   3          2   3           2   3            2
+    / \        / \  /          / \ / \            \
+   4   5      4  5 6          4  5 6  7            3</div>
+                <p>Trees are often written in <strong>level order</strong>, with <code>None</code> or <code>null</code> for a missing child. These helpers convert between the list and the nodes.</p>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def build_tree(values):             # level order list -&gt; root
+    if not values or values[0] is None:
+        return None
+    root = TreeNode(values[0])
+    queue, i = deque([root]), 1
+    while queue and i &lt; len(values):
+        node = queue.popleft()
+        for side in ("left", "right"):
+            if i &lt; len(values) and values[i] is not None:
+                setattr(node, side, TreeNode(values[i]))
+                queue.append(getattr(node, side))
+            i += 1
+    return root
+
+root = build_tree([1, 2, 3, None, 4])
+print(root.left.right.val, root.left.left)  # 4 None
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+class TreeNode {
+    constructor(val = 0, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function buildTree(values) {        // level order array -&gt; root
+    if (!values.length || values[0] === null) return null;
+    const root = new TreeNode(values[0]);
+    const queue = [root];
+    let i = 1;
+    for (const node of queue) {     // the queue grows while we loop over it
+        for (const side of ["left", "right"]) {
+            if (i &lt; values.length &amp;&amp; values[i] !== null) {
+                node[side] = new TreeNode(values[i]);
+                queue.push(node[side]);
+            }
+            i++;
+        }
+    }
+    return root;
+}
+
+const root = buildTree([1, 2, 3, null, 4]);
+console.log(root.left.right.val, root.left.left);  // 4 null
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🌳</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a family tree</b><p>Ask one ancestor "how many people are in your line?" They ask each child the same question, add up the answers, and add one for themselves. Nobody needs to see the whole tree.</p></div>
+                </div>
+                <h4 id="9-binary-n-ary-trees-how-to-approach-tree-problems" class="theory-subheading">How to approach tree problems<a class="headerlink" href="#9-binary-n-ary-trees-how-to-approach-tree-problems" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Decide what one node should <strong>return</strong> to its parent, such as a height, a count or true/false.</li>
+                    <li>Write the empty case first. It is usually <code>0</code>, <code>True</code> or <code>None</code>.</li>
+                    <li>Combine the two child answers with the node's own value.</li>
+                    <li>If the question speaks about <strong>levels</strong>, use a queue instead (topic 17).</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Models hierarchy.</b> Nested data maps onto a tree directly, and balanced trees keep paths short.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Shape decides speed.</b> A skewed tree turns <code>O(log N)</code> operations into <code>O(N)</code>.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Check whether a problem counts height in nodes or in edges. The two answers differ by one.</p></div>
+                <div class="callout callout-interview"><p>Say the cost as <code>O(H)</code> space for the call stack, then explain <code>H</code> for a balanced and for a skewed tree.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="9-binary-n-ary-trees-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-9-binary-n-ary-trees-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#9-binary-n-ary-trees-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-9-binary-n-ary-trees-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Height, size and leaf count</p>
+                    <p>Return the height, the number of nodes and the number of leaves of a binary tree.</p>
+                    <div class="ascii">      1
+     / \
+    2   3        height 3, nodes 5, leaves 3
+   / \
+  4   5</div>
+                    <h4 id="9-binary-n-ary-trees-q1-solve-the-children-then-combine" class="theory-subheading">Solve the children, then combine <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#9-binary-n-ary-trees-q1-solve-the-children-then-combine" title="Permanent link">#</a></h4>
+                    <p>Each node asks both children for their three numbers. Height is <code>1 + max</code>, size is <code>1 + sum</code>, and leaves are the sum, except that a leaf returns 1. The empty tree returns zeros.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Solve the children, then combine
+# Helpers from Theory above: build_tree
+def measure(node):
+    if node is None:
+        return 0, 0, 0
+    lh, ln, ll = measure(node.left)
+    rh, rn, rl = measure(node.right)
+    leaves = ll + rl if ll + rl else 1      # no leaves below, so this is one
+    return 1 + max(lh, rh), 1 + ln + rn, leaves
+
+print(measure(build_tree([1, 2, 3, 4, 5])))  # (3, 5, 3)
+print(measure(None))  # (0, 0, 0)
+
+# Time Complexity: O(N) - each node once
+# Space Complexity: O(H) - the call stack, H is the height
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Solve the children, then combine
+// Helpers from Theory above: buildTree
+function measure(node) {
+    if (!node) return [0, 0, 0];
+    const [lh, ln, ll] = measure(node.left);
+    const [rh, rn, rl] = measure(node.right);
+    return [1 + Math.max(lh, rh), 1 + ln + rn, ll + rl || 1];  // no leaves below: this is one
+}
+
+console.log(measure(buildTree([1, 2, 3, 4, 5])));  // [ 3, 5, 3 ]
+console.log(measure(null));  // [ 0, 0, 0 ]
+
+// Time Complexity: O(N) - each node once
+// Space Complexity: O(H) - the call stack, H is the height
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t09-measure"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Is the tree balanced?</p>
+                    <p>A tree is balanced when, at every node, the heights of the two sides differ by at most 1.</p>
+                    <div class="ascii">[3, 9, 20, null, null, 15, 7]   -&gt; true
+[1, 2, null, 3, null, 4]        -&gt; false</div>
+                    <h4 id="9-binary-n-ary-trees-q2-measure-the-height-at-every-node" class="theory-subheading">1. Measure the height at every node <span class="sol-complexity">T(N^2) worst case, S(H)</span><a class="headerlink" href="#9-binary-n-ary-trees-q2-measure-the-height-at-every-node" title="Permanent link">#</a></h4>
+                    <p>Compute both heights at each node and compare them. It is easy to read, but the lower nodes are measured again and again by every ancestor.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Measure the height at every node
+# Helpers from Theory above: build_tree
+def height(node):
+    return 1 + max(height(node.left), height(node.right)) if node else 0
+
+def is_balanced(node):
+    if node is None:
+        return True
+    return (abs(height(node.left) - height(node.right)) &lt;= 1
+            and is_balanced(node.left) and is_balanced(node.right))
+
+print(is_balanced(build_tree([3, 9, 20, None, None, 15, 7])))  # True
+print(is_balanced(build_tree([1, 2, None, 3, None, 4])))  # False
+
+# Time Complexity: O(N^2) worst case - a skewed tree repeats the height work
+# Space Complexity: O(H) - the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Measure the height at every node
+// Helpers from Theory above: buildTree
+const height = (node) =&gt; (node ? 1 + Math.max(height(node.left), height(node.right)) : 0);
+
+function isBalanced(node) {
+    if (!node) return true;
+    return Math.abs(height(node.left) - height(node.right)) &lt;= 1
+        &amp;&amp; isBalanced(node.left) &amp;&amp; isBalanced(node.right);
+}
+
+console.log(isBalanced(buildTree([3, 9, 20, null, null, 15, 7])));  // true
+console.log(isBalanced(buildTree([1, 2, null, 3, null, 4])));  // false
+
+// Time Complexity: O(N^2) worst case - a skewed tree repeats the height work
+// Space Complexity: O(H) - the call stack
+</code></pre></div>
+                    </div>
+                    <h4 id="9-binary-n-ary-trees-q2-return-the-height-or-a-failure-mark" class="theory-subheading">2. Return the height or a failure mark <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#9-binary-n-ary-trees-q2-return-the-height-or-a-failure-mark" title="Permanent link">#</a></h4>
+                    <p>One upward pass is enough. Each node returns its height, or <code>-1</code> when something below is unbalanced. The <code>-1</code> travels straight up, so no node is measured twice. <strong>Tip:</strong> returning a special value is a common way to carry two answers in one number.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Return the height or a failure mark
+# Helpers from Theory above: build_tree
+def is_balanced(root):
+    def height(node):
+        if node is None:
+            return 0
+        left, right = height(node.left), height(node.right)
+        if left &lt; 0 or right &lt; 0 or abs(left - right) &gt; 1:
+            return -1                # unbalanced somewhere below
+        return 1 + max(left, right)
+    return height(root) &gt;= 0
+
+print(is_balanced(build_tree([3, 9, 20, None, None, 15, 7])))  # True
+print(is_balanced(build_tree([1, 2, None, 3, None, 4])))  # False
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(H) - the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Return the height or a failure mark
+// Helpers from Theory above: buildTree
+function isBalanced(root) {
+    const height = (node) =&gt; {
+        if (!node) return 0;
+        const left = height(node.left), right = height(node.right);
+        if (left &lt; 0 || right &lt; 0 || Math.abs(left - right) &gt; 1) return -1;  // unbalanced below
+        return 1 + Math.max(left, right);
+    };
+    return height(root) &gt;= 0;
+}
+
+console.log(isBalanced(buildTree([3, 9, 20, null, null, 15, 7])));  // true
+console.log(isBalanced(buildTree([1, 2, null, 3, null, 4])));  // false
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(H) - the call stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t09-balanced"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Total size of a folder</p>
+                    <p>A folder contains files with a size and other folders. Return the total size of a folder. This is an N-ary tree.</p>
+                    <div class="ascii">root
+├── a.txt 10
+└── src
+    ├── b.js 20
+    └── lib
+        └── c.js 5       total 35</div>
+                    <h4 id="9-binary-n-ary-trees-q3-recursion-over-a-list-of-children" class="theory-subheading">Recursion over a list of children <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#9-binary-n-ary-trees-q3-recursion-over-a-list-of-children" title="Permanent link">#</a></h4>
+                    <p>Nothing changes from binary trees except that "left and right" becomes a loop over all children. A file is a leaf with its own size; a folder is the sum of what it holds.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Recursion over a list of children
+def total(node):
+    if "size" in node:
+        return node["size"]                     # a file
+    return sum(total(child) for child in node["children"])
+
+root = {"children": [
+    {"size": 10},
+    {"children": [{"size": 20}, {"children": [{"size": 5}]}]},
+]}
+print(total(root), total({"children": []}))  # 35 0
+
+# Time Complexity: O(N) - each file and folder once
+# Space Complexity: O(H) - the depth of the folders
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Recursion over a list of children
+function total(node) {
+    if ("size" in node) return node.size;       // a file
+    return node.children.reduce((sum, child) =&gt; sum + total(child), 0);
+}
+
+const root = { children: [
+    { size: 10 },
+    { children: [{ size: 20 }, { children: [{ size: 5 }] }] },
+] };
+console.log(total(root), total({ children: [] }));  // 35 0
+
+// Time Complexity: O(N) - each file and folder once
+// Space Complexity: O(H) - the depth of the folders
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t09-folder"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 10: Graph Representations ====== -->
+<section class="topic-section is-collapsed" id="sec-10-graph-representations" data-topic="10-graph-representations">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-10-graph-representations">
+        <div class="topic-header-main">
+            <span class="topic-badge">10</span>
+            <h2 id="10-graph-representations" class="topic-title">Graph Representations<a class="headerlink" href="#10-graph-representations" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-10-graph-representations">
+        <div class="part-section is-collapsed" id="10-graph-representations-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-10-graph-representations-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#10-graph-representations-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-10-graph-representations-theory">
+                <ul class="meta-strip">
+                    <li><b>Adjacency list space</b> <code class="big-o o-great">O(V + E)</code></li>
+                    <li><b>Adjacency matrix space</b> <code class="big-o o-bad">O(V^2)</code></li>
+                    <li><b>Matrix edge check</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>List all neighbours</b> <code class="big-o o-good">O(degree)</code></li>
+                </ul>
+                <p>A graph is a set of <strong>vertices</strong> (points) joined by <strong>edges</strong> (connections). Unlike a tree, a graph may have loops, separate pieces, and more than one path between two points. We write <code>V</code> for the number of vertices and <code>E</code> for the number of edges.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Directed or undirected.</strong> A directed edge goes one way, like following someone online. An undirected edge goes both ways, like a handshake.</li>
+                    <li><strong>Weighted or unweighted.</strong> A weight is the cost of using an edge, such as distance or price.</li>
+                    <li><strong>Cyclic or acyclic.</strong> A <strong>DAG</strong> is a directed graph with no cycles. Task dependencies form a DAG.</li>
+                    <li><strong>Bipartite.</strong> The vertices split into two groups, and every edge joins one group to the other.</li>
+                    <li><strong>Degree</strong> is the number of edges at a vertex. In a directed graph, count <strong>in-degree</strong> and <strong>out-degree</strong> separately.</li>
+                </ol>
+                <div class="viz" data-viz="all-t10-kinds"></div>
+                <h4 id="10-graph-representations-four-ways-to-store-a-graph" class="theory-subheading">Four ways to store a graph<a class="headerlink" href="#10-graph-representations-four-ways-to-store-a-graph" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Adjacency list</strong>: for each vertex, a list of its neighbours. It uses <code>O(V + E)</code> memory and is the default choice.</li>
+                    <li><strong>Adjacency matrix</strong>: a <code>V x V</code> grid where cell <code>(u, v)</code> tells whether the edge exists. Use it for dense graphs or many "is there an edge?" checks.</li>
+                    <li><strong>Edge list</strong>: plain <code>(u, v, weight)</code> entries. Kruskal and Bellman-Ford work directly on it.</li>
+                    <li><strong>Implicit graph</strong>: no storage at all. Neighbours are computed when needed, as in a grid or a puzzle where each state leads to the next.</li>
+                </ol>
+                <div class="ascii">Edges: A-B, A-C, B-D          Matrix    A B C D
+List   A: B C                      A    0 1 1 0
+       B: A D                      B    1 0 0 1
+       C: A                        C    1 0 0 0
+       D: B                        D    0 1 0 0</div>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+def make_graph(edges, directed=False):      # edge list -&gt; adjacency list
+    graph = {}
+    for u, v in edges:
+        graph.setdefault(u, []).append(v)
+        graph.setdefault(v, [])             # every vertex gets an entry
+        if not directed:
+            graph[v].append(u)
+    return graph
+
+print(make_graph([("A", "B"), ("A", "C"), ("B", "D")]))  # {'A': ['B', 'C'], 'B': ['A', 'D'], 'C': ['A'], 'D': ['B']}
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+function makeGraph(edges, directed = false) {   // edge list -&gt; adjacency list
+    const graph = {};
+    for (const [u, v] of edges) {
+        (graph[u] ??= []).push(v);
+        graph[v] ??= [];                        // every vertex gets an entry
+        if (!directed) graph[v].push(u);
+    }
+    return graph;
+}
+
+console.log(JSON.stringify(makeGraph([["A", "B"], ["A", "C"], ["B", "D"]])));  // {"A":["B","C"],"B":["A","D"],"C":["A"],"D":["B"]}
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🚇</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a metro map</b><p>Stations are vertices and tracks are edges. An adjacency list is the sign at each station listing the next stops. A matrix is a wall chart with every station on both sides and a mark where two are connected; it is quick to check but mostly blank.</p></div>
+                </div>
+                <h4 id="10-graph-representations-how-to-approach-graph-problems" class="theory-subheading">How to approach graph problems<a class="headerlink" href="#10-graph-representations-how-to-approach-graph-problems" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>State what a vertex is and what an edge is. This sentence turns many puzzles into standard graph problems.</li>
+                    <li>Ask: directed? weighted? can it be disconnected?</li>
+                    <li>Choose the storage from the questions you must answer, then choose the algorithm.</li>
+                    <li>Keep a <code>visited</code> set. Without it, a cycle loops forever.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Models almost anything.</b> Roads, friendships, dependencies and game states are all graphs.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Easy to loop forever.</b> Cycles and separate components need explicit handling.</li>
+                </ul>
+                <div class="callout callout-warn"><p>For an undirected graph, add both directions. Forgetting one is the most common bug in graph code.</p></div>
+                <div class="callout callout-interview"><p>Give costs as <code>O(V + E)</code>, never as <code>O(N)</code>. It shows that you counted both the vertices and the edges.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="10-graph-representations-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-10-graph-representations-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#10-graph-representations-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-10-graph-representations-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Adjacency list versus matrix</p>
+                    <p>Build both forms from an edge list and use each for the question it answers best.</p>
+                    <h4 id="10-graph-representations-q1-build-both" class="theory-subheading">Build both <span class="sol-complexity">T(V^2 + E), S(V^2)</span><a class="headerlink" href="#10-graph-representations-q1-build-both" title="Permanent link">#</a></h4>
+                    <p>The list is filled by appending each endpoint to the other. The matrix starts with zeros and marks two cells per undirected edge. Compare the memory: 4 vertices with 3 edges need 6 list entries but 16 matrix cells.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Build both
+def build_both(n, edges):
+    neighbours = [[] for _ in range(n)]
+    matrix = [[0] * n for _ in range(n)]
+    for u, v in edges:
+        neighbours[u].append(v)
+        neighbours[v].append(u)
+        matrix[u][v] = matrix[v][u] = 1
+    return neighbours, matrix
+
+neighbours, matrix = build_both(4, [(0, 1), (0, 2), (1, 3)])
+print(neighbours)  # [[1, 2], [0, 3], [0], [1]]
+print(matrix)  # [[0, 1, 1, 0], [1, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]]
+print(neighbours[0], matrix[2][3] == 1)  # [1, 2] False
+
+# Time Complexity: O(V^2 + E) - the matrix must be created first
+# Space Complexity: O(V^2) - the matrix dominates
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Build both
+function buildBoth(n, edges) {
+    const neighbours = Array.from({ length: n }, () =&gt; []);
+    const matrix = Array.from({ length: n }, () =&gt; Array(n).fill(0));
+    for (const [u, v] of edges) {
+        neighbours[u].push(v);
+        neighbours[v].push(u);
+        matrix[u][v] = matrix[v][u] = 1;
+    }
+    return [neighbours, matrix];
+}
+
+const [neighbours, matrix] = buildBoth(4, [[0, 1], [0, 2], [1, 3]]);
+console.log(JSON.stringify(neighbours));  // [[1,2],[0,3],[0],[1]]
+console.log(JSON.stringify(matrix));  // [[0,1,1,0],[1,0,0,1],[1,0,0,0],[0,1,0,0]]
+console.log(neighbours[0], matrix[2][3] === 1);  // [ 1, 2 ] false
+
+// Time Complexity: O(V^2 + E) - the matrix must be created first
+// Space Complexity: O(V^2) - the matrix dominates
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t10-build"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Find the town judge</p>
+                    <p>In a town of <code>n</code> people, <code>trust[i] = [a, b]</code> means <code>a</code> trusts <code>b</code>. The judge trusts nobody and is trusted by everyone else. Return the judge, or <code>-1</code>.</p>
+                    <div class="ascii">n = 3, trust = [[1,3], [2,3]]          -&gt; 3
+n = 3, trust = [[1,3], [2,3], [3,1]]   -&gt; -1</div>
+                    <h4 id="10-graph-representations-q2-count-in-degree-minus-out-degree" class="theory-subheading">Count in-degree minus out-degree <span class="sol-complexity">T(V + E), S(V)</span><a class="headerlink" href="#10-graph-representations-q2-count-in-degree-minus-out-degree" title="Permanent link">#</a></h4>
+                    <p>Read "trusts" as a directed edge. The judge is the vertex with in-degree <code>n - 1</code> and out-degree <code>0</code>. One score per person covers both conditions: add one when trusted, subtract one when trusting. Only the judge can reach <code>n - 1</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Count in-degree minus out-degree
+def find_judge(n, trust):
+    score = [0] * (n + 1)
+    for a, b in trust:
+        score[a] -= 1        # a trusts someone, so a is not the judge
+        score[b] += 1
+    for person in range(1, n + 1):
+        if score[person] == n - 1:
+            return person
+    return -1
+
+print(find_judge(3, [[1, 3], [2, 3]]))  # 3
+print(find_judge(3, [[1, 3], [2, 3], [3, 1]]))  # -1
+
+# Time Complexity: O(V + E) - one pass over edges and one over people
+# Space Complexity: O(V) - the scores
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Count in-degree minus out-degree
+function findJudge(n, trust) {
+    const score = Array(n + 1).fill(0);
+    for (const [a, b] of trust) {
+        score[a]--;          // a trusts someone, so a is not the judge
+        score[b]++;
+    }
+    for (let person = 1; person &lt;= n; person++) {
+        if (score[person] === n - 1) return person;
+    }
+    return -1;
+}
+
+console.log(findJudge(3, [[1, 3], [2, 3]]));  // 3
+console.log(findJudge(3, [[1, 3], [2, 3], [3, 1]]));  // -1
+
+// Time Complexity: O(V + E) - one pass over edges and one over people
+// Space Complexity: O(V) - the scores
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t10-judge"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Reverse every edge of a directed graph</p>
+                    <p>Return a new adjacency list in which all edges point the other way. This "transpose" is used to ask who can reach a vertex.</p>
+                    <div class="ascii">A -&gt; B, A -&gt; C, B -&gt; C      becomes      B -&gt; A, C -&gt; A, C -&gt; B</div>
+                    <h4 id="10-graph-representations-q3-walk-every-edge-once" class="theory-subheading">Walk every edge once <span class="sol-complexity">T(V + E), S(V + E)</span><a class="headerlink" href="#10-graph-representations-q3-walk-every-edge-once" title="Permanent link">#</a></h4>
+                    <p>Give every vertex an empty list first, so vertices without incoming edges are not lost. Then turn each <code>u -&gt; v</code> into <code>v -&gt; u</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Walk every edge once
+def transpose(graph):
+    flipped = {u: [] for u in graph}
+    for u in graph:
+        for v in graph[u]:
+            flipped[v].append(u)
+    return flipped
+
+print(transpose({"A": ["B", "C"], "B": ["C"], "C": []}))  # {'A': [], 'B': ['A'], 'C': ['A', 'B']}
+
+# Time Complexity: O(V + E) - every vertex and every edge once
+# Space Complexity: O(V + E) - the new graph
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Walk every edge once
+function transpose(graph) {
+    const flipped = Object.fromEntries(Object.keys(graph).map((u) =&gt; [u, []]));
+    for (const u in graph) {
+        for (const v of graph[u]) flipped[v].push(u);
+    }
+    return flipped;
+}
+
+console.log(JSON.stringify(transpose({ A: ["B", "C"], B: ["C"], C: [] })));  // {"A":[],"B":["A"],"C":["A","B"]}
+
+// Time Complexity: O(V + E) - every vertex and every edge once
+// Space Complexity: O(V + E) - the new graph
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t10-transpose"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
                 <div class="unit-divider" id="unit-6">
                     <div class="unit-divider-badge">Unit 6</div>
                     <div class="unit-divider-text">
@@ -1314,6 +3105,843 @@ console.log(compress("abc"));  // abc
                         <p class="unit-divider-desc">Three patterns that turn quadratic scans into linear ones.</p>
                     </div>
                 </div>
+
+<!-- ====== 11: Prefix Sums &amp; Carry Forward ====== -->
+<section class="topic-section is-collapsed" id="sec-11-prefix-sums-carry-forward" data-topic="11-prefix-sums-carry-forward">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-11-prefix-sums-carry-forward">
+        <div class="topic-header-main">
+            <span class="topic-badge">11</span>
+            <h2 id="11-prefix-sums-carry-forward" class="topic-title">Prefix Sums &amp; Carry Forward<a class="headerlink" href="#11-prefix-sums-carry-forward" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-11-prefix-sums-carry-forward">
+        <div class="part-section is-collapsed" id="11-prefix-sums-carry-forward-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-11-prefix-sums-carry-forward-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#11-prefix-sums-carry-forward-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-11-prefix-sums-carry-forward-theory">
+                <ul class="meta-strip">
+                    <li><b>Build prefix sums</b> <code class="big-o o-good">O(N)</code></li>
+                    <li><b>Range sum query</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Extra space</b> <code class="big-o o-ok">O(N)</code></li>
+                </ul>
+                <p>A <strong>prefix sum</strong> array stores the running total up to each position. After one pass, the sum of any range is a single subtraction.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Definition.</strong> <code>P[0] = 0</code> and <code>P[i + 1] = P[i] + A[i]</code>. So <code>P[i]</code> is the sum of the first <code>i</code> elements.</li>
+                    <li><strong>Range sum.</strong> <code>sum(A[l..r]) = P[r + 1] - P[l]</code>: everything up to <code>r</code>, minus everything before <code>l</code>.</li>
+                    <li><strong>The extra zero matters.</strong> With <code>P[0] = 0</code>, ranges that start at index 0 need no special case.</li>
+                    <li><strong>It works for anything you can undo.</strong> Sums, counts and XOR work. Maximum does not, because you cannot subtract a maximum.</li>
+                </ol>
+                <div class="viz" data-viz="all-t11-build"></div>
+                <h4 id="11-prefix-sums-carry-forward-carry-forward" class="theory-subheading">Carry forward<a class="headerlink" href="#11-prefix-sums-carry-forward-carry-forward" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Often you do not need the whole array of totals, only the latest one. Keep it in a variable and <strong>carry it forward</strong> as you scan.</li>
+                    <li>Typical carried values: running sum, best value so far, count of a letter seen so far, or last index of something.</li>
+                    <li>The question to ask at each index is: "what would I like to know about everything on my left?"</li>
+                </ol>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+nums = [3, 1, 4, 1, 5]
+prefix = [0]
+for value in nums:
+    prefix.append(prefix[-1] + value)
+print(prefix)  # [0, 3, 4, 8, 9, 14]
+print(prefix[4] - prefix[1])    # sum of nums[1..3] = 1 + 4 + 1  # 6
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+const nums = [3, 1, 4, 1, 5];
+const prefix = [0];
+for (const value of nums) prefix.push(prefix.at(-1) + value);
+console.log(prefix);  // [ 0, 3, 4, 8, 9, 14 ]
+console.log(prefix[4] - prefix[1]);    // sum of nums[1..3] = 1 + 4 + 1  // 6
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🛣️</span>
+                    <div class="analogy-body"><b>Picture it &mdash; kilometre stones on a road</b><p>To find the distance between two towns you do not measure the road again. You subtract the numbers on the two stones. Prefix sums put a stone at every index.</p></div>
+                </div>
+                <h4 id="11-prefix-sums-carry-forward-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#11-prefix-sums-carry-forward-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Many range-sum queries on data that does not change</strong>: prefix sums.</li>
+                    <li><strong>"Count subarrays with sum K"</strong>: prefix sum plus a hash map, and it works with negative numbers.</li>
+                    <li><strong>"Left part versus right part"</strong>: total minus prefix gives the right side.</li>
+                    <li><strong>Data changes between queries</strong>: move to a Fenwick or segment tree (topics 28 and 29).</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Instant queries.</b> One <code>O(N)</code> preparation makes every range sum <code>O(1)</code>.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Frozen data.</b> Changing one element means rebuilding every later total.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Totals can grow large. In languages with fixed-size integers use a 64-bit type; in JavaScript stay below <code>2^53</code>.</p></div>
+                <div class="callout callout-interview"><p>Start with the brute force cost for <code>Q</code> queries, <code>O(N * Q)</code>, then show that prefix sums make it <code>O(N + Q)</code>.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="11-prefix-sums-carry-forward-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-11-prefix-sums-carry-forward-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#11-prefix-sums-carry-forward-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-11-prefix-sums-carry-forward-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Range sum queries</p>
+                    <p>Answer many queries <code>(l, r)</code> with the sum of <code>A[l..r]</code>.</p>
+                    <div class="ascii">A = [2, 4, 1, 6, 3], queries (0,2) (1,3) (4,4)  -&gt;  7, 11, 3</div>
+                    <h4 id="11-prefix-sums-carry-forward-q1-prefix-sums" class="theory-subheading">Prefix sums <span class="sol-complexity">T(N + Q), S(N)</span><a class="headerlink" href="#11-prefix-sums-carry-forward-q1-prefix-sums" title="Permanent link">#</a></h4>
+                    <p>Prepare once, then answer each query with one subtraction. The two "stones" are <code>P[r + 1]</code> and <code>P[l]</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Prefix sums
+def range_sums(nums, queries):
+    prefix = [0]
+    for value in nums:
+        prefix.append(prefix[-1] + value)
+    return [prefix[r + 1] - prefix[l] for l, r in queries]
+
+print(range_sums([2, 4, 1, 6, 3], [(0, 2), (1, 3), (4, 4)]))  # [7, 11, 3]
+
+# Time Complexity: O(N + Q) - one build, then constant work per query
+# Space Complexity: O(N) - the prefix array
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Prefix sums
+function rangeSums(nums, queries) {
+    const prefix = [0];
+    for (const value of nums) prefix.push(prefix.at(-1) + value);
+    return queries.map(([l, r]) =&gt; prefix[r + 1] - prefix[l]);
+}
+
+console.log(rangeSums([2, 4, 1, 6, 3], [[0, 2], [1, 3], [4, 4]]));  // [ 7, 11, 3 ]
+
+// Time Complexity: O(N + Q) - one build, then constant work per query
+// Space Complexity: O(N) - the prefix array
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t11-query"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Equilibrium index</p>
+                    <p>Return the first index where the sum of the elements on the left equals the sum on the right, or <code>-1</code>.</p>
+                    <div class="ascii">[1, 7, 3, 6, 5, 6]  -&gt;  3      (1 + 7 + 3 = 11 = 5 + 6)</div>
+                    <h4 id="11-prefix-sums-carry-forward-q2-total-and-a-carried-left-sum" class="theory-subheading">Total and a carried left sum <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#11-prefix-sums-carry-forward-q2-total-and-a-carried-left-sum" title="Permanent link">#</a></h4>
+                    <p>You know the total. While scanning, carry the left sum; the right sum is then <code>total - left - A[i]</code>. No array is needed, only two numbers.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Total and a carried left sum
+def equilibrium(nums):
+    total, left = sum(nums), 0
+    for i, value in enumerate(nums):
+        if left == total - left - value:
+            return i
+        left += value            # carry forward for the next index
+    return -1
+
+print(equilibrium([1, 7, 3, 6, 5, 6]))  # 3
+print(equilibrium([1, 2, 3]))  # -1
+
+# Time Complexity: O(N) - one pass for the total and one for the scan
+# Space Complexity: O(1) - two numbers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Total and a carried left sum
+function equilibrium(nums) {
+    const total = nums.reduce((a, b) =&gt; a + b, 0);
+    let left = 0;
+    for (let i = 0; i &lt; nums.length; i++) {
+        if (left === total - left - nums[i]) return i;
+        left += nums[i];         // carry forward for the next index
+    }
+    return -1;
+}
+
+console.log(equilibrium([1, 7, 3, 6, 5, 6]));  // 3
+console.log(equilibrium([1, 2, 3]));  // -1
+
+// Time Complexity: O(N) - one pass for the total and one for the scan
+// Space Complexity: O(1) - two numbers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t11-equilibrium"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Count subarrays with sum K</p>
+                    <p>Return how many subarrays add up to <code>k</code>. Numbers may be negative.</p>
+                    <div class="ascii">[1, 2, 3, -3, 3], k = 3  -&gt;  5</div>
+                    <h4 id="11-prefix-sums-carry-forward-q3-extend-every-start" class="theory-subheading">1. Extend every start <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#11-prefix-sums-carry-forward-q3-extend-every-start" title="Permanent link">#</a></h4>
+                    <p>Fix each start and carry the running sum to the right. This already improves on adding each subarray from scratch, but it still visits every pair.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Extend every start
+def count_subarrays(nums, k):
+    count = 0
+    for start in range(len(nums)):
+        total = 0
+        for end in range(start, len(nums)):
+            total += nums[end]
+            count += total == k
+    return count
+
+print(count_subarrays([1, 2, 3, -3, 3], 3))  # 5
+print(count_subarrays([1, 1, 1], 2))  # 2
+
+# Time Complexity: O(N^2) - all start and end pairs
+# Space Complexity: O(1) - one running sum
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Extend every start
+function countSubarrays(nums, k) {
+    let count = 0;
+    for (let start = 0; start &lt; nums.length; start++) {
+        let total = 0;
+        for (let end = start; end &lt; nums.length; end++) {
+            total += nums[end];
+            if (total === k) count++;
+        }
+    }
+    return count;
+}
+
+console.log(countSubarrays([1, 2, 3, -3, 3], 3));  // 5
+console.log(countSubarrays([1, 1, 1], 2));  // 2
+
+// Time Complexity: O(N^2) - all start and end pairs
+// Space Complexity: O(1) - one running sum
+</code></pre></div>
+                    </div>
+                    <h4 id="11-prefix-sums-carry-forward-q3-prefix-sum-with-a-hash-map" class="theory-subheading">2. Prefix sum with a hash map <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#11-prefix-sums-carry-forward-q3-prefix-sum-with-a-hash-map" title="Permanent link">#</a></h4>
+                    <p>A subarray ending here has sum <code>k</code> when some earlier prefix equals <code>current - k</code>. So count how often each prefix has appeared. <strong>Tip:</strong> start the map with <code>{0: 1}</code>; the empty prefix stands for subarrays that begin at index 0. A sliding window fails here, because negative numbers mean the sum does not grow steadily.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Prefix sum with a hash map
+def count_subarrays(nums, k):
+    seen = {0: 1}
+    prefix = count = 0
+    for value in nums:
+        prefix += value
+        count += seen.get(prefix - k, 0)        # earlier prefixes that fit
+        seen[prefix] = seen.get(prefix, 0) + 1
+    return count
+
+print(count_subarrays([1, 2, 3, -3, 3], 3))  # 5
+print(count_subarrays([1, 1, 1], 2))  # 2
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - the map of prefixes
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Prefix sum with a hash map
+function countSubarrays(nums, k) {
+    const seen = new Map([[0, 1]]);
+    let prefix = 0, count = 0;
+    for (const value of nums) {
+        prefix += value;
+        count += seen.get(prefix - k) ?? 0;     // earlier prefixes that fit
+        seen.set(prefix, (seen.get(prefix) ?? 0) + 1);
+    }
+    return count;
+}
+
+console.log(countSubarrays([1, 2, 3, -3, 3], 3));  // 5
+console.log(countSubarrays([1, 1, 1], 2));  // 2
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - the map of prefixes
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t11-count-k"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 12: Two Pointers ====== -->
+<section class="topic-section is-collapsed" id="sec-12-two-pointers" data-topic="12-two-pointers">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-12-two-pointers">
+        <div class="topic-header-main">
+            <span class="topic-badge">12</span>
+            <h2 id="12-two-pointers" class="topic-title">Two Pointers<a class="headerlink" href="#12-two-pointers" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-12-two-pointers">
+        <div class="part-section is-collapsed" id="12-two-pointers-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-12-two-pointers-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#12-two-pointers-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-12-two-pointers-theory">
+                <ul class="meta-strip">
+                    <li><b>Typical time</b> <code class="big-o o-great">O(N)</code></li>
+                    <li><b>Extra space</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Needs</b> <code class="big-o o-ok">sorted or ordered data</code></li>
+                </ul>
+                <p>Two pointers means moving two indexes through the data in a planned way, so that each step rules out many possibilities at once. It often replaces a nested loop.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Converging pointers</strong> start at both ends and move inward. Use them on sorted arrays and mirrored strings.</li>
+                    <li><strong>Same-direction pointers</strong> both move right. A <strong>read</strong> pointer scans and a <strong>write</strong> pointer marks where the next kept item goes.</li>
+                    <li><strong>Fast and slow pointers</strong> move at different speeds along a linked list. They find the middle and detect loops.</li>
+                    <li><strong>Why it is linear.</strong> Each pointer only moves forward, or only inward, so the total number of moves is at most <code>2N</code>.</li>
+                </ol>
+                <div class="viz" data-viz="all-t12-converge"></div>
+                <h4 id="12-two-pointers-why-it-is-safe-to-discard" class="theory-subheading">Why it is safe to discard<a class="headerlink" href="#12-two-pointers-why-it-is-safe-to-discard" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Suppose the array is sorted and <code>A[L] + A[R]</code> is too small. Then <code>A[L]</code> with anything left of <code>R</code> is smaller still.</li>
+                    <li>So no partner exists for <code>A[L]</code>, and <code>L</code> may move on forever.</li>
+                    <li>The same argument works for <code>R</code> when the sum is too large. <strong>If you cannot make this argument, two pointers is the wrong tool.</strong></li>
+                </ol>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+def slow_fast_middle(values):
+    slow = fast = 0
+    while fast + 1 &lt; len(values):
+        slow += 1
+        fast += 2
+    return values[slow]
+
+print(slow_fast_middle([1, 2, 3, 4, 5]))  # 3
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+function slowFastMiddle(values) {
+    let slow = 0, fast = 0;
+    while (fast + 1 &lt; values.length) {
+        slow += 1;
+        fast += 2;
+    }
+    return values[slow];
+}
+
+console.log(slowFastMiddle([1, 2, 3, 4, 5]));  // 3
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🏃</span>
+                    <div class="analogy-body"><b>Picture it &mdash; two runners on a track</b><p>If one runner is twice as fast, then when the fast one finishes, the slow one is exactly halfway. If the track is a circle, the fast runner must catch the slow one from behind. That is how loops are found.</p></div>
+                </div>
+                <h4 id="12-two-pointers-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#12-two-pointers-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Sorted array and a target pair</strong>: converge from the ends.</li>
+                    <li><strong>"In place", "remove", "move to the end"</strong>: read and write pointers.</li>
+                    <li><strong>Linked list middle, loop, or k-th from the end</strong>: fast and slow pointers.</li>
+                    <li><strong>Unsorted array and a target pair</strong>: use a hash map, or sort first if indexes do not matter.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; No extra memory.</b> Two indexes replace a map or a second array.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Needs structure.</b> Without sorted order, or another reason to discard, it gives wrong answers.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Decide whether the loop runs while <code>left &lt; right</code> or <code>left &lt;= right</code>. Use <code>&lt;</code> when the two pointers must be different elements.</p></div>
+                <div class="callout callout-interview"><p>Explain the discard argument out loud. It is the proof that your linear solution misses nothing.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="12-two-pointers-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-12-two-pointers-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#12-two-pointers-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-12-two-pointers-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Pair with a given sum in a sorted array</p>
+                    <p>Return the 1-based positions of two numbers that add up to the target.</p>
+                    <div class="ascii">[2, 7, 11, 15], target = 18  -&gt;  [2, 3]</div>
+                    <h4 id="12-two-pointers-q1-converge-from-both-ends" class="theory-subheading">Converge from both ends <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#12-two-pointers-q1-converge-from-both-ends" title="Permanent link">#</a></h4>
+                    <p>Start with the smallest and the largest. Too small means the left value is useless, so move <code>left</code>. Too large means the right value is useless, so move <code>right</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Converge from both ends
+def pair_sum(nums, target):
+    left, right = 0, len(nums) - 1
+    while left &lt; right:
+        total = nums[left] + nums[right]
+        if total == target:
+            return [left + 1, right + 1]
+        if total &lt; target:
+            left += 1
+        else:
+            right -= 1
+    return []
+
+print(pair_sum([2, 7, 11, 15], 18))  # [2, 3]
+print(pair_sum([1, 2, 3], 10))  # []
+
+# Time Complexity: O(N) - each step discards one element
+# Space Complexity: O(1) - two indexes
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Converge from both ends
+function pairSum(nums, target) {
+    let left = 0, right = nums.length - 1;
+    while (left &lt; right) {
+        const total = nums[left] + nums[right];
+        if (total === target) return [left + 1, right + 1];
+        if (total &lt; target) left++;
+        else right--;
+    }
+    return [];
+}
+
+console.log(pairSum([2, 7, 11, 15], 18));  // [ 2, 3 ]
+console.log(pairSum([1, 2, 3], 10));  // []
+
+// Time Complexity: O(N) - each step discards one element
+// Space Complexity: O(1) - two indexes
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t12-pair"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Move zeroes to the end</p>
+                    <p>Move all zeroes to the end and keep the order of the other elements. Work in place.</p>
+                    <div class="ascii">[0, 1, 0, 3, 12]  -&gt;  [1, 3, 12, 0, 0]</div>
+                    <h4 id="12-two-pointers-q2-read-and-write-pointers" class="theory-subheading">Read and write pointers <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#12-two-pointers-q2-read-and-write-pointers" title="Permanent link">#</a></h4>
+                    <p>Everything before <code>write</code> is finished and contains no zero. <code>read</code> looks for the next non-zero and swaps it into place. The gap between the pointers is always filled with zeroes.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Read and write pointers
+def move_zeroes(nums):
+    write = 0
+    for read in range(len(nums)):
+        if nums[read] != 0:
+            nums[write], nums[read] = nums[read], nums[write]
+            write += 1
+    return nums
+
+print(move_zeroes([0, 1, 0, 3, 12]))  # [1, 3, 12, 0, 0]
+print(move_zeroes([0, 0]))  # [0, 0]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Read and write pointers
+function moveZeroes(nums) {
+    let write = 0;
+    for (let read = 0; read &lt; nums.length; read++) {
+        if (nums[read] !== 0) {
+            [nums[write], nums[read]] = [nums[read], nums[write]];
+            write++;
+        }
+    }
+    return nums;
+}
+
+console.log(moveZeroes([0, 1, 0, 3, 12]));  // [ 1, 3, 12, 0, 0 ]
+console.log(moveZeroes([0, 0]));  // [ 0, 0 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t12-zeroes"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Find where a linked list loops</p>
+                    <p>If the list has a cycle, return the value of the node where it begins. Otherwise return nothing.</p>
+                    <div class="ascii">1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 5 -&gt; back to 3      cycle begins at 3</div>
+                    <h4 id="12-two-pointers-q3-floyds-fast-and-slow-pointers" class="theory-subheading">Floyd's fast and slow pointers <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#12-two-pointers-q3-floyds-fast-and-slow-pointers" title="Permanent link">#</a></h4>
+                    <p>If there is a loop, the fast pointer gains one node per step and must meet the slow one inside it. Then move one pointer back to the head and advance both one step at a time: they meet at the start of the loop. <strong>Why:</strong> when they first meet, the distance from the head to the loop equals the distance from the meeting point to the loop start, plus whole laps.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Floyd's fast and slow pointers
+# Helpers from topic 5: build
+def cycle_start(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+        if slow is fast:                 # they met inside the loop
+            slow = head
+            while slow is not fast:
+                slow, fast = slow.next, fast.next
+            return slow.val
+    return None
+
+head = build([1, 2, 3, 4, 5])
+print(cycle_start(head))  # None
+head.next.next.next.next.next = head.next.next     # 5 -&gt; 3
+print(cycle_start(head))  # 3
+
+# Time Complexity: O(N) - at most a few passes over the list
+# Space Complexity: O(1) - two pointers instead of a visited set
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Floyd's fast and slow pointers
+// Helpers from topic 5: build
+function cycleStart(head) {
+    let slow = head, fast = head;
+    while (fast &amp;&amp; fast.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (slow === fast) {             // they met inside the loop
+            slow = head;
+            while (slow !== fast) {
+                slow = slow.next;
+                fast = fast.next;
+            }
+            return slow.val;
+        }
+    }
+    return null;
+}
+
+const head = build([1, 2, 3, 4, 5]);
+console.log(cycleStart(head));  // null
+head.next.next.next.next.next = head.next.next;    // 5 -&gt; 3
+console.log(cycleStart(head));  // 3
+
+// Time Complexity: O(N) - at most a few passes over the list
+// Space Complexity: O(1) - two pointers instead of a visited set
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t12-cycle"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Container with the most water</p>
+                    <p>Each value is the height of a vertical line. Choose two lines that hold the most water. The amount is the width between them times the shorter height.</p>
+                    <div class="ascii">[1, 8, 6, 2, 5, 4, 8, 3, 7]  -&gt;  49      (heights 8 and 7, width 7)</div>
+                    <h4 id="12-two-pointers-q4-move-the-shorter-line" class="theory-subheading">Move the shorter line <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#12-two-pointers-q4-move-the-shorter-line" title="Permanent link">#</a></h4>
+                    <p>Start as wide as possible. Moving inward always loses width, so the only way to gain is a taller short side. The taller line cannot help while the shorter one limits the height, so move the shorter one.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Move the shorter line
+def most_water(heights):
+    left, right, best = 0, len(heights) - 1, 0
+    while left &lt; right:
+        best = max(best, (right - left) * min(heights[left], heights[right]))
+        if heights[left] &lt; heights[right]:
+            left += 1
+        else:
+            right -= 1
+    return best
+
+print(most_water([1, 8, 6, 2, 5, 4, 8, 3, 7]))  # 49
+
+# Time Complexity: O(N) - each step discards one line
+# Space Complexity: O(1) - two indexes
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Move the shorter line
+function mostWater(heights) {
+    let left = 0, right = heights.length - 1, best = 0;
+    while (left &lt; right) {
+        best = Math.max(best, (right - left) * Math.min(heights[left], heights[right]));
+        if (heights[left] &lt; heights[right]) left++;
+        else right--;
+    }
+    return best;
+}
+
+console.log(mostWater([1, 8, 6, 2, 5, 4, 8, 3, 7]));  // 49
+
+// Time Complexity: O(N) - each step discards one line
+// Space Complexity: O(1) - two indexes
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t12-water"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 13: Sliding Window ====== -->
+<section class="topic-section is-collapsed" id="sec-13-sliding-window" data-topic="13-sliding-window">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-13-sliding-window">
+        <div class="topic-header-main">
+            <span class="topic-badge">13</span>
+            <h2 id="13-sliding-window" class="topic-title">Sliding Window<a class="headerlink" href="#13-sliding-window" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-13-sliding-window">
+        <div class="part-section is-collapsed" id="13-sliding-window-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-13-sliding-window-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#13-sliding-window-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-13-sliding-window-theory">
+                <ul class="meta-strip">
+                    <li><b>Time</b> <code class="big-o o-great">O(N)</code></li>
+                    <li><b>Brute force</b> <code class="big-o o-bad">O(N * K) or O(N^2)</code></li>
+                    <li><b>Extra space</b> <code class="big-o o-good">O(1) to O(K)</code></li>
+                </ul>
+                <p>A sliding window looks at a contiguous part of the data and moves it along. When it moves by one step, only the element that <strong>enters</strong> and the element that <strong>leaves</strong> matter. Everything in between is reused.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Fixed size.</strong> The window length is given as <code>K</code>. Each step adds one element on the right and drops one on the left.</li>
+                    <li><strong>Variable size.</strong> The right edge always moves on. The left edge moves only while the window breaks a rule.</li>
+                    <li><strong>State.</strong> Keep something cheap to update: a sum, a count per letter, or a number of distinct values.</li>
+                    <li><strong>Why it is linear.</strong> Each edge passes over each element once, so the total is at most <code>2N</code> moves.</li>
+                </ol>
+                <div class="viz" data-viz="all-t13-fixed"></div>
+                <h4 id="13-sliding-window-longest-versus-shortest" class="theory-subheading">Longest versus shortest<a class="headerlink" href="#13-sliding-window-longest-versus-shortest" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Longest valid window</strong>: shrink while the window is <strong>invalid</strong>, then record its length.</li>
+                    <li><strong>Shortest valid window</strong>: record the length and shrink while the window is still <strong>valid</strong>.</li>
+                    <li>Mixing up these two is the usual reason a window solution is off by one.</li>
+                </ol>
+                <div class="ascii">Longest                          Shortest
+for each right:                  for each right:
+    add A[right]                     add A[right]
+    while invalid: drop left         while valid: record, drop left
+    record length</div>
+                <h4 id="13-sliding-window-when-a-window-is-allowed" class="theory-subheading">When a window is allowed<a class="headerlink" href="#13-sliding-window-when-a-window-is-allowed" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Growing the window must push the condition in one direction, and shrinking must push it back.</li>
+                    <li>With only positive numbers, adding elements always raises the sum, so a window works.</li>
+                    <li>With negative numbers the sum can go either way. Use prefix sums with a map instead (topic 11).</li>
+                </ol>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+nums, k = [2, 1, 5, 1, 3, 2], 3
+window = sum(nums[:k])
+best = window
+for right in range(k, len(nums)):
+    window += nums[right] - nums[right - k]   # one enters, one leaves
+    best = max(best, window)
+print(best)  # 9
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+const nums = [2, 1, 5, 1, 3, 2], k = 3;
+let window = nums.slice(0, k).reduce((a, b) =&gt; a + b, 0);
+let best = window;
+for (let right = k; right &lt; nums.length; right++) {
+    window += nums[right] - nums[right - k];  // one enters, one leaves
+    best = Math.max(best, window);
+}
+console.log(best);  // 9
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🚆</span>
+                    <div class="analogy-body"><b>Picture it &mdash; the view from a train</b><p>Your window shows a fixed stretch of the landscape. As the train moves, a new tree appears on one side and an old one disappears on the other. You never look at the whole view again.</p></div>
+                </div>
+                <h4 id="13-sliding-window-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#13-sliding-window-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>The answer is a <strong>contiguous</strong> subarray or substring.</li>
+                    <li>The words "longest", "shortest", "at most K" or "of size K" appear.</li>
+                    <li>The brute force recomputes nearly the same thing for neighbouring windows.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Reuses work.</b> Each step costs constant time, whatever the window size.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Contiguous only.</b> It cannot pick elements that are apart, and it needs a condition that moves one way.</li>
+                </ul>
+                <div class="callout callout-warn"><p>The window length is <code>right - left + 1</code>. Update the state for the leaving element <strong>before</strong> you move <code>left</code>.</p></div>
+                <div class="callout callout-interview"><p>First name the window's rule, for example "at most two distinct letters". Then say what makes it invalid and how you repair it.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="13-sliding-window-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-13-sliding-window-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#13-sliding-window-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-13-sliding-window-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Maximum sum of a window of size K</p>
+                    <p>Return the largest sum of <code>k</code> neighbouring elements.</p>
+                    <div class="ascii">[2, 1, 5, 1, 3, 2], k = 3  -&gt;  9      (5 + 1 + 3)</div>
+                    <h4 id="13-sliding-window-q1-fixed-window" class="theory-subheading">Fixed window <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#13-sliding-window-q1-fixed-window" title="Permanent link">#</a></h4>
+                    <p>Build the first window, then slide. The new sum is the old sum plus the entering value minus the leaving value. Negative numbers are fine here, because the size never depends on the sum.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Fixed window
+def max_window(nums, k):
+    window = sum(nums[:k])
+    best = window
+    for right in range(k, len(nums)):
+        window += nums[right] - nums[right - k]
+        best = max(best, window)
+    return best
+
+print(max_window([2, 1, 5, 1, 3, 2], 3))  # 9
+print(max_window([-4, -2, -7], 2))  # -6
+
+# Time Complexity: O(N) - one step per element
+# Space Complexity: O(1) - one running sum
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Fixed window
+function maxWindow(nums, k) {
+    let window = 0;
+    for (let i = 0; i &lt; k; i++) window += nums[i];
+    let best = window;
+    for (let right = k; right &lt; nums.length; right++) {
+        window += nums[right] - nums[right - k];
+        best = Math.max(best, window);
+    }
+    return best;
+}
+
+console.log(maxWindow([2, 1, 5, 1, 3, 2], 3));  // 9
+console.log(maxWindow([-4, -2, -7], 2));  // -6
+
+// Time Complexity: O(N) - one step per element
+// Space Complexity: O(1) - one running sum
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t13-max-k"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Longest substring without repeating characters</p>
+                    <p>Return the length of the longest substring in which every character is different.</p>
+                    <div class="ascii">"abcabcbb" -&gt; 3   ("abc")
+"bbbbb"    -&gt; 1</div>
+                    <h4 id="13-sliding-window-q2-shrink-while-a-repeat-exists" class="theory-subheading">1. Shrink while a repeat exists <span class="sol-complexity">T(N), S(K)</span><a class="headerlink" href="#13-sliding-window-q2-shrink-while-a-repeat-exists" title="Permanent link">#</a></h4>
+                    <p>The rule is "no letter appears twice". When a new letter is already inside, drop letters from the left until it is gone. The set always holds exactly the letters in the window.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Shrink while a repeat exists
+def longest_unique(s):
+    inside, left, best = set(), 0, 0
+    for right, ch in enumerate(s):
+        while ch in inside:
+            inside.remove(s[left])
+            left += 1
+        inside.add(ch)
+        best = max(best, right - left + 1)
+    return best
+
+print(longest_unique("abcabcbb"), longest_unique("bbbbb"), longest_unique("pwwkew"))  # 3 1 3
+
+# Time Complexity: O(N) - each letter enters and leaves once
+# Space Complexity: O(K) - K distinct letters
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Shrink while a repeat exists
+function longestUnique(s) {
+    const inside = new Set();
+    let left = 0, best = 0;
+    for (let right = 0; right &lt; s.length; right++) {
+        while (inside.has(s[right])) inside.delete(s[left++]);
+        inside.add(s[right]);
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}
+
+console.log(longestUnique("abcabcbb"), longestUnique("bbbbb"), longestUnique("pwwkew"));  // 3 1 3
+
+// Time Complexity: O(N) - each letter enters and leaves once
+// Space Complexity: O(K) - K distinct letters
+</code></pre></div>
+                    </div>
+                    <h4 id="13-sliding-window-q2-jump-with-the-last-seen-index" class="theory-subheading">2. Jump with the last seen index <span class="sol-complexity">T(N), S(K)</span><a class="headerlink" href="#13-sliding-window-q2-jump-with-the-last-seen-index" title="Permanent link">#</a></h4>
+                    <p>Remember where each letter was last seen. On a repeat, move <code>left</code> directly past that position instead of step by step. <strong>Watch out:</strong> never move <code>left</code> backward, so use <code>max</code>; the old position may already be outside the window.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Jump with the last seen index
+def longest_unique(s):
+    last, left, best = {}, 0, 0
+    for right, ch in enumerate(s):
+        left = max(left, last.get(ch, -1) + 1)
+        last[ch] = right
+        best = max(best, right - left + 1)
+    return best
+
+print(longest_unique("abcabcbb"), longest_unique("bbbbb"), longest_unique("pwwkew"))  # 3 1 3
+
+# Time Complexity: O(N) - one step per letter
+# Space Complexity: O(K) - one index per distinct letter
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Jump with the last seen index
+function longestUnique(s) {
+    const last = new Map();
+    let left = 0, best = 0;
+    for (let right = 0; right &lt; s.length; right++) {
+        left = Math.max(left, (last.get(s[right]) ?? -1) + 1);
+        last.set(s[right], right);
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}
+
+console.log(longestUnique("abcabcbb"), longestUnique("bbbbb"), longestUnique("pwwkew"));  // 3 1 3
+
+// Time Complexity: O(N) - one step per letter
+// Space Complexity: O(K) - one index per distinct letter
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t13-unique"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Smallest subarray with sum at least S</p>
+                    <p>All numbers are positive. Return the length of the shortest subarray whose sum is <code>s</code> or more, or 0.</p>
+                    <div class="ascii">[2, 3, 1, 2, 4, 3], s = 7  -&gt;  2      (4 + 3)</div>
+                    <h4 id="13-sliding-window-q3-shrink-while-still-valid" class="theory-subheading">Shrink while still valid <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#13-sliding-window-q3-shrink-while-still-valid" title="Permanent link">#</a></h4>
+                    <p>Grow until the sum is large enough. Then every element that can leave from the left makes the answer shorter, so keep shrinking while the rule still holds. Positive numbers guarantee that shrinking always lowers the sum.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Shrink while still valid
+def shortest(nums, s):
+    left = total = 0
+    best = len(nums) + 1
+    for right, value in enumerate(nums):
+        total += value
+        while total &gt;= s:
+            best = min(best, right - left + 1)
+            total -= nums[left]
+            left += 1
+    return best if best &lt;= len(nums) else 0
+
+print(shortest([2, 3, 1, 2, 4, 3], 7))  # 2
+print(shortest([1, 1], 5))  # 0
+
+# Time Complexity: O(N) - each edge moves at most N times
+# Space Complexity: O(1) - one running sum
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Shrink while still valid
+function shortest(nums, s) {
+    let left = 0, total = 0, best = Infinity;
+    for (let right = 0; right &lt; nums.length; right++) {
+        total += nums[right];
+        while (total &gt;= s) {
+            best = Math.min(best, right - left + 1);
+            total -= nums[left++];
+        }
+    }
+    return best === Infinity ? 0 : best;
+}
+
+console.log(shortest([2, 3, 1, 2, 4, 3], 7));  // 2
+console.log(shortest([1, 1], 5));  // 0
+
+// Time Complexity: O(N) - each edge moves at most N times
+// Space Complexity: O(1) - one running sum
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t13-shortest"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
                 <div class="unit-divider" id="unit-7">
                     <div class="unit-divider-badge">Unit 7</div>

@@ -1350,11 +1350,1274 @@ console.log(compress("abc"));  // abc
 
 Structures defined by how elements are linked and in what order they leave.
 
+<a id="5-singly-linked-lists"></a>
+
+## 5. Singly Linked Lists
+
+### Theory
+
+- **Insert at head** `O(1)` <!-- great -->
+- **Read index i** `O(N)` <!-- bad -->
+- **Delete after a known node** `O(1)` <!-- great -->
+- **Search** `O(N)` <!-- bad -->
+
+A linked list is a chain of nodes. Each node holds a value and a reference to the next node. The nodes can live anywhere in memory; only the links give them an order.
+
+1. **`head` is the only way in.** Lose it and you lose the list.
+2. **The last node points to nothing**: `None` in Python, `null` in JavaScript.
+3. **Changing the list means changing links**, never moving values.
+4. **No indexing.** Reaching the i-th node means following `i` links.
+5. **Order of link changes matters.** Save the next node before you overwrite a link, or the rest of the list is gone.
+
+```text
+head -> [1] -> [2] -> [3] -> nothing
+Insert 9 after 1:   first  9.next = 1.next     then  1.next = 9
+```
+
+> **Interactive animation:** `all-t05-insert`
+
+The three helpers below are used by every linked list question in this course.
+
+```python
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+def build(values):              # list of values -> linked list
+    dummy = tail = ListNode()
+    for value in values:
+        tail.next = ListNode(value)
+        tail = tail.next
+    return dummy.next
+
+def to_list(node):              # linked list -> list of values
+    out = []
+    while node:
+        out.append(node.val)
+        node = node.next
+    return out
+
+print(to_list(build([1, 2, 3])))  # [1, 2, 3]
+```
+
+```javascript
+class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+function build(values) {        // array of values -> linked list
+    const dummy = new ListNode();
+    let tail = dummy;
+    for (const value of values) tail = tail.next = new ListNode(value);
+    return dummy.next;
+}
+
+function toList(node) {         // linked list -> array of values
+    const out = [];
+    for (; node; node = node.next) out.push(node.val);
+    return out;
+}
+
+console.log(toList(build([1, 2, 3])));  // [ 1, 2, 3 ]
+```
+
+<a id="5-singly-linked-lists-the-dummy-node"></a>
+
+#### The dummy node
+
+1. Deleting or inserting at the head is a special case, because no node comes before it.
+2. Put a **dummy node** in front of the head. Now every real node has a node before it, and the special case disappears.
+3. Return `dummy.next` at the end.
+
+> **Analogy** 🗝️
+>
+> **Picture it — a treasure hunt**
+>
+> Each clue tells you only where the next clue is. You cannot jump to clue 7, but adding a stop is easy: write one new clue and change one old one. If you erase a clue before copying it, the trail is lost.
+
+<a id="5-singly-linked-lists-how-to-approach-list-problems"></a>
+
+#### How to approach list problems
+
+1. Draw boxes and arrows, then cross out and redraw one arrow per line of code.
+2. Decide which pointers you need. Reversal uses `prev`, `cur` and `next`; deletion uses the node **before** the target.
+3. If the head can change, use a dummy node.
+4. To find the middle or detect a loop, move one pointer twice as fast as another (topic 12).
+
+- **Strength — Constant-time edits.** With the right node in hand, inserting and deleting touch one or two links.
+- **Weakness — Slow access and extra memory.** Every node stores a link, and nodes are scattered, so scans are slower than in arrays.
+
+> **Warning**
+>
+> Test with an empty list, one node and two nodes. Most null-reference errors appear in one of those three.
+
+> **Interview**
+>
+> A clean answer names each pointer and its job before writing any code.
+
+### Questions
+
+1. Reverse a singly linked list
+
+Return the head of the list after reversing every link.
+
+```text
+1 -> 2 -> 3 -> 4   becomes   4 -> 3 -> 2 -> 1
+```
+
+<a id="5-singly-linked-lists-q1-three-pointers"></a>
+
+#### 1. Three pointers **T(N), S(1)**
+
+Walk the list once. At each node remember `next`, point the node back at `prev`, then step forward. The invariant: everything behind `cur` is already reversed, and `prev` is its head.
+
+```python
+# Approach: Three pointers
+# Helpers from Theory above: build, to_list
+def reverse(head):
+    prev, cur = None, head
+    while cur:
+        following = cur.next    # save the rest before cutting the link
+        cur.next = prev
+        prev, cur = cur, following
+    return prev
+
+print(to_list(reverse(build([1, 2, 3, 4]))))  # [4, 3, 2, 1]
+print(to_list(reverse(build([]))))  # []
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - three pointers
+```
+
+```javascript
+// Approach: Three pointers
+// Helpers from Theory above: build, toList
+function reverse(head) {
+    let prev = null, cur = head;
+    while (cur) {
+        const following = cur.next;   // save the rest before cutting the link
+        cur.next = prev;
+        prev = cur;
+        cur = following;
+    }
+    return prev;
+}
+
+console.log(toList(reverse(build([1, 2, 3, 4]))));  // [ 4, 3, 2, 1 ]
+console.log(toList(reverse(build([]))));  // []
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - three pointers
+```
+
+<a id="5-singly-linked-lists-q1-recursion"></a>
+
+#### 2. Recursion **T(N), S(N)**
+
+Trust the call to reverse everything after this node. The next node is then the tail of the reversed part, so make it point back to this node. **Watch out:** it uses one stack frame per node, so a list of 100,000 nodes overflows the stack.
+
+```python
+# Approach: Recursion
+# Helpers from Theory above: build, to_list
+def reverse(head):
+    if head is None or head.next is None:
+        return head
+    new_head = reverse(head.next)
+    head.next.next = head       # the old next node now points back
+    head.next = None
+    return new_head
+
+print(to_list(reverse(build([1, 2, 3, 4]))))  # [4, 3, 2, 1]
+print(to_list(reverse(build([]))))  # []
+
+# Time Complexity: O(N) - one call per node
+# Space Complexity: O(N) - the call stack
+```
+
+```javascript
+// Approach: Recursion
+// Helpers from Theory above: build, toList
+function reverse(head) {
+    if (!head || !head.next) return head;
+    const newHead = reverse(head.next);
+    head.next.next = head;      // the old next node now points back
+    head.next = null;
+    return newHead;
+}
+
+console.log(toList(reverse(build([1, 2, 3, 4]))));  // [ 4, 3, 2, 1 ]
+console.log(toList(reverse(build([]))));  // []
+
+// Time Complexity: O(N) - one call per node
+// Space Complexity: O(N) - the call stack
+```
+
+> **Interactive animation:** `all-t05-reverse`
+
+2. Merge two sorted lists
+
+Join two sorted lists into one sorted list by relinking the existing nodes.
+
+```text
+1 -> 3 -> 5   and   2 -> 3 -> 8   ->   1 -> 2 -> 3 -> 3 -> 5 -> 8
+```
+
+<a id="5-singly-linked-lists-q2-dummy-head-and-a-tail-pointer"></a>
+
+#### Dummy head and a tail pointer **T(N + M), S(1)**
+
+The next output node is always one of the two front nodes, so compare the fronts and attach the smaller. When one list runs out, attach the rest of the other in one step. The dummy node means you never ask "is this the first node?"
+
+```python
+# Approach: Dummy head and a tail pointer
+# Helpers from Theory above: ListNode, build, to_list
+def merge(a, b):
+    dummy = tail = ListNode()
+    while a and b:
+        if a.val <= b.val:
+            tail.next, a = a, a.next
+        else:
+            tail.next, b = b, b.next
+        tail = tail.next
+    tail.next = a or b          # the leftover part is already sorted
+    return dummy.next
+
+print(to_list(merge(build([1, 3, 5]), build([2, 3, 8]))))  # [1, 2, 3, 3, 5, 8]
+print(to_list(merge(build([]), build([4]))))  # [4]
+
+# Time Complexity: O(N + M) - each node is attached once
+# Space Complexity: O(1) - nodes are reused
+```
+
+```javascript
+// Approach: Dummy head and a tail pointer
+// Helpers from Theory above: ListNode, build, toList
+function merge(a, b) {
+    const dummy = new ListNode();
+    let tail = dummy;
+    while (a && b) {
+        if (a.val <= b.val) {
+            tail.next = a;
+            a = a.next;
+        } else {
+            tail.next = b;
+            b = b.next;
+        }
+        tail = tail.next;
+    }
+    tail.next = a ?? b;         // the leftover part is already sorted
+    return dummy.next;
+}
+
+console.log(toList(merge(build([1, 3, 5]), build([2, 3, 8]))));  // [ 1, 2, 3, 3, 5, 8 ]
+console.log(toList(merge(build([]), build([4]))));  // [ 4 ]
+
+// Time Complexity: O(N + M) - each node is attached once
+// Space Complexity: O(1) - nodes are reused
+```
+
+> **Interactive animation:** `all-t05-merge`
+
+3. Partition a list around a value
+
+Move all nodes smaller than `x` before the nodes that are `x` or larger. Keep the original order inside each part.
+
+```text
+1 -> 4 -> 3 -> 2 -> 5 -> 2,  x = 3   ->   1 -> 2 -> 2 -> 4 -> 3 -> 5
+```
+
+<a id="5-singly-linked-lists-q3-two-chains-then-join"></a>
+
+#### Two chains, then join **T(N), S(1)**
+
+Deal the nodes into two separate chains, "small" and "large", like sorting letters into two trays. Then connect the end of the first to the start of the second. **Watch out:** end the large chain with nothing, otherwise an old link can create a loop.
+
+```python
+# Approach: Two chains, then join
+# Helpers from Theory above: ListNode, build, to_list
+def partition(head, x):
+    small = small_tail = ListNode()
+    large = large_tail = ListNode()
+    while head:
+        if head.val < x:
+            small_tail.next = head
+            small_tail = head
+        else:
+            large_tail.next = head
+            large_tail = head
+        head = head.next
+    large_tail.next = None      # cut the old link
+    small_tail.next = large.next
+    return small.next
+
+print(to_list(partition(build([1, 4, 3, 2, 5, 2]), 3)))  # [1, 2, 2, 4, 3, 5]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two dummy nodes
+```
+
+```javascript
+// Approach: Two chains, then join
+// Helpers from Theory above: ListNode, build, toList
+function partition(head, x) {
+    const small = new ListNode(), large = new ListNode();
+    let smallTail = small, largeTail = large;
+    for (; head; head = head.next) {
+        if (head.val < x) smallTail = smallTail.next = head;
+        else largeTail = largeTail.next = head;
+    }
+    largeTail.next = null;      // cut the old link
+    smallTail.next = large.next;
+    return small.next;
+}
+
+console.log(toList(partition(build([1, 4, 3, 2, 5, 2]), 3)));  // [ 1, 2, 2, 4, 3, 5 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two dummy nodes
+```
+
+> **Interactive animation:** `all-t05-partition`
+
+4. Rotate a list to the right by K
+
+Move the last `k` nodes to the front.
+
+```text
+1 -> 2 -> 3 -> 4 -> 5,  k = 2   ->   4 -> 5 -> 1 -> 2 -> 3
+```
+
+<a id="5-singly-linked-lists-q4-close-the-ring-then-cut-it"></a>
+
+#### Close the ring, then cut it **T(N), S(1)**
+
+Join the tail to the head to make a circle. The list is the same circle with a different starting point, so walk `N - k` steps and cut there. **Tip:** use `k % N`, because rotating by `N` changes nothing.
+
+```python
+# Approach: Close the ring, then cut it
+# Helpers from Theory above: build, to_list
+def rotate(head, k):
+    if not head:
+        return None
+    length, tail = 1, head
+    while tail.next:
+        tail = tail.next
+        length += 1
+    tail.next = head                        # close the ring
+    for _ in range(length - k % length):
+        tail = tail.next                    # stop on the new tail
+    head = tail.next
+    tail.next = None                        # cut
+    return head
+
+print(to_list(rotate(build([1, 2, 3, 4, 5]), 2)))  # [4, 5, 1, 2, 3]
+print(to_list(rotate(build([1, 2, 3]), 3)))  # [1, 2, 3]
+
+# Time Complexity: O(N) - one pass for the length and one to the cut
+# Space Complexity: O(1) - a few pointers
+```
+
+```javascript
+// Approach: Close the ring, then cut it
+// Helpers from Theory above: build, toList
+function rotate(head, k) {
+    if (!head) return null;
+    let length = 1, tail = head;
+    while (tail.next) {
+        tail = tail.next;
+        length++;
+    }
+    tail.next = head;                       // close the ring
+    for (let i = length - (k % length); i > 0; i--) tail = tail.next;
+    head = tail.next;                       // tail stopped on the new tail
+    tail.next = null;                       // cut
+    return head;
+}
+
+console.log(toList(rotate(build([1, 2, 3, 4, 5]), 2)));  // [ 4, 5, 1, 2, 3 ]
+console.log(toList(rotate(build([1, 2, 3]), 3)));  // [ 1, 2, 3 ]
+
+// Time Complexity: O(N) - one pass for the length and one to the cut
+// Space Complexity: O(1) - a few pointers
+```
+
+> **Interactive animation:** `all-t05-rotate`
+
+<a id="6-stacks"></a>
+
+## 6. Stacks
+
+### Theory
+
+- **Push** `O(1)` <!-- great -->
+- **Pop** `O(1)` <!-- great -->
+- **Peek** `O(1)` <!-- great -->
+- **Search** `O(N)` <!-- bad -->
+
+A stack is a pile where you add and remove only at the top. The last item in is the first item out, written **LIFO**.
+
+1. **Three operations**: `push` adds on top, `pop` removes the top, `peek` looks at the top.
+2. **Recent things first.** Use a stack when the newest unfinished item must be handled before older ones.
+3. **Nesting is a stack.** Brackets, function calls and undo history all close in the reverse order of opening.
+4. **Check for empty** before `pop` or `peek`.
+
+> **Interactive animation:** `all-t06-basics`
+
+<a id="6-stacks-two-ways-to-build-one"></a>
+
+#### Two ways to build one
+
+1. **Dynamic array.** Push and pop at the end. It is the usual choice: `O(1)` amortized and cache friendly.
+2. **Linked list.** Push and pop at the head. Every operation is `O(1)` with no resizing, but each item stores an extra link.
+
+```python
+stack = []
+stack.append("a")       # push
+stack.append("b")
+print(stack[-1])        # peek  # b
+print(stack.pop(), stack)  # b ['a']
+print(len(stack) == 0)  # False
+```
+
+```javascript
+const stack = [];
+stack.push("a");
+stack.push("b");
+console.log(stack.at(-1));      // peek  // b
+console.log(stack.pop(), stack);  // b [ 'a' ]
+console.log(stack.length === 0);  // false
+```
+
+<a id="6-stacks-the-call-stack"></a>
+
+#### The call stack
+
+1. Every function call pushes a **frame** with its arguments, local variables and return address.
+2. Returning pops the frame. Very deep recursion runs out of room, which is a stack overflow.
+3. Any recursive function can be rewritten with your own stack (topic 51).
+
+> **Analogy** 🥞
+>
+> **Picture it — a stack of pancakes**
+>
+> You eat from the top and new pancakes land on the top. The first pancake cooked is the last one eaten. To picture a stack problem, draw the pile and ask what the top item is waiting for.
+
+<a id="6-stacks-how-to-recognise-a-stack-problem"></a>
+
+#### How to recognise a stack problem
+
+1. "Matching", "nested" or "valid" pairs: push openers, pop on closers.
+2. "Previous" or "next" greater element: a monotonic stack (topic 20).
+3. "Undo", "back" or "most recent": push every action.
+4. "Evaluate an expression": one stack for numbers and one for operators (topic 21).
+
+- **Strength — Simple and fast.** Every operation touches one end only.
+- **Weakness — Narrow access.** You cannot see anything under the top without removing it.
+
+> **Warning**
+>
+> In Python use a `list`, not `queue.LifoQueue`, for algorithm work. The second one adds locking that you do not need.
+
+> **Interview**
+>
+> State what each entry on the stack means, for example "indexes still waiting for a larger value". That sentence is usually the whole solution.
+
+### Questions
+
+1. Valid parentheses
+
+A string contains only `()[]{}`. Return true if every bracket is closed by the same type in the correct order.
+
+```text
+"{[()]}" -> true
+"(]"     -> false
+"(("     -> false
+```
+
+<a id="6-stacks-q1-push-openers-match-closers"></a>
+
+#### Push openers, match closers **T(N), S(N)**
+
+The most recent opener must be closed first, which is exactly what the top of the stack holds. A closer that does not match the top is an immediate failure. **Watch out:** the string is valid only if the stack is empty at the end.
+
+```python
+# Approach: Push openers, match closers
+def is_valid(s):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in s:
+        if ch not in pairs:
+            stack.append(ch)                 # an opener
+        elif not stack or stack.pop() != pairs[ch]:
+            return False
+    return not stack
+
+print(is_valid("{[()]}"), is_valid("(]"), is_valid("(("))  # True False False
+
+# Time Complexity: O(N) - each bracket is pushed and popped at most once
+# Space Complexity: O(N) - a string of only openers
+```
+
+```javascript
+// Approach: Push openers, match closers
+function isValid(s) {
+    const pairs = { ")": "(", "]": "[", "}": "{" };
+    const stack = [];
+    for (const ch of s) {
+        if (!(ch in pairs)) stack.push(ch);              // an opener
+        else if (stack.pop() !== pairs[ch]) return false;
+    }
+    return stack.length === 0;
+}
+
+console.log(isValid("{[()]}"), isValid("(]"), isValid("(("));  // true false false
+
+// Time Complexity: O(N) - each bracket is pushed and popped at most once
+// Space Complexity: O(N) - a string of only openers
+```
+
+> **Interactive animation:** `all-t06-brackets`
+
+2. Build a stack from a linked list
+
+Implement `push`, `pop` and `peek` without a dynamic array.
+
+<a id="6-stacks-q2-head-as-the-top"></a>
+
+#### Head as the top **T(1), S(N)**
+
+Inserting and removing at the head is `O(1)`, so the head is the top of the stack. Popping reads the head and moves it one node on.
+
+```python
+# Approach: Head as the top
+# Helpers from topic 5: ListNode
+class LinkedStack:
+    def __init__(self):
+        self.head = None
+
+    def push(self, value):
+        self.head = ListNode(value, self.head)
+
+    def pop(self):
+        if self.head is None:
+            return None
+        value, self.head = self.head.val, self.head.next
+        return value
+
+    def peek(self):
+        return self.head.val if self.head else None
+
+s = LinkedStack()
+s.push(1)
+s.push(2)
+print(s.peek(), s.pop(), s.pop(), s.pop())  # 2 2 1 None
+
+# Time Complexity: O(1) - every operation touches only the head
+# Space Complexity: O(N) - one node per item
+```
+
+```javascript
+// Approach: Head as the top
+// Helpers from topic 5: ListNode
+class LinkedStack {
+    head = null;
+
+    push(value) {
+        this.head = new ListNode(value, this.head);
+    }
+
+    pop() {
+        if (!this.head) return null;
+        const value = this.head.val;
+        this.head = this.head.next;
+        return value;
+    }
+
+    peek() {
+        return this.head ? this.head.val : null;
+    }
+}
+
+const s = new LinkedStack();
+s.push(1);
+s.push(2);
+console.log(s.peek(), s.pop(), s.pop(), s.pop());  // 2 2 1 null
+
+// Time Complexity: O(1) - every operation touches only the head
+// Space Complexity: O(N) - one node per item
+```
+
+> **Interactive animation:** `all-t06-linked`
+
+3. Min stack
+
+Support `push`, `pop`, `top` and `get_min`, all in `O(1)`.
+
+```text
+push 5, push 3, push 7, push 3  -> min 3
+pop                             -> min 3
+pop, pop                        -> min 5
+```
+
+<a id="6-stacks-q3-store-the-minimum-with-every-item"></a>
+
+#### Store the minimum with every item **T(1), S(N)**
+
+The minimum of the pile depends only on what is below, so it can be saved at push time. Each entry is `(value, smallest so far)`. When the entry leaves, the old minimum is on top again without any search.
+
+```python
+# Approach: Store the minimum with every item
+class MinStack:
+    def __init__(self):
+        self.stack = []
+
+    def push(self, value):
+        smallest = min(value, self.stack[-1][1]) if self.stack else value
+        self.stack.append((value, smallest))
+
+    def pop(self):
+        return self.stack.pop()[0]
+
+    def get_min(self):
+        return self.stack[-1][1]
+
+s = MinStack()
+for value in [5, 3, 7, 3]:
+    s.push(value)
+print(s.get_min(), s.pop(), s.get_min())  # 3 3 3
+print(s.pop(), s.pop(), s.get_min())  # 7 3 5
+
+# Time Complexity: O(1) - each operation reads or writes the top
+# Space Complexity: O(N) - one extra number per item
+```
+
+```javascript
+// Approach: Store the minimum with every item
+class MinStack {
+    stack = [];
+
+    push(value) {
+        const below = this.stack.at(-1);
+        this.stack.push([value, below ? Math.min(value, below[1]) : value]);
+    }
+
+    pop() {
+        return this.stack.pop()[0];
+    }
+
+    getMin() {
+        return this.stack.at(-1)[1];
+    }
+}
+
+const s = new MinStack();
+for (const value of [5, 3, 7, 3]) s.push(value);
+console.log(s.getMin(), s.pop(), s.getMin());  // 3 3 3
+console.log(s.pop(), s.pop(), s.getMin());  // 7 3 5
+
+// Time Complexity: O(1) - each operation reads or writes the top
+// Space Complexity: O(N) - one extra number per item
+```
+
+> **Interactive animation:** `all-t06-min`
+
+<a id="7-queues-circular-queues"></a>
+
+## 7. Queues & Circular Queues
+
+### Theory
+
+- **Enqueue** `O(1)` <!-- great -->
+- **Dequeue** `O(1)` <!-- great -->
+- **Front** `O(1)` <!-- great -->
+- **Dequeue from a plain array** `O(N)` <!-- bad -->
+
+A queue is a line of waiting items. You add at the back and remove from the front, so the first item in is the first item out, written **FIFO**.
+
+1. **Two ends, two jobs.** `enqueue` works at the back and `dequeue` at the front.
+2. **Fairness.** Items leave in the order they arrived. That is why queues run task schedulers, message systems and breadth-first search.
+3. **Do not use a plain array as a queue.** Removing index 0 shifts everything: `list.pop(0)` and `Array.shift()` can cost `O(N)`.
+4. **Use the right tool.** Python has `collections.deque`. In JavaScript keep a `head` index and move it forward.
+
+> **Interactive animation:** `all-t07-basics`
+
+```python
+from collections import deque
+
+q = deque()
+q.append("A")          # enqueue at the back
+q.append("B")
+print(q[0])            # look at the front  # A
+print(q.popleft(), list(q))  # A ['B']
+```
+
+```javascript
+class Queue {
+    items = [];
+    head = 0;
+
+    push(value) {
+        this.items.push(value);
+    }
+
+    shift() {
+        return this.head < this.items.length ? this.items[this.head++] : undefined;
+    }
+
+    get size() {
+        return this.items.length - this.head;
+    }
+}
+
+const q = new Queue();
+q.push("A");
+q.push("B");
+console.log(q.items[q.head]);  // A
+console.log(q.shift(), q.items.slice(q.head));  // A [ 'B' ]
+```
+
+<a id="7-queues-circular-queues-circular-queues"></a>
+
+#### Circular queues
+
+1. A **ring buffer** has a fixed number of slots. When an index passes the last slot it wraps to 0 with `% capacity`.
+2. Keep `head` and `size`. The next free slot is `(head + size) % capacity`.
+3. No element ever moves, so both operations are always `O(1)`.
+4. Ring buffers fit streaming audio, network cards and logs that keep only the last `K` entries.
+
+```text
+capacity 4      [ 40 | 20 | 30 | .. ]     head = 1, size = 3
+                      ^head               order: 20, 30, then the ring wraps
+```
+
+> **Analogy** 🚌
+>
+> **Picture it — a bus stop**
+>
+> People join at the back and board from the front. A ring buffer is a round table with a fixed number of seats: when the guest at the front leaves, their seat is ready for the next arrival, and nobody has to shift along.
+
+<a id="7-queues-circular-queues-how-to-recognise-a-queue-problem"></a>
+
+#### How to recognise a queue problem
+
+1. "Process in arrival order" or "first come, first served".
+2. "Level by level" or "fewest steps": breadth-first search uses a queue.
+3. "Last K items of a stream": a ring buffer or a deque.
+
+- **Strength — Fair and predictable.** The oldest item always leaves next.
+- **Weakness — No random access.** Searching for something in the middle costs `O(N)`.
+
+> **Warning**
+>
+> With a ring buffer, `head == tail` can mean either full or empty. Storing the size removes the doubt.
+
+> **Interview**
+>
+> Say why the plain array version is slow before you show the ring buffer. The reason, shifting, matters more than the code.
+
+### Questions
+
+1. Design a circular queue
+
+Implement a queue of fixed capacity with `enqueue`, `dequeue` and `front`. `enqueue` returns false when full, and `dequeue` returns false when empty.
+
+```text
+capacity 3: enqueue 1, 2, 3 -> true   enqueue 4 -> false
+dequeue -> true   enqueue 4 -> true   front -> 2
+```
+
+<a id="7-queues-circular-queues-q1-head-index-and-size"></a>
+
+#### Head index and size **T(1), S(K)**
+
+Two numbers describe the ring completely. `head` marks the oldest item, and `size` tells how many follow it. Everything else is computed with `%`.
+
+```python
+# Approach: Head index and size
+class CircularQueue:
+    def __init__(self, capacity):
+        self.data = [None] * capacity
+        self.head = 0
+        self.size = 0
+
+    def enqueue(self, value):
+        if self.size == len(self.data):
+            return False
+        self.data[(self.head + self.size) % len(self.data)] = value
+        self.size += 1
+        return True
+
+    def dequeue(self):
+        if self.size == 0:
+            return False
+        self.head = (self.head + 1) % len(self.data)
+        self.size -= 1
+        return True
+
+    def front(self):
+        return self.data[self.head] if self.size else None
+
+q = CircularQueue(3)
+print([q.enqueue(x) for x in [1, 2, 3, 4]])  # [True, True, True, False]
+print(q.dequeue(), q.enqueue(4), q.front(), q.data)  # True True 2 [4, 2, 3]
+
+# Time Complexity: O(1) - index arithmetic only
+# Space Complexity: O(K) - the fixed buffer
+```
+
+```javascript
+// Approach: Head index and size
+class CircularQueue {
+    constructor(capacity) {
+        this.data = Array(capacity).fill(null);
+        this.head = 0;
+        this.size = 0;
+    }
+
+    enqueue(value) {
+        if (this.size === this.data.length) return false;
+        this.data[(this.head + this.size) % this.data.length] = value;
+        this.size++;
+        return true;
+    }
+
+    dequeue() {
+        if (this.size === 0) return false;
+        this.head = (this.head + 1) % this.data.length;
+        this.size--;
+        return true;
+    }
+
+    front() {
+        return this.size ? this.data[this.head] : null;
+    }
+}
+
+const q = new CircularQueue(3);
+console.log([1, 2, 3, 4].map((x) => q.enqueue(x)));  // [ true, true, true, false ]
+console.log(q.dequeue(), q.enqueue(4), q.front(), q.data);  // true true 2 [ 4, 2, 3 ]
+
+// Time Complexity: O(1) - index arithmetic only
+// Space Complexity: O(K) - the fixed buffer
+```
+
+> **Interactive animation:** `all-t07-ring`
+
+2. Build a queue from two stacks
+
+Implement a queue using only stack operations.
+
+```text
+push 1, push 2, pop -> 1, push 3, pop -> 2, pop -> 3
+```
+
+<a id="7-queues-circular-queues-q2-inbox-and-outbox"></a>
+
+#### Inbox and outbox **T(1) amortized, S(N)**
+
+Pushing goes to the inbox. When the outbox is empty, pour the whole inbox into it; pouring reverses the order, so the oldest item ends on top. **Tip:** pour only when the outbox is empty, or the order breaks. Each item moves at most once, so the average cost stays constant.
+
+```python
+# Approach: Inbox and outbox
+class QueueFromStacks:
+    def __init__(self):
+        self.inbox, self.outbox = [], []
+
+    def push(self, value):
+        self.inbox.append(value)
+
+    def pop(self):
+        if not self.outbox:
+            while self.inbox:                       # reverse the order once
+                self.outbox.append(self.inbox.pop())
+        return self.outbox.pop()
+
+q = QueueFromStacks()
+q.push(1)
+q.push(2)
+first = q.pop()
+q.push(3)
+print(first, q.pop(), q.pop())  # 1 2 3
+
+# Time Complexity: O(1) amortized - each item is pushed twice and popped twice
+# Space Complexity: O(N) - the two stacks
+```
+
+```javascript
+// Approach: Inbox and outbox
+class QueueFromStacks {
+    inbox = [];
+    outbox = [];
+
+    push(value) {
+        this.inbox.push(value);
+    }
+
+    pop() {
+        if (!this.outbox.length) {
+            while (this.inbox.length) this.outbox.push(this.inbox.pop());  // reverse once
+        }
+        return this.outbox.pop();
+    }
+}
+
+const q = new QueueFromStacks();
+q.push(1);
+q.push(2);
+const first = q.pop();
+q.push(3);
+console.log(first, q.pop(), q.pop());  // 1 2 3
+
+// Time Complexity: O(1) amortized - each item is pushed twice and popped twice
+// Space Complexity: O(N) - the two stacks
+```
+
+> **Interactive animation:** `all-t07-two-stacks`
+
+3. Count recent requests
+
+`ping(t)` records a request at time `t` milliseconds and returns how many requests arrived in the last 3000 ms, including this one. Times only increase.
+
+```text
+ping(1) -> 1   ping(100) -> 2   ping(3001) -> 3   ping(3002) -> 3
+```
+
+<a id="7-queues-circular-queues-q3-queue-of-timestamps"></a>
+
+#### Queue of timestamps **T(1) amortized, S(W)**
+
+Old requests leave in the same order they arrived, so a queue is the natural fit. Remove from the front everything older than `t - 3000`; what is left is the answer. This is a sliding window over time.
+
+```python
+# Approach: Queue of timestamps
+from collections import deque
+
+class RecentCounter:
+    def __init__(self):
+        self.times = deque()
+
+    def ping(self, t):
+        self.times.append(t)
+        while self.times[0] < t - 3000:
+            self.times.popleft()
+        return len(self.times)
+
+counter = RecentCounter()
+print([counter.ping(t) for t in [1, 100, 3001, 3002]])  # [1, 2, 3, 3]
+
+# Time Complexity: O(1) amortized - each timestamp enters and leaves once
+# Space Complexity: O(W) - the requests inside the window
+```
+
+```javascript
+// Approach: Queue of timestamps
+class RecentCounter {
+    times = [];
+    head = 0;                 // front of the queue
+
+    ping(t) {
+        this.times.push(t);
+        while (this.times[this.head] < t - 3000) this.head++;
+        return this.times.length - this.head;
+    }
+}
+
+const counter = new RecentCounter();
+console.log([1, 100, 3001, 3002].map((t) => counter.ping(t)));  // [ 1, 2, 3, 3 ]
+
+// Time Complexity: O(1) amortized - each timestamp enters and leaves once
+// Space Complexity: O(W) - the requests inside the window
+```
+
+> **Interactive animation:** `all-t07-recent`
+
 <a id="unit-4"></a>
 
 ## Unit 4 — Data Structures · Hashing
 
 Trading memory for constant-time lookup.
+
+<a id="8-hash-sets-hash-maps"></a>
+
+## 8. Hash Sets & Hash Maps
+
+### Theory
+
+- **Insert** `O(1) average` <!-- great -->
+- **Look up** `O(1) average` <!-- great -->
+- **Delete** `O(1) average` <!-- great -->
+- **Worst case** `O(N)` <!-- bad -->
+
+A **hash set** stores unique keys. A **hash map** stores a value for each unique key. Both answer "have I seen this?" in constant time on average, no matter how many keys they hold.
+
+1. **How it works.** A hash function turns the key into a number, and that number picks a slot in an array. Look-up jumps straight to the slot.
+2. **Set versus map.** Use a set when presence is enough. Use a map when you must remember something about the key, such as its count or index.
+3. **Keys must be stable.** Python requires hashable keys, such as numbers, strings and tuples. JavaScript `Map` compares objects by identity, so turn a pair into a string key.
+4. **Order.** Python `dict` and JavaScript `Map` keep insertion order, but neither is sorted.
+5. **Average, not guaranteed.** Many keys in the same slot make it slow. Topic 23 shows how tables avoid that.
+
+> **Interactive animation:** `all-t08-lookup`
+
+<a id="8-hash-sets-hash-maps-four-questions-a-map-answers"></a>
+
+#### Four questions a map answers
+
+1. **Seen before?** Store keys in a set.
+2. **How many times?** Store `key -> count`.
+3. **Where?** Store `key -> index`.
+4. **Which group?** Store `group key -> list of members`.
+
+```python
+from collections import Counter
+
+seen = {3, 5}
+print(5 in seen, 7 in seen)  # True False
+counts = Counter("banana")
+print(counts["a"], counts["z"])  # 3 0
+index_of = {}
+for i, name in enumerate(["ann", "bob"]):
+    index_of[name] = i
+print(index_of.get("bob"), index_of.get("cat", -1))  # 1 -1
+```
+
+```javascript
+const seen = new Set([3, 5]);
+console.log(seen.has(5), seen.has(7));  // true false
+const counts = new Map();
+for (const ch of "banana") counts.set(ch, (counts.get(ch) ?? 0) + 1);
+console.log(counts.get("a"), counts.get("z") ?? 0);  // 3 0
+const indexOf = new Map(["ann", "bob"].map((name, i) => [name, i]));
+console.log(indexOf.get("bob"), indexOf.get("cat") ?? -1);  // 1 -1
+```
+
+> **Analogy** 🧥
+>
+> **Picture it — a cloakroom**
+>
+> You hand over a coat and get ticket 42. Later the attendant walks straight to hook 42 instead of checking every coat. The hash function is the machine that prints the ticket from the coat itself.
+
+<a id="8-hash-sets-hash-maps-how-to-approach-problems-with-hashing"></a>
+
+#### How to approach problems with hashing
+
+1. Write the brute force. If the inner loop is **searching for a value**, replace it with a map look-up.
+2. Decide what must be remembered from earlier elements, and make that the key.
+3. Check the map **before** inserting the current element when an element may not pair with itself.
+4. The price is `O(N)` memory. If memory is tight and the data is sorted, two pointers may do the same job.
+
+- **Strength — Removes a loop.** A nested search of `O(N^2)` often becomes one pass of `O(N)`.
+- **Weakness — No order.** You cannot ask for the smallest key or the next larger key. Use a balanced tree for that.
+
+> **Warning**
+>
+> A plain JavaScript object turns every key into a string and inherits names such as `constructor`. Use `Map` and `Set` for algorithm work.
+
+> **Interview**
+>
+> Say "constant on average". It shows you know collisions exist.
+
+### Questions
+
+1. Two sum
+
+Return the indexes of two numbers that add up to the target. Exactly one answer exists.
+
+```text
+nums = [2, 7, 11, 15], target = 9  ->  [0, 1]
+```
+
+<a id="8-hash-sets-hash-maps-q1-check-every-pair"></a>
+
+#### 1. Check every pair **T(N^2), S(1)**
+
+Try each pair until one matches. It needs no extra memory, but the inner loop is just a search, which is the part a map can replace.
+
+```python
+# Approach: Check every pair
+def two_sum(nums, target):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                return [i, j]
+
+print(two_sum([2, 7, 11, 15], 9))  # [0, 1]
+print(two_sum([3, 2, 4], 6))  # [1, 2]
+
+# Time Complexity: O(N^2) - all pairs
+# Space Complexity: O(1) - no extra storage
+```
+
+```javascript
+// Approach: Check every pair
+function twoSum(nums, target) {
+    for (let i = 0; i < nums.length; i++) {
+        for (let j = i + 1; j < nums.length; j++) {
+            if (nums[i] + nums[j] === target) return [i, j];
+        }
+    }
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));  // [ 0, 1 ]
+console.log(twoSum([3, 2, 4], 6));  // [ 1, 2 ]
+
+// Time Complexity: O(N^2) - all pairs
+// Space Complexity: O(1) - no extra storage
+```
+
+<a id="8-hash-sets-hash-maps-q1-one-pass-with-a-map"></a>
+
+#### 2. One pass with a map **T(N), S(N)**
+
+For each number the partner is known: `target - value`. Ask the map whether it has already appeared. **Tip:** look first and store second, so that `3 + 3 = 6` never uses the same 3 twice.
+
+```python
+# Approach: One pass with a map
+def two_sum(nums, target):
+    index_of = {}
+    for i, value in enumerate(nums):
+        if target - value in index_of:
+            return [index_of[target - value], i]
+        index_of[value] = i
+
+print(two_sum([2, 7, 11, 15], 9))  # [0, 1]
+print(two_sum([3, 2, 4], 6))  # [1, 2]
+
+# Time Complexity: O(N) - one look-up per element
+# Space Complexity: O(N) - the map
+```
+
+```javascript
+// Approach: One pass with a map
+function twoSum(nums, target) {
+    const indexOf = new Map();
+    for (let i = 0; i < nums.length; i++) {
+        const partner = target - nums[i];
+        if (indexOf.has(partner)) return [indexOf.get(partner), i];
+        indexOf.set(nums[i], i);
+    }
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));  // [ 0, 1 ]
+console.log(twoSum([3, 2, 4], 6));  // [ 1, 2 ]
+
+// Time Complexity: O(N) - one look-up per element
+// Space Complexity: O(N) - the map
+```
+
+> **Interactive animation:** `all-t08-two-sum`
+
+2. Group anagrams
+
+Put words that are rearrangements of each other into the same group.
+
+```text
+["eat", "tea", "tan", "ate", "nat", "bat"]
+-> [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]
+```
+
+<a id="8-hash-sets-hash-maps-q2-sorted-word-as-the-key"></a>
+
+#### Sorted word as the key **T(N * K log K), S(N * K)**
+
+Grouping needs a key that is the same for all members and different for others. Sorting the letters gives one. **Tip:** for long words, use the 26 letter counts as the key and save the sort.
+
+```python
+# Approach: Sorted word as the key
+from collections import defaultdict
+
+def group_anagrams(words):
+    groups = defaultdict(list)
+    for word in words:
+        groups["".join(sorted(word))].append(word)
+    return list(groups.values())
+
+print(group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"]))  # [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]
+
+# Time Complexity: O(N * K log K) - N words of length K, each sorted
+# Space Complexity: O(N * K) - all words are stored
+```
+
+```javascript
+// Approach: Sorted word as the key
+function groupAnagrams(words) {
+    const groups = new Map();
+    for (const word of words) {
+        const key = [...word].sort().join("");
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(word);
+    }
+    return [...groups.values()];
+}
+
+console.log(groupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"]));  // [ [ 'eat', 'tea', 'ate' ], [ 'tan', 'nat' ], [ 'bat' ] ]
+
+// Time Complexity: O(N * K log K) - N words of length K, each sorted
+// Space Complexity: O(N * K) - all words are stored
+```
+
+> **Interactive animation:** `all-t08-anagrams`
+
+3. Longest run of consecutive numbers
+
+Return the length of the longest set of consecutive values. The array is not sorted, and the numbers may be anywhere in it.
+
+```text
+[100, 4, 200, 1, 3, 2]  ->  4      (1, 2, 3, 4)
+```
+
+<a id="8-hash-sets-hash-maps-q3-set-counting-only-from-the-start-of-a-run"></a>
+
+#### Set, counting only from the start of a run **T(N), S(N)**
+
+Put everything in a set. A number starts a run only if `value - 1` is missing, so count upward from those numbers and ignore the rest. That check is what keeps the two loops linear: every number is counted in exactly one run.
+
+```python
+# Approach: Set, counting only from the start of a run
+def longest_run(nums):
+    values = set(nums)
+    best = 0
+    for value in values:
+        if value - 1 in values:
+            continue                # not the start of a run
+        length = 1
+        while value + length in values:
+            length += 1
+        best = max(best, length)
+    return best
+
+print(longest_run([100, 4, 200, 1, 3, 2]))  # 4
+print(longest_run([]))  # 0
+
+# Time Complexity: O(N) - each number is visited at most twice
+# Space Complexity: O(N) - the set
+```
+
+```javascript
+// Approach: Set, counting only from the start of a run
+function longestRun(nums) {
+    const values = new Set(nums);
+    let best = 0;
+    for (const value of values) {
+        if (values.has(value - 1)) continue;    // not the start of a run
+        let length = 1;
+        while (values.has(value + length)) length++;
+        best = Math.max(best, length);
+    }
+    return best;
+}
+
+console.log(longestRun([100, 4, 200, 1, 3, 2]));  // 4
+console.log(longestRun([]));  // 0
+
+// Time Complexity: O(N) - each number is visited at most twice
+// Space Complexity: O(N) - the set
+```
+
+> **Interactive animation:** `all-t08-run`
 
 <a id="unit-5"></a>
 
@@ -1362,11 +2625,1470 @@ Trading memory for constant-time lookup.
 
 Structures that model hierarchy and arbitrary connections.
 
+<a id="9-binary-n-ary-trees"></a>
+
+## 9. Binary & N-ary Trees
+
+### Theory
+
+- **Visit every node** `O(N)` <!-- good -->
+- **Height of a balanced tree** `O(log N)` <!-- great -->
+- **Height of a chain** `O(N)` <!-- bad -->
+
+A tree is a set of nodes connected without any loop. One node is the **root**, and every other node has exactly one parent. Folders on a disk, the HTML of a page and a company chart are all trees.
+
+1. **Vocabulary.** A node with no children is a **leaf**. Nodes with the same parent are **siblings**. A node and everything under it form a **subtree**.
+2. **Edges.** A tree with `N` nodes always has `N - 1` edges.
+3. **Depth** is the distance from the root down to a node. **Height** is the longest distance from a node down to a leaf. In this course the height counts nodes, so a single node has height 1.
+4. **A binary tree** allows at most two children, called left and right. An **N-ary tree** allows any number, stored in a list.
+5. **Trees are recursive.** Each child is the root of a smaller tree, so most solutions say: solve the children, then combine.
+
+> **Interactive animation:** `all-t09-terms`
+
+<a id="9-binary-n-ary-trees-shapes-worth-knowing"></a>
+
+#### Shapes worth knowing
+
+1. **Full**: every node has 0 or 2 children.
+2. **Complete**: every level is full except possibly the last, which fills from the left. Heaps have this shape.
+3. **Perfect**: every level is full. Height `h` gives `2^h - 1` nodes, so half of the nodes are leaves.
+4. **Balanced**: left and right heights differ by at most 1 at every node, so the height is `O(log N)`.
+5. **Skewed**: every node has one child. It is a linked list in disguise, with height `N`.
+
+```text
+Full          Complete        Perfect         Skewed
+   1              1               1            1
+  / \            / \             / \            \
+ 2   3          2   3           2   3            2
+    / \        / \  /          / \ / \            \
+   4   5      4  5 6          4  5 6  7            3
+```
+
+Trees are often written in **level order**, with `None` or `null` for a missing child. These helpers convert between the list and the nodes.
+
+```python
+from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def build_tree(values):             # level order list -> root
+    if not values or values[0] is None:
+        return None
+    root = TreeNode(values[0])
+    queue, i = deque([root]), 1
+    while queue and i < len(values):
+        node = queue.popleft()
+        for side in ("left", "right"):
+            if i < len(values) and values[i] is not None:
+                setattr(node, side, TreeNode(values[i]))
+                queue.append(getattr(node, side))
+            i += 1
+    return root
+
+root = build_tree([1, 2, 3, None, 4])
+print(root.left.right.val, root.left.left)  # 4 None
+```
+
+```javascript
+class TreeNode {
+    constructor(val = 0, left = null, right = null) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+function buildTree(values) {        // level order array -> root
+    if (!values.length || values[0] === null) return null;
+    const root = new TreeNode(values[0]);
+    const queue = [root];
+    let i = 1;
+    for (const node of queue) {     // the queue grows while we loop over it
+        for (const side of ["left", "right"]) {
+            if (i < values.length && values[i] !== null) {
+                node[side] = new TreeNode(values[i]);
+                queue.push(node[side]);
+            }
+            i++;
+        }
+    }
+    return root;
+}
+
+const root = buildTree([1, 2, 3, null, 4]);
+console.log(root.left.right.val, root.left.left);  // 4 null
+```
+
+> **Analogy** 🌳
+>
+> **Picture it — a family tree**
+>
+> Ask one ancestor "how many people are in your line?" They ask each child the same question, add up the answers, and add one for themselves. Nobody needs to see the whole tree.
+
+<a id="9-binary-n-ary-trees-how-to-approach-tree-problems"></a>
+
+#### How to approach tree problems
+
+1. Decide what one node should **return** to its parent, such as a height, a count or true/false.
+2. Write the empty case first. It is usually `0`, `True` or `None`.
+3. Combine the two child answers with the node's own value.
+4. If the question speaks about **levels**, use a queue instead (topic 17).
+
+- **Strength — Models hierarchy.** Nested data maps onto a tree directly, and balanced trees keep paths short.
+- **Weakness — Shape decides speed.** A skewed tree turns `O(log N)` operations into `O(N)`.
+
+> **Warning**
+>
+> Check whether a problem counts height in nodes or in edges. The two answers differ by one.
+
+> **Interview**
+>
+> Say the cost as `O(H)` space for the call stack, then explain `H` for a balanced and for a skewed tree.
+
+### Questions
+
+1. Height, size and leaf count
+
+Return the height, the number of nodes and the number of leaves of a binary tree.
+
+```text
+      1
+     / \
+    2   3        height 3, nodes 5, leaves 3
+   / \
+  4   5
+```
+
+<a id="9-binary-n-ary-trees-q1-solve-the-children-then-combine"></a>
+
+#### Solve the children, then combine **T(N), S(H)**
+
+Each node asks both children for their three numbers. Height is `1 + max`, size is `1 + sum`, and leaves are the sum, except that a leaf returns 1. The empty tree returns zeros.
+
+```python
+# Approach: Solve the children, then combine
+# Helpers from Theory above: build_tree
+def measure(node):
+    if node is None:
+        return 0, 0, 0
+    lh, ln, ll = measure(node.left)
+    rh, rn, rl = measure(node.right)
+    leaves = ll + rl if ll + rl else 1      # no leaves below, so this is one
+    return 1 + max(lh, rh), 1 + ln + rn, leaves
+
+print(measure(build_tree([1, 2, 3, 4, 5])))  # (3, 5, 3)
+print(measure(None))  # (0, 0, 0)
+
+# Time Complexity: O(N) - each node once
+# Space Complexity: O(H) - the call stack, H is the height
+```
+
+```javascript
+// Approach: Solve the children, then combine
+// Helpers from Theory above: buildTree
+function measure(node) {
+    if (!node) return [0, 0, 0];
+    const [lh, ln, ll] = measure(node.left);
+    const [rh, rn, rl] = measure(node.right);
+    return [1 + Math.max(lh, rh), 1 + ln + rn, ll + rl || 1];  // no leaves below: this is one
+}
+
+console.log(measure(buildTree([1, 2, 3, 4, 5])));  // [ 3, 5, 3 ]
+console.log(measure(null));  // [ 0, 0, 0 ]
+
+// Time Complexity: O(N) - each node once
+// Space Complexity: O(H) - the call stack, H is the height
+```
+
+> **Interactive animation:** `all-t09-measure`
+
+2. Is the tree balanced?
+
+A tree is balanced when, at every node, the heights of the two sides differ by at most 1.
+
+```text
+[3, 9, 20, null, null, 15, 7]   -> true
+[1, 2, null, 3, null, 4]        -> false
+```
+
+<a id="9-binary-n-ary-trees-q2-measure-the-height-at-every-node"></a>
+
+#### 1. Measure the height at every node **T(N^2) worst case, S(H)**
+
+Compute both heights at each node and compare them. It is easy to read, but the lower nodes are measured again and again by every ancestor.
+
+```python
+# Approach: Measure the height at every node
+# Helpers from Theory above: build_tree
+def height(node):
+    return 1 + max(height(node.left), height(node.right)) if node else 0
+
+def is_balanced(node):
+    if node is None:
+        return True
+    return (abs(height(node.left) - height(node.right)) <= 1
+            and is_balanced(node.left) and is_balanced(node.right))
+
+print(is_balanced(build_tree([3, 9, 20, None, None, 15, 7])))  # True
+print(is_balanced(build_tree([1, 2, None, 3, None, 4])))  # False
+
+# Time Complexity: O(N^2) worst case - a skewed tree repeats the height work
+# Space Complexity: O(H) - the call stack
+```
+
+```javascript
+// Approach: Measure the height at every node
+// Helpers from Theory above: buildTree
+const height = (node) => (node ? 1 + Math.max(height(node.left), height(node.right)) : 0);
+
+function isBalanced(node) {
+    if (!node) return true;
+    return Math.abs(height(node.left) - height(node.right)) <= 1
+        && isBalanced(node.left) && isBalanced(node.right);
+}
+
+console.log(isBalanced(buildTree([3, 9, 20, null, null, 15, 7])));  // true
+console.log(isBalanced(buildTree([1, 2, null, 3, null, 4])));  // false
+
+// Time Complexity: O(N^2) worst case - a skewed tree repeats the height work
+// Space Complexity: O(H) - the call stack
+```
+
+<a id="9-binary-n-ary-trees-q2-return-the-height-or-a-failure-mark"></a>
+
+#### 2. Return the height or a failure mark **T(N), S(H)**
+
+One upward pass is enough. Each node returns its height, or `-1` when something below is unbalanced. The `-1` travels straight up, so no node is measured twice. **Tip:** returning a special value is a common way to carry two answers in one number.
+
+```python
+# Approach: Return the height or a failure mark
+# Helpers from Theory above: build_tree
+def is_balanced(root):
+    def height(node):
+        if node is None:
+            return 0
+        left, right = height(node.left), height(node.right)
+        if left < 0 or right < 0 or abs(left - right) > 1:
+            return -1                # unbalanced somewhere below
+        return 1 + max(left, right)
+    return height(root) >= 0
+
+print(is_balanced(build_tree([3, 9, 20, None, None, 15, 7])))  # True
+print(is_balanced(build_tree([1, 2, None, 3, None, 4])))  # False
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(H) - the call stack
+```
+
+```javascript
+// Approach: Return the height or a failure mark
+// Helpers from Theory above: buildTree
+function isBalanced(root) {
+    const height = (node) => {
+        if (!node) return 0;
+        const left = height(node.left), right = height(node.right);
+        if (left < 0 || right < 0 || Math.abs(left - right) > 1) return -1;  // unbalanced below
+        return 1 + Math.max(left, right);
+    };
+    return height(root) >= 0;
+}
+
+console.log(isBalanced(buildTree([3, 9, 20, null, null, 15, 7])));  // true
+console.log(isBalanced(buildTree([1, 2, null, 3, null, 4])));  // false
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(H) - the call stack
+```
+
+> **Interactive animation:** `all-t09-balanced`
+
+3. Total size of a folder
+
+A folder contains files with a size and other folders. Return the total size of a folder. This is an N-ary tree.
+
+```text
+root
+├── a.txt 10
+└── src
+    ├── b.js 20
+    └── lib
+        └── c.js 5       total 35
+```
+
+<a id="9-binary-n-ary-trees-q3-recursion-over-a-list-of-children"></a>
+
+#### Recursion over a list of children **T(N), S(H)**
+
+Nothing changes from binary trees except that "left and right" becomes a loop over all children. A file is a leaf with its own size; a folder is the sum of what it holds.
+
+```python
+# Approach: Recursion over a list of children
+def total(node):
+    if "size" in node:
+        return node["size"]                     # a file
+    return sum(total(child) for child in node["children"])
+
+root = {"children": [
+    {"size": 10},
+    {"children": [{"size": 20}, {"children": [{"size": 5}]}]},
+]}
+print(total(root), total({"children": []}))  # 35 0
+
+# Time Complexity: O(N) - each file and folder once
+# Space Complexity: O(H) - the depth of the folders
+```
+
+```javascript
+// Approach: Recursion over a list of children
+function total(node) {
+    if ("size" in node) return node.size;       // a file
+    return node.children.reduce((sum, child) => sum + total(child), 0);
+}
+
+const root = { children: [
+    { size: 10 },
+    { children: [{ size: 20 }, { children: [{ size: 5 }] }] },
+] };
+console.log(total(root), total({ children: [] }));  // 35 0
+
+// Time Complexity: O(N) - each file and folder once
+// Space Complexity: O(H) - the depth of the folders
+```
+
+> **Interactive animation:** `all-t09-folder`
+
+<a id="10-graph-representations"></a>
+
+## 10. Graph Representations
+
+### Theory
+
+- **Adjacency list space** `O(V + E)` <!-- great -->
+- **Adjacency matrix space** `O(V^2)` <!-- bad -->
+- **Matrix edge check** `O(1)` <!-- great -->
+- **List all neighbours** `O(degree)` <!-- good -->
+
+A graph is a set of **vertices** (points) joined by **edges** (connections). Unlike a tree, a graph may have loops, separate pieces, and more than one path between two points. We write `V` for the number of vertices and `E` for the number of edges.
+
+1. **Directed or undirected.** A directed edge goes one way, like following someone online. An undirected edge goes both ways, like a handshake.
+2. **Weighted or unweighted.** A weight is the cost of using an edge, such as distance or price.
+3. **Cyclic or acyclic.** A **DAG** is a directed graph with no cycles. Task dependencies form a DAG.
+4. **Bipartite.** The vertices split into two groups, and every edge joins one group to the other.
+5. **Degree** is the number of edges at a vertex. In a directed graph, count **in-degree** and **out-degree** separately.
+
+> **Interactive animation:** `all-t10-kinds`
+
+<a id="10-graph-representations-four-ways-to-store-a-graph"></a>
+
+#### Four ways to store a graph
+
+1. **Adjacency list**: for each vertex, a list of its neighbours. It uses `O(V + E)` memory and is the default choice.
+2. **Adjacency matrix**: a `V x V` grid where cell `(u, v)` tells whether the edge exists. Use it for dense graphs or many "is there an edge?" checks.
+3. **Edge list**: plain `(u, v, weight)` entries. Kruskal and Bellman-Ford work directly on it.
+4. **Implicit graph**: no storage at all. Neighbours are computed when needed, as in a grid or a puzzle where each state leads to the next.
+
+```text
+Edges: A-B, A-C, B-D          Matrix    A B C D
+List   A: B C                      A    0 1 1 0
+       B: A D                      B    1 0 0 1
+       C: A                        C    1 0 0 0
+       D: B                        D    0 1 0 0
+```
+
+```python
+def make_graph(edges, directed=False):      # edge list -> adjacency list
+    graph = {}
+    for u, v in edges:
+        graph.setdefault(u, []).append(v)
+        graph.setdefault(v, [])             # every vertex gets an entry
+        if not directed:
+            graph[v].append(u)
+    return graph
+
+print(make_graph([("A", "B"), ("A", "C"), ("B", "D")]))  # {'A': ['B', 'C'], 'B': ['A', 'D'], 'C': ['A'], 'D': ['B']}
+```
+
+```javascript
+function makeGraph(edges, directed = false) {   // edge list -> adjacency list
+    const graph = {};
+    for (const [u, v] of edges) {
+        (graph[u] ??= []).push(v);
+        graph[v] ??= [];                        // every vertex gets an entry
+        if (!directed) graph[v].push(u);
+    }
+    return graph;
+}
+
+console.log(JSON.stringify(makeGraph([["A", "B"], ["A", "C"], ["B", "D"]])));  // {"A":["B","C"],"B":["A","D"],"C":["A"],"D":["B"]}
+```
+
+> **Analogy** 🚇
+>
+> **Picture it — a metro map**
+>
+> Stations are vertices and tracks are edges. An adjacency list is the sign at each station listing the next stops. A matrix is a wall chart with every station on both sides and a mark where two are connected; it is quick to check but mostly blank.
+
+<a id="10-graph-representations-how-to-approach-graph-problems"></a>
+
+#### How to approach graph problems
+
+1. State what a vertex is and what an edge is. This sentence turns many puzzles into standard graph problems.
+2. Ask: directed? weighted? can it be disconnected?
+3. Choose the storage from the questions you must answer, then choose the algorithm.
+4. Keep a `visited` set. Without it, a cycle loops forever.
+
+- **Strength — Models almost anything.** Roads, friendships, dependencies and game states are all graphs.
+- **Weakness — Easy to loop forever.** Cycles and separate components need explicit handling.
+
+> **Warning**
+>
+> For an undirected graph, add both directions. Forgetting one is the most common bug in graph code.
+
+> **Interview**
+>
+> Give costs as `O(V + E)`, never as `O(N)`. It shows that you counted both the vertices and the edges.
+
+### Questions
+
+1. Adjacency list versus matrix
+
+Build both forms from an edge list and use each for the question it answers best.
+
+<a id="10-graph-representations-q1-build-both"></a>
+
+#### Build both **T(V^2 + E), S(V^2)**
+
+The list is filled by appending each endpoint to the other. The matrix starts with zeros and marks two cells per undirected edge. Compare the memory: 4 vertices with 3 edges need 6 list entries but 16 matrix cells.
+
+```python
+# Approach: Build both
+def build_both(n, edges):
+    neighbours = [[] for _ in range(n)]
+    matrix = [[0] * n for _ in range(n)]
+    for u, v in edges:
+        neighbours[u].append(v)
+        neighbours[v].append(u)
+        matrix[u][v] = matrix[v][u] = 1
+    return neighbours, matrix
+
+neighbours, matrix = build_both(4, [(0, 1), (0, 2), (1, 3)])
+print(neighbours)  # [[1, 2], [0, 3], [0], [1]]
+print(matrix)  # [[0, 1, 1, 0], [1, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]]
+print(neighbours[0], matrix[2][3] == 1)  # [1, 2] False
+
+# Time Complexity: O(V^2 + E) - the matrix must be created first
+# Space Complexity: O(V^2) - the matrix dominates
+```
+
+```javascript
+// Approach: Build both
+function buildBoth(n, edges) {
+    const neighbours = Array.from({ length: n }, () => []);
+    const matrix = Array.from({ length: n }, () => Array(n).fill(0));
+    for (const [u, v] of edges) {
+        neighbours[u].push(v);
+        neighbours[v].push(u);
+        matrix[u][v] = matrix[v][u] = 1;
+    }
+    return [neighbours, matrix];
+}
+
+const [neighbours, matrix] = buildBoth(4, [[0, 1], [0, 2], [1, 3]]);
+console.log(JSON.stringify(neighbours));  // [[1,2],[0,3],[0],[1]]
+console.log(JSON.stringify(matrix));  // [[0,1,1,0],[1,0,0,1],[1,0,0,0],[0,1,0,0]]
+console.log(neighbours[0], matrix[2][3] === 1);  // [ 1, 2 ] false
+
+// Time Complexity: O(V^2 + E) - the matrix must be created first
+// Space Complexity: O(V^2) - the matrix dominates
+```
+
+> **Interactive animation:** `all-t10-build`
+
+2. Find the town judge
+
+In a town of `n` people, `trust[i] = [a, b]` means `a` trusts `b`. The judge trusts nobody and is trusted by everyone else. Return the judge, or `-1`.
+
+```text
+n = 3, trust = [[1,3], [2,3]]          -> 3
+n = 3, trust = [[1,3], [2,3], [3,1]]   -> -1
+```
+
+<a id="10-graph-representations-q2-count-in-degree-minus-out-degree"></a>
+
+#### Count in-degree minus out-degree **T(V + E), S(V)**
+
+Read "trusts" as a directed edge. The judge is the vertex with in-degree `n - 1` and out-degree `0`. One score per person covers both conditions: add one when trusted, subtract one when trusting. Only the judge can reach `n - 1`.
+
+```python
+# Approach: Count in-degree minus out-degree
+def find_judge(n, trust):
+    score = [0] * (n + 1)
+    for a, b in trust:
+        score[a] -= 1        # a trusts someone, so a is not the judge
+        score[b] += 1
+    for person in range(1, n + 1):
+        if score[person] == n - 1:
+            return person
+    return -1
+
+print(find_judge(3, [[1, 3], [2, 3]]))  # 3
+print(find_judge(3, [[1, 3], [2, 3], [3, 1]]))  # -1
+
+# Time Complexity: O(V + E) - one pass over edges and one over people
+# Space Complexity: O(V) - the scores
+```
+
+```javascript
+// Approach: Count in-degree minus out-degree
+function findJudge(n, trust) {
+    const score = Array(n + 1).fill(0);
+    for (const [a, b] of trust) {
+        score[a]--;          // a trusts someone, so a is not the judge
+        score[b]++;
+    }
+    for (let person = 1; person <= n; person++) {
+        if (score[person] === n - 1) return person;
+    }
+    return -1;
+}
+
+console.log(findJudge(3, [[1, 3], [2, 3]]));  // 3
+console.log(findJudge(3, [[1, 3], [2, 3], [3, 1]]));  // -1
+
+// Time Complexity: O(V + E) - one pass over edges and one over people
+// Space Complexity: O(V) - the scores
+```
+
+> **Interactive animation:** `all-t10-judge`
+
+3. Reverse every edge of a directed graph
+
+Return a new adjacency list in which all edges point the other way. This "transpose" is used to ask who can reach a vertex.
+
+```text
+A -> B, A -> C, B -> C      becomes      B -> A, C -> A, C -> B
+```
+
+<a id="10-graph-representations-q3-walk-every-edge-once"></a>
+
+#### Walk every edge once **T(V + E), S(V + E)**
+
+Give every vertex an empty list first, so vertices without incoming edges are not lost. Then turn each `u -> v` into `v -> u`.
+
+```python
+# Approach: Walk every edge once
+def transpose(graph):
+    flipped = {u: [] for u in graph}
+    for u in graph:
+        for v in graph[u]:
+            flipped[v].append(u)
+    return flipped
+
+print(transpose({"A": ["B", "C"], "B": ["C"], "C": []}))  # {'A': [], 'B': ['A'], 'C': ['A', 'B']}
+
+# Time Complexity: O(V + E) - every vertex and every edge once
+# Space Complexity: O(V + E) - the new graph
+```
+
+```javascript
+// Approach: Walk every edge once
+function transpose(graph) {
+    const flipped = Object.fromEntries(Object.keys(graph).map((u) => [u, []]));
+    for (const u in graph) {
+        for (const v of graph[u]) flipped[v].push(u);
+    }
+    return flipped;
+}
+
+console.log(JSON.stringify(transpose({ A: ["B", "C"], B: ["C"], C: [] })));  // {"A":[],"B":["A"],"C":["A","B"]}
+
+// Time Complexity: O(V + E) - every vertex and every edge once
+// Space Complexity: O(V + E) - the new graph
+```
+
+> **Interactive animation:** `all-t10-transpose`
+
 <a id="unit-6"></a>
 
 ## Unit 6 — Algorithms · Core Array Patterns
 
 Three patterns that turn quadratic scans into linear ones.
+
+<a id="11-prefix-sums-carry-forward"></a>
+
+## 11. Prefix Sums & Carry Forward
+
+### Theory
+
+- **Build prefix sums** `O(N)` <!-- good -->
+- **Range sum query** `O(1)` <!-- great -->
+- **Extra space** `O(N)` <!-- ok -->
+
+A **prefix sum** array stores the running total up to each position. After one pass, the sum of any range is a single subtraction.
+
+1. **Definition.** `P[0] = 0` and `P[i + 1] = P[i] + A[i]`. So `P[i]` is the sum of the first `i` elements.
+2. **Range sum.** `sum(A[l..r]) = P[r + 1] - P[l]`: everything up to `r`, minus everything before `l`.
+3. **The extra zero matters.** With `P[0] = 0`, ranges that start at index 0 need no special case.
+4. **It works for anything you can undo.** Sums, counts and XOR work. Maximum does not, because you cannot subtract a maximum.
+
+> **Interactive animation:** `all-t11-build`
+
+<a id="11-prefix-sums-carry-forward-carry-forward"></a>
+
+#### Carry forward
+
+1. Often you do not need the whole array of totals, only the latest one. Keep it in a variable and **carry it forward** as you scan.
+2. Typical carried values: running sum, best value so far, count of a letter seen so far, or last index of something.
+3. The question to ask at each index is: "what would I like to know about everything on my left?"
+
+```python
+nums = [3, 1, 4, 1, 5]
+prefix = [0]
+for value in nums:
+    prefix.append(prefix[-1] + value)
+print(prefix)  # [0, 3, 4, 8, 9, 14]
+print(prefix[4] - prefix[1])    # sum of nums[1..3] = 1 + 4 + 1  # 6
+```
+
+```javascript
+const nums = [3, 1, 4, 1, 5];
+const prefix = [0];
+for (const value of nums) prefix.push(prefix.at(-1) + value);
+console.log(prefix);  // [ 0, 3, 4, 8, 9, 14 ]
+console.log(prefix[4] - prefix[1]);    // sum of nums[1..3] = 1 + 4 + 1  // 6
+```
+
+> **Analogy** 🛣️
+>
+> **Picture it — kilometre stones on a road**
+>
+> To find the distance between two towns you do not measure the road again. You subtract the numbers on the two stones. Prefix sums put a stone at every index.
+
+<a id="11-prefix-sums-carry-forward-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. **Many range-sum queries on data that does not change**: prefix sums.
+2. **"Count subarrays with sum K"**: prefix sum plus a hash map, and it works with negative numbers.
+3. **"Left part versus right part"**: total minus prefix gives the right side.
+4. **Data changes between queries**: move to a Fenwick or segment tree (topics 28 and 29).
+
+- **Strength — Instant queries.** One `O(N)` preparation makes every range sum `O(1)`.
+- **Weakness — Frozen data.** Changing one element means rebuilding every later total.
+
+> **Warning**
+>
+> Totals can grow large. In languages with fixed-size integers use a 64-bit type; in JavaScript stay below `2^53`.
+
+> **Interview**
+>
+> Start with the brute force cost for `Q` queries, `O(N * Q)`, then show that prefix sums make it `O(N + Q)`.
+
+### Questions
+
+1. Range sum queries
+
+Answer many queries `(l, r)` with the sum of `A[l..r]`.
+
+```text
+A = [2, 4, 1, 6, 3], queries (0,2) (1,3) (4,4)  ->  7, 11, 3
+```
+
+<a id="11-prefix-sums-carry-forward-q1-prefix-sums"></a>
+
+#### Prefix sums **T(N + Q), S(N)**
+
+Prepare once, then answer each query with one subtraction. The two "stones" are `P[r + 1]` and `P[l]`.
+
+```python
+# Approach: Prefix sums
+def range_sums(nums, queries):
+    prefix = [0]
+    for value in nums:
+        prefix.append(prefix[-1] + value)
+    return [prefix[r + 1] - prefix[l] for l, r in queries]
+
+print(range_sums([2, 4, 1, 6, 3], [(0, 2), (1, 3), (4, 4)]))  # [7, 11, 3]
+
+# Time Complexity: O(N + Q) - one build, then constant work per query
+# Space Complexity: O(N) - the prefix array
+```
+
+```javascript
+// Approach: Prefix sums
+function rangeSums(nums, queries) {
+    const prefix = [0];
+    for (const value of nums) prefix.push(prefix.at(-1) + value);
+    return queries.map(([l, r]) => prefix[r + 1] - prefix[l]);
+}
+
+console.log(rangeSums([2, 4, 1, 6, 3], [[0, 2], [1, 3], [4, 4]]));  // [ 7, 11, 3 ]
+
+// Time Complexity: O(N + Q) - one build, then constant work per query
+// Space Complexity: O(N) - the prefix array
+```
+
+> **Interactive animation:** `all-t11-query`
+
+2. Equilibrium index
+
+Return the first index where the sum of the elements on the left equals the sum on the right, or `-1`.
+
+```text
+[1, 7, 3, 6, 5, 6]  ->  3      (1 + 7 + 3 = 11 = 5 + 6)
+```
+
+<a id="11-prefix-sums-carry-forward-q2-total-and-a-carried-left-sum"></a>
+
+#### Total and a carried left sum **T(N), S(1)**
+
+You know the total. While scanning, carry the left sum; the right sum is then `total - left - A[i]`. No array is needed, only two numbers.
+
+```python
+# Approach: Total and a carried left sum
+def equilibrium(nums):
+    total, left = sum(nums), 0
+    for i, value in enumerate(nums):
+        if left == total - left - value:
+            return i
+        left += value            # carry forward for the next index
+    return -1
+
+print(equilibrium([1, 7, 3, 6, 5, 6]))  # 3
+print(equilibrium([1, 2, 3]))  # -1
+
+# Time Complexity: O(N) - one pass for the total and one for the scan
+# Space Complexity: O(1) - two numbers
+```
+
+```javascript
+// Approach: Total and a carried left sum
+function equilibrium(nums) {
+    const total = nums.reduce((a, b) => a + b, 0);
+    let left = 0;
+    for (let i = 0; i < nums.length; i++) {
+        if (left === total - left - nums[i]) return i;
+        left += nums[i];         // carry forward for the next index
+    }
+    return -1;
+}
+
+console.log(equilibrium([1, 7, 3, 6, 5, 6]));  // 3
+console.log(equilibrium([1, 2, 3]));  // -1
+
+// Time Complexity: O(N) - one pass for the total and one for the scan
+// Space Complexity: O(1) - two numbers
+```
+
+> **Interactive animation:** `all-t11-equilibrium`
+
+3. Count subarrays with sum K
+
+Return how many subarrays add up to `k`. Numbers may be negative.
+
+```text
+[1, 2, 3, -3, 3], k = 3  ->  5
+```
+
+<a id="11-prefix-sums-carry-forward-q3-extend-every-start"></a>
+
+#### 1. Extend every start **T(N^2), S(1)**
+
+Fix each start and carry the running sum to the right. This already improves on adding each subarray from scratch, but it still visits every pair.
+
+```python
+# Approach: Extend every start
+def count_subarrays(nums, k):
+    count = 0
+    for start in range(len(nums)):
+        total = 0
+        for end in range(start, len(nums)):
+            total += nums[end]
+            count += total == k
+    return count
+
+print(count_subarrays([1, 2, 3, -3, 3], 3))  # 5
+print(count_subarrays([1, 1, 1], 2))  # 2
+
+# Time Complexity: O(N^2) - all start and end pairs
+# Space Complexity: O(1) - one running sum
+```
+
+```javascript
+// Approach: Extend every start
+function countSubarrays(nums, k) {
+    let count = 0;
+    for (let start = 0; start < nums.length; start++) {
+        let total = 0;
+        for (let end = start; end < nums.length; end++) {
+            total += nums[end];
+            if (total === k) count++;
+        }
+    }
+    return count;
+}
+
+console.log(countSubarrays([1, 2, 3, -3, 3], 3));  // 5
+console.log(countSubarrays([1, 1, 1], 2));  // 2
+
+// Time Complexity: O(N^2) - all start and end pairs
+// Space Complexity: O(1) - one running sum
+```
+
+<a id="11-prefix-sums-carry-forward-q3-prefix-sum-with-a-hash-map"></a>
+
+#### 2. Prefix sum with a hash map **T(N), S(N)**
+
+A subarray ending here has sum `k` when some earlier prefix equals `current - k`. So count how often each prefix has appeared. **Tip:** start the map with `{0: 1}`; the empty prefix stands for subarrays that begin at index 0. A sliding window fails here, because negative numbers mean the sum does not grow steadily.
+
+```python
+# Approach: Prefix sum with a hash map
+def count_subarrays(nums, k):
+    seen = {0: 1}
+    prefix = count = 0
+    for value in nums:
+        prefix += value
+        count += seen.get(prefix - k, 0)        # earlier prefixes that fit
+        seen[prefix] = seen.get(prefix, 0) + 1
+    return count
+
+print(count_subarrays([1, 2, 3, -3, 3], 3))  # 5
+print(count_subarrays([1, 1, 1], 2))  # 2
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - the map of prefixes
+```
+
+```javascript
+// Approach: Prefix sum with a hash map
+function countSubarrays(nums, k) {
+    const seen = new Map([[0, 1]]);
+    let prefix = 0, count = 0;
+    for (const value of nums) {
+        prefix += value;
+        count += seen.get(prefix - k) ?? 0;     // earlier prefixes that fit
+        seen.set(prefix, (seen.get(prefix) ?? 0) + 1);
+    }
+    return count;
+}
+
+console.log(countSubarrays([1, 2, 3, -3, 3], 3));  // 5
+console.log(countSubarrays([1, 1, 1], 2));  // 2
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - the map of prefixes
+```
+
+> **Interactive animation:** `all-t11-count-k`
+
+<a id="12-two-pointers"></a>
+
+## 12. Two Pointers
+
+### Theory
+
+- **Typical time** `O(N)` <!-- great -->
+- **Extra space** `O(1)` <!-- great -->
+- **Needs** `sorted or ordered data` <!-- ok -->
+
+Two pointers means moving two indexes through the data in a planned way, so that each step rules out many possibilities at once. It often replaces a nested loop.
+
+1. **Converging pointers** start at both ends and move inward. Use them on sorted arrays and mirrored strings.
+2. **Same-direction pointers** both move right. A **read** pointer scans and a **write** pointer marks where the next kept item goes.
+3. **Fast and slow pointers** move at different speeds along a linked list. They find the middle and detect loops.
+4. **Why it is linear.** Each pointer only moves forward, or only inward, so the total number of moves is at most `2N`.
+
+> **Interactive animation:** `all-t12-converge`
+
+<a id="12-two-pointers-why-it-is-safe-to-discard"></a>
+
+#### Why it is safe to discard
+
+1. Suppose the array is sorted and `A[L] + A[R]` is too small. Then `A[L]` with anything left of `R` is smaller still.
+2. So no partner exists for `A[L]`, and `L` may move on forever.
+3. The same argument works for `R` when the sum is too large. **If you cannot make this argument, two pointers is the wrong tool.**
+
+```python
+def slow_fast_middle(values):
+    slow = fast = 0
+    while fast + 1 < len(values):
+        slow += 1
+        fast += 2
+    return values[slow]
+
+print(slow_fast_middle([1, 2, 3, 4, 5]))  # 3
+```
+
+```javascript
+function slowFastMiddle(values) {
+    let slow = 0, fast = 0;
+    while (fast + 1 < values.length) {
+        slow += 1;
+        fast += 2;
+    }
+    return values[slow];
+}
+
+console.log(slowFastMiddle([1, 2, 3, 4, 5]));  // 3
+```
+
+> **Analogy** 🏃
+>
+> **Picture it — two runners on a track**
+>
+> If one runner is twice as fast, then when the fast one finishes, the slow one is exactly halfway. If the track is a circle, the fast runner must catch the slow one from behind. That is how loops are found.
+
+<a id="12-two-pointers-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. **Sorted array and a target pair**: converge from the ends.
+2. **"In place", "remove", "move to the end"**: read and write pointers.
+3. **Linked list middle, loop, or k-th from the end**: fast and slow pointers.
+4. **Unsorted array and a target pair**: use a hash map, or sort first if indexes do not matter.
+
+- **Strength — No extra memory.** Two indexes replace a map or a second array.
+- **Weakness — Needs structure.** Without sorted order, or another reason to discard, it gives wrong answers.
+
+> **Warning**
+>
+> Decide whether the loop runs while `left < right` or `left <= right`. Use `<` when the two pointers must be different elements.
+
+> **Interview**
+>
+> Explain the discard argument out loud. It is the proof that your linear solution misses nothing.
+
+### Questions
+
+1. Pair with a given sum in a sorted array
+
+Return the 1-based positions of two numbers that add up to the target.
+
+```text
+[2, 7, 11, 15], target = 18  ->  [2, 3]
+```
+
+<a id="12-two-pointers-q1-converge-from-both-ends"></a>
+
+#### Converge from both ends **T(N), S(1)**
+
+Start with the smallest and the largest. Too small means the left value is useless, so move `left`. Too large means the right value is useless, so move `right`.
+
+```python
+# Approach: Converge from both ends
+def pair_sum(nums, target):
+    left, right = 0, len(nums) - 1
+    while left < right:
+        total = nums[left] + nums[right]
+        if total == target:
+            return [left + 1, right + 1]
+        if total < target:
+            left += 1
+        else:
+            right -= 1
+    return []
+
+print(pair_sum([2, 7, 11, 15], 18))  # [2, 3]
+print(pair_sum([1, 2, 3], 10))  # []
+
+# Time Complexity: O(N) - each step discards one element
+# Space Complexity: O(1) - two indexes
+```
+
+```javascript
+// Approach: Converge from both ends
+function pairSum(nums, target) {
+    let left = 0, right = nums.length - 1;
+    while (left < right) {
+        const total = nums[left] + nums[right];
+        if (total === target) return [left + 1, right + 1];
+        if (total < target) left++;
+        else right--;
+    }
+    return [];
+}
+
+console.log(pairSum([2, 7, 11, 15], 18));  // [ 2, 3 ]
+console.log(pairSum([1, 2, 3], 10));  // []
+
+// Time Complexity: O(N) - each step discards one element
+// Space Complexity: O(1) - two indexes
+```
+
+> **Interactive animation:** `all-t12-pair`
+
+2. Move zeroes to the end
+
+Move all zeroes to the end and keep the order of the other elements. Work in place.
+
+```text
+[0, 1, 0, 3, 12]  ->  [1, 3, 12, 0, 0]
+```
+
+<a id="12-two-pointers-q2-read-and-write-pointers"></a>
+
+#### Read and write pointers **T(N), S(1)**
+
+Everything before `write` is finished and contains no zero. `read` looks for the next non-zero and swaps it into place. The gap between the pointers is always filled with zeroes.
+
+```python
+# Approach: Read and write pointers
+def move_zeroes(nums):
+    write = 0
+    for read in range(len(nums)):
+        if nums[read] != 0:
+            nums[write], nums[read] = nums[read], nums[write]
+            write += 1
+    return nums
+
+print(move_zeroes([0, 1, 0, 3, 12]))  # [1, 3, 12, 0, 0]
+print(move_zeroes([0, 0]))  # [0, 0]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - in place
+```
+
+```javascript
+// Approach: Read and write pointers
+function moveZeroes(nums) {
+    let write = 0;
+    for (let read = 0; read < nums.length; read++) {
+        if (nums[read] !== 0) {
+            [nums[write], nums[read]] = [nums[read], nums[write]];
+            write++;
+        }
+    }
+    return nums;
+}
+
+console.log(moveZeroes([0, 1, 0, 3, 12]));  // [ 1, 3, 12, 0, 0 ]
+console.log(moveZeroes([0, 0]));  // [ 0, 0 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - in place
+```
+
+> **Interactive animation:** `all-t12-zeroes`
+
+3. Find where a linked list loops
+
+If the list has a cycle, return the value of the node where it begins. Otherwise return nothing.
+
+```text
+1 -> 2 -> 3 -> 4 -> 5 -> back to 3      cycle begins at 3
+```
+
+<a id="12-two-pointers-q3-floyds-fast-and-slow-pointers"></a>
+
+#### Floyd's fast and slow pointers **T(N), S(1)**
+
+If there is a loop, the fast pointer gains one node per step and must meet the slow one inside it. Then move one pointer back to the head and advance both one step at a time: they meet at the start of the loop. **Why:** when they first meet, the distance from the head to the loop equals the distance from the meeting point to the loop start, plus whole laps.
+
+```python
+# Approach: Floyd's fast and slow pointers
+# Helpers from topic 5: build
+def cycle_start(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+        if slow is fast:                 # they met inside the loop
+            slow = head
+            while slow is not fast:
+                slow, fast = slow.next, fast.next
+            return slow.val
+    return None
+
+head = build([1, 2, 3, 4, 5])
+print(cycle_start(head))  # None
+head.next.next.next.next.next = head.next.next     # 5 -> 3
+print(cycle_start(head))  # 3
+
+# Time Complexity: O(N) - at most a few passes over the list
+# Space Complexity: O(1) - two pointers instead of a visited set
+```
+
+```javascript
+// Approach: Floyd's fast and slow pointers
+// Helpers from topic 5: build
+function cycleStart(head) {
+    let slow = head, fast = head;
+    while (fast && fast.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (slow === fast) {             // they met inside the loop
+            slow = head;
+            while (slow !== fast) {
+                slow = slow.next;
+                fast = fast.next;
+            }
+            return slow.val;
+        }
+    }
+    return null;
+}
+
+const head = build([1, 2, 3, 4, 5]);
+console.log(cycleStart(head));  // null
+head.next.next.next.next.next = head.next.next;    // 5 -> 3
+console.log(cycleStart(head));  // 3
+
+// Time Complexity: O(N) - at most a few passes over the list
+// Space Complexity: O(1) - two pointers instead of a visited set
+```
+
+> **Interactive animation:** `all-t12-cycle`
+
+4. Container with the most water
+
+Each value is the height of a vertical line. Choose two lines that hold the most water. The amount is the width between them times the shorter height.
+
+```text
+[1, 8, 6, 2, 5, 4, 8, 3, 7]  ->  49      (heights 8 and 7, width 7)
+```
+
+<a id="12-two-pointers-q4-move-the-shorter-line"></a>
+
+#### Move the shorter line **T(N), S(1)**
+
+Start as wide as possible. Moving inward always loses width, so the only way to gain is a taller short side. The taller line cannot help while the shorter one limits the height, so move the shorter one.
+
+```python
+# Approach: Move the shorter line
+def most_water(heights):
+    left, right, best = 0, len(heights) - 1, 0
+    while left < right:
+        best = max(best, (right - left) * min(heights[left], heights[right]))
+        if heights[left] < heights[right]:
+            left += 1
+        else:
+            right -= 1
+    return best
+
+print(most_water([1, 8, 6, 2, 5, 4, 8, 3, 7]))  # 49
+
+# Time Complexity: O(N) - each step discards one line
+# Space Complexity: O(1) - two indexes
+```
+
+```javascript
+// Approach: Move the shorter line
+function mostWater(heights) {
+    let left = 0, right = heights.length - 1, best = 0;
+    while (left < right) {
+        best = Math.max(best, (right - left) * Math.min(heights[left], heights[right]));
+        if (heights[left] < heights[right]) left++;
+        else right--;
+    }
+    return best;
+}
+
+console.log(mostWater([1, 8, 6, 2, 5, 4, 8, 3, 7]));  // 49
+
+// Time Complexity: O(N) - each step discards one line
+// Space Complexity: O(1) - two indexes
+```
+
+> **Interactive animation:** `all-t12-water`
+
+<a id="13-sliding-window"></a>
+
+## 13. Sliding Window
+
+### Theory
+
+- **Time** `O(N)` <!-- great -->
+- **Brute force** `O(N * K) or O(N^2)` <!-- bad -->
+- **Extra space** `O(1) to O(K)` <!-- good -->
+
+A sliding window looks at a contiguous part of the data and moves it along. When it moves by one step, only the element that **enters** and the element that **leaves** matter. Everything in between is reused.
+
+1. **Fixed size.** The window length is given as `K`. Each step adds one element on the right and drops one on the left.
+2. **Variable size.** The right edge always moves on. The left edge moves only while the window breaks a rule.
+3. **State.** Keep something cheap to update: a sum, a count per letter, or a number of distinct values.
+4. **Why it is linear.** Each edge passes over each element once, so the total is at most `2N` moves.
+
+> **Interactive animation:** `all-t13-fixed`
+
+<a id="13-sliding-window-longest-versus-shortest"></a>
+
+#### Longest versus shortest
+
+1. **Longest valid window**: shrink while the window is **invalid**, then record its length.
+2. **Shortest valid window**: record the length and shrink while the window is still **valid**.
+3. Mixing up these two is the usual reason a window solution is off by one.
+
+```text
+Longest                          Shortest
+for each right:                  for each right:
+    add A[right]                     add A[right]
+    while invalid: drop left         while valid: record, drop left
+    record length
+```
+
+<a id="13-sliding-window-when-a-window-is-allowed"></a>
+
+#### When a window is allowed
+
+1. Growing the window must push the condition in one direction, and shrinking must push it back.
+2. With only positive numbers, adding elements always raises the sum, so a window works.
+3. With negative numbers the sum can go either way. Use prefix sums with a map instead (topic 11).
+
+```python
+nums, k = [2, 1, 5, 1, 3, 2], 3
+window = sum(nums[:k])
+best = window
+for right in range(k, len(nums)):
+    window += nums[right] - nums[right - k]   # one enters, one leaves
+    best = max(best, window)
+print(best)  # 9
+```
+
+```javascript
+const nums = [2, 1, 5, 1, 3, 2], k = 3;
+let window = nums.slice(0, k).reduce((a, b) => a + b, 0);
+let best = window;
+for (let right = k; right < nums.length; right++) {
+    window += nums[right] - nums[right - k];  // one enters, one leaves
+    best = Math.max(best, window);
+}
+console.log(best);  // 9
+```
+
+> **Analogy** 🚆
+>
+> **Picture it — the view from a train**
+>
+> Your window shows a fixed stretch of the landscape. As the train moves, a new tree appears on one side and an old one disappears on the other. You never look at the whole view again.
+
+<a id="13-sliding-window-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. The answer is a **contiguous** subarray or substring.
+2. The words "longest", "shortest", "at most K" or "of size K" appear.
+3. The brute force recomputes nearly the same thing for neighbouring windows.
+
+- **Strength — Reuses work.** Each step costs constant time, whatever the window size.
+- **Weakness — Contiguous only.** It cannot pick elements that are apart, and it needs a condition that moves one way.
+
+> **Warning**
+>
+> The window length is `right - left + 1`. Update the state for the leaving element **before** you move `left`.
+
+> **Interview**
+>
+> First name the window's rule, for example "at most two distinct letters". Then say what makes it invalid and how you repair it.
+
+### Questions
+
+1. Maximum sum of a window of size K
+
+Return the largest sum of `k` neighbouring elements.
+
+```text
+[2, 1, 5, 1, 3, 2], k = 3  ->  9      (5 + 1 + 3)
+```
+
+<a id="13-sliding-window-q1-fixed-window"></a>
+
+#### Fixed window **T(N), S(1)**
+
+Build the first window, then slide. The new sum is the old sum plus the entering value minus the leaving value. Negative numbers are fine here, because the size never depends on the sum.
+
+```python
+# Approach: Fixed window
+def max_window(nums, k):
+    window = sum(nums[:k])
+    best = window
+    for right in range(k, len(nums)):
+        window += nums[right] - nums[right - k]
+        best = max(best, window)
+    return best
+
+print(max_window([2, 1, 5, 1, 3, 2], 3))  # 9
+print(max_window([-4, -2, -7], 2))  # -6
+
+# Time Complexity: O(N) - one step per element
+# Space Complexity: O(1) - one running sum
+```
+
+```javascript
+// Approach: Fixed window
+function maxWindow(nums, k) {
+    let window = 0;
+    for (let i = 0; i < k; i++) window += nums[i];
+    let best = window;
+    for (let right = k; right < nums.length; right++) {
+        window += nums[right] - nums[right - k];
+        best = Math.max(best, window);
+    }
+    return best;
+}
+
+console.log(maxWindow([2, 1, 5, 1, 3, 2], 3));  // 9
+console.log(maxWindow([-4, -2, -7], 2));  // -6
+
+// Time Complexity: O(N) - one step per element
+// Space Complexity: O(1) - one running sum
+```
+
+> **Interactive animation:** `all-t13-max-k`
+
+2. Longest substring without repeating characters
+
+Return the length of the longest substring in which every character is different.
+
+```text
+"abcabcbb" -> 3   ("abc")
+"bbbbb"    -> 1
+```
+
+<a id="13-sliding-window-q2-shrink-while-a-repeat-exists"></a>
+
+#### 1. Shrink while a repeat exists **T(N), S(K)**
+
+The rule is "no letter appears twice". When a new letter is already inside, drop letters from the left until it is gone. The set always holds exactly the letters in the window.
+
+```python
+# Approach: Shrink while a repeat exists
+def longest_unique(s):
+    inside, left, best = set(), 0, 0
+    for right, ch in enumerate(s):
+        while ch in inside:
+            inside.remove(s[left])
+            left += 1
+        inside.add(ch)
+        best = max(best, right - left + 1)
+    return best
+
+print(longest_unique("abcabcbb"), longest_unique("bbbbb"), longest_unique("pwwkew"))  # 3 1 3
+
+# Time Complexity: O(N) - each letter enters and leaves once
+# Space Complexity: O(K) - K distinct letters
+```
+
+```javascript
+// Approach: Shrink while a repeat exists
+function longestUnique(s) {
+    const inside = new Set();
+    let left = 0, best = 0;
+    for (let right = 0; right < s.length; right++) {
+        while (inside.has(s[right])) inside.delete(s[left++]);
+        inside.add(s[right]);
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}
+
+console.log(longestUnique("abcabcbb"), longestUnique("bbbbb"), longestUnique("pwwkew"));  // 3 1 3
+
+// Time Complexity: O(N) - each letter enters and leaves once
+// Space Complexity: O(K) - K distinct letters
+```
+
+<a id="13-sliding-window-q2-jump-with-the-last-seen-index"></a>
+
+#### 2. Jump with the last seen index **T(N), S(K)**
+
+Remember where each letter was last seen. On a repeat, move `left` directly past that position instead of step by step. **Watch out:** never move `left` backward, so use `max`; the old position may already be outside the window.
+
+```python
+# Approach: Jump with the last seen index
+def longest_unique(s):
+    last, left, best = {}, 0, 0
+    for right, ch in enumerate(s):
+        left = max(left, last.get(ch, -1) + 1)
+        last[ch] = right
+        best = max(best, right - left + 1)
+    return best
+
+print(longest_unique("abcabcbb"), longest_unique("bbbbb"), longest_unique("pwwkew"))  # 3 1 3
+
+# Time Complexity: O(N) - one step per letter
+# Space Complexity: O(K) - one index per distinct letter
+```
+
+```javascript
+// Approach: Jump with the last seen index
+function longestUnique(s) {
+    const last = new Map();
+    let left = 0, best = 0;
+    for (let right = 0; right < s.length; right++) {
+        left = Math.max(left, (last.get(s[right]) ?? -1) + 1);
+        last.set(s[right], right);
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}
+
+console.log(longestUnique("abcabcbb"), longestUnique("bbbbb"), longestUnique("pwwkew"));  // 3 1 3
+
+// Time Complexity: O(N) - one step per letter
+// Space Complexity: O(K) - one index per distinct letter
+```
+
+> **Interactive animation:** `all-t13-unique`
+
+3. Smallest subarray with sum at least S
+
+All numbers are positive. Return the length of the shortest subarray whose sum is `s` or more, or 0.
+
+```text
+[2, 3, 1, 2, 4, 3], s = 7  ->  2      (4 + 3)
+```
+
+<a id="13-sliding-window-q3-shrink-while-still-valid"></a>
+
+#### Shrink while still valid **T(N), S(1)**
+
+Grow until the sum is large enough. Then every element that can leave from the left makes the answer shorter, so keep shrinking while the rule still holds. Positive numbers guarantee that shrinking always lowers the sum.
+
+```python
+# Approach: Shrink while still valid
+def shortest(nums, s):
+    left = total = 0
+    best = len(nums) + 1
+    for right, value in enumerate(nums):
+        total += value
+        while total >= s:
+            best = min(best, right - left + 1)
+            total -= nums[left]
+            left += 1
+    return best if best <= len(nums) else 0
+
+print(shortest([2, 3, 1, 2, 4, 3], 7))  # 2
+print(shortest([1, 1], 5))  # 0
+
+# Time Complexity: O(N) - each edge moves at most N times
+# Space Complexity: O(1) - one running sum
+```
+
+```javascript
+// Approach: Shrink while still valid
+function shortest(nums, s) {
+    let left = 0, total = 0, best = Infinity;
+    for (let right = 0; right < nums.length; right++) {
+        total += nums[right];
+        while (total >= s) {
+            best = Math.min(best, right - left + 1);
+            total -= nums[left++];
+        }
+    }
+    return best === Infinity ? 0 : best;
+}
+
+console.log(shortest([2, 3, 1, 2, 4, 3], 7));  // 2
+console.log(shortest([1, 1], 5));  // 0
+
+// Time Complexity: O(N) - each edge moves at most N times
+// Space Complexity: O(1) - one running sum
+```
+
+> **Interactive animation:** `all-t13-shortest`
 
 <a id="unit-7"></a>
 
