@@ -1,6 +1,6 @@
 # Data Structures & Algorithms — Complete Topic Index
 
-This document catalogs all Data Structures, Algorithms, and Problem-Solving Techniques covered across the DSA courses in this repository, combined with additional topics and patterns, plus an **Extra** section for important topics not yet present in the repo.
+This document catalogs all Data Structures, Algorithms, and Problem-Solving Techniques covered across the DSA courses in this repository and the provided topic/pattern lists.
 
 **Repository DSA Courses Indexed:**
 1. [DSA Course](projects/techtoday/study/dsa/dsa-course.md) (Basic & Advanced)
@@ -262,78 +262,3 @@ This document catalogs all Data Structures, Algorithms, and Problem-Solving Tech
 4. **Find Minimum Possible Largest Element After B Operations**
    1. Min-Heap / Max-Heap + Greedy — `O(B log N)` time, `O(N)` space
    2. Binary Search on Answer + Greedy — `O(N log M)` time, `O(1)` space
-
----
-
-# Part 3: Extra Topics (Not Currently Present in This Repo)
-
-## 1. Extra Data Structures
-1. **Skip List** — Probabilistic multi-level linked list supporting O(log N) search, insert, and delete.
-2. **Sparse Table** — Static range query structure answering idempotent queries (RMQ, GCD) in O(1) time after O(N log N) preprocessing.
-3. **Advanced Segment Trees** — Lazy Propagation Segment Tree (range updates), Persistent Segment Tree (versioned history), and Dynamic / Implicit Segment Tree.
-4. **Treap & Splay Tree** — Randomized BST+Heap hybrid (Treap) and self-adjusting BST with amortized O(log N) access (Splay Tree).
-5. **Rope Data Structure** — Balanced tree of string chunks for fast concatenation, splitting, and editing of very large strings.
-6. **Suffix Structures** — Suffix Tree, Suffix Array, and Suffix Automaton for advanced substring queries.
-7. **Compressed Tries** — Radix Tree (Patricia Trie) and Ternary Search Tree (TST).
-8. **Probabilistic Data Structures** — Bloom Filter (approximate membership), Count-Min Sketch (frequency estimation), and HyperLogLog (cardinality estimation).
-9. **Spatial Data Structures** — KD-Tree, Quadtree, Octree, and R-Tree for nearest-neighbor and geometric range queries.
-10. **Advanced Heaps** — Fibonacci Heap, Binomial Heap, and Pairing Heap (O(1) amortized decrease-key / merge).
-11. **Dynamic Trees** — Link-Cut Tree and Euler Tour Tree for dynamic forest connectivity and path queries.
-12. **Wavelet Tree** — Compact structure for range quantile (kth smallest in subarray) and range frequency queries.
-
-## 2. Extra Algorithms & Techniques
-1. **Advanced String Algorithms**
-   1. Z-Algorithm (Linear-Time Pattern Matching & Prefix-Substring Matching)
-   2. Aho-Corasick Algorithm (Multi-Pattern Dictionary Matching Automaton)
-   3. Boyer-Moore String Search Algorithm (Bad-Character & Good-Suffix Heuristics)
-   4. Suffix Array Construction & Kasai's LCP Array Algorithm
-2. **Advanced Graph Algorithms**
-   1. Strongly Connected Components (Tarjan's & Kosaraju's Algorithms)
-   2. Bridges & Articulation Points (Tarjan's Low-Link Algorithm)
-   3. Eulerian Path & Circuit (Hierholzer's Algorithm)
-   4. Hamiltonian Path & Traveling Salesperson Problem (Held-Karp DP)
-   5. 2-SAT (Boolean Satisfiability via Implication Graph SCCs)
-   6. A* Search, Bidirectional BFS & 0-1 BFS (Deque Shortest Path)
-   7. Johnson's Algorithm (All-Pairs Shortest Paths on Sparse Graphs with Negative Weights)
-   8. Dinic's Algorithm & Min-Cost Max-Flow (MCMF)
-   9. Maximum Bipartite Matching (Hopcroft-Karp & Hungarian / Kuhn-Munkres Algorithm)
-3. **Advanced Tree Algorithms**
-   1. Binary Lifting (O(log N) LCA & Kth Ancestor Queries)
-   2. Euler Tour Technique (Flattening Trees for Subtree Range Queries)
-   3. Heavy-Light Decomposition (HLD) for Path Queries & Updates
-   4. Centroid Decomposition (Divide & Conquer on Trees)
-   5. Small-to-Large Merging (DSU on Tree / Sack)
-4. **Offline & Square-Root Query Techniques**
-   1. Square Root Decomposition (Block Decomposition)
-   2. Mo's Algorithm (Offline Range Query Reordering)
-   3. Coordinate Compression
-5. **Dynamic Programming Optimizations**
-   1. Convex Hull Trick (CHT) & Li Chao Tree
-   2. Divide & Conquer DP Optimization
-   3. Knuth's DP Optimization
-   4. Monotonic Queue / Sliding Window DP Optimization
-   5. Sum Over Subsets (SOS) DP & Broken Profile DP
-6. **Advanced Math, Number Theory & Linear Algebra**
-   1. Extended Euclidean Algorithm & Modular Multiplicative Inverse
-   2. Chinese Remainder Theorem (CRT)
-   3. Matrix Exponentiation (Solving Linear Recurrences in O(k^3 log N))
-   4. Fast Fourier Transform (FFT) & Number Theoretic Transform (NTT) for Polynomial Multiplication
-   5. Inclusion-Exclusion Principle & Möbius Inversion
-   6. Lucas's Theorem (Large Combinations Modulo Prime)
-   7. Miller-Rabin Primality Test & Pollard's Rho Integer Factorization
-   8. Gaussian Elimination & XOR Linear Basis
-7. **Computational Geometry**
-   1. Orientation, Cross Product & Line Segment Intersection
-   2. Convex Hull (Graham Scan & Andrew's Monotone Chain)
-   3. Closest Pair of Points (Divide & Conquer)
-   4. Rotating Calipers & Shoelace Polygon Area Formula
-8. **Combinatorial Game Theory**
-   1. Nim Game & Sprague-Grundy Theorem (Grundy Numbers / Nimbers)
-9. **Randomized & Streaming Algorithms**
-   1. Fisher-Yates Shuffle
-   2. Reservoir Sampling
-   3. Monte Carlo vs Las Vegas Algorithms
-10. **Additional Searching & Sorting Algorithms**
-    1. Ternary Search (Unimodal Functions)
-    2. Exponential Search & Interpolation Search
-    3. External Merge Sort (K-Way Disk Sort), Timsort, Introsort & Shell Sort
