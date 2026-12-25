@@ -1865,4 +1865,218 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         s({ 1: "c", 3: "a", 4: "a" }, "Push the note down: the leaves become 11 and 12.");
         s({ 4: "d", 2: "d" }, "!`12 + 17 = 29`. Work on index 0 and 1 was postponed until somebody needed it.");
     });
+
+    const forest = (p, m = {}, W = 460) => {
+        const kids = p.map(() => []);
+        p.forEach((x, i) => { if (x !== i) kids[x].push(i); });
+        const mk = (i) => ({ t: i, s: m[i], c: kids[i].map(mk) });
+        return panes([]).replace("</div>", "") + p.map((x, i) => (x === i ? `<div>${ntree(mk(i), Math.max(80, W / p.filter((v, k) => v === k).length), 56, 17)}</div>` : "")).join("") + "</div>";
+    };
+    widget("all-t30-union", "Six elements, step by step", (f) => {
+        const p = [0, 1, 2, 3, 4, 5], z = [1, 1, 1, 1, 1, 1];
+        const find = (x) => { while (p[x] !== x) x = p[x]; return x; };
+        f(forest(p), row("parent", cells(p)), "Every element starts as its own root.");
+        [[0, 1], [2, 3], [0, 2], [4, 5], [5, 3]].forEach(([a, b]) => {
+            let x = find(a), y = find(b);
+            f(forest(p, { [x]: "a", [y]: "c" }), row("parent", cells(p)), `\`union(${a}, ${b})\`: the roots are ${x} and ${y}.`);
+            if (z[x] < z[y]) [x, y] = [y, x];
+            p[y] = x;
+            z[x] += z[y];
+            f(forest(p, { [x]: "d", [y]: "a" }), row("parent", cells(p, { [y]: "a" })), `${y} now points to ${x}. The group has size ${z[x]}.`);
+        });
+        f(forest(p, { 3: "c", 2: "c", 0: "d" }), row("parent", cells(p)), "`find(3)` walks 3, 2, 0.");
+        p[3] = 0;
+        f(forest(p, { 3: "a", 0: "d" }), row("parent", cells(p, { 3: "a" })), "Path compression: 3 points directly to the root from now on.");
+        f(forest(p, range(0, 5, "d")), "!One group. Small trees go under large ones and paths get shorter, so the trees stay almost flat.");
+    });
+    widget("all-t30-groups", "Counting provinces", (f) => {
+        const g = { at: { 0: [60, 60], 1: [180, 60], 2: [120, 170], 3: [300, 60], 4: [300, 170] }, w: 360, h: 220, edges: [["0", "1"], ["1", "2"], ["0", "2"], ["3", "4"]] };
+        const e = {}, c = [0, 1, 2, 3, 4];
+        let n = 5;
+        const col = () => Object.fromEntries(c.map((x, i) => [i, `group ${x}`]));
+        f(graph(g, {}, {}, col()), row("groups", chips([n])), "Five cities, five groups.");
+        g.edges.forEach(([a, b]) => {
+            const x = c[a], y = c[b];
+            if (x !== y) { c.forEach((v, i) => { if (v === y) c[i] = x; }); n -= 1; }
+            f(graph(g, { [a]: "a", [b]: "a" }, { ...e, [`${a}-${b}`]: "a" }, col()), row("groups", chips([n], { 0: "c" })), x !== y ? `Road ${a}-${b} joins two groups: ${n} are left.` : `Road ${a}-${b} is inside one group, so nothing changes.`);
+            e[`${a}-${b}`] = "d";
+        });
+        f(graph(g, { 0: "d", 1: "d", 2: "d", 3: "c", 4: "c" }, e, col()), row("groups", chips([n], { 0: "d" })), "!Two provinces remain. Each road cost one almost constant union.");
+    });
+    widget("all-t30-redundant", "Which edge closes the cycle?", (f) => {
+        const g = { at: { 1: [60, 60], 2: [200, 60], 3: [200, 180], 4: [60, 180], 5: [320, 60] }, w: 380, h: 230, edges: [["1", "2"], ["2", "3"], ["3", "4"], ["1", "4"], ["1", "5"]] };
+        g.at[5] = [130, 120];
+        const e = {}, c = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 };
+        f(graph(g), "Add the edges in input order.");
+        for (const [a, b] of g.edges) {
+            if (c[a] === c[b]) {
+                f(graph(g, { [a]: "o", [b]: "o" }, { ...e, [`${a}-${b}`]: "a" }), `Edge ${a}-${b}: both ends already have the same root.`);
+                break;
+            }
+            const x = c[a], y = c[b];
+            Object.keys(c).forEach((k) => { if (c[k] === y) c[k] = x; });
+            e[`${a}-${b}`] = "d";
+            f(graph(g, { [a]: "a", [b]: "a" }, { ...e }), `Edge ${a}-${b} joins two groups.`);
+        }
+        f(graph(g, { 1: "o", 4: "o" }, e), "!Edge 1-4 is redundant. A path between its ends existed before, so it only closes a loop.");
+    });
+    widget("all-t30-accounts", "Merging through shared addresses", (f) => {
+        const A = [["Ann", "a", "b"], ["Ann", "b", "c"], ["Bob", "d"]];
+        const o = {}, p = [0, 1, 2];
+        const s = (i, k, n) => f(panes(A.map((x, j) => [`account ${j}`, x, j === i ? { [k]: "a" } : {}])), row("owner", kv(o)), row("parent", cells(p)), n);
+        s(-1, 0, "The map stores which account showed an address first.");
+        A.forEach((x, i) => x.slice(1).forEach((m, k) => {
+            if (m in o) { p[i] = p[o[m]]; s(i, k + 1, `Address ${m} already belongs to account ${o[m]}: union accounts ${o[m]} and ${i}.`); } else { o[m] = i; s(i, k + 1, `Address ${m} is new: its owner is account ${i}.`); }
+        }));
+        f(panes([["Ann", ["a", "b", "c"], range(0, 2, "d")], ["Bob", ["d"], { 0: "d" }]]), "!Accounts 0 and 1 share a root, so their addresses belong together. No pair of accounts was ever compared.");
+    });
+
+    const cacheRun = (f, cap, ops, end) => {
+        let q = [];
+        const b = Object.fromEntries(range(0, 9, "b") ? Array.from({ length: 9 }, (_, i) => [i, "b"]) : []);
+        const s = (k, m, n) => f(row("list", list(q.length ? q : ["-"], q.length ? { [q.indexOf(k)]: m } : {}, q.length > 1 ? { 0: "newest", [q.length - 1]: "oldest" } : {}, b)), row("map", chips([...q].sort().map((x) => `${x} -> node`))), n);
+        s("", "", `Capacity ${cap}. The front of the list is the most recent item.`);
+        ops.forEach(([o, k]) => {
+            if (o === "get") {
+                if (!q.includes(k)) { s("", "", `\`get(${k})\`: not in the map, so it is a miss.`); return; }
+                q = [k, ...q.filter((x) => x !== k)];
+                s(k, "d", `\`get(${k})\`: a hit. Move the node to the front.`);
+            } else {
+                q = [k, ...q.filter((x) => x !== k)];
+                s(k, "a", `\`put(${k})\`: insert at the front.`);
+                if (q.length > cap) {
+                    const v = q.at(-1);
+                    s(v, "o", `Too many items. ${v} is the oldest.`);
+                    q.pop();
+                    s("", "", `Remove ${v} from the list and from the map.`);
+                }
+            }
+        });
+        f(row("list", list(q, range(0, 9, "d"), {}, b)), `!${end}`);
+    };
+    widget("all-t31-lru", "LRU with capacity 3", (f) => cacheRun(f, 3, [["put", "A"], ["put", "B"], ["put", "C"], ["get", "A"], ["put", "D"], ["get", "B"]], "A survived because it was used just before D arrived. The oldest item was always next to the tail."));
+    widget("all-t31-lru-ops", "put 1, put 2, get 1, put 3", (f) => cacheRun(f, 2, [["put", 1], ["put", 2], ["get", 1], ["put", 3], ["get", 2]], "Key 2 was evicted. Every step was a map look-up and a few link changes: `O(1)`."));
+    widget("all-t31-lfu", "LFU with capacity 2", (f) => {
+        const c = new Map();
+        let t = 0;
+        const s = (k, m, n) => { const B = {}; [...c].sort((a, b) => a[1][1] - b[1][1]).forEach(([x, [u]]) => { (B[u] ??= []).push(x); }); f(panes(Object.entries(B).map(([u, v]) => [`used ${u}x`, v, { [v.indexOf(k)]: m }])), n); };
+        f(panes([["used 1x", []]]), "One bucket per number of uses, oldest key first.");
+        [["put", 1], ["put", 2], ["get", 1], ["put", 3], ["get", 3], ["put", 4]].forEach(([o, k]) => {
+            t += 1;
+            if (o === "get") { c.get(k)[0] += 1; c.get(k)[1] = t; s(k, "d", `\`get(${k})\`: key ${k} moves up to the next bucket.`); return; }
+            if (c.size === 2) {
+                const [v, [u]] = [...c].reduce((a, b) => (b[1][0] - a[1][0] || b[1][1] - a[1][1]) < 0 ? b : a);
+                s(v, "o", `\`put(${k})\`: the cache is full. The lowest bucket is ${u}x, and its oldest key is ${v}.`);
+                c.delete(v);
+            }
+            c.set(k, [1, t]);
+            s(k, "a", `Insert ${k} with one use.`);
+        });
+        s(4, "d", "!Keys 3 and 4 remain. When 1 and 3 were both used twice, the older one had to leave.");
+    });
+    widget("all-t31-compare", "Same requests, two policies", ["LRU", "LFU"].map((p) => ({ value: p, label: p, run: (f) => {
+        const r = [..."AAABCADEAFGA"], c = new Map();
+        let h = 0;
+        f(row("requests", chips(r)), row("cache", chips([])), row("hits", chips([0])), "Capacity 2. A is the stable favourite.");
+        r.forEach((k, t) => {
+            let n;
+            if (c.has(k)) { h += 1; n = `${k} is cached: a hit.`; } else {
+                n = `${k} is missing.`;
+                if (c.size === 2) { const v = [...c].reduce((a, b) => ((p === "LRU" ? b[1][1] - a[1][1] : b[1][0] - a[1][0] || b[1][1] - a[1][1]) < 0 ? b : a))[0]; c.delete(v); n += ` Evict ${v}.`; }
+            }
+            c.set(k, [(c.get(k)?.[0] || 0) + 1, t]);
+            f(row("requests", chips(r, { [t]: "a" })), row("cache", chips([...c].map(([x, [u]]) => (p === "LFU" ? `${x} (${u}x)` : x)))), row("hits", chips([h], { 0: "c" })), n);
+        });
+        f(row("hits", chips([h], { 0: "d" })), p === "LRU" ? "!LRU lost A every time two other keys came in between: only 2 hits." : "!LFU kept A the whole time: 5 hits. If the favourite changes, LFU is the slower one to adapt.");
+    } })));
+
+    widget("all-t32-combine", "Matching operations to structures", (f) => {
+        const s = ["hash map", "linked list", "heap", "sorted history"];
+        f(row("blocks", chips(s)), "Ask each required operation which block makes it cheap.");
+        [["Find the item with this key.", 0], ["Move this item to the front.", 1], ["Give me the newest of many lists.", 2], ["What was the value at time 7?", 3], ["Find by key **and** keep the order: an LRU cache.", 0, 1], ["Find a user **and** merge their feeds: Twitter.", 0, 2]].forEach(([q, ...i]) => f(row("blocks", chips(s, Object.fromEntries(i.map((x) => [x, "d"])))), q));
+        f(row("blocks", chips(s, range(0, 3, "d"))), "!Most design questions are two of these blocks kept in sync.");
+    });
+    widget("all-t32-snapshot", "History of one index", (f) => {
+        const h = [[0, 0]];
+        let c = 0;
+        const s = (m, n) => f(row("snapshot now", chips([c])), row("changes of index 0", chips(h.map(([a, b]) => `snap ${a}: ${b}`), m)), n);
+        s({}, "Every index starts with value 0 at snapshot 0.");
+        h[0][1] = 5;
+        s({ 0: "a" }, "`set(0, 5)` in the same snapshot overwrites the entry.");
+        c = 1;
+        s({}, "`snap()` returns 0. Only a counter changes and nothing is copied.");
+        h.push([1, 6]);
+        s({ 1: "a" }, "`set(0, 6)` adds a change for snapshot 1.");
+        c = 4;
+        s({}, "Three more snapshots without a write cost nothing.");
+        h.push([4, 9]);
+        s({ 2: "a" }, "`set(0, 9)` adds a change for snapshot 4.");
+        s({ 1: "d" }, "`get(0, 3)`: the last change at or before snapshot 3 is `snap 1: 6`.");
+        s({ 1: "d" }, "!The answer is 6. Memory grows with the writes, not with snapshots times array size.");
+    });
+    widget("all-t32-iterator", "Pausing an inorder walk", (f) => {
+        const t = [7, 3, 15, null, null, 9, 20], st = [], out = [], m = {};
+        const sl = (i) => { while (i < 7 && t[i] !== null) { st.push(i); m[i] = "c"; i = 2 * i + 1; } };
+        const s = (n) => f(tree(t, m), row("stack", chips(st.map((i) => t[i]))), row("returned", chips(out)), n);
+        sl(0);
+        s("The constructor pushes the left side: 7 and 3.");
+        while (st.length) { const i = st.pop(); out.push(t[i]); m[i] = "d"; sl(2 * i + 2); s(`\`next()\` returns ${t[i]}${t[2 * i + 2] ? ` and prepares the left side of ${t[2 * i + 2]}` : ""}.`); }
+        f(tree(t, m), row("returned", chips(out, range(0, 4, "d"))), "!Sorted output on demand, with never more than one path in memory.");
+    });
+    widget("all-t32-feed", "Merging three users' tweets", (f) => {
+        const T = { ann: [[1, "a1"], [4, "a2"]], bob: [[2, "b1"], [6, "b2"]], cat: [[5, "c1"]] };
+        const p = { ann: 1, bob: 1, cat: 0 }, out = [];
+        const s = (u, n) => f(panes(Object.entries(T).map(([k, l]) => [k, l.map(([t, x]) => `${t}: ${x}`), { ...range(p[k] + 1, 5, "m"), [p[k]]: k === u ? "a" : "c" }])), row("feed", chips(out)), n);
+        s("", "Blue tweets are in the heap: the newest unread one of each user.");
+        for (;;) {
+            const u = Object.keys(T).filter((k) => p[k] >= 0).sort((a, b) => T[b][p[b]][0] - T[a][p[a]][0])[0];
+            if (!u) break;
+            out.push(T[u][p[u]][1]);
+            s(u, `Newest is ${T[u][p[u]][1]} by ${u}. ${p[u] ? "Their next older tweet enters the heap." : "They have no older tweets."}`);
+            p[u] -= 1;
+        }
+        f(row("feed", chips(out, range(0, 4, "d"))), "!Newest first, and we could have stopped after any number of tweets.");
+    });
+
+    widget("all-t33-tree", "Work per level for N = 8", [["merge", "2T(N/2) + N", 2, (n) => n], ["one", "1T(N/2) + N", 1, (n) => n], ["visit", "2T(N/2) + 1", 2, () => 1]].map(([value, label, a, w]) => ({ value, label, run: (f) => {
+        const mk = (n, d, D) => ({ t: w(n), s: d === D ? "a" : d < D ? "d" : "", c: n > 1 ? Array.from({ length: a }, () => mk(n / 2, d + 1, D)) : [] });
+        const L = [];
+        f(ntree(mk(8, 0, -1), 600, 58), "Each node shows the work it does itself, without its calls.");
+        for (let d = 0; d < 4; d += 1) {
+            const c = a ** d, x = w(8 / 2 ** d);
+            L.push(c * x);
+            f(ntree(mk(8, 0, d), 600, 58), row("per level", chips(L, { [d]: "a" })), `Level ${d}: ${c} call(s) with work ${x} each, ${c * x} in total.`);
+        }
+        const t = L.reduce((p, q) => p + q, 0);
+        f(ntree(mk(8, 0, 9), 600, 58), row("total", chips([t], { 0: "d" })), { merge: "!Every level costs 8. Four levels give 32, which is `N log N + N`.", one: "!The work halves on each level: 15 in total, less than `2N`. The root dominates, so `O(N)`.", visit: "!The work doubles on each level: 15 in total. The leaves dominate, so `O(N)`." }[value]);
+    } })));
+    widget("all-t33-master", "Three cases of the Master Theorem", (f) => {
+        f(row("compare", chips(["a", "b^d"])), "`T(N) = a T(N/b) + N^d`. Does the work grow or shrink from level to level?");
+        [["Binary search", 1, 2, 0], ["Merge sort", 2, 2, 1], ["Karatsuba", 3, 2, 1], ["Quickselect", 1, 2, 1], ["Tree traversal", 2, 2, 0]].forEach(([n, a, b, d]) => {
+            const r = a / b ** d;
+            f(bars([0, 1, 2, 3].map((k) => Math.round(100 * r ** k) / 100), range(0, 3, r === 1 ? "d" : r > 1 ? "a" : "c")), row("a / b^d", chips([r])), `${n}: \`a = ${a}\` and \`b^d = ${b ** d}\`. ${r === 1 ? "Every level costs the same: multiply by `log N`." : r > 1 ? "Each level costs more than the last: the leaves win." : "Each level costs less: the root wins."}`);
+        });
+        f(row("rule", chips(["a < b^d: root", "a = b^d: all levels", "a > b^d: leaves"], range(0, 2, "d"))), "!Bars show the relative work per level. The one question is whether they rise, stay flat or fall.");
+    });
+    widget("all-t33-measure", "cost(N) = 2 cost(N/2) + N", (f) => {
+        const c = {};
+        f(row("cost", kv(c)), "`cost(1) = 1`. Build the larger values from the smaller ones.");
+        c[1] = 1;
+        for (let n = 2; n <= 64; n *= 2) { c[n] = 2 * c[n / 2] + n; f(row("cost", kv(c, { [Math.log2(n)]: "a" })), `\`cost(${n}) = 2 * ${c[n / 2]} + ${n} = ${c[n]}\`, and \`N log2 N + N = ${n * Math.log2(n) + n}\`.`); }
+        f(row("cost", kv(c, range(0, 6, "d"))), "!The counted cost equals `N log2 N + N` exactly. Measuring small cases is a quick way to check a formula.");
+    });
+    widget("all-t33-depth", "Chain or balanced tree", [
+        { value: "half", label: "Split in the middle", run: (f) => {
+            const mk = (n, D, d = 1) => ({ t: n, s: d === D ? "a" : d < D ? "d" : "", c: n > 1 ? [mk(Math.floor(n / 2), D, d + 1), mk(Math.ceil(n / 2), D, d + 1)] : [] });
+            f(ntree(mk(8, 0), 560, 56), "Eight elements. Each node shows how many elements it sums.");
+            for (let D = 1; D <= 4; D += 1) f(ntree(mk(8, D), 560, 56), `${D} frame(s) deep.`);
+            f(ntree(mk(8, 9), 560, 56), "!Depth 4 for 8 elements, and only 21 for a million. The stack is safe.");
+        } },
+        { value: "chain", label: "First plus rest", run: (f) => {
+            const s = [];
+            f(panes([["call stack", s, {}, true]]), "Each call handles one element and waits for the rest.");
+            for (let n = 8; n > 0; n -= 1) { s.push(`sum of ${n}`); f(panes([["call stack", s, { [s.length - 1]: "a" }, true]]), `${s.length} frame(s) are waiting.`); }
+            f(panes([["call stack", s, range(0, 7, "o"), true]]), "!Depth 8 for 8 elements. A million elements would need a million frames and overflow the stack.");
+        } },
+    ]);
 });

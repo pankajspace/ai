@@ -9712,11 +9712,1312 @@ console.log(t.query(1, 3), t.query(0, 3));  // 29 40
 
 Tracking groups, and combining simple structures into caches, versioned arrays and feeds.
 
+<a id="30-union-find"></a>
+
+## 30. Union-Find
+
+### Theory
+
+- **Find** `almost O(1)` <!-- great -->
+- **Union** `almost O(1)` <!-- great -->
+- **Undo a union** `not supported` <!-- bad -->
+- **Space** `O(N)` <!-- good -->
+
+**Union-Find**, also called disjoint set union (DSU), tracks a collection of separate groups. It answers "are these two in the same group?" and "merge these two groups", both in almost constant time.
+
+1. **Every group is a tree.** Each element points to a parent, and the root is the name of the group.
+2. **`find(x)`** follows parents to the root. Two elements are together exactly when their roots are equal.
+3. **`union(a, b)`** makes one root point to the other.
+4. **Without care the trees become long.** Two improvements keep them flat:
+5. **Union by size (or rank)**: attach the smaller tree under the larger one.
+6. **Path compression**: during `find`, let every visited node point closer to the root.
+
+> **Interactive animation:** `all-t30-union`
+
+<a id="30-union-find-how-fast-is-almost-constant"></a>
+
+#### How fast is "almost constant"?
+
+1. With both improvements, `M` operations cost `O(M * α(N))`. The function `α` is the inverse Ackermann function.
+2. `α(N)` is at most 4 for any number that fits in the universe. Treat it as a constant.
+3. With only one of the two improvements, the cost is `O(log N)` amortized, which is still fine in practice.
+
+```python
+class DSU:
+    def __init__(self, n):
+        self.parent, self.size, self.groups = list(range(n)), [1] * n, n
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]    # skip one level
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        a, b = self.find(a), self.find(b)
+        if a == b:
+            return False                    # already together
+        if self.size[a] < self.size[b]:
+            a, b = b, a
+        self.parent[b] = a                  # smaller under larger
+        self.size[a] += self.size[b]
+        self.groups -= 1
+        return True
+
+d = DSU(5)
+print(d.union(0, 1), d.union(1, 2), d.union(0, 2))  # True True False
+print(d.find(0) == d.find(2), d.find(0) == d.find(4), d.groups)  # True False 3
+```
+
+```javascript
+class DSU {
+    constructor(n) {
+        this.parent = Array.from({ length: n }, (_, i) => i);
+        this.size = Array(n).fill(1);
+        this.groups = n;
+    }
+
+    find(x) {
+        while (this.parent[x] !== x) {
+            this.parent[x] = this.parent[this.parent[x]];   // skip one level
+            x = this.parent[x];
+        }
+        return x;
+    }
+
+    union(a, b) {
+        a = this.find(a);
+        b = this.find(b);
+        if (a === b) return false;          // already together
+        if (this.size[a] < this.size[b]) [a, b] = [b, a];
+        this.parent[b] = a;                 // smaller under larger
+        this.size[a] += this.size[b];
+        this.groups--;
+        return true;
+    }
+}
+
+const d = new DSU(5);
+console.log(d.union(0, 1), d.union(1, 2), d.union(0, 2));  // true true false
+console.log(d.find(0) === d.find(2), d.find(0) === d.find(4), d.groups);  // true false 3
+```
+
+> **Analogy** 🏛️
+>
+> **Picture it — clubs that merge**
+>
+> Every member knows someone closer to the president. To check whether two people are in the same club, ask both for their president. When clubs merge, one president reports to the other. After asking once, you write down the president's name directly, so the next question is quick.
+
+<a id="30-union-find-union-find-or-graph-traversal"></a>
+
+#### Union-Find or graph traversal?
+
+1. **Connections arrive one at a time** and you ask in between: Union-Find.
+2. **The graph is complete and fixed**: DFS or BFS is just as good.
+3. **You need the path**, not only yes or no: traversal, because Union-Find does not store it.
+4. **Edges are removed**: process the events backward, so removals become unions.
+
+- **Strength — Tiny code and near-constant time.** Two arrays and two short functions.
+- **Weakness — Merges only.** It cannot split a group or list its members without extra work.
+
+> **Warning**
+>
+> Compare roots, not parents. `parent[a] == parent[b]` may be false although both are in the same group.
+
+> **Interview**
+>
+> Name both improvements and explain each in one sentence. It is the most common follow-up question.
+
+### Questions
+
+1. Number of connected groups
+
+Given `n` cities and roads between them, return the number of connected provinces.
+
+```text
+n = 5, roads [0,1], [1,2], [3,4]   ->  2
+```
+
+<a id="30-union-find-q1-union-every-road"></a>
+
+#### Union every road **T(E * α(N)), S(N)**
+
+Start with `n` groups. Each road that joins two different groups lowers the count by one; a road inside a group changes nothing.
+
+```python
+# Approach: Union every road
+# Helpers from Theory above: DSU
+def count_groups(n, roads):
+    d = DSU(n)
+    for a, b in roads:
+        d.union(a, b)
+    return d.groups
+
+print(count_groups(5, [[0, 1], [1, 2], [3, 4]]), count_groups(3, []))  # 2 3
+
+# Time Complexity: O(E * α(N)) - one union per road
+# Space Complexity: O(N) - parents and sizes
+```
+
+```javascript
+// Approach: Union every road
+// Helpers from Theory above: DSU
+function countGroups(n, roads) {
+    const d = new DSU(n);
+    for (const [a, b] of roads) d.union(a, b);
+    return d.groups;
+}
+
+console.log(countGroups(5, [[0, 1], [1, 2], [3, 4]]), countGroups(3, []));  // 2 3
+
+// Time Complexity: O(E * α(N)) - one union per road
+// Space Complexity: O(N) - parents and sizes
+```
+
+> **Interactive animation:** `all-t30-groups`
+
+2. Find the redundant connection
+
+A tree with `n` vertices got one extra edge. Return the edge that can be removed. If several qualify, return the last one in the input.
+
+```text
+[1,2], [1,3], [2,3]  ->  [2,3]
+```
+
+<a id="30-union-find-q2-first-edge-that-closes-a-cycle"></a>
+
+#### First edge that closes a cycle **T(E * α(N)), S(N)**
+
+Add the edges one by one. An edge whose two ends are already in the same group creates a cycle, and in a tree plus one edge that happens exactly once.
+
+```python
+# Approach: First edge that closes a cycle
+# Helpers from Theory above: DSU
+def redundant(edges):
+    d = DSU(len(edges) + 1)
+    for a, b in edges:
+        if not d.union(a, b):
+            return [a, b]               # both ends were already connected
+
+print(redundant([[1, 2], [1, 3], [2, 3]]))  # [2, 3]
+print(redundant([[1, 2], [2, 3], [3, 4], [1, 4], [1, 5]]))  # [1, 4]
+
+# Time Complexity: O(E * α(N)) - one union per edge
+# Space Complexity: O(N) - parents and sizes
+```
+
+```javascript
+// Approach: First edge that closes a cycle
+// Helpers from Theory above: DSU
+function redundant(edges) {
+    const d = new DSU(edges.length + 1);
+    return edges.find(([a, b]) => !d.union(a, b));      // both ends were already connected
+}
+
+console.log(redundant([[1, 2], [1, 3], [2, 3]]));  // [ 2, 3 ]
+console.log(redundant([[1, 2], [2, 3], [3, 4], [1, 4], [1, 5]]));  // [ 1, 4 ]
+
+// Time Complexity: O(E * α(N)) - one union per edge
+// Space Complexity: O(N) - parents and sizes
+```
+
+> **Interactive animation:** `all-t30-redundant`
+
+3. Merge accounts of the same person
+
+Each account is a name followed by e-mail addresses. Two accounts belong to the same person if they share an address. Merge them and sort the addresses.
+
+```text
+[Ann, a@x, b@x], [Ann, b@x, c@x], [Bob, d@x]
+-> [Ann, a@x, b@x, c@x], [Bob, d@x]
+```
+
+<a id="30-union-find-q3-union-accounts-through-shared-addresses"></a>
+
+#### Union accounts through shared addresses **T(K log K), S(K)**
+
+Do not compare accounts with each other. Remember the first owner of each address in a map; when an address appears again, union the two accounts. Afterwards collect all addresses under the root of their owner. **Tip:** names prove nothing, because different people can share a name.
+
+```python
+# Approach: Union accounts through shared addresses
+# Helpers from Theory above: DSU
+from collections import defaultdict
+
+def merge_accounts(accounts):
+    d, owner = DSU(len(accounts)), {}
+    for i, (_, *emails) in enumerate(accounts):
+        for email in emails:
+            d.union(i, owner.setdefault(email, i))
+    groups = defaultdict(list)
+    for email, i in owner.items():
+        groups[d.find(i)].append(email)
+    return [[accounts[i][0], *sorted(emails)] for i, emails in groups.items()]
+
+print(merge_accounts([["Ann", "a@x", "b@x"], ["Ann", "b@x", "c@x"], ["Bob", "d@x"]]))  # [['Ann', 'a@x', 'b@x', 'c@x'], ['Bob', 'd@x']]
+
+# Time Complexity: O(K log K) - K addresses in total, sorted at the end
+# Space Complexity: O(K) - the map and the groups
+```
+
+```javascript
+// Approach: Union accounts through shared addresses
+// Helpers from Theory above: DSU
+function mergeAccounts(accounts) {
+    const d = new DSU(accounts.length), owner = new Map();
+    accounts.forEach(([, ...emails], i) => {
+        for (const email of emails) {
+            if (!owner.has(email)) owner.set(email, i);
+            d.union(i, owner.get(email));
+        }
+    });
+    const groups = new Map();
+    for (const [email, i] of owner) {
+        const root = d.find(i);
+        groups.set(root, [...(groups.get(root) ?? []), email]);
+    }
+    return [...groups].map(([i, emails]) => [accounts[i][0], ...emails.sort()]);
+}
+
+console.log(mergeAccounts([["Ann", "a@x", "b@x"], ["Ann", "b@x", "c@x"], ["Bob", "d@x"]]));  // [ [ 'Ann', 'a@x', 'b@x', 'c@x' ], [ 'Bob', 'd@x' ] ]
+
+// Time Complexity: O(K log K) - K addresses in total, sorted at the end
+// Space Complexity: O(K) - the map and the groups
+```
+
+> **Interactive animation:** `all-t30-accounts`
+
+<a id="31-lru-lfu-caches"></a>
+
+## 31. LRU & LFU Caches
+
+### Theory
+
+- **Get** `O(1)` <!-- great -->
+- **Put** `O(1)` <!-- great -->
+- **Evict** `O(1)` <!-- great -->
+- **Space** `O(capacity)` <!-- good -->
+
+A cache keeps a limited number of items close at hand. When it is full, something must leave. The **eviction policy** decides what.
+
+1. **LRU, least recently used**: remove the item that has not been touched for the longest time. It assumes that recent items are needed again soon.
+2. **LFU, least frequently used**: remove the item with the fewest uses. When there is a tie, remove the least recently used of those.
+3. **Both can work in `O(1)`** by combining two simple structures: a hash map to find an item and linked lists to keep the order.
+
+> **Interactive animation:** `all-t31-lru`
+
+<a id="31-lru-lfu-caches-why-one-structure-is-not-enough"></a>
+
+#### Why one structure is not enough
+
+1. A **hash map** finds a key instantly but knows no order.
+2. A **linked list** keeps the order and moves a node in `O(1)`, but finding a node takes `O(N)`.
+3. Together, the map stores `key -> node`, so you jump straight to the node and then move it.
+
+```text
+map   { A: node, B: node, C: node }
+                |
+list  head <-> [C] <-> [A] <-> [B] <-> tail
+      most recent               least recent, evicted next
+```
+
+> **Analogy** 👕
+>
+> **Picture it — a small wardrobe**
+>
+> With LRU you always hang what you wore on the left and throw out the item at the far right. With LFU you count how often each item was worn and throw out the one with the lowest count, even if you wore it yesterday.
+
+<a id="31-lru-lfu-caches-which-policy-fits"></a>
+
+#### Which policy fits?
+
+1. **LRU** suits most workloads: browser tabs, database pages, session data.
+2. **LFU** suits stable favourites, such as popular videos. Its weakness is old fame: an item used a lot last month stays for a long time.
+3. A **full scan** of the data ruins LRU, because every item is touched once and pushes out the useful ones.
+
+- **Strength — Constant time for everything.** Every operation is a look-up plus a few link changes.
+- **Weakness — Extra memory.** Each item needs a map entry and two links.
+
+> **Warning**
+>
+> Updating an existing key also counts as a use. And do not evict when `put` only overwrites a value.
+
+> **Tip**
+>
+> Python's `OrderedDict` with `move_to_end`, and a JavaScript `Map` with delete and set again, give a short LRU. Know the version with a linked list as well, because it is usually what you are asked to write.
+
+> **Interview**
+>
+> Start by saying which operations must be `O(1)`. Then show that the map gives the find and the list gives the order.
+
+### Questions
+
+1. LRU cache
+
+Implement `get(key)` and `put(key, value)` with a fixed capacity.
+
+```text
+capacity 2: put 1, put 2, get 1, put 3   ->  2 is evicted, 1 and 3 remain
+```
+
+<a id="31-lru-lfu-caches-q1-hash-map-and-doubly-linked-list"></a>
+
+#### 1. Hash map and doubly linked list **T(1), S(C)**
+
+Newest at the front, oldest at the back. Every use unlinks the node and inserts it at the front. When the size is too large, the node before the tail sentinel is the victim. **Tip:** the node must store its key, otherwise you cannot delete it from the map.
+
+```python
+# Approach: Hash map and doubly linked list
+class Node:
+    def __init__(self, key=None, value=None):
+        self.key, self.value, self.prev, self.next = key, value, None, None
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity, self.nodes = capacity, {}
+        self.head, self.tail = Node(), Node()
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    def _unlink(self, node):
+        node.prev.next, node.next.prev = node.next, node.prev
+
+    def _to_front(self, node):
+        after = self.head.next
+        node.prev, node.next = self.head, after
+        self.head.next = after.prev = node
+
+    def get(self, key):
+        if key not in self.nodes:
+            return -1
+        node = self.nodes[key]
+        self._unlink(node)
+        self._to_front(node)             # used just now
+        return node.value
+
+    def put(self, key, value):
+        if key in self.nodes:
+            self._unlink(self.nodes[key])
+        self.nodes[key] = Node(key, value)
+        self._to_front(self.nodes[key])
+        if len(self.nodes) > self.capacity:
+            oldest = self.tail.prev
+            self._unlink(oldest)
+            del self.nodes[oldest.key]
+
+c = LRUCache(2)
+c.put(1, 10)
+c.put(2, 20)
+first = c.get(1)
+c.put(3, 30)                             # evicts 2
+print(first, c.get(2), c.get(1), c.get(3))  # 10 -1 10 30
+
+# Time Complexity: O(1) - per operation
+# Space Complexity: O(C) - C is the capacity
+```
+
+```javascript
+// Approach: Hash map and doubly linked list
+class Node {
+    constructor(key = null, value = null) {
+        Object.assign(this, { key, value, prev: null, next: null });
+    }
+}
+
+class LRUCache {
+    constructor(capacity) {
+        this.capacity = capacity;
+        this.nodes = new Map();
+        this.head = new Node();
+        this.tail = new Node();
+        this.head.next = this.tail;
+        this.tail.prev = this.head;
+    }
+
+    #unlink(node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+
+    #toFront(node) {
+        const after = this.head.next;
+        node.prev = this.head;
+        node.next = after;
+        this.head.next = after.prev = node;
+    }
+
+    get(key) {
+        const node = this.nodes.get(key);
+        if (!node) return -1;
+        this.#unlink(node);
+        this.#toFront(node);             // used just now
+        return node.value;
+    }
+
+    put(key, value) {
+        if (this.nodes.has(key)) this.#unlink(this.nodes.get(key));
+        const node = new Node(key, value);
+        this.nodes.set(key, node);
+        this.#toFront(node);
+        if (this.nodes.size > this.capacity) {
+            const oldest = this.tail.prev;
+            this.#unlink(oldest);
+            this.nodes.delete(oldest.key);
+        }
+    }
+}
+
+const c = new LRUCache(2);
+c.put(1, 10);
+c.put(2, 20);
+const first = c.get(1);
+c.put(3, 30);                            // evicts 2
+console.log(first, c.get(2), c.get(1), c.get(3));  // 10 -1 10 30
+
+// Time Complexity: O(1) - per operation
+// Space Complexity: O(C) - C is the capacity
+```
+
+<a id="31-lru-lfu-caches-q1-ordered-map-from-the-language"></a>
+
+#### 2. Ordered map from the language **T(1), S(C)**
+
+Both languages have a map that remembers order. Removing a key and adding it again moves it to the end, so the first key is always the oldest.
+
+```python
+# Approach: Ordered map from the language
+from collections import OrderedDict
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity, self.items = capacity, OrderedDict()
+
+    def get(self, key):
+        if key not in self.items:
+            return -1
+        self.items.move_to_end(key)
+        return self.items[key]
+
+    def put(self, key, value):
+        self.items[key] = value
+        self.items.move_to_end(key)
+        if len(self.items) > self.capacity:
+            self.items.popitem(last=False)       # the oldest entry
+
+c = LRUCache(2)
+c.put(1, 10)
+c.put(2, 20)
+first = c.get(1)
+c.put(3, 30)
+print(first, c.get(2), c.get(1), c.get(3))  # 10 -1 10 30
+
+# Time Complexity: O(1) - per operation
+# Space Complexity: O(C) - C is the capacity
+```
+
+```javascript
+// Approach: Ordered map from the language
+class LRUCache {
+    constructor(capacity) {
+        this.capacity = capacity;
+        this.items = new Map();
+    }
+
+    get(key) {
+        if (!this.items.has(key)) return -1;
+        const value = this.items.get(key);
+        this.items.delete(key);
+        this.items.set(key, value);              // now the newest entry
+        return value;
+    }
+
+    put(key, value) {
+        this.items.delete(key);
+        this.items.set(key, value);
+        if (this.items.size > this.capacity) {
+            this.items.delete(this.items.keys().next().value);   // the oldest entry
+        }
+    }
+}
+
+const c = new LRUCache(2);
+c.put(1, 10);
+c.put(2, 20);
+const first = c.get(1);
+c.put(3, 30);
+console.log(first, c.get(2), c.get(1), c.get(3));  // 10 -1 10 30
+
+// Time Complexity: O(1) - per operation
+// Space Complexity: O(C) - C is the capacity
+```
+
+> **Interactive animation:** `all-t31-lru-ops`
+
+2. LFU cache
+
+Evict the key with the fewest uses. Break ties by evicting the least recently used of them. All operations must be `O(1)`.
+
+```text
+capacity 2: put 1, put 2, get 1, put 3   ->  2 is evicted (used once, 1 was used twice)
+```
+
+<a id="31-lru-lfu-caches-q2-one-ordered-bucket-per-frequency"></a>
+
+#### One ordered bucket per frequency **T(1), S(C)**
+
+Keep `key -> (value, count)` and, for each count, an ordered set of keys. Using a key moves it from bucket `f` to the end of bucket `f + 1`. The victim is the first key in the lowest bucket. **Why the minimum is easy:** it rises by one only when its bucket becomes empty through a use, and a new key resets it to 1.
+
+```python
+# Approach: One ordered bucket per frequency
+from collections import OrderedDict, defaultdict
+
+class LFUCache:
+    def __init__(self, capacity):
+        self.capacity, self.low = capacity, 0
+        self.data = {}                                # key -> [value, count]
+        self.buckets = defaultdict(OrderedDict)       # count -> keys, oldest first
+
+    def _use(self, key):
+        count = self.data[key][1]
+        del self.buckets[count][key]
+        if count == self.low and not self.buckets[count]:
+            self.low += 1                             # the key itself moved up by one
+        self.data[key][1] += 1
+        self.buckets[count + 1][key] = True
+
+    def get(self, key):
+        if key not in self.data:
+            return -1
+        self._use(key)
+        return self.data[key][0]
+
+    def put(self, key, value):
+        if key in self.data:
+            self.data[key][0] = value
+            self._use(key)
+            return
+        if len(self.data) == self.capacity:
+            victim, _ = self.buckets[self.low].popitem(last=False)
+            del self.data[victim]
+        self.data[key] = [value, 1]
+        self.buckets[1][key] = True
+        self.low = 1
+
+c = LFUCache(2)
+c.put(1, 10)
+c.put(2, 20)
+first = c.get(1)
+c.put(3, 30)                                          # evicts 2
+print(first, c.get(2), c.get(3))  # 10 -1 30
+c.put(4, 40)                                          # 1 and 3 tie, 1 is older
+print(c.get(1), c.get(3), c.get(4))  # -1 30 40
+
+# Time Complexity: O(1) - per operation
+# Space Complexity: O(C) - C is the capacity
+```
+
+```javascript
+// Approach: One ordered bucket per frequency
+class LFUCache {
+    constructor(capacity) {
+        this.capacity = capacity;
+        this.low = 0;
+        this.data = new Map();                        // key -> [value, count]
+        this.buckets = new Map();                     // count -> Set of keys, oldest first
+    }
+
+    #addTo(count, key) {
+        if (!this.buckets.has(count)) this.buckets.set(count, new Set());
+        this.buckets.get(count).add(key);
+    }
+
+    #use(key) {
+        const entry = this.data.get(key);
+        const bucket = this.buckets.get(entry[1]);
+        bucket.delete(key);
+        if (entry[1] === this.low && !bucket.size) this.low++;   // the key itself moved up
+        entry[1]++;
+        this.#addTo(entry[1], key);
+    }
+
+    get(key) {
+        if (!this.data.has(key)) return -1;
+        this.#use(key);
+        return this.data.get(key)[0];
+    }
+
+    put(key, value) {
+        if (this.data.has(key)) {
+            this.data.get(key)[0] = value;
+            this.#use(key);
+            return;
+        }
+        if (this.data.size === this.capacity) {
+            const bucket = this.buckets.get(this.low);
+            const victim = bucket.values().next().value;
+            bucket.delete(victim);
+            this.data.delete(victim);
+        }
+        this.data.set(key, [value, 1]);
+        this.#addTo(1, key);
+        this.low = 1;
+    }
+}
+
+const c = new LFUCache(2);
+c.put(1, 10);
+c.put(2, 20);
+const first = c.get(1);
+c.put(3, 30);                                         // evicts 2
+console.log(first, c.get(2), c.get(3));  // 10 -1 30
+c.put(4, 40);                                         // 1 and 3 tie, 1 is older
+console.log(c.get(1), c.get(3), c.get(4));  // -1 30 40
+
+// Time Complexity: O(1) - per operation
+// Space Complexity: O(C) - C is the capacity
+```
+
+> **Interactive animation:** `all-t31-lfu`
+
+3. Compare hit rates of LRU and LFU
+
+Replay a sequence of requests and count the hits. Which policy wins depends on the pattern.
+
+```text
+A stable favourite with noise:  A A A B C A D E A F G A    capacity 2
+```
+
+<a id="31-lru-lfu-caches-q3-simulate-both"></a>
+
+#### Simulate both **T(N * C), S(C)**
+
+Simulation settles arguments about caches faster than theory. LFU holds on to the favourite `A`, while LRU loses it whenever two other keys arrive in between.
+
+```python
+# Approach: Simulate both
+def hits(requests, capacity, policy):
+    cache, count = {}, 0                      # key -> (uses, last time)
+    for time, key in enumerate(requests):
+        if key in cache:
+            count += 1
+        elif len(cache) == capacity:
+            rank = (lambda k: cache[k][1]) if policy == "LRU" else (lambda k: cache[k])
+            del cache[min(cache, key=rank)]
+        cache[key] = (cache.get(key, (0, 0))[0] + 1, time)
+    return count
+
+favourite = "AAABCADEAFGA"
+print(hits(favourite, 2, "LRU"), hits(favourite, 2, "LFU"))  # 2 5
+changing = "AAABBCBCBC"                       # the old favourite A blocks a place
+print(hits(changing, 2, "LRU"), hits(changing, 2, "LFU"))  # 7 3
+
+# Time Complexity: O(N * C) - a simple scan of at most C entries per request
+# Space Complexity: O(C) - the cached keys
+```
+
+```javascript
+// Approach: Simulate both
+function hits(requests, capacity, policy) {
+    const cache = new Map();                  // key -> [uses, last time]
+    let count = 0;
+    [...requests].forEach((key, time) => {
+        if (cache.has(key)) {
+            count++;
+        } else if (cache.size === capacity) {
+            const victim = [...cache].reduce((worst, entry) => {
+                const [a, b] = [entry[1], worst[1]];
+                const byTime = a[1] - b[1];
+                return (policy === "LRU" ? byTime : a[0] - b[0] || byTime) < 0 ? entry : worst;
+            });
+            cache.delete(victim[0]);
+        }
+        cache.set(key, [(cache.get(key)?.[0] ?? 0) + 1, time]);
+    });
+    return count;
+}
+
+const favourite = "AAABCADEAFGA";
+console.log(hits(favourite, 2, "LRU"), hits(favourite, 2, "LFU"));  // 2 5
+const changing = "AAABBCBCBC";                // the old favourite A blocks a place
+console.log(hits(changing, 2, "LRU"), hits(changing, 2, "LFU"));  // 7 3
+
+// Time Complexity: O(N * C) - a simple scan of at most C entries per request
+// Space Complexity: O(C) - the cached keys
+```
+
+> **Interactive animation:** `all-t31-compare`
+
+<a id="32-snapshot-array-iterators-feed-design"></a>
+
+## 32. Snapshot Array, Iterators & Feed Design
+
+### Theory
+
+- **Snapshot read** `O(log S)` <!-- great -->
+- **Iterator next** `O(1) amortized` <!-- great -->
+- **Feed of 10** `O(F + 10 log F)` <!-- good -->
+
+Design questions rarely need a new structure. They ask you to **combine** simple ones so that every required operation is fast. This topic shows three typical combinations: versioned data, lazy iteration and merging feeds.
+
+1. **List the operations and their required cost.** This list decides the design.
+2. **Give each operation the structure that makes it cheap**: hash map for look-up, linked list or array for order, heap for "best first", binary search for "latest before time t".
+3. **Keep the structures in sync.** Every write must update all of them.
+4. **Store changes, not copies.** History becomes cheap when you only record what is new.
+
+> **Interactive animation:** `all-t32-combine`
+
+<a id="32-snapshot-array-iterators-feed-design-iterators"></a>
+
+#### Iterators
+
+1. An iterator hands out one element at a time and remembers where it stopped.
+2. It turns a recursive traversal into something you can **pause**: the call stack becomes a field of the object.
+3. The caller can stop early, and nothing is computed for the rest.
+
+```python
+def countdown(n):           # a generator pauses at every yield
+    while n > 0:
+        yield n
+        n -= 1
+
+it = countdown(3)
+print(next(it), next(it), list(it))  # 3 2 [1]
+```
+
+```javascript
+function* countdown(n) {    // a generator pauses at every yield
+    while (n > 0) yield n--;
+}
+
+const it = countdown(3);
+console.log(it.next().value, it.next().value, [...it]);  // 3 2 [ 1 ]
+```
+
+> **Analogy** 🍳
+>
+> **Picture it — a kitchen with stations**
+>
+> No single station makes the whole dish. The shelf with labels finds ingredients (hash map), the ticket rail keeps the order (list), and the chef's board shows the most urgent dish (heap). A good design gives each job to the right station.
+
+<a id="32-snapshot-array-iterators-feed-design-a-recipe-for-design-questions"></a>
+
+#### A recipe for design questions
+
+1. Write the method names with their target costs.
+2. Start with the simplest design that is correct, and find the slow method.
+3. Add **one** structure that fixes it, then check that the other methods still keep it up to date.
+4. Walk through one example by hand, including an overwrite and a delete.
+
+- **Strength — Reusable building blocks.** Map plus list, map plus heap, and array plus binary search cover most questions.
+- **Weakness — Two copies of the truth.** If one structure is updated and the other is not, the errors show up much later.
+
+> **Warning**
+>
+> Do not store full copies for versions. A snapshot of a million cells taken a thousand times is a billion cells.
+
+> **Interview**
+>
+> State the trade-off you chose, for example "writing is instant and reading a feed does the merge". Interviewers care more about the reason than about the choice.
+
+### Questions
+
+1. Snapshot array
+
+Support `set(index, value)`, `snap()`, which returns a snapshot number, and `get(index, snap_id)`, which returns the value at that snapshot.
+
+```text
+set(0, 5), snap() -> 0, set(0, 6), get(0, 0) -> 5
+```
+
+<a id="32-snapshot-array-iterators-feed-design-q1-history-per-index-and-binary-search"></a>
+
+#### History per index and binary search **T(log S), S(N + W)**
+
+Do not copy the array. Every index keeps a list of `(snapshot, value)` changes, which is sorted because time only moves forward. A read looks for the last change at or before the wanted snapshot: an upper bound search.
+
+```python
+# Approach: History per index and binary search
+from bisect import bisect_right
+
+class SnapshotArray:
+    def __init__(self, length):
+        self.history = [[(0, 0)] for _ in range(length)]     # (snapshot, value)
+        self.current = 0
+
+    def set(self, index, value):
+        changes = self.history[index]
+        if changes[-1][0] == self.current:
+            changes[-1] = (self.current, value)              # same snapshot: overwrite
+        else:
+            changes.append((self.current, value))
+
+    def snap(self):
+        self.current += 1
+        return self.current - 1
+
+    def get(self, index, snap_id):
+        changes = self.history[index]
+        i = bisect_right(changes, snap_id, key=lambda change: change[0])
+        return changes[i - 1][1]
+
+a = SnapshotArray(3)
+a.set(0, 5)
+first = a.snap()
+a.set(0, 6)
+a.snap()
+a.snap()
+print(first, a.get(0, 0), a.get(0, 2), a.get(1, 0))  # 0 5 6 0
+
+# Time Complexity: O(log S) - for get; set and snap are O(1)
+# Space Complexity: O(N + W) - W is the number of writes
+```
+
+```javascript
+// Approach: History per index and binary search
+class SnapshotArray {
+    constructor(length) {
+        this.history = Array.from({ length }, () => [[0, 0]]);   // [snapshot, value]
+        this.current = 0;
+    }
+
+    set(index, value) {
+        const changes = this.history[index];
+        if (changes.at(-1)[0] === this.current) changes.at(-1)[1] = value;   // overwrite
+        else changes.push([this.current, value]);
+    }
+
+    snap() {
+        return this.current++;
+    }
+
+    get(index, snapId) {
+        const changes = this.history[index];
+        let lo = 0, hi = changes.length;                     // first change after snapId
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (changes[mid][0] <= snapId) lo = mid + 1;
+            else hi = mid;
+        }
+        return changes[lo - 1][1];
+    }
+}
+
+const a = new SnapshotArray(3);
+a.set(0, 5);
+const first = a.snap();
+a.set(0, 6);
+a.snap();
+a.snap();
+console.log(first, a.get(0, 0), a.get(0, 2), a.get(1, 0));  // 0 5 6 0
+
+// Time Complexity: O(log S) - for get; set and snap are O(1)
+// Space Complexity: O(N + W) - W is the number of writes
+```
+
+> **Interactive animation:** `all-t32-snapshot`
+
+2. Iterator over a binary search tree
+
+`next()` returns the values in ascending order, and `has_next()` tells whether any are left. Use only `O(H)` memory.
+
+```text
+[7, 3, 15, null, null, 9, 20]  ->  3, 7, 9, 15, 20
+```
+
+<a id="32-snapshot-array-iterators-feed-design-q2-controlled-inorder-stack"></a>
+
+#### Controlled inorder stack **T(1) amortized, S(H)**
+
+Copying all values first would take `O(N)` memory. Instead keep the stack of an inorder walk: the path of nodes whose turn is still to come. `next()` pops one node and then slides down the left side of its right child.
+
+```python
+# Approach: Controlled inorder stack
+# Helpers from topic 9: build_tree
+class BSTIterator:
+    def __init__(self, root):
+        self.stack = []
+        self._slide(root)
+
+    def _slide(self, node):              # push the whole left side
+        while node:
+            self.stack.append(node)
+            node = node.left
+
+    def next(self):
+        node = self.stack.pop()
+        self._slide(node.right)
+        return node.val
+
+    def has_next(self):
+        return bool(self.stack)
+
+it = BSTIterator(build_tree([7, 3, 15, None, None, 9, 20]))
+print(it.next(), it.next(), it.has_next())  # 3 7 True
+print(it.next(), it.next(), it.next(), it.has_next())  # 9 15 20 False
+
+# Time Complexity: O(1) amortized - each node is pushed and popped once over all calls
+# Space Complexity: O(H) - one path
+```
+
+```javascript
+// Approach: Controlled inorder stack
+// Helpers from topic 9: buildTree
+class BSTIterator {
+    constructor(root) {
+        this.stack = [];
+        this.#slide(root);
+    }
+
+    #slide(node) {                       // push the whole left side
+        for (; node; node = node.left) this.stack.push(node);
+    }
+
+    next() {
+        const node = this.stack.pop();
+        this.#slide(node.right);
+        return node.val;
+    }
+
+    hasNext() {
+        return this.stack.length > 0;
+    }
+}
+
+const it = new BSTIterator(buildTree([7, 3, 15, null, null, 9, 20]));
+console.log(it.next(), it.next(), it.hasNext());  // 3 7 true
+console.log(it.next(), it.next(), it.next(), it.hasNext());  // 9 15 20 false
+
+// Time Complexity: O(1) amortized - each node is pushed and popped once over all calls
+// Space Complexity: O(H) - one path
+```
+
+> **Interactive animation:** `all-t32-iterator`
+
+3. Design a small Twitter
+
+Support `post(user, tweet)`, `follow(a, b)`, `unfollow(a, b)` and `feed(user)`, which returns the 10 newest tweets by the user and the people they follow.
+
+<a id="32-snapshot-array-iterators-feed-design-q3-merge-the-newest-tweets-with-a-heap"></a>
+
+#### Merge the newest tweets with a heap **T(F + 10 log F), S(U + T)**
+
+Each user's tweets are already sorted by time, so the feed is "merge K sorted lists, take the first 10" (topic 26). Put the newest tweet of every followed user in a heap. Take the newest, then add the next older tweet of the same user. **Trade-off:** posting is instant and reading does the work. Systems with many more reads do the opposite and write into every follower's feed.
+
+```python
+# Approach: Merge the newest tweets with a heap
+from collections import defaultdict
+
+class Twitter:
+    def __init__(self):
+        self.time = 0
+        self.tweets = defaultdict(list)        # user -> [(time, tweet)], oldest first
+        self.following = defaultdict(set)
+
+    def post(self, user, tweet):
+        self.time += 1
+        self.tweets[user].append((self.time, tweet))
+
+    def follow(self, a, b):
+        self.following[a].add(b)
+
+    def unfollow(self, a, b):
+        self.following[a].discard(b)
+
+    def feed(self, user):
+        heap = []
+        for u in self.following[user] | {user}:
+            if self.tweets[u]:
+                i = len(self.tweets[u]) - 1
+                time, tweet = self.tweets[u][i]
+                heap.append((-time, tweet, u, i))        # negative: newest first
+        heapq.heapify(heap)
+        out = []
+        while heap and len(out) < 10:
+            _, tweet, u, i = heapq.heappop(heap)
+            out.append(tweet)
+            if i > 0:
+                time, older = self.tweets[u][i - 1]
+                heapq.heappush(heap, (-time, older, u, i - 1))
+        return out
+
+t = Twitter()
+t.post("ann", "a1")
+t.post("bob", "b1")
+t.post("ann", "a2")
+t.follow("ann", "bob")
+print(t.feed("ann"), t.feed("bob"))  # ['a2', 'b1', 'a1'] ['b1']
+t.unfollow("ann", "bob")
+print(t.feed("ann"))  # ['a2', 'a1']
+
+# Time Complexity: O(F + 10 log F) - F followed users; the other operations are O(1)
+# Space Complexity: O(U + T) - users, follow links and tweets
+```
+
+```javascript
+// Approach: Merge the newest tweets with a heap
+// Helpers from topic 26: Heap
+class Twitter {
+    constructor() {
+        this.time = 0;
+        this.tweets = new Map();               // user -> [[time, tweet]], oldest first
+        this.following = new Map();
+    }
+
+    #entry(map, key, make) {
+        if (!map.has(key)) map.set(key, make());
+        return map.get(key);
+    }
+
+    post(user, tweet) {
+        this.#entry(this.tweets, user, () => []).push([++this.time, tweet]);
+    }
+
+    follow(a, b) {
+        this.#entry(this.following, a, () => new Set()).add(b);
+    }
+
+    unfollow(a, b) {
+        this.following.get(a)?.delete(b);
+    }
+
+    feed(user) {
+        const users = new Set([user, ...(this.following.get(user) ?? [])]);
+        const lists = [...users].map((u) => this.tweets.get(u) ?? []).filter((l) => l.length);
+        const heap = new Heap(lists.map((l) => [l, l.length - 1]), ([l, i], [m, j]) => l[i][0] > m[j][0]);
+        const out = [];
+        while (heap.size && out.length < 10) {
+            const [tweets, i] = heap.pop();
+            out.push(tweets[i][1]);
+            if (i > 0) heap.push([tweets, i - 1]);
+        }
+        return out;
+    }
+}
+
+const t = new Twitter();
+t.post("ann", "a1");
+t.post("bob", "b1");
+t.post("ann", "a2");
+t.follow("ann", "bob");
+console.log(t.feed("ann"), t.feed("bob"));  // [ 'a2', 'b1', 'a1' ] [ 'b1' ]
+t.unfollow("ann", "bob");
+console.log(t.feed("ann"));  // [ 'a2', 'a1' ]
+
+// Time Complexity: O(F + 10 log F) - F followed users; the other operations are O(1)
+// Space Complexity: O(U + T) - users, follow links and tweets
+```
+
+> **Interactive animation:** `all-t32-feed`
+
 <a id="unit-15"></a>
 
 ## Unit 15 — Algorithms · Maths & Bits
 
 The number tools behind hashing, counting problems and compact state.
+
+<a id="33-recurrences-master-theorem-memory"></a>
+
+## 33. Recurrences, Master Theorem & Memory
+
+### Theory
+
+- **Merge sort** `O(N log N)` <!-- good -->
+- **Binary search** `O(log N)` <!-- great -->
+- **Balanced depth** `O(log N)` <!-- great -->
+- **Linear depth** `O(N)` <!-- bad -->
+
+A **recurrence** describes the cost of a recursive function by the cost of its smaller calls. Merge sort makes two calls on half of the input and merges in linear time, so `T(N) = 2T(N / 2) + O(N)`. This topic shows how to turn such a line into a Big-O, and what the calls cost in memory.
+
+1. **Read the code**: how many calls, how much smaller, and how much work besides the calls.
+2. **Draw the recursion tree.** The total cost is the sum over all levels.
+3. **Three outcomes**: the work is equal on every level, is largest at the leaves, or is largest at the root.
+
+> **Interactive animation:** `all-t33-tree`
+
+<a id="33-recurrences-master-theorem-memory-the-master-theorem"></a>
+
+#### The Master Theorem
+
+1. It applies to `T(N) = a * T(N / b) + O(N^d)`: `a` calls, each `b` times smaller, plus `N^d` extra work.
+2. Compare `d` with `log_b(a)`, the exponent of the number of leaves.
+3. **`d < log_b(a)`**: the leaves win. `O(N^(log_b a))`.
+4. **`d = log_b(a)`**: every level costs the same. `O(N^d * log N)`.
+5. **`d > log_b(a)`**: the root wins. `O(N^d)`.
+
+```text
+Binary search    T(N) = 1T(N/2) + O(1)     log2 1 = 0 = d       O(log N)
+Merge sort       T(N) = 2T(N/2) + O(N)     log2 2 = 1 = d       O(N log N)
+Tree traversal   T(N) = 2T(N/2) + O(1)     log2 2 = 1 > 0       O(N)
+Karatsuba        T(N) = 3T(N/2) + O(N)     log2 3 = 1.58 > 1    O(N^1.58)
+Quickselect      T(N) = 1T(N/2) + O(N)     log2 1 = 0 < 1       O(N)
+```
+
+<a id="33-recurrences-master-theorem-memory-when-the-size-shrinks-by-subtraction"></a>
+
+#### When the size shrinks by subtraction
+
+1. `T(N) = T(N - 1) + O(1)` is `O(N)`: factorial.
+2. `T(N) = T(N - 1) + O(N)` is `O(N^2)`: quick sort in its worst case.
+3. `T(N) = 2T(N - 1) + O(1)` is `O(2^N)`: subsets, Hanoi.
+4. `T(N) = N * T(N - 1)` is `O(N!)`: permutations.
+
+<a id="33-recurrences-master-theorem-memory-memory-stack-and-heap"></a>
+
+#### Memory: stack and heap
+
+1. Each call gets a **stack frame** with its arguments, local variables and return address. Frames disappear when the call returns.
+2. **Objects** such as lists and nodes live on the **heap**. A frame holds only a reference to them.
+3. Stack space is the **maximum depth**, not the number of calls. Naive Fibonacci makes `O(2^N)` calls but is only `N` deep.
+4. The stack is small: Python stops at about 1,000 frames by default, and Node.js at roughly 10,000. The heap is far larger.
+
+> **Analogy** 🌲
+>
+> **Picture it — cutting wood**
+>
+> Splitting a log in half again and again: on each round you touch the whole pile once, and after `log N` rounds the pieces are done. That is merge sort. If you throw one half away each time, you handle `N + N/2 + N/4 + ...`, which is less than `2N`. That is quickselect.
+
+> **Tip**
+>
+> The sum `N + N/2 + N/4 + ... < 2N` explains many surprising `O(N)` results: heap building, quickselect and dynamic arrays.
+
+> **Warning**
+>
+> The Master Theorem needs equal parts. `T(N) = T(N/3) + T(2N/3) + O(N)` has unequal parts; draw the tree instead (it gives `O(N log N)`).
+
+> **Interview**
+>
+> If you forget the theorem, draw three levels of the tree and write the work next to each. The pattern is visible immediately.
+
+### Questions
+
+1. Solve recurrences with the Master Theorem
+
+Write a function that takes `a`, `b` and `d` and returns the complexity class.
+
+<a id="33-recurrences-master-theorem-memory-q1-compare-the-exponents"></a>
+
+#### Compare the exponents **T(1), S(1)**
+
+Compare `log_b(a)` with `d`. **Tip:** compare the integers `a` and `b^d` instead of logarithms, so rounding errors cannot confuse the equal case.
+
+```python
+# Approach: Compare the exponents
+from math import log
+
+def master(a, b, d):
+    if a == b ** d:
+        return f"N^{d} log N"            # every level costs the same
+    if a > b ** d:
+        return f"N^{log(a, b):.2f}"      # the leaves win
+    return f"N^{d}"                      # the root wins
+
+print("|".join([master(1, 2, 0), master(2, 2, 1), master(3, 2, 1), master(1, 2, 1)]))  # N^0 log N|N^1 log N|N^1.58|N^1
+
+# Time Complexity: O(1) - one comparison
+# Space Complexity: O(1) - a few numbers
+```
+
+```javascript
+// Approach: Compare the exponents
+function master(a, b, d) {
+    if (a === b ** d) return `N^${d} log N`;                                // every level equal
+    if (a > b ** d) return `N^${(Math.log(a) / Math.log(b)).toFixed(2)}`;   // the leaves win
+    return `N^${d}`;                                                        // the root wins
+}
+
+console.log([master(1, 2, 0), master(2, 2, 1), master(3, 2, 1), master(1, 2, 1)].join("|"));  // N^0 log N|N^1 log N|N^1.58|N^1
+
+// Time Complexity: O(1) - one comparison
+// Space Complexity: O(1) - a few numbers
+```
+
+> **Interactive animation:** `all-t33-master`
+
+2. Measure a recurrence
+
+Count the work of `T(N) = 2T(N / 2) + N` and compare it with `N log2 N`. Do the same for one call instead of two.
+
+<a id="33-recurrences-master-theorem-memory-q2-count-instead-of-guess"></a>
+
+#### Count instead of guess **T(log N), S(log N)**
+
+Let the function return its own cost. Doubling `N` and looking at the ratio tells you the growth: about 2 means linear, slightly more than 2 means `N log N`, and 4 means quadratic.
+
+```python
+# Approach: Count instead of guess
+def cost(n, calls):
+    return n + calls * cost(n // 2, calls) if n > 1 else 1
+
+for_two = [cost(n, 2) for n in (8, 1024, 2048)]
+print(for_two, 1024 * 10 + 1024)              # N log2 N plus N for the leaves  # [32, 11264, 24576] 11264
+print([cost(n, 1) for n in (8, 1024, 2048)])  # always below 2N  # [15, 2047, 4095]
+
+# Time Complexity: O(log N) - only one branch is evaluated, because both calls cost the same
+# Space Complexity: O(log N) - the depth
+```
+
+```javascript
+// Approach: Count instead of guess
+const cost = (n, calls) => (n > 1 ? n + calls * cost(Math.floor(n / 2), calls) : 1);
+
+const forTwo = [8, 1024, 2048].map((n) => cost(n, 2));
+console.log(forTwo, 1024 * 10 + 1024);                   // N log2 N plus N for the leaves  // [ 32, 11264, 24576 ] 11264
+console.log([8, 1024, 2048].map((n) => cost(n, 1)));     // always below 2N  // [ 15, 2047, 4095 ]
+
+// Time Complexity: O(log N) - only one branch is evaluated, because both calls cost the same
+// Space Complexity: O(log N) - the depth
+```
+
+> **Interactive animation:** `all-t33-measure`
+
+3. Reduce the depth of a recursion
+
+Sum an array recursively so that a million elements do not overflow the stack.
+
+```text
+sum(first) + sum(rest)        depth N         fails at a few thousand elements
+sum(left half) + sum(right)   depth log2 N    21 frames for a million elements
+```
+
+<a id="33-recurrences-master-theorem-memory-q3-balanced-halving"></a>
+
+#### Balanced halving **T(N), S(log N)**
+
+Both versions do `O(N)` additions. The shape of the calls differs: a chain is `N` deep, while splitting in the middle gives a balanced tree. Return the depth together with the sum to see it.
+
+```python
+# Approach: Balanced halving
+def total(nums, lo=0, hi=None):
+    """Return (sum, depth of the recursion)."""
+    hi = len(nums) if hi is None else hi
+    if hi - lo == 1:
+        return nums[lo], 1
+    mid = (lo + hi) // 2
+    (a, da), (b, db) = total(nums, lo, mid), total(nums, mid, hi)
+    return a + b, 1 + max(da, db)
+
+print(total([3, 1, 4, 1, 5]))  # (14, 4)
+print(total(list(range(100_000))))  # (4999950000, 18)
+
+# Time Complexity: O(N) - one call per element, plus the joins
+# Space Complexity: O(log N) - balanced depth
+```
+
+```javascript
+// Approach: Balanced halving
+function total(nums, lo = 0, hi = nums.length) {     // returns [sum, depth of the recursion]
+    if (hi - lo === 1) return [nums[lo], 1];
+    const mid = (lo + hi) >> 1;
+    const [a, da] = total(nums, lo, mid), [b, db] = total(nums, mid, hi);
+    return [a + b, 1 + Math.max(da, db)];
+}
+
+console.log(total([3, 1, 4, 1, 5]));  // [ 14, 4 ]
+console.log(total(Array.from({ length: 100_000 }, (_, i) => i)));  // [ 4999950000, 18 ]
+
+// Time Complexity: O(N) - one call per element, plus the joins
+// Space Complexity: O(log N) - balanced depth
+```
+
+> **Interactive animation:** `all-t33-depth`
 
 <a id="unit-16"></a>
 
