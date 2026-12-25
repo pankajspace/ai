@@ -1,6 +1,6 @@
-# Data Structures & Algorithms — Complete Topic Index
+# Data Structures & Algorithms — Complete Topic Roadmap
 
-This document catalogs all Data Structures, Algorithms, and Problem-Solving Techniques covered across the DSA courses in this repository and the provided topic/pattern lists, followed by a concise **Extra** section of simpler, commonly asked interview topics not yet in the repo.
+This document organizes all Data Structures and Algorithms from the repository's DSA courses, your provided topic/pattern lists, and a small set of simple foundational additions (marked **`(Extra)`**) in a progressive learning order from basics to advanced, with **Data Structures** and **Algorithms** kept strictly separate.
 
 **Repository DSA Courses Indexed:**
 1. [DSA Course](projects/techtoday/study/dsa/dsa-course.md) (Basic & Advanced)
@@ -12,21 +12,21 @@ This document catalogs all Data Structures, Algorithms, and Problem-Solving Tech
 
 # Part 1: Data Structures
 
-## 1. Linear Data Structures
+## 1. Basic Linear Data Structures
 1. **Arrays**
-   1. 1D Arrays & Dynamic Arrays (Amortized O(1) Resizing)
+   1. 1D Static & Dynamic Arrays (Amortized `O(1)` Resizing)
    2. Subarrays (Total subarrays = `n * (n + 1) / 2`; Length = `end - start + 1`)
    3. 2D Arrays / Matrices & Grids
-   4. Difference Arrays (O(1) Range Updates)
+   4. Sparse Matrix — Storing only non-zero `(row, col) -> value` entries **(Extra)**
+   5. Difference Arrays (`O(1)` Batch Range Updates)
 2. **Strings**
-   1. Immutable vs Mutable String Construction (Avoiding O(N^2) Concatenation)
+   1. Immutable vs Mutable String Construction (Avoiding `O(N^2)` Concatenation)
    2. Character Frequency Arrays & Maps
-   3. Palindromes & Substrings
+   3. Substrings & Palindromes
 3. **Linked Lists**
    1. Singly Linked List (Traversal, In-Place Reversal, Merging, Partitioning, Rotation)
    2. Doubly Linked List & Multilevel Doubly Linked List Flattening
    3. Circular Linked List & Deep Copy with Random Pointer
-   4. LRU Cache (Doubly Linked List + Hash Map in O(1))
 4. **Stacks**
    1. Stack Implementation using Dynamic Array
    2. Stack Implementation using Linked List
@@ -45,16 +45,19 @@ This document catalogs all Data Structures, Algorithms, and Problem-Solving Tech
 1. **Hash Set (`Set`)**
    1. Constant-Time Membership & Deduplication
 2. **Hash Map (`Map`)**
-   1. Internal Implementation using Array of Linked Lists (Separate Chaining)
+   1. Hash Functions, Load Factor & Rehashing
    2. Collision Resolution (Separate Chaining & Open Addressing)
-   3. Hashing Functions, Load Factor & Rehashing
+   3. Internal Implementation using Array of Linked Lists (Separate Chaining)
+3. **Ordered Hash Map (`LinkedHashMap`)**
+   1. Hash Map preserving insertion or access order **(Extra)**
 
-## 3. Hierarchical & Tree Data Structures
-1. **Binary Trees**
-   1. Tree Terminology, Structure & Properties (Depth, Height, Balance, Diameter)
-   2. Full, Complete & Perfect Binary Trees
+## 3. Trees & Heaps
+1. **General & Binary Trees**
+   1. N-ary Tree / Generic Tree (File Systems, DOM Trees) **(Extra)**
+   2. Binary Tree Structure & Properties (Depth, Height, Balance, Diameter)
+   3. Full, Complete & Perfect Binary Trees
 2. **Binary Search Trees (BST)**
-   1. Insertion, Search, Deletion & Validation
+   1. Search, Insertion, Deletion & Validation
    2. Kth Smallest / Largest Element & BST-to-Sorted-DLL Conversion
 3. **Balanced BSTs, Multiway Trees & Ordered Collections**
    1. AVL Tree (Height-Balanced BST with Rotations)
@@ -63,30 +66,32 @@ This document catalogs all Data Structures, Algorithms, and Problem-Solving Tech
    4. TreeSet & TreeMap (Ordered Set / Map Wrappers)
 4. **Heaps & Priority Queues**
    1. Min-Heap & Max-Heap
-   2. O(N) Build-Heap (Bottom-Up Heapify)
-   3. Top K Elements Pattern (Kth Largest, Top K Frequent, K Closest Points)
-   4. Two-Heap Pattern (Streaming Median)
-5. **Advanced Trees & Range Query Structures**
-   1. Trie (Prefix Tree, Autocomplete, Search Suggestions, TrieSet & TrieMap)
-   2. Bitwise Trie (Maximum XOR of Two Numbers)
-   3. Segment Tree (Iterative & Recursive, Mutable Range Queries)
-   4. Fenwick Tree / Binary Indexed Tree (BIT)
+   2. `O(N)` Bottom-Up Build-Heap (Heapify)
 
-## 4. Graph & Set-Partition Data Structures
+## 4. Specialized Trees & Range Query Structures
+1. **Tries (Prefix Trees)**
+   1. Standard Trie (Prefix Lookup, Autocomplete, Search Suggestions, TrieSet & TrieMap)
+   2. Bitwise Trie (Maximum XOR of Two Numbers)
+2. **Range Query Trees**
+   1. Fenwick Tree / Binary Indexed Tree (BIT)
+   2. Segment Tree (Recursive & Iterative, Mutable Range Queries)
+
+## 5. Graphs & Set-Partition Structures
 1. **Disjoint Set Union (DSU / Union-Find)**
    1. Path Compression & Union by Rank / Size
 2. **Graphs**
-   1. Adjacency List (Unweighted & Weighted)
-   2. Adjacency Matrix
-   3. Implicit Graphs (2D Grids)
-   4. Graph Types (Directed, Undirected, Weighted, DAG, Bipartite Graphs)
+   1. Graph Types (Directed, Undirected, Weighted, Unweighted, DAG, Bipartite)
+   2. Adjacency List (Weighted & Unweighted)
+   3. Adjacency Matrix
+   4. Edge List — `(u, v, weight)` tuple list **(Extra)**
+   5. Implicit Graphs (2D Grids)
 
-## 5. Custom & Composite Design Data Structures
-1. **Cache & History Structures**
-   1. LRU Cache (Doubly Linked List + Hash Map in O(1))
-   2. LFU Cache (Frequency Buckets + Doubly Linked List + Hash Map in O(1))
+## 6. Composite & Design Data Structures
+1. **Caching & Versioning**
+   1. LRU Cache (Doubly Linked List + Hash Map in `O(1)`)
+   2. LFU Cache (Frequency Buckets + Doubly Linked List + Hash Map in `O(1)`)
    3. Snapshot Array (Versioned Array with Binary Search)
-2. **Composite System Structures**
+2. **Custom System & Iterator Designs**
    1. Design Circular Queue & Design Circular Deque
    2. Binary Search Tree Iterator
    3. Design Twitter (Hash Map + Linked List + Heap)
@@ -95,14 +100,26 @@ This document catalogs all Data Structures, Algorithms, and Problem-Solving Tech
 
 # Part 2: Algorithms & Techniques (Patterns)
 
-## 1. Foundations & Complexity Analysis
-1. **Time & Space Complexity Analysis**
-   1. Big-O, Best / Average / Worst Case & Amortized Analysis
+## 1. Foundations: Complexity, Math & Bit Manipulation
+1. **Complexity Analysis & Memory Fundamentals**
+   1. Time & Space Complexity (Big-O, Best / Average / Worst Case, Amortized Analysis)
    2. Solving Recurrences & The Master Theorem
    3. Memory Layout, Call Stack Frames & Stack Limits
+2. **Math & Number Theory**
+   1. Modular Arithmetic
+   2. GCD & LCM (Euclidean Algorithm)
+   3. Binary & Modular Exponentiation
+   4. Prime Numbers & Prime Factorization
+   5. Sieve of Eratosthenes & Sieve of Divisors
+   6. Combinatorics, Permutations & Factorials
+3. **Bit Manipulation**
+   1. Bitwise Operators & Idioms (Set, Clear, Toggle, Check Bit)
+   2. XOR Properties (Single Number, Missing Number)
+   3. Population Count (Brian Kernighan's Algorithm) & Counting Bits
+   4. Bitmask Subset Enumeration
 
-## 2. Array, Subarray & Sequence Techniques
-1. **Subarrays**
+## 2. Core Array, Matrix & Sequence Patterns
+1. **Subarrays & Running Accumulation**
    1. Printing & Enumerating Subarrays
    2. Carry Forward Technique (On-the-Fly Running Accumulation)
    3. Contribution Technique (Counting Element Contributions Across Subarrays)
@@ -110,54 +127,58 @@ This document catalogs all Data Structures, Algorithms, and Problem-Solving Tech
    1. 1D Prefix Sums & Subarray Sum Counting
    2. 2D Prefix Sums (Submatrix Queries)
    3. Difference Arrays for Batch Range Updates
-3. **Sliding Window**
-   1. Sliding Window — Fixed Size (Length == K)
-   2. Sliding Window — Variable / Dynamic Size (Shrink & Expand)
-4. **Pointer Techniques**
+3. **Pointer Techniques**
    1. Two Pointers (Converging & Same-Direction)
-   2. Fast and Slow Pointers (Floyd's Cycle Detection & Linked List Midpoint)
+   2. Fast and Slow Pointers (Floyd's Cycle Detection & Midpoint)
    3. Three Pointers (Dutch National Flag / 3-Way Partitioning)
-5. **Intervals & Sweep Line**
-   1. Merging Overlapping Intervals & Interval Insertion
-   2. Interval Scheduling & Peak Concurrency (Sweep Line)
-6. **Kadane's Algorithm & Variants**
+4. **Sliding Window**
+   1. Sliding Window — Fixed Size (Length == K)
+   2. Sliding Window — Variable / Dynamic Size (Expand & Shrink)
+5. **Kadane's Algorithm & Variants**
    1. Classic Maximum Sum Contiguous Subarray (Extend or Restart)
    2. Value-Transformation Kadane's (e.g., Flip Binary String: `0 -> +1`, `1 -> -1`)
-   3. Condition-Based Restart Kadane's (Longest Negative Subarray, Max Sum of Strictly Increasing / Decreasing Subarray)
+   3. Condition-Based Restart Kadane's (Longest Negative, Strictly Increasing / Decreasing Subarray)
    4. Min/Max Tracking Kadane's (Maximum Product Subarray)
-7. **Majority Element & Voting Algorithms**
-   1. Boyer-Moore Voting Algorithm
+6. **Voting, In-Place & Shuffling Tricks**
+   1. Boyer-Moore Voting Algorithm (Majority Element)
+   2. In-Place Index Marking / Sign-Flipping (`O(1)` Space Visited Tracking) **(Extra)**
+   3. Fisher-Yates Shuffle (`O(N)` Uniform In-Place Shuffling) **(Extra)**
+7. **Matrix & Interval Techniques**
+   1. Matrix Transformations (Transpose, 90° Rotation, Spiral Traversal) **(Extra)**
+   2. Intervals & Sweep Line (Merging, Insertion, Scheduling, Peak Concurrency)
 
 ## 3. Searching & Sorting Algorithms
-1. **Searching & Binary Search**
+1. **Searching Algorithms**
    1. Linear Search
-   2. Binary Search on Array (Exact Match, Lower Bound & Upper Bound)
-   3. Search in Rotated Sorted Array
-   4. Binary Search on Answer (Monotonic Predicate / Optimization)
+   2. Jump Search & Interpolation Search **(Extra)**
+   3. Binary Search on Array (Exact Match, Lower Bound, Upper Bound, Rotated Sorted Array)
+   4. Binary Search on Answer (Monotonic Predicate Optimization)
 2. **Comparison-Based Sorting**
    1. Bubble Sort
    2. Selection Sort
    3. Insertion Sort
-   4. Merge Sort (and Counting Inversions)
-   5. Quick Sort (Lomuto & Hoare Partitioning)
-   6. Heap Sort
-   7. Custom Sort / Comparator-Based Sorting
+   4. Shell Sort (Gap-Based Insertion Sort) **(Extra)**
+   5. Merge Sort (and Counting Inversions)
+   6. Quick Sort (Lomuto & Hoare Partitioning)
+   7. Heap Sort
+   8. Timsort & Introsort (Built-In Hybrid Sorts in Python, Java & C++) **(Extra)**
+   9. Custom Sort / Comparator-Based Sorting
 3. **Non-Comparison & In-Place Index Sorting**
    1. Counting Sort
    2. Radix Sort (LSD)
    3. Bucket Sort
-   4. Cyclic Sort (In-Place Index Placement for `1..N` / `0..N` Missing & Duplicate Problems)
+   4. Cyclic Sort (In-Place Index Placement for `1..N` / `0..N`)
 
 ## 4. String Algorithms
-1. **Substring & Pattern Matching**
-   1. Knuth-Morris-Pratt (KMP) Algorithm (LPS / Failure Table)
-   2. Rabin-Karp Algorithm (Rolling Hash)
-2. **Palindrome Algorithms**
+1. **Palindrome Algorithms**
    1. Expand Around Center
    2. Manacher's Algorithm (Linear-Time Longest Palindromic Substring)
+2. **Substring & Pattern Matching**
+   1. Rabin-Karp Algorithm (Rolling Hash)
+   2. Knuth-Morris-Pratt (KMP) Algorithm (LPS / Failure Table)
 
-## 5. Recursion, Backtracking & Divide and Conquer
-1. **Recursion Fundamentals & Advanced Mechanics**
+## 5. Recursion, Divide & Conquer, Backtracking & Greedy
+1. **Recursion & Runtime Mechanics**
    1. Linear Recursion (Pre-Work vs Post-Work) & Binary Branching
    2. Parameterized (Top-Down) vs Functional (Bottom-Up) Recursion
    3. Recursion on Arrays, Strings, Linked Lists & Binary Trees
@@ -167,7 +188,12 @@ This document catalogs all Data Structures, Algorithms, and Problem-Solving Tech
    7. Tail Recursion, Tail Call Optimization (TCO), Continuation-Passing Style (CPS) & Trampolines
    8. Systematic Recursion-to-Iteration Conversion (Explicit Frame Stack)
    9. Functional Recursion (Folds / Catamorphisms, Unfolds / Anamorphisms & Fixed-Point / Z-Combinators)
-2. **Backtracking**
+2. **Divide & Conquer**
+   1. Merge Sort & Inversion Counting
+   2. Quickselect (Kth Smallest Element in Average `O(N)`)
+   3. Binary Exponentiation
+   4. Balanced Halving (`O(log N)` Stack Depth)
+3. **Backtracking**
    1. Choose–Explore–Unchoose Decision Tree Pattern
    2. Subsets (Include / Exclude) & Duplicate Handling
    3. Combinations & Target-Sum Patterns
@@ -175,52 +201,40 @@ This document catalogs all Data Structures, Algorithms, and Problem-Solving Tech
    5. String Partitioning & Valid Structure Generation (Valid Parentheses)
    6. Constraint Satisfaction (N-Queens & Sudoku)
    7. Grid & Matrix DFS Backtracking
-3. **Divide & Conquer**
-   1. Merge Sort & Inversion Counting
-   2. Quickselect (Kth Smallest Element in Average O(N))
-   3. Binary Exponentiation
-   4. Balanced Halving (O(log N) Stack Depth)
-
-## 6. Greedy Algorithms & Dynamic Programming
-1. **Greedy Algorithms**
+4. **Greedy & Heap-Based Patterns**
    1. Activity Selection / Interval Scheduling (Sort by End Time)
    2. Huffman Coding (Optimal Prefix-Free Codes)
-   3. Jump Game, Gas Station & Minimum Platforms
-   4. Fractional Knapsack
-   5. Heap-Assisted Greedy Optimization (Task Scheduler, Refueling Stops)
-2. **Dynamic Programming (DP)**
-   1. Top-Down Memoization vs Bottom-Up Tabulation & Minimal State Design
-   2. 1D DP (Climbing Stairs, House Robber, Coin Change)
-   3. 2D DP & DP on Grids (Unique Paths, Min Path Sum, Triangle, Cherry Pickup, Dungeon Game, Catalan Numbers)
-   4. Knapsack Variations (0/1 Knapsack, Unbounded Knapsack, Space-Optimized Knapsack)
-   5. Subsequences (Longest Increasing Subsequence / Patience Sorting, Russian Doll Envelopes)
-   6. Partition / Interval DP (Burst Balloons, Minimum Cost to Cut a Stick, Palindrome Partitioning II)
-   7. DP on Strings (Longest Common Subsequence, Edit Distance / Levenshtein, Word Break, Wildcard Matching, Distinct Subsequences)
-   8. DP on Trees
-   9. DP on Graphs
-   10. Digit DP
-   11. Bitmask DP
-   12. Game Theory Recursion (Minimax & Alpha-Beta Pruning)
+   3. Fractional Knapsack
+   4. Jump Game, Gas Station & Minimum Platforms
+   5. Heap Patterns (Top K Elements, Two-Heap Streaming Median, Heap-Assisted Greedy)
 
-## 7. Tree & Graph Algorithms
-1. **Tree Algorithms**
+## 6. Tree Algorithms
+1. **Tree Traversals**
    1. Depth-First Traversals (Preorder, Inorder, Postorder — Recursive & Iterative)
    2. Breadth-First / Level-Order Traversal (Right Side View, Zigzag Level Order)
-   3. Morris Inorder Traversal (O(1) Auxiliary Space)
-   4. Binary Tree Construction (Preorder + Inorder, Inorder + Postorder, Sorted Array to BST) & Serialization / Deserialization
-   5. Height, Width, Diameter, Root-to-Leaf Paths & Maximum Path Sum
-   6. Ancestors & Lowest Common Ancestor (LCA) in Binary Trees & BSTs
-2. **Graph Traversals & Connectivity**
+   3. Morris Inorder Traversal (`O(1)` Auxiliary Space)
+2. **Tree Metrics & Paths**
+   1. Height, Width & Diameter
+   2. Root-to-Leaf Paths & Binary Tree Maximum Path Sum
+3. **Construction, Serialization & Ancestors**
+   1. Binary Tree Construction (Preorder + Inorder, Inorder + Postorder, Sorted Array to BST)
+   2. Serialization & Deserialization of Binary Trees
+   3. Ancestors & Lowest Common Ancestor (LCA) in Binary Trees & BSTs
+
+## 7. Graph Algorithms
+1. **Graph Traversals & Connectivity**
    1. Breadth-First Search (BFS) & Multi-Source BFS
-   2. Depth-First Search (DFS — Recursive & Iterative)
-   3. Connected Components & Flood Fill
-   4. Cycle Detection (Undirected & Directed Graphs, 3-Color DFS)
-   5. Bipartite Graph Verification (2-Coloring) & General Graph Coloring (M-Coloring)
-   6. Topological Sort (Kahn's BFS Algorithm & DFS Post-Order)
+   2. 0-1 BFS (Deque) & Bidirectional BFS **(Extra)**
+   3. Depth-First Search (DFS — Recursive & Iterative)
+   4. Connected Components & Flood Fill
+2. **Cycles, Coloring & Ordering**
+   1. Cycle Detection (Undirected & Directed Graphs, 3-Color DFS)
+   2. Bipartite Graph Verification (2-Coloring) & General Graph Coloring (M-Coloring)
+   3. Topological Sort (Kahn's BFS Algorithm & DFS Post-Order)
 3. **Shortest Path Algorithms**
    1. Unweighted Shortest Path (BFS)
    2. Dijkstra's Algorithm (Priority Queue)
-   3. Bellman-Ford Algorithm (Negative Edge Weights & Negative Cycle Detection)
+   3. Bellman-Ford Algorithm (Negative Weights & Negative Cycle Detection)
    4. Floyd-Warshall Algorithm (All-Pairs Shortest Paths)
 4. **Minimum Spanning Tree (MST)**
    1. Kruskal's Algorithm (Edge Sorting + Union-Find)
@@ -229,19 +243,28 @@ This document catalogs all Data Structures, Algorithms, and Problem-Solving Tech
    1. Ford-Fulkerson Method
    2. Edmonds-Karp Algorithm
 
-## 8. Bit Manipulation & Mathematics
-1. **Bit Manipulation**
-   1. Bitwise Operators & Bit Idioms (Set, Clear, Toggle, Check Bit)
-   2. XOR Properties (Single Number, Missing Number)
-   3. Population Count (Brian Kernighan's Algorithm) & Counting Bits
-   4. Bitmask Subset Enumeration
-2. **Math & Number Theory**
-   1. Modular Arithmetic
-   2. GCD & LCM (Euclidean Algorithm)
-   3. Exponentiation (Binary & Modular Exponentiation)
-   4. Prime Numbers & Prime Factorization
-   5. Sieve of Eratosthenes & Sieve of Divisors
-   6. Combinatorics, Permutations & Factorials
+## 8. Dynamic Programming & Game Theory
+1. **DP Foundations**
+   1. Top-Down Memoization vs Bottom-Up Tabulation
+   2. Minimal State Design & Space Optimization
+2. **1D DP & Subsequences**
+   1. 1D Linear DP (Climbing Stairs, House Robber, Coin Change)
+   2. Longest Increasing Subsequence (LIS / Patience Sorting) & Russian Doll Envelopes
+3. **2D DP & Grids**
+   1. DP on Grids (Unique Paths, Min Path Sum, Triangle, Cherry Pickup, Dungeon Game)
+   2. Catalan Numbers
+4. **Knapsack Variations**
+   1. 0/1 Knapsack & Space-Optimized Knapsack
+   2. Unbounded Knapsack
+5. **DP on Strings & Partition DP**
+   1. DP on Strings (LCS, Edit Distance / Levenshtein, Word Break, Wildcard Matching, Distinct Subsequences)
+   2. Partition / Interval DP (Burst Balloons, Minimum Cost to Cut a Stick, Palindrome Partitioning II)
+6. **Advanced DP & Game Theory**
+   1. DP on Trees
+   2. DP on Graphs
+   3. Digit DP
+   4. Bitmask DP
+   5. Game Theory Recursion (Minimax & Alpha-Beta Pruning)
 
 ## 9. Multi-Approach Technique Comparisons
 1. **Maximum Subarray Sum**
@@ -262,22 +285,3 @@ This document catalogs all Data Structures, Algorithms, and Problem-Solving Tech
 4. **Find Minimum Possible Largest Element After B Operations**
    1. Min-Heap / Max-Heap + Greedy — `O(B log N)` time, `O(N)` space
    2. Binary Search on Answer + Greedy — `O(N log M)` time, `O(1)` space
-
----
-
-# Part 3: Extra Simple & Common Topics
-
-## 1. Extra Data Structures
-1. **N-ary Tree (Generic Tree)** — Trees where each node can have any number of children (used for file systems and DOM trees).
-2. **Edge List** — Simple list of `(u, v, weight)` tuples for representing a graph.
-3. **Sparse Matrix** — Storing only non-zero entries of a 2D matrix as `(row, col) -> value`.
-4. **Ordered Hash Map (`LinkedHashMap`)** — Hash map that preserves insertion order.
-
-## 2. Extra Algorithms & Techniques
-1. **Jump Search & Interpolation Search** — Simple search variants on sorted arrays.
-2. **Shell Sort** — Simple gap-based improvement over Insertion Sort.
-3. **Timsort & Introsort** — Hybrid algorithms powering built-in `.sort()` in Python, Java, and C++.
-4. **In-Place Index Marking (Sign-Flipping)** — Tracking visited indices in `O(1)` extra space by negating array values.
-5. **Matrix Transformations** — Transpose, 90° Rotation, and Spiral Traversal.
-6. **0-1 BFS & Bidirectional BFS** — Simple BFS variants using a deque (for `0`/`1` edge weights) or searching from both ends.
-7. **Fisher-Yates Shuffle** — Simple `O(N)` algorithm to shuffle an array uniformly in place.
