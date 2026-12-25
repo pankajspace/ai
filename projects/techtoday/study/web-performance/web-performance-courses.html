@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TechToday - Web Performance Courses</title>
+    <meta name="description"
+        content="Complete Web Performance course: 52 topics across Basic (URL to pixels, waterfalls, Core Web Vitals, lab and field data, critical path, compression, caching, images, fonts, JavaScript cost, CDNs, long tasks, layout stability) and Advanced (HTTP/3, resource hints, cache design, dictionaries, Service Workers, speculation rules, rendering pipeline, scheduling, V8, memory, workers, LCP, INP and CLS in depth, real user monitoring, statistics, DevTools, bundles, rendering strategies, React, third-party scripts, budgets, experiments), a shop case study, playbooks, and a cheat sheet with 165 animations and runnable JavaScript code." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../style.css" />
+</head>
+
+<body>
+    <header>
+        <nav class="nav container">
+            <a href="../../index.html" class="brand">
+                <span class="logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="../../index.html" class="nav-back-link">&larr; Home</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="project-shell" id="top">
+            <div class="container">
+                <div class="app-header">
+                    <div class="brand-wrapper">
+                        <div class="brand-icon" aria-hidden="true">
+                            <svg class="perf-icon" viewBox="0 0 24 24" width="24" height="24" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <defs>
+                                            <linearGradient id="perfHeaderGrad" x1="4" y1="4" x2="20" y2="20"
+                                                gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#34d399" />
+                                                <stop offset="50%" stop-color="#38bdf8" />
+                                                <stop offset="100%" stop-color="#f43f5e" />
+                                            </linearGradient>
+                                            <filter id="perfHeaderGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                                <feDropShadow dx="0" dy="0" stdDeviation="1.1" flood-color="#34d399"
+                                                    flood-opacity="0.45" />
+                                            </filter>
+                                        </defs>
+                                        <path
+                                            d="M4.5 16.5C3.4 14.3 3.5 11.5 5 9C6.8 6 10 4.2 13.5 4.4C17 4.6 20 7 21 10.5C21.8 12.8 21.2 15.2 19.5 17"
+                                            stroke="url(#perfHeaderGrad)" stroke-width="1.8" stroke-linecap="round"
+                                            filter="url(#perfHeaderGlow)" />
+                                        <path d="M6.8 8.2L8.2 9.6M12 4V6M17.2 8.2L15.8 9.6" stroke="#38bdf8"
+                                            stroke-width="1.3" stroke-linecap="round" />
+                                        <path d="M12 15L16.5 9.5" stroke="#f43f5e" stroke-width="1.8"
+                                            stroke-linecap="round" />
+                                        <circle cx="12" cy="15" r="2" fill="#1e1e1e" stroke="#38bdf8"
+                                            stroke-width="1.4" />
+                                    </svg>
+                        </div>
+                        <div>
+                            <h1 class="brand-title">Web Performance</h1>
+                            <p class="brand-tagline">Waterfalls, Core Web Vitals, caching, rendering &amp; the craft of keeping a site fast</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="container">
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="icon" aria-hidden="true">
+                                <svg class="perf-icon" viewBox="0 0 24 24" width="22" height="22" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <defs>
+                                            <linearGradient id="perfCardGrad" x1="4" y1="4" x2="20" y2="20"
+                                                gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#34d399" />
+                                                <stop offset="50%" stop-color="#38bdf8" />
+                                                <stop offset="100%" stop-color="#f43f5e" />
+                                            </linearGradient>
+                                            <filter id="perfCardGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                                <feDropShadow dx="0" dy="0" stdDeviation="1.1" flood-color="#34d399"
+                                                    flood-opacity="0.45" />
+                                            </filter>
+                                        </defs>
+                                        <path
+                                            d="M4.5 16.5C3.4 14.3 3.5 11.5 5 9C6.8 6 10 4.2 13.5 4.4C17 4.6 20 7 21 10.5C21.8 12.8 21.2 15.2 19.5 17"
+                                            stroke="url(#perfCardGrad)" stroke-width="1.8" stroke-linecap="round"
+                                            filter="url(#perfCardGlow)" />
+                                        <path d="M6.8 8.2L8.2 9.6M12 4V6M17.2 8.2L15.8 9.6" stroke="#38bdf8"
+                                            stroke-width="1.3" stroke-linecap="round" />
+                                        <path d="M12 15L16.5 9.5" stroke="#f43f5e" stroke-width="1.8"
+                                            stroke-linecap="round" />
+                                        <circle cx="12" cy="15" r="2" fill="#1e1e1e" stroke="#38bdf8"
+                                            stroke-width="1.4" />
+                                    </svg>
+                            </span>
+                            <h3>Web Performance Course</h3>
+                        </div>
+                        <p>
+                            52 topics (16 Basic, 36 Advanced) with 130 worked questions, 165 animations and runnable JavaScript code &mdash; covering waterfalls, Core Web Vitals, critical path, caching, images, fonts, JavaScript cost and CDNs, then HTTP/3, resource hints, Service Workers, speculation rules, the rendering pipeline, scheduling, V8, memory, workers, LCP, INP and CLS in depth, real user monitoring, statistics, DevTools profiling, bundles, rendering strategies, React, third-party scripts, budgets, experiments, a shop case study, playbooks, and a cheat sheet.
+                        </p>
+                        <a href="web-performance-course.html">Start learning &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 TechToday.</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
