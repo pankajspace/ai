@@ -19649,6 +19649,2605 @@ console.log(assign([[0, 1], [0], [1, 2]], 3), assign([[0], [0]], 1));  // [ 3, [
                     </div>
                 </div>
 
+<!-- ====== 63: DP Foundations &amp; 1D DP ====== -->
+<section class="topic-section is-collapsed" id="sec-63-dp-foundations-1d-dp" data-topic="63-dp-foundations-1d-dp">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-63-dp-foundations-1d-dp">
+        <div class="topic-header-main">
+            <span class="topic-badge">63</span>
+            <h2 id="63-dp-foundations-1d-dp" class="topic-title">DP Foundations &amp; 1D DP<a class="headerlink" href="#63-dp-foundations-1d-dp" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-63-dp-foundations-1d-dp">
+        <div class="part-section is-collapsed" id="63-dp-foundations-1d-dp-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-63-dp-foundations-1d-dp-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#63-dp-foundations-1d-dp-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-63-dp-foundations-1d-dp-theory">
+                <ul class="meta-strip">
+                    <li><b>Cost</b> <code class="big-o o-good">states * work per state</code></li>
+                    <li><b>Climbing stairs</b> <code class="big-o o-great">O(N) time, O(1) space</code></li>
+                    <li><b>Coin change</b> <code class="big-o o-good">O(N * A)</code></li>
+                </ul>
+                <p><strong>Dynamic programming (DP)</strong> solves a problem by storing the answers of smaller, overlapping subproblems. It is recursion with a memory. Use it when the same question would otherwise be answered many times.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Overlapping subproblems.</strong> The call tree contains the same input again and again.</li>
+                    <li><strong>Optimal substructure.</strong> The best answer can be built from best answers of smaller parts.</li>
+                    <li><strong>State.</strong> The few numbers that describe a subproblem completely, for example "index <code>i</code>" or "index and remaining money".</li>
+                    <li><strong>Transition.</strong> How the answer of a state follows from smaller states.</li>
+                    <li><strong>Base cases</strong> and the <strong>order</strong> in which the states are filled.</li>
+                </ol>
+                <div class="viz" data-viz="all-t63-ways"></div>
+                <h4 id="63-dp-foundations-1d-dp-top-down-and-bottom-up" class="theory-subheading">Top-down and bottom-up<a class="headerlink" href="#63-dp-foundations-1d-dp-top-down-and-bottom-up" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Top-down (memoization)</strong>: write the recursion and store each result. Natural to write, and it computes only the states that are needed.</li>
+                    <li><strong>Bottom-up (tabulation)</strong>: fill a table from small to large. No recursion limit, and usually a bit faster.</li>
+                    <li><strong>Less memory</strong>: if a state needs only the previous one or two entries, keep just those.</li>
+                </ol>
+                <div class="ascii">Climbing stairs, 1 or 2 steps at a time
+state        ways(i): number of ways to reach step i
+transition   ways(i) = ways(i - 1) + ways(i - 2)
+base         ways(0) = 1, ways(1) = 1
+order        i = 2, 3, ..., n
+answer       ways(n)</div>
+                <h4 id="63-dp-foundations-1d-dp-a-recipe-in-five-questions" class="theory-subheading">A recipe in five questions<a class="headerlink" href="#63-dp-foundations-1d-dp-a-recipe-in-five-questions" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>What is the <strong>last decision</strong>? (the last step, the last coin, take or skip)</li>
+                    <li>What do I need to know to decide? That is the <strong>state</strong>.</li>
+                    <li>What does the answer look like <strong>after</strong> the decision? That is the transition.</li>
+                    <li>Where does it end? Base cases.</li>
+                    <li>How many states are there, times how much work? That is the cost.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">📒</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a notebook of solved exercises</b><p>Before you solve an exercise, look whether it is already in the notebook. The first time takes effort, and every later time costs one look. DP is nothing more than keeping that notebook in order.</p></div>
+                </div>
+                <h4 id="63-dp-foundations-1d-dp-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#63-dp-foundations-1d-dp-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Number of ways", "smallest", "largest", "is it possible", together with a sequence of <strong>choices</strong>.</li>
+                    <li>A greedy choice fails, and trying everything is exponential.</li>
+                    <li>If the problem asks for <strong>all solutions</strong> and not just a count or an optimum, use backtracking.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; From exponential to polynomial.</b> Remembering results removes the repeated branches.</li>
+                    <li class="is-bad"><b>Weakness &mdash; The state is the hard part.</b> A state that is too small gives wrong answers; one that is too large is too slow.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Use <code>-1</code> or <code>None</code> for "not computed" only if it cannot be a real answer. Otherwise use a map.</p></div>
+                <div class="callout callout-interview"><p>Write the recursion first, even if you will present the table. It shows the state and the transition clearly.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="63-dp-foundations-1d-dp-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-63-dp-foundations-1d-dp-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#63-dp-foundations-1d-dp-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-63-dp-foundations-1d-dp-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Climbing stairs</p>
+                    <p>You climb 1 or 2 steps at a time. In how many ways can you reach step <code>n</code>?</p>
+                    <div class="ascii">n = 4  -&gt;  5      1111, 112, 121, 211, 22</div>
+                    <h4 id="63-dp-foundations-1d-dp-q1-top-down-with-memo" class="theory-subheading">1. Top-down with memo <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#63-dp-foundations-1d-dp-q1-top-down-with-memo" title="Permanent link">#</a></h4>
+                    <p>The last move came from step <code>n - 1</code> or <code>n - 2</code>, so add both answers.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Top-down with memo
+from functools import cache
+
+@cache
+def ways(n):
+    return 1 if n &lt; 2 else ways(n - 1) + ways(n - 2)
+
+print(ways(4), ways(40))  # 5 165580141
+
+# Time Complexity: O(N) - each step is computed once
+# Space Complexity: O(N) - the memo and the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Top-down with memo
+function ways(n, memo = new Map()) {
+    if (n &lt; 2) return 1;
+    if (!memo.has(n)) memo.set(n, ways(n - 1, memo) + ways(n - 2, memo));
+    return memo.get(n);
+}
+
+console.log(ways(4), ways(40));  // 5 165580141
+
+// Time Complexity: O(N) - each step is computed once
+// Space Complexity: O(N) - the memo and the call stack
+</code></pre></div>
+                    </div>
+                    <h4 id="63-dp-foundations-1d-dp-q1-two-variables" class="theory-subheading">2. Two variables <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#63-dp-foundations-1d-dp-q1-two-variables" title="Permanent link">#</a></h4>
+                    <p>Each entry needs only the two before it, so a table is unnecessary.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Two variables
+def ways(n):
+    before, current = 1, 1               # steps 0 and 1
+    for _ in range(n - 1):
+        before, current = current, before + current
+    return current
+
+print(ways(4), ways(40))  # 5 165580141
+
+# Time Complexity: O(N) - one addition per step
+# Space Complexity: O(1) - two numbers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Two variables
+function ways(n) {
+    let before = 1, current = 1;         // steps 0 and 1
+    for (let i = 1; i &lt; n; i++) [before, current] = [current, before + current];
+    return current;
+}
+
+console.log(ways(4), ways(40));  // 5 165580141
+
+// Time Complexity: O(N) - one addition per step
+// Space Complexity: O(1) - two numbers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t63-stairs"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">House robber</p>
+                    <p>Houses stand in a row and contain money. You may not rob two neighbouring houses. Return the largest amount. Then solve the version in which the houses form a circle.</p>
+                    <div class="ascii">[2, 7, 9, 3, 1]  -&gt;  12      (2 + 9 + 1)</div>
+                    <h4 id="63-dp-foundations-1d-dp-q2-take-or-skip" class="theory-subheading">Take or skip <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#63-dp-foundations-1d-dp-q2-take-or-skip" title="Permanent link">#</a></h4>
+                    <p>The last decision is about the last house: skip it and keep <code>best(i - 1)</code>, or take it and add <code>best(i - 2)</code>. For the circle, the first and the last house are neighbours, so at least one is skipped: solve the row without the first and without the last, and take the larger.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Take or skip
+def rob(houses):
+    skip, best = 0, 0                    # best without / including the latest decision
+    for money in houses:
+        skip, best = best, max(best, skip + money)
+    return best
+
+def rob_circle(houses):
+    if len(houses) == 1:
+        return houses[0]
+    return max(rob(houses[1:]), rob(houses[:-1]))
+
+print(rob([2, 7, 9, 3, 1]), rob_circle([2, 3, 2]), rob_circle([1, 2, 3, 1]))  # 12 3 4
+
+# Time Complexity: O(N) - one pass (two for the circle)
+# Space Complexity: O(1) - two numbers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Take or skip
+function rob(houses) {
+    let skip = 0, best = 0;              // best without / including the latest decision
+    for (const money of houses) [skip, best] = [best, Math.max(best, skip + money)];
+    return best;
+}
+
+function robCircle(houses) {
+    if (houses.length === 1) return houses[0];
+    return Math.max(rob(houses.slice(1)), rob(houses.slice(0, -1)));
+}
+
+console.log(rob([2, 7, 9, 3, 1]), robCircle([2, 3, 2]), robCircle([1, 2, 3, 1]));  // 12 3 4
+
+// Time Complexity: O(N) - one pass (two for the circle)
+// Space Complexity: O(1) - two numbers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t63-robber"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Coin change</p>
+                    <p>Coins may be used any number of times. <strong>a)</strong> Return the smallest number of coins for an amount, or <code>-1</code>. <strong>b)</strong> Return the number of different combinations.</p>
+                    <div class="ascii">coins [1, 3, 4], amount 6  -&gt;  2 coins (3 + 3)      4 combinations</div>
+                    <h4 id="63-dp-foundations-1d-dp-q3-two-small-tables" class="theory-subheading">Two small tables <span class="sol-complexity">T(N * A), S(A)</span><a class="headerlink" href="#63-dp-foundations-1d-dp-q3-two-small-tables" title="Permanent link">#</a></h4>
+                    <p><strong>a)</strong> The last coin is one of the given coins: <code>fewest(a) = 1 + min(fewest(a - coin))</code>. <strong>b)</strong> To count <strong>combinations</strong> and not orders, take the coins one after another in the <strong>outer</strong> loop. If the amount were the outer loop, <code>1 + 3</code> and <code>3 + 1</code> would both be counted.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Two small tables
+def fewest_coins(coins, amount):
+    fewest = [0] + [float("inf")] * amount
+    for a in range(1, amount + 1):
+        for coin in coins:
+            if coin &lt;= a:
+                fewest[a] = min(fewest[a], fewest[a - coin] + 1)
+    return fewest[amount] if fewest[amount] &lt; float("inf") else -1
+
+def combinations(coins, amount):
+    ways = [1] + [0] * amount
+    for coin in coins:                       # coins outside: each combination once
+        for a in range(coin, amount + 1):
+            ways[a] += ways[a - coin]
+    return ways[amount]
+
+print(fewest_coins([1, 3, 4], 6), fewest_coins([5], 3), combinations([1, 3, 4], 6))  # 2 -1 4
+
+# Time Complexity: O(N * A) - N coins, amount A
+# Space Complexity: O(A) - one table
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Two small tables
+function fewestCoins(coins, amount) {
+    const fewest = [0, ...Array(amount).fill(Infinity)];
+    for (let a = 1; a &lt;= amount; a++) {
+        for (const coin of coins) {
+            if (coin &lt;= a) fewest[a] = Math.min(fewest[a], fewest[a - coin] + 1);
+        }
+    }
+    return fewest[amount] === Infinity ? -1 : fewest[amount];
+}
+
+function combinations(coins, amount) {
+    const ways = [1, ...Array(amount).fill(0)];
+    for (const coin of coins) {              // coins outside: each combination once
+        for (let a = coin; a &lt;= amount; a++) ways[a] += ways[a - coin];
+    }
+    return ways[amount];
+}
+
+console.log(fewestCoins([1, 3, 4], 6), fewestCoins([5], 3), combinations([1, 3, 4], 6));  // 2 -1 4
+
+// Time Complexity: O(N * A) - N coins, amount A
+// Space Complexity: O(A) - one table
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t63-coins"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 64: Longest Increasing Subsequence ====== -->
+<section class="topic-section is-collapsed" id="sec-64-longest-increasing-subsequence" data-topic="64-longest-increasing-subsequence">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-64-longest-increasing-subsequence">
+        <div class="topic-header-main">
+            <span class="topic-badge">64</span>
+            <h2 id="64-longest-increasing-subsequence" class="topic-title">Longest Increasing Subsequence<a class="headerlink" href="#64-longest-increasing-subsequence" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-64-longest-increasing-subsequence">
+        <div class="part-section is-collapsed" id="64-longest-increasing-subsequence-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-64-longest-increasing-subsequence-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#64-longest-increasing-subsequence-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-64-longest-increasing-subsequence-theory">
+                <ul class="meta-strip">
+                    <li><b>DP over pairs</b> <code class="big-o o-ok">O(N^2)</code></li>
+                    <li><b>Patience sorting</b> <code class="big-o o-great">O(N log N)</code></li>
+                    <li><b>Space</b> <code class="big-o o-good">O(N)</code></li>
+                </ul>
+                <p>A <strong>subsequence</strong> keeps the order but may skip elements. The <strong>longest increasing subsequence (LIS)</strong> is the longest one in which every value is larger than the one before.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>State for the simple DP</strong>: <code>length[i]</code> is the longest increasing subsequence that <strong>ends</strong> at index <code>i</code>.</li>
+                    <li><strong>Transition</strong>: look at all earlier, smaller elements and extend the best one: <code>length[i] = 1 + max(length[j])</code>.</li>
+                    <li><strong>Faster</strong>: keep <code>tails[k]</code>, the <strong>smallest possible last value</strong> of an increasing subsequence of length <code>k + 1</code>. This list is always sorted, so binary search finds the position for each new value.</li>
+                </ol>
+                <div class="viz" data-viz="all-t64-tails"></div>
+                <h4 id="64-longest-increasing-subsequence-why-tails-works" class="theory-subheading">Why <code>tails</code> works<a class="headerlink" href="#64-longest-increasing-subsequence-why-tails-works" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>A smaller last value is always better, because more values can follow it.</li>
+                    <li>A new value either extends the longest subsequence (it is larger than all tails) or improves one entry: the first tail that is not smaller.</li>
+                    <li><strong>Only the length</strong> of <code>tails</code> is the answer. Its content is usually <strong>not</strong> a real subsequence.</li>
+                </ol>
+                <div class="ascii">[10, 9, 2, 5, 3, 7, 101, 18]
+tails  [10] [9] [2] [2,5] [2,3] [2,3,7] [2,3,7,101] [2,3,7,18]     length 4</div>
+                <h4 id="64-longest-increasing-subsequence-related-problems" class="theory-subheading">Related problems<a class="headerlink" href="#64-longest-increasing-subsequence-related-problems" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Non-decreasing</strong> (equal values allowed): search for the first tail that is <strong>larger</strong> (<code>bisect_right</code>).</li>
+                    <li><strong>Russian doll envelopes</strong>: sort by width, then find the LIS of the heights.</li>
+                    <li><strong>Fewest removals to make it sorted</strong>: <code>N - LIS</code>.</li>
+                    <li><strong>Fewest non-increasing sequences that cover the array</strong>: equals the LIS length.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">🃏</span>
+                    <div class="analogy-body"><b>Picture it &mdash; the card game patience</b><p>Put each card on the leftmost pile whose top card is not smaller. If there is none, start a new pile. The number of piles at the end is the length of the LIS. The top cards are the <code>tails</code>.</p></div>
+                </div>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Binary search in a DP.</b> A look at the structure of the states turns <code>N^2</code> into <code>N log N</code>.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Reconstruction needs more work.</b> For the elements themselves, store predecessors.</li>
+                </ul>
+                <div class="callout callout-warn"><p>For <strong>strictly</strong> increasing use the lower bound (<code>bisect_left</code>). With the upper bound, equal values would count as an extension.</p></div>
+                <div class="callout callout-interview"><p>Present the <code>N^2</code> version first; it is easy to explain. Then say "the inner search looks for the best smaller element, so I want a sorted structure".</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="64-longest-increasing-subsequence-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-64-longest-increasing-subsequence-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#64-longest-increasing-subsequence-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-64-longest-increasing-subsequence-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Length of the LIS</p>
+                    <div class="ascii">[10, 9, 2, 5, 3, 7, 101, 18]  -&gt;  4      [2, 3, 7, 18]</div>
+                    <h4 id="64-longest-increasing-subsequence-q1-best-chain-ending-here" class="theory-subheading">1. Best chain ending here <span class="sol-complexity">T(N^2), S(N)</span><a class="headerlink" href="#64-longest-increasing-subsequence-q1-best-chain-ending-here" title="Permanent link">#</a></h4>
+                    <p>For each element compare with all earlier ones. It is easy to adapt to other conditions, such as "divides" instead of "smaller".</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Best chain ending here
+def lis(nums):
+    length = []
+    for i, value in enumerate(nums):
+        length.append(1 + max((length[j] for j in range(i) if nums[j] &lt; value), default=0))
+    return max(length, default=0)
+
+print(lis([10, 9, 2, 5, 3, 7, 101, 18]), lis([7, 7, 7]), lis([]))  # 4 1 0
+
+# Time Complexity: O(N^2) - all pairs
+# Space Complexity: O(N) - one length per index
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Best chain ending here
+function lis(nums) {
+    const length = [];
+    nums.forEach((value, i) =&gt; {
+        let best = 0;
+        for (let j = 0; j &lt; i; j++) if (nums[j] &lt; value) best = Math.max(best, length[j]);
+        length.push(best + 1);
+    });
+    return Math.max(0, ...length);
+}
+
+console.log(lis([10, 9, 2, 5, 3, 7, 101, 18]), lis([7, 7, 7]), lis([]));  // 4 1 0
+
+// Time Complexity: O(N^2) - all pairs
+// Space Complexity: O(N) - one length per index
+</code></pre></div>
+                    </div>
+                    <h4 id="64-longest-increasing-subsequence-q1-patience-sorting" class="theory-subheading">2. Patience sorting <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#64-longest-increasing-subsequence-q1-patience-sorting" title="Permanent link">#</a></h4>
+                    <p>Replace the first tail that is not smaller, or append. A single binary search per element.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Patience sorting
+from bisect import bisect_left
+
+def lis(nums):
+    tails = []
+    for value in nums:
+        i = bisect_left(tails, value)
+        tails[i:i + 1] = [value]             # replace, or append at the end
+    return len(tails)
+
+print(lis([10, 9, 2, 5, 3, 7, 101, 18]), lis([7, 7, 7]), lis([]))  # 4 1 0
+
+# Time Complexity: O(N log N) - one binary search per element
+# Space Complexity: O(N) - the tails
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Patience sorting
+function lis(nums) {
+    const tails = [];
+    for (const value of nums) {
+        let lo = 0, hi = tails.length;
+        while (lo &lt; hi) {                    // first tail that is not smaller
+            const mid = (lo + hi) &gt;&gt; 1;
+            if (tails[mid] &lt; value) lo = mid + 1;
+            else hi = mid;
+        }
+        tails[lo] = value;                   // replace, or append at the end
+    }
+    return tails.length;
+}
+
+console.log(lis([10, 9, 2, 5, 3, 7, 101, 18]), lis([7, 7, 7]), lis([]));  // 4 1 0
+
+// Time Complexity: O(N log N) - one binary search per element
+// Space Complexity: O(N) - the tails
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t64-lis"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Print one LIS</p>
+                    <p>Return the elements of a longest increasing subsequence.</p>
+                    <h4 id="64-longest-increasing-subsequence-q2-remember-the-predecessor" class="theory-subheading">Remember the predecessor <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#64-longest-increasing-subsequence-q2-remember-the-predecessor" title="Permanent link">#</a></h4>
+                    <p>Store <strong>indexes</strong> in <code>tails</code>. When a value takes position <code>k</code>, its predecessor is the current entry at position <code>k - 1</code>. Follow the links backward from the last tail.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Remember the predecessor
+from bisect import bisect_left
+
+def print_lis(nums):
+    tails, at, before = [], [], []           # at[k]: index of tails[k]
+    for i, value in enumerate(nums):
+        k = bisect_left(tails, value)
+        tails[k:k + 1] = [value]
+        at[k:k + 1] = [i]
+        before.append(at[k - 1] if k else -1)
+    out, i = [], at[-1] if at else -1
+    while i &gt;= 0:
+        out.append(nums[i])
+        i = before[i]
+    return out[::-1]
+
+print(print_lis([10, 9, 2, 5, 3, 7, 101, 18]), print_lis([3, 4, 1]))  # [2, 3, 7, 18] [3, 4]
+
+# Time Complexity: O(N log N) - one binary search per element
+# Space Complexity: O(N) - tails and links
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Remember the predecessor
+function printLis(nums) {
+    const at = [], before = [];              // at[k]: index of the smallest tail of length k + 1
+    nums.forEach((value, i) =&gt; {
+        let lo = 0, hi = at.length;
+        while (lo &lt; hi) {
+            const mid = (lo + hi) &gt;&gt; 1;
+            if (nums[at[mid]] &lt; value) lo = mid + 1;
+            else hi = mid;
+        }
+        at[lo] = i;
+        before.push(lo ? at[lo - 1] : -1);
+    });
+    const out = [];
+    for (let i = at.at(-1) ?? -1; i &gt;= 0; i = before[i]) out.push(nums[i]);
+    return out.reverse();
+}
+
+console.log(printLis([10, 9, 2, 5, 3, 7, 101, 18]), printLis([3, 4, 1]));  // [ 2, 3, 7, 18 ] [ 3, 4 ]
+
+// Time Complexity: O(N log N) - one binary search per element
+// Space Complexity: O(N) - tails and links
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t64-restore"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Russian doll envelopes</p>
+                    <p>An envelope fits into another if both its width and its height are smaller. Return the largest number of envelopes that fit into each other.</p>
+                    <div class="ascii">[5,4] [6,4] [6,7] [2,3]  -&gt;  3      [2,3] in [5,4] in [6,7]</div>
+                    <h4 id="64-longest-increasing-subsequence-q3-sort-by-width-lis-on-height" class="theory-subheading">Sort by width, LIS on height <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#64-longest-increasing-subsequence-q3-sort-by-width-lis-on-height" title="Permanent link">#</a></h4>
+                    <p>After sorting by width only the heights matter. <strong>The trick:</strong> with equal widths sort the heights in <strong>descending</strong> order. Then two envelopes of the same width can never both be part of an increasing sequence.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Sort by width, LIS on height
+from bisect import bisect_left
+
+def most_envelopes(envelopes):
+    tails = []
+    for _, height in sorted(envelopes, key=lambda e: (e[0], -e[1])):
+        i = bisect_left(tails, height)
+        tails[i:i + 1] = [height]
+    return len(tails)
+
+print(most_envelopes([[5, 4], [6, 4], [6, 7], [2, 3]]), most_envelopes([[1, 1], [1, 2], [1, 3]]))  # 3 1
+
+# Time Complexity: O(N log N) - sorting and the LIS
+# Space Complexity: O(N) - the tails
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Sort by width, LIS on height
+function mostEnvelopes(envelopes) {
+    const tails = [];
+    for (const [, height] of [...envelopes].sort((a, b) =&gt; a[0] - b[0] || b[1] - a[1])) {
+        let lo = 0, hi = tails.length;
+        while (lo &lt; hi) {
+            const mid = (lo + hi) &gt;&gt; 1;
+            if (tails[mid] &lt; height) lo = mid + 1;
+            else hi = mid;
+        }
+        tails[lo] = height;
+    }
+    return tails.length;
+}
+
+console.log(mostEnvelopes([[5, 4], [6, 4], [6, 7], [2, 3]]), mostEnvelopes([[1, 1], [1, 2], [1, 3]]));  // 3 1
+
+// Time Complexity: O(N log N) - sorting and the LIS
+// Space Complexity: O(N) - the tails
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t64-dolls"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 65: Grid DP &amp; Catalan Numbers ====== -->
+<section class="topic-section is-collapsed" id="sec-65-grid-dp-catalan-numbers" data-topic="65-grid-dp-catalan-numbers">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-65-grid-dp-catalan-numbers">
+        <div class="topic-header-main">
+            <span class="topic-badge">65</span>
+            <h2 id="65-grid-dp-catalan-numbers" class="topic-title">Grid DP &amp; Catalan Numbers<a class="headerlink" href="#65-grid-dp-catalan-numbers" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-65-grid-dp-catalan-numbers">
+        <div class="part-section is-collapsed" id="65-grid-dp-catalan-numbers-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-65-grid-dp-catalan-numbers-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#65-grid-dp-catalan-numbers-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-65-grid-dp-catalan-numbers-theory">
+                <ul class="meta-strip">
+                    <li><b>Grid DP</b> <code class="big-o o-good">O(R * C)</code></li>
+                    <li><b>Space with one row</b> <code class="big-o o-great">O(C)</code></li>
+                    <li><b>Cherry pickup</b> <code class="big-o o-ok">O(N^3)</code></li>
+                    <li><b>Catalan, table</b> <code class="big-o o-ok">O(N^2)</code></li>
+                </ul>
+                <p>On a grid the state is simply the <strong>position</strong>. The answer of a cell follows from the few cells from which it can be reached.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Moves right and down only</strong>: each cell depends on the one above and the one on its left. Filling row by row, both are already known.</li>
+                    <li><strong>Counting</strong> adds the neighbours; <strong>optimising</strong> takes their minimum or maximum.</li>
+                    <li><strong>Borders</strong>: the first row and the first column have only one neighbour.</li>
+                    <li><strong>One row is enough.</strong> When filling from left to right, <code>row[c]</code> still holds the value from above, and <code>row[c - 1]</code> is the new value on the left.</li>
+                </ol>
+                <div class="viz" data-viz="all-t65-grid"></div>
+                <h4 id="65-grid-dp-catalan-numbers-which-direction" class="theory-subheading">Which direction?<a class="headerlink" href="#65-grid-dp-catalan-numbers-which-direction" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Usually you can fill from the start or from the end.</li>
+                    <li>If the <strong>condition concerns the future</strong>, such as "never let your health fall to 0", fill from the end. Then each cell says what is needed from here on.</li>
+                </ol>
+                <h4 id="65-grid-dp-catalan-numbers-two-walkers-at-once" class="theory-subheading">Two walkers at once<a class="headerlink" href="#65-grid-dp-catalan-numbers-two-walkers-at-once" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Go there and back and collect the most" looks like two walks, but the second depends on the first.</li>
+                    <li>Let <strong>two walkers</strong> start together. After the same number of steps they are on the same diagonal, so <code>(r1, c1, r2)</code> determines everything.</li>
+                </ol>
+                <h4 id="65-grid-dp-catalan-numbers-catalan-numbers" class="theory-subheading">Catalan numbers<a class="headerlink" href="#65-grid-dp-catalan-numbers-catalan-numbers" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>The sequence <code>1, 1, 2, 5, 14, 42, ...</code> appears wherever a structure splits into a left and a right part.</li>
+                    <li><code>C(n) = sum of C(i) * C(n - 1 - i)</code>. There is also a formula: <code>C(n) = (2n choose n) / (n + 1)</code>.</li>
+                    <li>It counts <strong>binary search trees</strong> with <code>n</code> keys, <strong>valid bracket strings</strong> with <code>n</code> pairs, grid paths that stay below the diagonal, and ways to cut a polygon into triangles.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">🏙️</span>
+                    <div class="analogy-body"><b>Picture it &mdash; walking through a city with one-way streets</b><p>To know how many ways lead to a crossing, ask the two crossings before it and add up. Nobody has to walk a complete route.</p></div>
+                </div>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Easy to picture.</b> The table has the same shape as the problem.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Only with an order.</b> If moves in all four directions are allowed, there is no filling order. Use BFS or Dijkstra.</li>
+                </ul>
+                <div class="callout callout-warn"><p>With a single row, mind the direction of the loop. Overwriting a value that is still needed is the most common bug.</p></div>
+                <div class="callout callout-interview"><p>Offer the reduction to one row yourself after the table works. It is a cheap improvement and shows control.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="65-grid-dp-catalan-numbers-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-65-grid-dp-catalan-numbers-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#65-grid-dp-catalan-numbers-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">5</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-65-grid-dp-catalan-numbers-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Unique paths with obstacles</p>
+                    <p>Move only right or down from the top-left to the bottom-right cell. <code>1</code> is blocked. Return the number of paths.</p>
+                    <div class="ascii">0 0 0
+0 1 0      -&gt;  2
+0 0 0</div>
+                    <h4 id="65-grid-dp-catalan-numbers-q1-one-row" class="theory-subheading">One row <span class="sol-complexity">T(R * C), S(C)</span><a class="headerlink" href="#65-grid-dp-catalan-numbers-q1-one-row" title="Permanent link">#</a></h4>
+                    <p><code>ways[c]</code> is the number of paths to the current cell in column <code>c</code>. A blocked cell has 0 ways; otherwise add the left neighbour to the old value from above.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: One row
+def unique_paths(grid):
+    ways = [1] + [0] * (len(grid[0]) - 1)
+    for row in grid:
+        for c, blocked in enumerate(row):
+            if blocked:
+                ways[c] = 0
+            elif c:
+                ways[c] += ways[c - 1]       # above (old value) + left (new value)
+    return ways[-1]
+
+print(unique_paths([[0, 0, 0], [0, 1, 0], [0, 0, 0]]), unique_paths([[0] * 7 for _ in range(3)]))  # 2 28
+
+# Time Complexity: O(R * C) - each cell once
+# Space Complexity: O(C) - one row
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: One row
+function uniquePaths(grid) {
+    const ways = grid[0].map((_, c) =&gt; (c ? 0 : 1));
+    for (const row of grid) {
+        row.forEach((blocked, c) =&gt; {
+            if (blocked) ways[c] = 0;
+            else if (c) ways[c] += ways[c - 1];      // above (old value) + left (new value)
+        });
+    }
+    return ways.at(-1);
+}
+
+console.log(uniquePaths([[0, 0, 0], [0, 1, 0], [0, 0, 0]]), uniquePaths(Array.from({ length: 3 }, () =&gt; Array(7).fill(0))));  // 2 28
+
+// Time Complexity: O(R * C) - each cell once
+// Space Complexity: O(C) - one row
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t65-paths"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Minimum path sum and triangle</p>
+                    <p><strong>a)</strong> Smallest sum from the top-left to the bottom-right cell, moving right or down. <strong>b)</strong> Smallest sum from the top to the bottom of a triangle, moving to one of the two numbers below.</p>
+                    <div class="ascii">1 3 1                         2
+1 5 1   -&gt;  7                3 4
+4 2 1                       6 5 7      -&gt;  11
+                           4 1 8 3</div>
+                    <h4 id="65-grid-dp-catalan-numbers-q2-row-by-row-and-bottom-up" class="theory-subheading">Row by row, and bottom-up <span class="sol-complexity">T(R * C), S(C)</span><a class="headerlink" href="#65-grid-dp-catalan-numbers-q2-row-by-row-and-bottom-up" title="Permanent link">#</a></h4>
+                    <p><strong>a)</strong> Add the cheaper of the two predecessors. <strong>b)</strong> Start in the <strong>last</strong> row: each number adds the smaller of the two below. This way no borders need special treatment, and the answer stands at the top.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Row by row, and bottom-up
+def min_path(grid):
+    best = [0] + [float("inf")] * (len(grid[0]) - 1)
+    for row in grid:
+        for c, cost in enumerate(row):
+            best[c] = cost + (min(best[c], best[c - 1]) if c else best[c])
+    return best[-1]
+
+def min_triangle(rows):
+    best = rows[-1][:]
+    for row in reversed(rows[:-1]):
+        best = [value + min(best[i], best[i + 1]) for i, value in enumerate(row)]
+    return best[0]
+
+print(min_path([[1, 3, 1], [1, 5, 1], [4, 2, 1]]), min_triangle([[2], [3, 4], [6, 5, 7], [4, 1, 8, 3]]))  # 7 11
+
+# Time Complexity: O(R * C) - each cell once
+# Space Complexity: O(C) - one row
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Row by row, and bottom-up
+function minPath(grid) {
+    const best = grid[0].map((_, c) =&gt; (c ? Infinity : 0));
+    for (const row of grid) {
+        row.forEach((cost, c) =&gt; {
+            best[c] = cost + (c ? Math.min(best[c], best[c - 1]) : best[c]);
+        });
+    }
+    return best.at(-1);
+}
+
+function minTriangle(rows) {
+    return rows.reduceRight((best, row) =&gt; row.map((value, i) =&gt; value + Math.min(best[i], best[i + 1])),
+        Array(rows.length + 1).fill(0))[0];
+}
+
+console.log(minPath([[1, 3, 1], [1, 5, 1], [4, 2, 1]]), minTriangle([[2], [3, 4], [6, 5, 7], [4, 1, 8, 3]]));  // 7 11
+
+// Time Complexity: O(R * C) - each cell once
+// Space Complexity: O(C) - one row
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t65-minpath"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Dungeon game</p>
+                    <p>A knight walks right or down. Cells change the health by their value. The health must never fall below 1. Return the smallest starting health.</p>
+                    <div class="ascii">-2  -3   3
+-5 -10   1      -&gt;  7
+10  30  -5</div>
+                    <h4 id="65-grid-dp-catalan-numbers-q3-fill-from-the-end" class="theory-subheading">Fill from the end <span class="sol-complexity">T(R * C), S(C)</span><a class="headerlink" href="#65-grid-dp-catalan-numbers-q3-fill-from-the-end" title="Permanent link">#</a></h4>
+                    <p>Going forward, two values matter at once: current health and lowest health so far, and they conflict. Going <strong>backward</strong> there is one question: "how much health do I need when entering this cell?" It is the need of the better next cell minus the value here, but at least 1.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Fill from the end
+def start_health(dungeon):
+    cols = len(dungeon[0])
+    need = [float("inf")] * (cols + 1)
+    need[cols - 1] = 1                       # after the last cell 1 must be left
+    for row in reversed(dungeon):
+        for c in range(cols - 1, -1, -1):
+            need[c] = max(1, min(need[c], need[c + 1]) - row[c])
+        need[cols] = float("inf")
+    return need[0]
+
+print(start_health([[-2, -3, 3], [-5, -10, 1], [10, 30, -5]]), start_health([[5]]))  # 7 1
+
+# Time Complexity: O(R * C) - each cell once
+# Space Complexity: O(C) - one row
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Fill from the end
+function startHealth(dungeon) {
+    const cols = dungeon[0].length;
+    const need = Array(cols + 1).fill(Infinity);
+    need[cols - 1] = 1;                      // after the last cell 1 must be left
+    for (const row of [...dungeon].reverse()) {
+        for (let c = cols - 1; c &gt;= 0; c--) {
+            need[c] = Math.max(1, Math.min(need[c], need[c + 1]) - row[c]);
+        }
+    }
+    return need[0];
+}
+
+console.log(startHealth([[-2, -3, 3], [-5, -10, 1], [10, 30, -5]]), startHealth([[5]]));  // 7 1
+
+// Time Complexity: O(R * C) - each cell once
+// Space Complexity: O(C) - one row
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t65-dungeon"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Cherry pickup</p>
+                    <p>Walk from the top-left to the bottom-right cell (right or down) and back again (left or up). Collect as many cherries as possible; each cherry counts once. <code>-1</code> is blocked.</p>
+                    <div class="ascii">0 1 -1
+1 0 -1      -&gt;  5
+1 1  1</div>
+                    <h4 id="65-grid-dp-catalan-numbers-q4-two-walkers-together" class="theory-subheading">Two walkers together <span class="sol-complexity">T(N^3), S(N^2)</span><a class="headerlink" href="#65-grid-dp-catalan-numbers-q4-two-walkers-together" title="Permanent link">#</a></h4>
+                    <p>A way back is a way there read in reverse, so send two people forward at the same time. After <code>d</code> steps, person 1 is in row <code>r1</code> and person 2 in row <code>r2</code>; their columns are <code>d - r1</code> and <code>d - r2</code>. If they stand on the same cell, count the cherry once.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Two walkers together
+def cherries(grid):
+    n, NO = len(grid), float("-inf")
+    best = {(0, 0): grid[0][0]}
+    for d in range(1, 2 * n - 1):
+        layer = {}
+        for r1 in range(max(0, d - n + 1), min(n, d + 1)):
+            for r2 in range(r1, min(n, d + 1)):          # r1 &lt;= r2 by symmetry
+                a, b = grid[r1][d - r1], grid[r2][d - r2]
+                if a &lt; 0 or b &lt; 0:
+                    continue
+                before = max(best.get(tuple(sorted((p, q))), NO)
+                             for p in (r1, r1 - 1) for q in (r2, r2 - 1))
+                if before &gt; NO:
+                    layer[r1, r2] = before + (a if r1 == r2 else a + b)
+        best = layer
+    return best.get((n - 1, n - 1), 0)
+
+print(cherries([[0, 1, -1], [1, 0, -1], [1, 1, 1]]), cherries([[1, -1], [-1, 1]]))  # 5 0
+
+# Time Complexity: O(N^3) - 2N steps with N * N pairs of rows
+# Space Complexity: O(N^2) - one layer
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Two walkers together
+function cherries(grid) {
+    const n = grid.length;
+    const key = (p, q) =&gt; (p &lt; q ? `${p},${q}` : `${q},${p}`);
+    let best = new Map([["0,0", grid[0][0]]]);
+    for (let d = 1; d &lt; 2 * n - 1; d++) {
+        const layer = new Map();
+        for (let r1 = Math.max(0, d - n + 1); r1 &lt;= Math.min(n - 1, d); r1++) {
+            for (let r2 = r1; r2 &lt;= Math.min(n - 1, d); r2++) {      // r1 &lt;= r2 by symmetry
+                const a = grid[r1][d - r1], b = grid[r2][d - r2];
+                if (a &lt; 0 || b &lt; 0) continue;
+                const before = Math.max(...[[r1, r2], [r1 - 1, r2], [r1, r2 - 1], [r1 - 1, r2 - 1]]
+                    .map(([p, q]) =&gt; best.get(key(p, q)) ?? -Infinity));
+                if (before &gt; -Infinity) layer.set(key(r1, r2), before + (r1 === r2 ? a : a + b));
+            }
+        }
+        best = layer;
+    }
+    return best.get(key(n - 1, n - 1)) ?? 0;
+}
+
+console.log(cherries([[0, 1, -1], [1, 0, -1], [1, 1, 1]]), cherries([[1, -1], [-1, 1]]));  // 5 0
+
+// Time Complexity: O(N^3) - 2N steps with N * N pairs of rows
+// Space Complexity: O(N^2) - one layer
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t65-cherry"></div>
+                </div>
+                <div class="worked">
+                    <b>Q5</b>
+                    <p class="worked-q">How many binary search trees?</p>
+                    <p>Return the number of different BSTs with the keys <code>1..n</code>.</p>
+                    <div class="ascii">n = 3  -&gt;  5</div>
+                    <h4 id="65-grid-dp-catalan-numbers-q5-catalan-recurrence" class="theory-subheading">Catalan recurrence <span class="sol-complexity">T(N^2), S(N)</span><a class="headerlink" href="#65-grid-dp-catalan-numbers-q5-catalan-recurrence" title="Permanent link">#</a></h4>
+                    <p>Choose the root. If <code>i</code> keys are smaller, there are <code>C(i)</code> left trees and <code>C(n - 1 - i)</code> right trees, and every combination is possible. Sum over all roots.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Catalan recurrence
+from math import comb
+
+def count_trees(n):
+    catalan = [1] + [0] * n
+    for size in range(1, n + 1):
+        catalan[size] = sum(catalan[i] * catalan[size - 1 - i] for i in range(size))
+    return catalan
+
+print(count_trees(6), comb(12, 6) // 7)      # table and closed formula  # [1, 1, 2, 5, 14, 42, 132] 132
+
+# Time Complexity: O(N^2) - for each n, all roots
+# Space Complexity: O(N) - the table
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Catalan recurrence
+function countTrees(n) {
+    const catalan = [1];
+    for (let size = 1; size &lt;= n; size++) {
+        let sum = 0;
+        for (let i = 0; i &lt; size; i++) sum += catalan[i] * catalan[size - 1 - i];
+        catalan.push(sum);
+    }
+    return catalan;
+}
+
+const comb = (n, k) =&gt; (k ? (comb(n - 1, k - 1) * n) / k : 1);
+console.log(countTrees(6), comb(12, 6) / 7);     // table and closed formula
+// [
+//    1,  1,   2, 5,
+//   14, 42, 132
+// ] 132
+
+// Time Complexity: O(N^2) - for each n, all roots
+// Space Complexity: O(N) - the table
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t65-catalan"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 66: Knapsack ====== -->
+<section class="topic-section is-collapsed" id="sec-66-knapsack" data-topic="66-knapsack">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-66-knapsack">
+        <div class="topic-header-main">
+            <span class="topic-badge">66</span>
+            <h2 id="66-knapsack" class="topic-title">Knapsack<a class="headerlink" href="#66-knapsack" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-66-knapsack">
+        <div class="part-section is-collapsed" id="66-knapsack-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-66-knapsack-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#66-knapsack-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-66-knapsack-theory">
+                <ul class="meta-strip">
+                    <li><b>0/1 knapsack</b> <code class="big-o o-ok">O(N * W)</code></li>
+                    <li><b>Unbounded knapsack</b> <code class="big-o o-ok">O(N * W)</code></li>
+                    <li><b>Space with one row</b> <code class="big-o o-great">O(W)</code></li>
+                </ul>
+                <p>You have items with a <strong>weight</strong> and a <strong>value</strong> and a bag with capacity <code>W</code>. Which items give the greatest value? In <strong>0/1 knapsack</strong> each item can be used once, in <strong>unbounded knapsack</strong> any number of times.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>State</strong>: <code>best[w]</code> is the greatest value with capacity <code>w</code>, using the items considered so far.</li>
+                    <li><strong>Decision for each item</strong>: leave it (<code>best[w]</code> stays) or take it (<code>best[w - weight] + value</code>).</li>
+                    <li>The cost <code>N * W</code> depends on the <strong>size of the number</strong> <code>W</code>, not on the number of items. It is called <strong>pseudo-polynomial</strong>.</li>
+                </ol>
+                <div class="viz" data-viz="all-t66-table"></div>
+                <h4 id="66-knapsack-one-row-and-the-direction-of-the-loop" class="theory-subheading">One row and the direction of the loop<a class="headerlink" href="#66-knapsack-one-row-and-the-direction-of-the-loop" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>0/1</strong>: go through the capacities from <strong>high to low</strong>. Then <code>best[w - weight]</code> still belongs to the row without this item, so it is used at most once.</li>
+                    <li><strong>Unbounded</strong>: go from <strong>low to high</strong>. Then <code>best[w - weight]</code> may already contain this item, and it can be taken again.</li>
+                    <li>This single change of direction is the whole difference.</li>
+                </ol>
+                <div class="ascii">item weight 2, value 3, capacity 4, best = [0, 0, 0, 0, 0]
+high to low   w=4: best[2]+3 = 3    w=3: 3    w=2: 3      -&gt; [0,0,3,3,3]   used once
+low to high   w=2: 3    w=3: 3    w=4: best[2]+3 = 6      -&gt; [0,0,3,3,6]   used twice</div>
+                <h4 id="66-knapsack-problems-in-disguise" class="theory-subheading">Problems in disguise<a class="headerlink" href="#66-knapsack-problems-in-disguise" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Subset sum</strong>: is there a subset with sum exactly <code>S</code>? Values are true/false.</li>
+                    <li><strong>Equal partition</strong>: subset sum with half of the total.</li>
+                    <li><strong>Target sum with + and -</strong>: count subsets with sum <code>(total + target) / 2</code>.</li>
+                    <li><strong>Coin change, rod cutting</strong>: unbounded knapsack.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">🎒</span>
+                    <div class="analogy-body"><b>Picture it &mdash; packing for a hike</b><p>For every item you ask: is the bag better with it, or is the space worth more for something else? The table remembers the best bag for every size, so you never pack the same bag twice.</p></div>
+                </div>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; One pattern, many problems.</b> Once you see "take or leave, with a budget", the code is always the same three lines.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Large capacities.</b> With <code>W = 10^9</code> the table does not fit. Then use the value as the index, or meet in the middle.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Decide whether the capacity must be used <strong>exactly</strong> or <strong>at most</strong>. For "exactly", all entries except index 0 start as impossible.</p></div>
+                <div class="callout callout-interview"><p>Say "pseudo-polynomial" and explain it. Many candidates call <code>O(N * W)</code> simply polynomial.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="66-knapsack-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-66-knapsack-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#66-knapsack-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-66-knapsack-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">0/1 knapsack</p>
+                    <div class="ascii">weights [1, 3, 4, 5], values [1, 4, 5, 7], capacity 7  -&gt;  9      items 3 and 4 kilos</div>
+                    <h4 id="66-knapsack-q1-full-table-with-the-chosen-items" class="theory-subheading">1. Full table with the chosen items <span class="sol-complexity">T(N * W), S(N * W)</span><a class="headerlink" href="#66-knapsack-q1-full-table-with-the-chosen-items" title="Permanent link">#</a></h4>
+                    <p>The rows are items, the columns capacities. The table also shows <strong>which</strong> items were taken: walking back from the last cell, a different value in the row above means the item was used.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Full table with the chosen items
+def knapsack(weights, values, capacity):
+    best = [[0] * (capacity + 1)]
+    for weight, value in zip(weights, values):
+        above = best[-1]
+        best.append([max(above[w], above[w - weight] + value) if w &gt;= weight else above[w]
+                     for w in range(capacity + 1)])
+    taken, w = [], capacity
+    for i in range(len(weights), 0, -1):
+        if best[i][w] != best[i - 1][w]:             # item i - 1 made a difference
+            taken.append(i - 1)
+            w -= weights[i - 1]
+    return best[-1][capacity], taken[::-1]
+
+print(knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7))  # (9, [1, 2])
+
+# Time Complexity: O(N * W) - each cell once
+# Space Complexity: O(N * W) - the table
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Full table with the chosen items
+function knapsack(weights, values, capacity) {
+    const best = [Array(capacity + 1).fill(0)];
+    weights.forEach((weight, i) =&gt; {
+        const above = best[i];
+        best.push(above.map((x, w) =&gt; (w &gt;= weight ? Math.max(x, above[w - weight] + values[i]) : x)));
+    });
+    const taken = [];
+    let w = capacity;
+    for (let i = weights.length; i &gt; 0; i--) {
+        if (best[i][w] !== best[i - 1][w]) {         // item i - 1 made a difference
+            taken.push(i - 1);
+            w -= weights[i - 1];
+        }
+    }
+    return [best.at(-1)[capacity], taken.reverse()];
+}
+
+console.log(knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7));  // [ 9, [ 1, 2 ] ]
+
+// Time Complexity: O(N * W) - each cell once
+// Space Complexity: O(N * W) - the table
+</code></pre></div>
+                    </div>
+                    <h4 id="66-knapsack-q1-one-row-high-to-low" class="theory-subheading">2. One row, high to low <span class="sol-complexity">T(N * W), S(W)</span><a class="headerlink" href="#66-knapsack-q1-one-row-high-to-low" title="Permanent link">#</a></h4>
+                    <p>The row above is needed only until its values are overwritten. Going from right to left keeps the needed values intact.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: One row, high to low
+def knapsack(weights, values, capacity):
+    best = [0] * (capacity + 1)
+    for weight, value in zip(weights, values):
+        for w in range(capacity, weight - 1, -1):    # high to low: use each item once
+            best[w] = max(best[w], best[w - weight] + value)
+    return best[capacity]
+
+print(knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7))  # 9
+
+# Time Complexity: O(N * W) - each cell once
+# Space Complexity: O(W) - one row
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: One row, high to low
+function knapsack(weights, values, capacity) {
+    const best = Array(capacity + 1).fill(0);
+    weights.forEach((weight, i) =&gt; {
+        for (let w = capacity; w &gt;= weight; w--) {   // high to low: use each item once
+            best[w] = Math.max(best[w], best[w - weight] + values[i]);
+        }
+    });
+    return best[capacity];
+}
+
+console.log(knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7));  // 9
+
+// Time Complexity: O(N * W) - each cell once
+// Space Complexity: O(W) - one row
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t66-zero-one"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Unbounded knapsack: rod cutting</p>
+                    <p>A rod of length <code>n</code> can be cut into pieces. A piece of length <code>i</code> sells for <code>prices[i - 1]</code>. Return the best income.</p>
+                    <div class="ascii">prices [1, 5, 8, 9], n = 4  -&gt;  10      two pieces of length 2</div>
+                    <h4 id="66-knapsack-q2-one-row-low-to-high" class="theory-subheading">One row, low to high <span class="sol-complexity">T(N^2), S(N)</span><a class="headerlink" href="#66-knapsack-q2-one-row-low-to-high" title="Permanent link">#</a></h4>
+                    <p>Every length may be cut several times, so going upward is correct: <code>best[w - length]</code> may already contain the same piece.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: One row, low to high
+def cut_rod(prices, n):
+    best = [0] * (n + 1)
+    for length, price in enumerate(prices, 1):
+        for w in range(length, n + 1):               # low to high: reuse is allowed
+            best[w] = max(best[w], best[w - length] + price)
+    return best[n]
+
+print(cut_rod([1, 5, 8, 9], 4), cut_rod([1, 5, 8, 9, 10, 17, 17, 20], 8))  # 10 22
+
+# Time Complexity: O(N^2) - N lengths and N capacities
+# Space Complexity: O(N) - one row
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: One row, low to high
+function cutRod(prices, n) {
+    const best = Array(n + 1).fill(0);
+    prices.forEach((price, i) =&gt; {
+        for (let w = i + 1; w &lt;= n; w++) {           // low to high: reuse is allowed
+            best[w] = Math.max(best[w], best[w - i - 1] + price);
+        }
+    });
+    return best[n];
+}
+
+console.log(cutRod([1, 5, 8, 9], 4), cutRod([1, 5, 8, 9, 10, 17, 17, 20], 8));  // 10 22
+
+// Time Complexity: O(N^2) - N lengths and N capacities
+// Space Complexity: O(N) - one row
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t66-rod"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Equal partition and target sum</p>
+                    <p><strong>a)</strong> Can the numbers be split into two groups with the same sum? <strong>b)</strong> Put <code>+</code> or <code>-</code> in front of each number. In how many ways is the result the target?</p>
+                    <div class="ascii">[1, 5, 11, 5] -&gt; true (11 and 5 + 5 + 1)        [1, 1, 1, 1, 1], target 3 -&gt; 5</div>
+                    <h4 id="66-knapsack-q3-reduce-both-to-subset-sums" class="theory-subheading">Reduce both to subset sums <span class="sol-complexity">T(N * S), S(S)</span><a class="headerlink" href="#66-knapsack-q3-reduce-both-to-subset-sums" title="Permanent link">#</a></h4>
+                    <p><strong>a)</strong> One group must have half of the total, so an odd total is impossible. <strong>b)</strong> Let <code>P</code> be the sum of the numbers with <code>+</code>. Then <code>P - (total - P) = target</code>, so <code>P = (total + target) / 2</code>. Both are 0/1 knapsacks; the first stores "possible", the second counts.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Reduce both to subset sums
+def subset_count(nums, goal):
+    ways = [1] + [0] * goal                  # one way to reach 0: take nothing
+    for x in nums:
+        for s in range(goal, x - 1, -1):
+            ways[s] += ways[s - x]
+    return ways[goal]
+
+def can_partition(nums):
+    return sum(nums) % 2 == 0 and subset_count(nums, sum(nums) // 2) &gt; 0
+
+def target_sum(nums, target):
+    total = sum(nums) + target
+    if total % 2 or total &lt; 0:
+        return 0
+    return subset_count(nums, total // 2)
+
+print(can_partition([1, 5, 11, 5]), can_partition([1, 2, 5]), target_sum([1, 1, 1, 1, 1], 3))  # True False 5
+
+# Time Complexity: O(N * S) - S is the sum that is looked for
+# Space Complexity: O(S) - one row
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Reduce both to subset sums
+function subsetCount(nums, goal) {
+    const ways = [1, ...Array(goal).fill(0)];    // one way to reach 0: take nothing
+    for (const x of nums) {
+        for (let s = goal; s &gt;= x; s--) ways[s] += ways[s - x];
+    }
+    return ways[goal];
+}
+
+const sum = (nums) =&gt; nums.reduce((a, b) =&gt; a + b, 0);
+const canPartition = (nums) =&gt; sum(nums) % 2 === 0 &amp;&amp; subsetCount(nums, sum(nums) / 2) &gt; 0;
+
+function targetSum(nums, target) {
+    const total = sum(nums) + target;
+    return total % 2 || total &lt; 0 ? 0 : subsetCount(nums, total / 2);
+}
+
+console.log(canPartition([1, 5, 11, 5]), canPartition([1, 2, 5]), targetSum([1, 1, 1, 1, 1], 3));  // true false 5
+
+// Time Complexity: O(N * S) - S is the sum that is looked for
+// Space Complexity: O(S) - one row
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t66-subset"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 67: DP on Strings ====== -->
+<section class="topic-section is-collapsed" id="sec-67-dp-on-strings" data-topic="67-dp-on-strings">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-67-dp-on-strings">
+        <div class="topic-header-main">
+            <span class="topic-badge">67</span>
+            <h2 id="67-dp-on-strings" class="topic-title">DP on Strings<a class="headerlink" href="#67-dp-on-strings" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-67-dp-on-strings">
+        <div class="part-section is-collapsed" id="67-dp-on-strings-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-67-dp-on-strings-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#67-dp-on-strings-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-67-dp-on-strings-theory">
+                <ul class="meta-strip">
+                    <li><b>LCS, edit distance</b> <code class="big-o o-ok">O(N * M)</code></li>
+                    <li><b>Word break</b> <code class="big-o o-good">O(N * L)</code></li>
+                    <li><b>Space with two rows</b> <code class="big-o o-great">O(M)</code></li>
+                </ul>
+                <p>For two strings the state is a <strong>pair of positions</strong>: <code>dp[i][j]</code> is the answer for the first <code>i</code> letters of <code>A</code> and the first <code>j</code> letters of <code>B</code>. Look at the last letters and decide what to do with them.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Table with an extra row and column</strong> for the empty string. They hold the base cases.</li>
+                    <li><strong>Letters equal</strong>: usually go diagonally, <code>dp[i - 1][j - 1]</code>.</li>
+                    <li><strong>Letters different</strong>: combine the smaller problems: drop a letter from <code>A</code>, from <code>B</code>, or from both.</li>
+                    <li><strong>Reading back</strong>: walking from the last cell to the first shows the actual alignment.</li>
+                </ol>
+                <div class="viz" data-viz="all-t67-lcs-table"></div>
+                <div class="ascii">                  equal                     different
+LCS               1 + diagonal              max(up, left)
+Edit distance     diagonal                  1 + min(up, left, diagonal)
+Subsequences      diagonal + up             up
+Wildcard *        up (matches one more)  or  left (matches nothing)</div>
+                <h4 id="67-dp-on-strings-one-string" class="theory-subheading">One string<a class="headerlink" href="#67-dp-on-strings-one-string" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Word break</strong>: <code>dp[i]</code> says whether the first <code>i</code> letters can be split into words. The last word begins at some <code>j</code> with <code>dp[j]</code> true.</li>
+                    <li><strong>Longest palindromic subsequence</strong>: LCS of the string and its reverse.</li>
+                    <li><strong>Fewest insertions to make a palindrome</strong>: length minus that value.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">🧬</span>
+                    <div class="analogy-body"><b>Picture it &mdash; comparing two versions of a text</b><p>Put both versions next to each other and move two fingers. If the letters agree, both fingers move on. If not, you either skip a letter on one side or replace one. The table tries all possibilities without repeating a single comparison.</p></div>
+                </div>
+                <h4 id="67-dp-on-strings-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#67-dp-on-strings-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Two strings, and the words "common", "transform", "match", "interleave", "subsequence".</li>
+                    <li>The letters may be <strong>skipped</strong>. For contiguous matches there are other tools (topic 49).</li>
+                    <li>Lengths up to a few thousand fit <code>N * M</code>.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Always the same frame.</b> Only the transition changes from problem to problem.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Quadratic memory.</b> If you need only the number, two rows are enough. For the alignment you need the full table.</li>
+                </ul>
+                <div class="callout callout-warn"><p><code>dp[i][j]</code> refers to the letters <code>A[i - 1]</code> and <code>B[j - 1]</code>. This shift by one causes most mistakes.</p></div>
+                <div class="callout callout-interview"><p>Draw the small table with the empty row and column first, fill in the base cases, and then explain one cell.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="67-dp-on-strings-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-67-dp-on-strings-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#67-dp-on-strings-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">5</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-67-dp-on-strings-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Longest common subsequence</p>
+                    <div class="ascii">"abcde", "ace"  -&gt;  "ace"</div>
+                    <h4 id="67-dp-on-strings-q1-table-and-reconstruction" class="theory-subheading">Table and reconstruction <span class="sol-complexity">T(N * M), S(N * M)</span><a class="headerlink" href="#67-dp-on-strings-q1-table-and-reconstruction" title="Permanent link">#</a></h4>
+                    <p>If the last letters are equal, they belong to the LCS. Otherwise at least one of them is useless, so take the better of the two smaller problems. Then walk back from the end to collect the letters.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Table and reconstruction
+def lcs(a, b):
+    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i, x in enumerate(a, 1):
+        for j, y in enumerate(b, 1):
+            dp[i][j] = dp[i - 1][j - 1] + 1 if x == y else max(dp[i - 1][j], dp[i][j - 1])
+    out, i, j = [], len(a), len(b)
+    while i and j:
+        if a[i - 1] == b[j - 1]:
+            out.append(a[i - 1])
+            i, j = i - 1, j - 1
+        elif dp[i - 1][j] &gt;= dp[i][j - 1]:
+            i -= 1
+        else:
+            j -= 1
+    return "".join(reversed(out))
+
+print(lcs("abcde", "ace"), len(lcs("abc", "def")), lcs("AGGTAB", "GXTXAYB"))  # ace 0 GTAB
+
+# Time Complexity: O(N * M) - each cell once
+# Space Complexity: O(N * M) - the table, needed for the letters
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Table and reconstruction
+function lcs(a, b) {
+    const dp = Array.from({ length: a.length + 1 }, () =&gt; Array(b.length + 1).fill(0));
+    for (let i = 1; i &lt;= a.length; i++) {
+        for (let j = 1; j &lt;= b.length; j++) {
+            dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+        }
+    }
+    let out = "", i = a.length, j = b.length;
+    while (i &amp;&amp; j) {
+        if (a[i - 1] === b[j - 1]) {
+            out = a[i - 1] + out;
+            i--;
+            j--;
+        } else if (dp[i - 1][j] &gt;= dp[i][j - 1]) i--;
+        else j--;
+    }
+    return out;
+}
+
+console.log(lcs("abcde", "ace"), lcs("abc", "def").length, lcs("AGGTAB", "GXTXAYB"));  // ace 0 GTAB
+
+// Time Complexity: O(N * M) - each cell once
+// Space Complexity: O(N * M) - the table, needed for the letters
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t67-lcs"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Edit distance</p>
+                    <p>Return the fewest single-letter insertions, deletions and replacements that turn one word into the other. Also called Levenshtein distance.</p>
+                    <div class="ascii">"horse" -&gt; "ros"  =  3      replace h by r, delete r, delete e</div>
+                    <h4 id="67-dp-on-strings-q2-two-rows" class="theory-subheading">Two rows <span class="sol-complexity">T(N * M), S(M)</span><a class="headerlink" href="#67-dp-on-strings-q2-two-rows" title="Permanent link">#</a></h4>
+                    <p>Equal letters cost nothing. Otherwise the last operation was a replacement (diagonal), a deletion (up) or an insertion (left). The base cases: turning <code>i</code> letters into the empty string takes <code>i</code> deletions. Only the previous row is needed.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Two rows
+def edit_distance(a, b):
+    above = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        row = [i]
+        for j, y in enumerate(b, 1):
+            row.append(above[j - 1] if x == y else 1 + min(above[j - 1], above[j], row[-1]))
+        above = row
+    return above[-1]
+
+print(edit_distance("horse", "ros"), edit_distance("intention", "execution"), edit_distance("", "abc"))  # 3 5 3
+
+# Time Complexity: O(N * M) - each cell once
+# Space Complexity: O(M) - two rows
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Two rows
+function editDistance(a, b) {
+    let above = Array.from({ length: b.length + 1 }, (_, j) =&gt; j);
+    for (let i = 1; i &lt;= a.length; i++) {
+        const row = [i];
+        for (let j = 1; j &lt;= b.length; j++) {
+            row.push(a[i - 1] === b[j - 1] ? above[j - 1] : 1 + Math.min(above[j - 1], above[j], row[j - 1]));
+        }
+        above = row;
+    }
+    return above.at(-1);
+}
+
+console.log(editDistance("horse", "ros"), editDistance("intention", "execution"), editDistance("", "abc"));  // 3 5 3
+
+// Time Complexity: O(N * M) - each cell once
+// Space Complexity: O(M) - two rows
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t67-edit"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Distinct subsequences</p>
+                    <p>In how many ways can <code>t</code> be obtained from <code>s</code> by deleting letters?</p>
+                    <div class="ascii">s = "babgbag", t = "bag"  -&gt;  5</div>
+                    <h4 id="67-dp-on-strings-q3-one-row-right-to-left" class="theory-subheading">One row, right to left <span class="sol-complexity">T(N * M), S(M)</span><a class="headerlink" href="#67-dp-on-strings-q3-one-row-right-to-left" title="Permanent link">#</a></h4>
+                    <p>For each letter of <code>s</code>: do not use it (the count stays), or use it as <code>t[j]</code> if it is equal (add the count for the first <code>j</code> letters). Go through <code>t</code> from right to left, so that a letter of <code>s</code> is used only once, just as in 0/1 knapsack.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: One row, right to left
+def distinct(s, t):
+    ways = [1] + [0] * len(t)                # the empty target can always be reached
+    for ch in s:
+        for j in range(len(t), 0, -1):
+            if ch == t[j - 1]:
+                ways[j] += ways[j - 1]
+    return ways[-1]
+
+print(distinct("babgbag", "bag"), distinct("rabbbit", "rabbit"))  # 5 3
+
+# Time Complexity: O(N * M) - each pair once
+# Space Complexity: O(M) - one row
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: One row, right to left
+function distinct(s, t) {
+    const ways = [1, ...Array(t.length).fill(0)];    // the empty target can always be reached
+    for (const ch of s) {
+        for (let j = t.length; j &gt; 0; j--) if (ch === t[j - 1]) ways[j] += ways[j - 1];
+    }
+    return ways.at(-1);
+}
+
+console.log(distinct("babgbag", "bag"), distinct("rabbbit", "rabbit"));  // 5 3
+
+// Time Complexity: O(N * M) - each pair once
+// Space Complexity: O(M) - one row
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t67-distinct"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Word break</p>
+                    <p>Can the string be split into words from a dictionary? A word may be used several times.</p>
+                    <div class="ascii">"applepenapple", [apple, pen]  -&gt;  true        "catsandog", [cats, dog, sand, and, cat]  -&gt;  false</div>
+                    <h4 id="67-dp-on-strings-q4-which-prefixes-can-be-split" class="theory-subheading">Which prefixes can be split? <span class="sol-complexity">T(N * L^2), S(N + D)</span><a class="headerlink" href="#67-dp-on-strings-q4-which-prefixes-can-be-split" title="Permanent link">#</a></h4>
+                    <p><code>ok[i]</code> means that the first <code>i</code> letters can be split. Look for the last word: it ends at <code>i</code> and begins at a position <code>j</code> with <code>ok[j]</code>. <strong>Tip:</strong> <code>j</code> needs to go back only as far as the longest word.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Which prefixes can be split?
+def word_break(s, words):
+    words = set(words)
+    longest = max(map(len, words))
+    ok = [True] + [False] * len(s)
+    for i in range(1, len(s) + 1):
+        ok[i] = any(ok[j] and s[j:i] in words for j in range(max(0, i - longest), i))
+    return ok[-1]
+
+print(word_break("applepenapple", ["apple", "pen"]))  # True
+print(word_break("catsandog", ["cats", "dog", "sand", "and", "cat"]))  # False
+
+# Time Complexity: O(N * L^2) - L is the longest word; each check copies up to L letters
+# Space Complexity: O(N + D) - the flags and the dictionary
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Which prefixes can be split?
+function wordBreak(s, list) {
+    const words = new Set(list), longest = Math.max(...list.map((w) =&gt; w.length));
+    const ok = [true];
+    for (let i = 1; i &lt;= s.length; i++) {
+        ok[i] = false;
+        for (let j = Math.max(0, i - longest); j &lt; i &amp;&amp; !ok[i]; j++) {
+            ok[i] = ok[j] &amp;&amp; words.has(s.slice(j, i));
+        }
+    }
+    return ok[s.length];
+}
+
+console.log(wordBreak("applepenapple", ["apple", "pen"]));  // true
+console.log(wordBreak("catsandog", ["cats", "dog", "sand", "and", "cat"]));  // false
+
+// Time Complexity: O(N * L^2) - L is the longest word; each check copies up to L letters
+// Space Complexity: O(N + D) - the flags and the dictionary
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t67-words"></div>
+                </div>
+                <div class="worked">
+                    <b>Q5</b>
+                    <p class="worked-q">Wildcard matching</p>
+                    <p><code>?</code> matches exactly one letter and <code>*</code> matches any sequence, including the empty one. Does the pattern match the whole string?</p>
+                    <div class="ascii">"adceb", "*a*b" -&gt; true      "acdcb", "a*c?b" -&gt; false</div>
+                    <h4 id="67-dp-on-strings-q5-the-star-has-two-choices" class="theory-subheading">The star has two choices <span class="sol-complexity">T(N * M), S(M)</span><a class="headerlink" href="#67-dp-on-strings-q5-the-star-has-two-choices" title="Permanent link">#</a></h4>
+                    <p><code>*</code> either matches <strong>nothing</strong> (go left: drop the star) or <strong>one more letter</strong> (go up: keep the star and drop the letter). With these two steps it covers every length. A pattern of only stars matches the empty string.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: The star has two choices
+def matches(s, p):
+    above = [True]
+    for ch in p:
+        above.append(above[-1] and ch == "*")        # the empty string
+    for x in s:
+        row = [False]
+        for j, ch in enumerate(p, 1):
+            if ch == "*":
+                row.append(row[-1] or above[j])      # nothing, or one more letter
+            else:
+                row.append(above[j - 1] and ch in (x, "?"))
+        above = row
+    return above[-1]
+
+print(matches("adceb", "*a*b"), matches("acdcb", "a*c?b"), matches("", "**"))  # True False True
+
+# Time Complexity: O(N * M) - each cell once
+# Space Complexity: O(M) - two rows
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: The star has two choices
+function matches(s, p) {
+    let above = [true];
+    for (const ch of p) above.push(above.at(-1) &amp;&amp; ch === "*");      // the empty string
+    for (const x of s) {
+        const row = [false];
+        for (let j = 1; j &lt;= p.length; j++) {
+            if (p[j - 1] === "*") row.push(row[j - 1] || above[j]);  // nothing, or one more letter
+            else row.push(above[j - 1] &amp;&amp; (p[j - 1] === "?" || p[j - 1] === x));
+        }
+        above = row;
+    }
+    return above.at(-1);
+}
+
+console.log(matches("adceb", "*a*b"), matches("acdcb", "a*c?b"), matches("", "**"));  // true false true
+
+// Time Complexity: O(N * M) - each cell once
+// Space Complexity: O(M) - two rows
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t67-wildcard"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 68: Partition &amp; Interval DP ====== -->
+<section class="topic-section is-collapsed" id="sec-68-partition-interval-dp" data-topic="68-partition-interval-dp">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-68-partition-interval-dp">
+        <div class="topic-header-main">
+            <span class="topic-badge">68</span>
+            <h2 id="68-partition-interval-dp" class="topic-title">Partition &amp; Interval DP<a class="headerlink" href="#68-partition-interval-dp" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-68-partition-interval-dp">
+        <div class="part-section is-collapsed" id="68-partition-interval-dp-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-68-partition-interval-dp-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#68-partition-interval-dp-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-68-partition-interval-dp-theory">
+                <ul class="meta-strip">
+                    <li><b>Interval DP</b> <code class="big-o o-bad">O(N^3)</code></li>
+                    <li><b>Palindrome cuts</b> <code class="big-o o-good">O(N^2)</code></li>
+                    <li><b>States</b> <code class="big-o o-ok">O(N^2) intervals</code></li>
+                </ul>
+                <p>In <strong>interval DP</strong> the state is a contiguous piece <code>[i..j]</code>. You decide where to <strong>split</strong> it, solve both parts, and add the cost of joining them.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>State</strong>: <code>best[i][j]</code> for the piece from <code>i</code> to <code>j</code>.</li>
+                    <li><strong>Transition</strong>: try every split <code>k</code> between them: <code>best[i][k] + best[k][j] + cost(i, k, j)</code>.</li>
+                    <li><strong>Order</strong>: from short pieces to long ones. The outer loop runs over the <strong>length</strong>.</li>
+                    <li><strong>Cost</strong>: <code>N^2</code> pieces with up to <code>N</code> splits each, so <code>O(N^3)</code>. It works for <code>N</code> up to about 500.</li>
+                </ol>
+                <div class="viz" data-viz="all-t68-merge"></div>
+                <div class="ascii">for length in 2 .. n:                  short pieces first
+    for i in 0 .. n - length:
+        j = i + length
+        for k in i + 1 .. j - 1:       where is the split?
+            best[i][j] = min(best[i][j], best[i][k] + best[k][j] + cost)</div>
+                <h4 id="68-partition-interval-dp-first-or-last-decision" class="theory-subheading">First or last decision?<a class="headerlink" href="#68-partition-interval-dp-first-or-last-decision" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Usually <code>k</code> is the <strong>first</strong> cut or the root. The two parts are then independent.</li>
+                    <li>In <strong>Burst Balloons</strong> this fails: bursting <code>k</code> first makes its neighbours touch, so the parts influence each other.</li>
+                    <li>The trick is to let <code>k</code> be the <strong>last</strong> one. Until then <code>k</code> stands as a wall between the parts, and they are independent again.</li>
+                    <li>Whenever the parts depend on each other, try thinking from the other end.</li>
+                </ol>
+                <h4 id="68-partition-interval-dp-partition-dp-on-a-prefix" class="theory-subheading">Partition DP on a prefix<a class="headerlink" href="#68-partition-interval-dp-partition-dp-on-a-prefix" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>If the pieces lie side by side and only the <strong>number</strong> of pieces or a sum matters, a prefix is enough as state: <code>cuts[j] = min(cuts[i] + 1)</code> for every valid last piece <code>i..j</code>.</li>
+                    <li>This has only <code>N</code> states and costs <code>O(N^2)</code>.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">🪵</span>
+                    <div class="analogy-body"><b>Picture it &mdash; cutting a board</b><p>The workshop charges by the length of the board at the moment of cutting. Cutting in the middle first gives two short boards, and later cuts become cheap. Interval DP tries every first cut and trusts that the smaller boards are already solved in the best way.</p></div>
+                </div>
+                <h4 id="68-partition-interval-dp-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#68-partition-interval-dp-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Merge neighbours", "cut", "burst", "multiply matrices", "put brackets": the order matters and the total cost depends on it.</li>
+                    <li>The pieces are <strong>contiguous</strong>.</li>
+                    <li><code>N</code> is small, at most a few hundred.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Solves ordering problems.</b> It covers <code>N!</code> orders with <code>N^2</code> states.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Cubic.</b> For large <code>N</code> you need special properties of the cost function.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Fill by length. If you loop over <code>i</code> from 0 upward and then <code>j</code>, pieces are needed that do not exist yet.</p></div>
+                <div class="callout callout-interview"><p>Define exactly whether the ends of <code>[i, j]</code> belong to the piece. For balloons and cuts, <strong>excluded</strong> ends make the code much simpler.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="68-partition-interval-dp-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-68-partition-interval-dp-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#68-partition-interval-dp-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-68-partition-interval-dp-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Minimum cost to cut a stick</p>
+                    <p>A stick has the length <code>n</code>. Each cut costs the length of the piece that is being cut. Choose the best order.</p>
+                    <div class="ascii">n = 7, cuts [1, 3, 4, 5]  -&gt;  16</div>
+                    <h4 id="68-partition-interval-dp-q1-intervals-between-cut-positions" class="theory-subheading">Intervals between cut positions <span class="sol-complexity">T(M^3), S(M^2)</span><a class="headerlink" href="#68-partition-interval-dp-q1-intervals-between-cut-positions" title="Permanent link">#</a></h4>
+                    <p>Add 0 and <code>n</code> to the sorted positions. <code>best[i][j]</code> is the cost to make all cuts strictly between position <code>i</code> and <code>j</code>. The first cut <code>k</code> costs the full length, then both parts are independent.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Intervals between cut positions
+def cut_cost(n, cuts):
+    at = [0, *sorted(cuts), n]
+    size = len(at)
+    best = [[0] * size for _ in range(size)]
+    for gap in range(2, size):                       # neighbours need no cut
+        for i in range(size - gap):
+            j = i + gap
+            best[i][j] = at[j] - at[i] + min(best[i][k] + best[k][j] for k in range(i + 1, j))
+    return best[0][-1]
+
+print(cut_cost(7, [1, 3, 4, 5]), cut_cost(9, [5, 6, 1, 4, 2]))  # 16 22
+
+# Time Complexity: O(M^3) - M cuts
+# Space Complexity: O(M^2) - the table
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Intervals between cut positions
+function cutCost(n, cuts) {
+    const at = [0, ...[...cuts].sort((a, b) =&gt; a - b), n];
+    const best = at.map(() =&gt; Array(at.length).fill(0));
+    for (let gap = 2; gap &lt; at.length; gap++) {      // neighbours need no cut
+        for (let i = 0; i + gap &lt; at.length; i++) {
+            const j = i + gap;
+            let least = Infinity;
+            for (let k = i + 1; k &lt; j; k++) least = Math.min(least, best[i][k] + best[k][j]);
+            best[i][j] = at[j] - at[i] + least;
+        }
+    }
+    return best[0].at(-1);
+}
+
+console.log(cutCost(7, [1, 3, 4, 5]), cutCost(9, [5, 6, 1, 4, 2]));  // 16 22
+
+// Time Complexity: O(M^3) - M cuts
+// Space Complexity: O(M^2) - the table
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t68-stick"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Burst balloons</p>
+                    <p>Bursting balloon <code>k</code> earns <code>left * value * right</code>, using its current neighbours. Outside the row, count 1. Return the largest total.</p>
+                    <div class="ascii">[3, 1, 5, 8]  -&gt;  167      burst 1, 5, 3, 8:  15 + 120 + 24 + 8</div>
+                    <h4 id="68-partition-interval-dp-q2-which-balloon-is-the-last" class="theory-subheading">Which balloon is the last? <span class="sol-complexity">T(N^3), S(N^2)</span><a class="headerlink" href="#68-partition-interval-dp-q2-which-balloon-is-the-last" title="Permanent link">#</a></h4>
+                    <p>Put a 1 at both ends. In the open interval <code>(i, j)</code> let <code>k</code> be the balloon that bursts <strong>last</strong>. At that moment only the walls <code>i</code> and <code>j</code> are its neighbours, so it earns <code>v[i] * v[k] * v[j]</code>. The parts on both sides were finished before, independently of each other.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Which balloon is the last?
+def burst(nums):
+    v = [1, *nums, 1]
+    best = [[0] * len(v) for _ in v]
+    for gap in range(2, len(v)):
+        for i in range(len(v) - gap):
+            j = i + gap
+            best[i][j] = max(best[i][k] + v[i] * v[k] * v[j] + best[k][j]
+                             for k in range(i + 1, j))         # k bursts last
+    return best[0][-1]
+
+print(burst([3, 1, 5, 8]), burst([1, 5]))  # 167 10
+
+# Time Complexity: O(N^3) - N^2 intervals with up to N choices
+# Space Complexity: O(N^2) - the table
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Which balloon is the last?
+function burst(nums) {
+    const v = [1, ...nums, 1];
+    const best = v.map(() =&gt; Array(v.length).fill(0));
+    for (let gap = 2; gap &lt; v.length; gap++) {
+        for (let i = 0; i + gap &lt; v.length; i++) {
+            const j = i + gap;
+            for (let k = i + 1; k &lt; j; k++) {                  // k bursts last
+                best[i][j] = Math.max(best[i][j], best[i][k] + v[i] * v[k] * v[j] + best[k][j]);
+            }
+        }
+    }
+    return best[0].at(-1);
+}
+
+console.log(burst([3, 1, 5, 8]), burst([1, 5]));  // 167 10
+
+// Time Complexity: O(N^3) - N^2 intervals with up to N choices
+// Space Complexity: O(N^2) - the table
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t68-balloons"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Fewest cuts into palindromes</p>
+                    <p>Cut a string so that every part is a palindrome. Return the smallest number of cuts.</p>
+                    <div class="ascii">"aab" -&gt; 1  (aa | b)        "abcba" -&gt; 0</div>
+                    <h4 id="68-partition-interval-dp-q3-prefix-dp-with-growing-centres" class="theory-subheading">Prefix DP with growing centres <span class="sol-complexity">T(N^2), S(N)</span><a class="headerlink" href="#68-partition-interval-dp-q3-prefix-dp-with-growing-centres" title="Permanent link">#</a></h4>
+                    <p><code>cuts[j]</code> is the smallest number for the first <code>j</code> letters. Every palindrome <code>s[i..j-1]</code> allows <code>cuts[j] = cuts[i] + 1</code>. Growing around each centre (topic 48) finds all palindromes without a table. <code>cuts[0] = -1</code>, because the first part needs no cut in front of it.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Prefix DP with growing centres
+def fewest_cuts(s):
+    cuts = list(range(-1, len(s)))           # worst case: a cut after every letter
+    for centre in range(len(s)):
+        for left, right in ((centre, centre), (centre, centre + 1)):
+            while left &gt;= 0 and right &lt; len(s) and s[left] == s[right]:
+                cuts[right + 1] = min(cuts[right + 1], cuts[left] + 1)
+                left -= 1
+                right += 1
+    return cuts[-1]
+
+print(fewest_cuts("aab"), fewest_cuts("abcba"), fewest_cuts("abc"))  # 1 0 2
+
+# Time Complexity: O(N^2) - all centres with all radii
+# Space Complexity: O(N) - one number per prefix
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Prefix DP with growing centres
+function fewestCuts(s) {
+    const cuts = Array.from({ length: s.length + 1 }, (_, i) =&gt; i - 1);  // a cut after every letter
+    for (let centre = 0; centre &lt; s.length; centre++) {
+        for (let [left, right] of [[centre, centre], [centre, centre + 1]]) {
+            while (left &gt;= 0 &amp;&amp; right &lt; s.length &amp;&amp; s[left] === s[right]) {
+                cuts[right + 1] = Math.min(cuts[right + 1], cuts[left] + 1);
+                left--;
+                right++;
+            }
+        }
+    }
+    return cuts.at(-1);
+}
+
+console.log(fewestCuts("aab"), fewestCuts("abcba"), fewestCuts("abc"));  // 1 0 2
+
+// Time Complexity: O(N^2) - all centres with all radii
+// Space Complexity: O(N) - one number per prefix
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t68-cuts"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Matrix chain multiplication</p>
+                    <p>Multiplying an <code>a x b</code> matrix by a <code>b x c</code> matrix takes <code>a * b * c</code> multiplications. The order of the products does not change the result, only the work. Find the cheapest order.</p>
+                    <div class="ascii">sizes [10, 30, 5, 60]: A 10x30, B 30x5, C 5x60
+(AB)C = 1500 + 3000 = 4500      A(BC) = 9000 + 18000 = 27000</div>
+                    <h4 id="68-partition-interval-dp-q4-split-at-the-last-product" class="theory-subheading">Split at the last product <span class="sol-complexity">T(N^3), S(N^2)</span><a class="headerlink" href="#68-partition-interval-dp-q4-split-at-the-last-product" title="Permanent link">#</a></h4>
+                    <p>The last multiplication joins a left block and a right block. <code>best[i][j]</code> covers the matrices between the sizes <code>i</code> and <code>j</code>. Store the split to print the brackets.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Split at the last product
+def matrix_chain(sizes):
+    n = len(sizes)
+    best, split = [[0] * n for _ in range(n)], {}
+    for gap in range(2, n):
+        for i in range(n - gap):
+            j = i + gap
+            best[i][j], split[i, j] = min(
+                (best[i][k] + best[k][j] + sizes[i] * sizes[k] * sizes[j], k) for k in range(i + 1, j))
+
+    def show(i, j):
+        if j == i + 1:
+            return chr(65 + i)
+        return "(" + show(i, split[i, j]) + show(split[i, j], j) + ")"
+
+    return best[0][-1], show(0, n - 1)
+
+print(matrix_chain([10, 30, 5, 60]), matrix_chain([40, 20, 30, 10, 30]))  # (4500, '((AB)C)') (26000, '((A(BC))D)')
+
+# Time Complexity: O(N^3) - N^2 blocks with up to N splits
+# Space Complexity: O(N^2) - costs and splits
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Split at the last product
+function matrixChain(sizes) {
+    const n = sizes.length;
+    const best = sizes.map(() =&gt; Array(n).fill(0)), split = sizes.map(() =&gt; []);
+    for (let gap = 2; gap &lt; n; gap++) {
+        for (let i = 0; i + gap &lt; n; i++) {
+            const j = i + gap;
+            best[i][j] = Infinity;
+            for (let k = i + 1; k &lt; j; k++) {
+                const cost = best[i][k] + best[k][j] + sizes[i] * sizes[k] * sizes[j];
+                if (cost &lt; best[i][j]) [best[i][j], split[i][j]] = [cost, k];
+            }
+        }
+    }
+    const show = (i, j) =&gt; (j === i + 1
+        ? String.fromCharCode(65 + i)
+        : `(${show(i, split[i][j])}${show(split[i][j], j)})`);
+    return [best[0][n - 1], show(0, n - 1)];
+}
+
+console.log(matrixChain([10, 30, 5, 60]), matrixChain([40, 20, 30, 10, 30]));  // [ 4500, '((AB)C)' ] [ 26000, '((A(BC))D)' ]
+
+// Time Complexity: O(N^3) - N^2 blocks with up to N splits
+// Space Complexity: O(N^2) - costs and splits
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t68-chain"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 69: DP on Trees &amp; Graphs ====== -->
+<section class="topic-section is-collapsed" id="sec-69-dp-on-trees-graphs" data-topic="69-dp-on-trees-graphs">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-69-dp-on-trees-graphs">
+        <div class="topic-header-main">
+            <span class="topic-badge">69</span>
+            <h2 id="69-dp-on-trees-graphs" class="topic-title">DP on Trees &amp; Graphs<a class="headerlink" href="#69-dp-on-trees-graphs" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-69-dp-on-trees-graphs">
+        <div class="part-section is-collapsed" id="69-dp-on-trees-graphs-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-69-dp-on-trees-graphs-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#69-dp-on-trees-graphs-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-69-dp-on-trees-graphs-theory">
+                <ul class="meta-strip">
+                    <li><b>DP on trees</b> <code class="big-o o-great">O(N)</code></li>
+                    <li><b>DP on a DAG</b> <code class="big-o o-great">O(V + E)</code></li>
+                    <li><b>Paths with K edges</b> <code class="big-o o-good">O(K * E)</code></li>
+                </ul>
+                <p>A DP needs an order in which smaller problems come first. In a <strong>tree</strong> the order is given: children before parents. In a <strong>DAG</strong> it is the topological order. In a <strong>graph with cycles</strong> you must create an order yourself, usually by counting the steps.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Tree</strong>: <code>dp[node]</code> combines the results of the children. One postorder traversal fills everything.</li>
+                    <li><strong>Several states per node.</strong> A small tuple such as <code>(taken, not taken)</code> answers "what if this node is used?".</li>
+                    <li><strong>DAG</strong>: process the vertices in topological order; every edge is one transition.</li>
+                    <li><strong>General graph</strong>: add the number of steps to the state, <code>dp[steps][vertex]</code>. The steps only grow, so there is no cycle.</li>
+                </ol>
+                <div class="viz" data-viz="all-t69-tree"></div>
+                <h4 id="69-dp-on-trees-graphs-typical-states-on-trees" class="theory-subheading">Typical states on trees<a class="headerlink" href="#69-dp-on-trees-graphs-typical-states-on-trees" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Independent set</strong> (no two neighbours): <code>take = value + sum of skip(children)</code>, <code>skip = sum of max(take, skip)</code>.</li>
+                    <li><strong>Vertex cover, cameras</strong>: three states, such as "covered", "has a camera", "needs help".</li>
+                    <li><strong>Longest path</strong>: return the best downward path and record the best bent one (topic 56).</li>
+                    <li><strong>Answers for every root</strong>: rerooting (topic 50).</li>
+                </ol>
+                <div class="ascii">DAG, longest path          best[v] = max over edges u -&gt; v of best[u] + weight
+DAG, number of paths       ways[v] = sum over edges u -&gt; v of ways[u]</div>
+                <div class="analogy">
+                    <span class="analogy-icon">🏢</span>
+                    <div class="analogy-body"><b>Picture it &mdash; an office party</b><p>Nobody wants to be at a party with their direct boss. Every manager calculates two numbers for their department: the fun with them present and the fun without them. The manager above needs only these two numbers and no names.</p></div>
+                </div>
+                <h4 id="69-dp-on-trees-graphs-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#69-dp-on-trees-graphs-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Tree" together with "maximum", "minimum" or "number of ways": tree DP.</li>
+                    <li>"Longest chain" or "number of paths" in something without cycles: DAG DP. The matrix with increasing paths is a hidden DAG.</li>
+                    <li>"Exactly K steps": the step number belongs to the state.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Linear.</b> Each node and each edge is handled once.</li>
+                    <li class="is-bad"><b>Weakness &mdash; The number of states can grow.</b> More conditions per node multiply the cases.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Never run a memoised DFS on a graph with cycles without an additional state. It either loops forever or uses unfinished values.</p></div>
+                <div class="callout callout-interview"><p>Say what each number in the returned tuple means, before you write the combination step.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="69-dp-on-trees-graphs-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-69-dp-on-trees-graphs-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#69-dp-on-trees-graphs-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-69-dp-on-trees-graphs-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Maximum independent set: House Robber III</p>
+                    <p>Houses form a binary tree. If two directly connected houses are robbed, the alarm goes off. Return the largest amount.</p>
+                    <div class="ascii">[3, 2, 3, null, 3, null, 1]  -&gt;  7      (3 + 3 + 1)</div>
+                    <h4 id="69-dp-on-trees-graphs-q1-two-values-per-node" class="theory-subheading">Two values per node <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#69-dp-on-trees-graphs-q1-two-values-per-node" title="Permanent link">#</a></h4>
+                    <p>Return <code>(robbed, skipped)</code>. If this house is robbed, the children must be skipped. If it is skipped, each child may do what is better for it.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Two values per node
+# Helpers from topic 9: build_tree
+def rob(root):
+    def visit(node):                         # returns (robbed, skipped)
+        if node is None:
+            return 0, 0
+        left, right = visit(node.left), visit(node.right)
+        return node.val + left[1] + right[1], max(left) + max(right)
+    return max(visit(root))
+
+print(rob(build_tree([3, 2, 3, None, 3, None, 1])), rob(build_tree([3, 4, 5, 1, 3, None, 1])))  # 7 9
+
+# Time Complexity: O(N) - each node once
+# Space Complexity: O(H) - the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Two values per node
+// Helpers from topic 9: buildTree
+function rob(root) {
+    const visit = (node) =&gt; {                // returns [robbed, skipped]
+        if (!node) return [0, 0];
+        const left = visit(node.left), right = visit(node.right);
+        return [node.val + left[1] + right[1], Math.max(...left) + Math.max(...right)];
+    };
+    return Math.max(...visit(root));
+}
+
+console.log(rob(buildTree([3, 2, 3, null, 3, null, 1])), rob(buildTree([3, 4, 5, 1, 3, null, 1])));  // 7 9
+
+// Time Complexity: O(N) - each node once
+// Space Complexity: O(H) - the call stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t69-rob"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Longest path in a DAG</p>
+                    <p>Tasks take time and depend on each other. Return the shortest total time if independent tasks can run at the same time. This is the length of the <strong>critical path</strong>.</p>
+                    <div class="ascii">A 3, B 2, C 4, D 1      A -&gt; B, A -&gt; C, B -&gt; D, C -&gt; D      -&gt;  8  (A, C, D)</div>
+                    <h4 id="69-dp-on-trees-graphs-q2-dp-in-topological-order" class="theory-subheading">DP in topological order <span class="sol-complexity">T(V + E), S(V)</span><a class="headerlink" href="#69-dp-on-trees-graphs-q2-dp-in-topological-order" title="Permanent link">#</a></h4>
+                    <p>A task can start when all tasks before it are finished: <code>finish[v] = time[v] + max(finish[u])</code>. Kahn's algorithm (topic 59) delivers the tasks in the right order, so every value is ready when it is needed.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: DP in topological order
+# Helpers from topic 10: make_graph
+def total_time(times, before):
+    graph = make_graph(before, directed=True)
+    open_count = {v: 0 for v in times}
+    for _, v in before:
+        open_count[v] += 1
+    order = [v for v in times if open_count[v] == 0]
+    finish = dict(times)
+    for u in order:                          # grows while we loop
+        for v in graph.get(u, []):
+            finish[v] = max(finish[v], finish[u] + times[v])
+            open_count[v] -= 1
+            if open_count[v] == 0:
+                order.append(v)
+    return max(finish.values())
+
+print(total_time({"A": 3, "B": 2, "C": 4, "D": 1}, [("A", "B"), ("A", "C"), ("B", "D"), ("C", "D")]))  # 8
+print(total_time({"X": 5, "Y": 2}, []))  # 5
+
+# Time Complexity: O(V + E) - each task and dependency once
+# Space Complexity: O(V) - finish times and in-degrees
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: DP in topological order
+// Helpers from topic 10: makeGraph
+function totalTime(times, before) {
+    const graph = makeGraph(before, true);
+    const open = Object.fromEntries(Object.keys(times).map((v) =&gt; [v, 0]));
+    for (const [, v] of before) open[v]++;
+    const order = Object.keys(times).filter((v) =&gt; open[v] === 0);
+    const finish = { ...times };
+    for (const u of order) {                 // grows while we loop
+        for (const v of graph[u] ?? []) {
+            finish[v] = Math.max(finish[v], finish[u] + times[v]);
+            if (--open[v] === 0) order.push(v);
+        }
+    }
+    return Math.max(...Object.values(finish));
+}
+
+console.log(totalTime({ A: 3, B: 2, C: 4, D: 1 }, [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"]]));  // 8
+console.log(totalTime({ X: 5, Y: 2 }, []));  // 5
+
+// Time Complexity: O(V + E) - each task and dependency once
+// Space Complexity: O(V) - finish times and in-degrees
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t69-critical"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Longest increasing path in a matrix</p>
+                    <p>Move in four directions to larger values only. Return the length of the longest path.</p>
+                    <div class="ascii">9 9 4
+6 6 8      -&gt;  4      1 2 6 9
+2 1 1</div>
+                    <h4 id="69-dp-on-trees-graphs-q3-memoised-dfs-on-a-hidden-dag" class="theory-subheading">Memoised DFS on a hidden DAG <span class="sol-complexity">T(R * C), S(R * C)</span><a class="headerlink" href="#69-dp-on-trees-graphs-q3-memoised-dfs-on-a-hidden-dag" title="Permanent link">#</a></h4>
+                    <p>Moves go only to larger values, so there can be no cycle. Therefore the answer of a cell is fixed, "longest path starting here", and can be stored. A visited set is not needed.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Memoised DFS on a hidden DAG
+from functools import cache
+
+def longest_path(grid):
+    rows, cols = len(grid), len(grid[0])
+
+    @cache
+    def start_at(r, c):
+        return 1 + max((start_at(nr, nc)
+                        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1))
+                        if 0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols and grid[nr][nc] &gt; grid[r][c]), default=0)
+
+    return max(start_at(r, c) for r in range(rows) for c in range(cols))
+
+print(longest_path([[9, 9, 4], [6, 6, 8], [2, 1, 1]]), longest_path([[7]]))  # 4 1
+
+# Time Complexity: O(R * C) - each cell is computed once
+# Space Complexity: O(R * C) - the memo
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Memoised DFS on a hidden DAG
+function longestPath(grid) {
+    const memo = grid.map((row) =&gt; row.map(() =&gt; 0));
+    const startAt = (r, c) =&gt; {
+        if (!memo[r][c]) {
+            let best = 0;
+            for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+                if (grid[nr]?.[nc] &gt; grid[r][c]) best = Math.max(best, startAt(nr, nc));
+            }
+            memo[r][c] = best + 1;
+        }
+        return memo[r][c];
+    };
+    return Math.max(...grid.flatMap((row, r) =&gt; row.map((_, c) =&gt; startAt(r, c))));
+}
+
+console.log(longestPath([[9, 9, 4], [6, 6, 8], [2, 1, 1]]), longestPath([[7]]));  // 4 1
+
+// Time Complexity: O(R * C) - each cell is computed once
+// Space Complexity: O(R * C) - the memo
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t69-matrix"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Number of walks with exactly K steps</p>
+                    <p>In a directed graph that may contain cycles, count the walks from <code>a</code> to <code>b</code> with exactly <code>k</code> edges.</p>
+                    <div class="ascii">A-&gt;B, B-&gt;C, C-&gt;A, A-&gt;C      A to C with 2 steps -&gt; 1      with 4 steps -&gt; 2</div>
+                    <h4 id="69-dp-on-trees-graphs-q4-steps-as-part-of-the-state" class="theory-subheading">Steps as part of the state <span class="sol-complexity">T(K * E), S(V)</span><a class="headerlink" href="#69-dp-on-trees-graphs-q4-steps-as-part-of-the-state" title="Permanent link">#</a></h4>
+                    <p><code>ways[v]</code> after <code>s</code> steps is the sum of <code>ways[u]</code> after <code>s - 1</code> steps over all edges <code>u -&gt; v</code>. The step counter breaks every cycle. For a huge <code>k</code>, raise the adjacency matrix to the <code>k</code>-th power by repeated squaring (topic 34).</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Steps as part of the state
+def count_walks(edges, a, b, k):
+    ways = {a: 1}
+    for _ in range(k):
+        following = {}
+        for u, v in edges:
+            if u in ways:
+                following[v] = following.get(v, 0) + ways[u]
+        ways = following
+    return ways.get(b, 0)
+
+edges = [("A", "B"), ("B", "C"), ("C", "A"), ("A", "C")]
+print([count_walks(edges, "A", "C", k) for k in range(1, 8)])  # [1, 1, 1, 2, 2, 3, 4]
+
+# Time Complexity: O(K * E) - one pass over the edges per step
+# Space Complexity: O(V) - two rows
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Steps as part of the state
+function countWalks(edges, a, b, k) {
+    let ways = { [a]: 1 };
+    for (let step = 0; step &lt; k; step++) {
+        const following = {};
+        for (const [u, v] of edges) {
+            if (ways[u]) following[v] = (following[v] ?? 0) + ways[u];
+        }
+        ways = following;
+    }
+    return ways[b] ?? 0;
+}
+
+const edges = [["A", "B"], ["B", "C"], ["C", "A"], ["A", "C"]];
+console.log([1, 2, 3, 4, 5, 6, 7].map((k) =&gt; countWalks(edges, "A", "C", k)));
+// [
+//   1, 1, 1, 2,
+//   2, 3, 4
+// ]
+
+// Time Complexity: O(K * E) - one pass over the edges per step
+// Space Complexity: O(V) - two rows
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t69-walks"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 70: Digit &amp; Bitmask DP ====== -->
+<section class="topic-section is-collapsed" id="sec-70-digit-bitmask-dp" data-topic="70-digit-bitmask-dp">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-70-digit-bitmask-dp">
+        <div class="topic-header-main">
+            <span class="topic-badge">70</span>
+            <h2 id="70-digit-bitmask-dp" class="topic-title">Digit &amp; Bitmask DP<a class="headerlink" href="#70-digit-bitmask-dp" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-70-digit-bitmask-dp">
+        <div class="part-section is-collapsed" id="70-digit-bitmask-dp-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-70-digit-bitmask-dp-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#70-digit-bitmask-dp-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-70-digit-bitmask-dp-theory">
+                <ul class="meta-strip">
+                    <li><b>Digit DP</b> <code class="big-o o-great">O(digits * states)</code></li>
+                    <li><b>Travelling salesman</b> <code class="big-o o-bad">O(N^2 * 2^N)</code></li>
+                    <li><b>Assignment</b> <code class="big-o o-bad">O(N * 2^N)</code></li>
+                    <li><b>Largest practical N</b> <code class="big-o o-ok">about 20</code></li>
+                </ul>
+                <p>Two techniques with unusual states. <strong>Digit DP</strong> counts numbers with a property by building them <strong>digit by digit</strong>. <strong>Bitmask DP</strong> uses a whole <strong>set</strong> as the state, written as the bits of one integer.</p>
+                <h4 id="70-digit-bitmask-dp-digit-dp" class="theory-subheading">Digit DP<a class="headerlink" href="#70-digit-bitmask-dp-digit-dp" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Question: how many numbers from <code>0</code> to <code>N</code> have a property? <code>N</code> may have 18 digits or more, so counting one by one is impossible.</li>
+                    <li>Build the number from left to right. The state contains the <strong>position</strong>, a <strong>tight</strong> flag, and whatever the property needs (digit sum, last digit, remainder).</li>
+                    <li><strong>Tight</strong> means: all digits so far equal the beginning of <code>N</code>. Then the next digit may be at most <code>N</code>'s digit. Once a smaller digit is chosen, everything after it is free.</li>
+                    <li><strong>Leading zeros</strong> need a flag if zeros matter, for example when counting zeros or comparing neighbours.</li>
+                    <li>For a range <code>[A, B]</code> compute <code>f(B) - f(A - 1)</code>.</li>
+                </ol>
+                <div class="viz" data-viz="all-t70-tight"></div>
+                <h4 id="70-digit-bitmask-dp-bitmask-dp" class="theory-subheading">Bitmask DP<a class="headerlink" href="#70-digit-bitmask-dp-bitmask-dp" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Bit <code>i</code> of <code>mask</code> is 1 when element <code>i</code> has already been used. <code>N</code> elements give <code>2^N</code> masks.</li>
+                    <li>The state "which ones are used" replaces "in which order were they used": <code>2^N</code> instead of <code>N!</code>.</li>
+                    <li>Going through the masks from 0 upward is a valid order, because adding an element makes the number larger.</li>
+                    <li>Useful operations: test <code>mask &gt;&gt; i &amp; 1</code>, add <code>mask | 1 &lt;&lt; i</code>, count the bits (topic 36).</li>
+                </ol>
+                <div class="ascii">Travelling salesman:  best[mask][last] = cheapest way to visit the cities in mask, ending at last
+N = 15:    N! = 1,307,674,368,000        N^2 * 2^N = 7,372,800</div>
+                <div class="analogy">
+                    <span class="analogy-icon">🔢</span>
+                    <div class="analogy-body"><b>Picture it &mdash; an odometer with a limit</b><p>Turn the digits from left to right. As long as you are exactly on the limit, the next wheel must not go beyond the limit's digit. As soon as one wheel shows less, all wheels behind it turn freely, and the number of possibilities is already known.</p></div>
+                </div>
+                <h4 id="70-digit-bitmask-dp-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#70-digit-bitmask-dp-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Count the numbers between A and B with ...", with a huge B: digit DP.</li>
+                    <li>"N at most 20" together with "visit all", "assign all", "cover all": bitmask DP.</li>
+                    <li>The <strong>order</strong> of the used elements does not matter for the rest, only <strong>which</strong> ones were used.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Tames impossible sizes.</b> <code>10^18</code> numbers or <code>15!</code> orders become a few million steps at most.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Exponential memory for masks.</b> <code>2^25</code> states with a second dimension do not fit in memory.</li>
+                </ul>
+                <div class="callout callout-warn"><p>In digit DP, store results only for states that are <strong>not</strong> tight (or include the flag in the key). A tight state depends on <code>N</code> itself.</p></div>
+                <div class="callout callout-interview"><p>For bitmask DP say the size right away: "20 elements mean about a million masks, that is fine".</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="70-digit-bitmask-dp-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-70-digit-bitmask-dp-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#70-digit-bitmask-dp-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-70-digit-bitmask-dp-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Count numbers with a given digit sum</p>
+                    <p>Return how many numbers from <code>lo</code> to <code>hi</code> have a digit sum of exactly <code>s</code>.</p>
+                    <div class="ascii">0..20 with digit sum 2  -&gt;  3      2, 11, 20</div>
+                    <h4 id="70-digit-bitmask-dp-q1-position-sum-left-tight" class="theory-subheading">Position, sum left, tight <span class="sol-complexity">T(D * S * 10), S(D * S)</span><a class="headerlink" href="#70-digit-bitmask-dp-q1-position-sum-left-tight" title="Permanent link">#</a></h4>
+                    <p>Choose the digits from left to right. At the end the remaining sum must be 0. Leading zeros do no harm here, because they do not change the digit sum.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Position, sum left, tight
+from functools import cache
+
+def count_up_to(limit, s):
+    if limit &lt; 0:
+        return 0
+    digits = list(map(int, str(limit)))
+
+    @cache
+    def go(i, left, tight):
+        if left &lt; 0:
+            return 0
+        if i == len(digits):
+            return left == 0
+        top = digits[i] if tight else 9
+        return sum(go(i + 1, left - d, tight and d == top) for d in range(top + 1))
+
+    return int(go(0, s, True))
+
+def count_range(lo, hi, s):
+    return count_up_to(hi, s) - count_up_to(lo - 1, s)
+
+print(count_range(0, 20, 2), count_range(10, 20, 2), count_range(0, 10**15, 10))  # 3 2 1961241
+
+# Time Complexity: O(D * S * 10) - D digits, digit sum S
+# Space Complexity: O(D * S) - the memo
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Position, sum left, tight
+function countUpTo(limit, s) {
+    if (limit &lt; 0) return 0;
+    const digits = String(limit).split("").map(Number), memo = new Map();
+    const go = (i, left, tight) =&gt; {
+        if (left &lt; 0) return 0;
+        if (i === digits.length) return left === 0 ? 1 : 0;
+        const key = `${i},${left},${tight}`;
+        if (!memo.has(key)) {
+            const top = tight ? digits[i] : 9;
+            let count = 0;
+            for (let d = 0; d &lt;= top; d++) count += go(i + 1, left - d, tight &amp;&amp; d === top);
+            memo.set(key, count);
+        }
+        return memo.get(key);
+    };
+    return go(0, s, true);
+}
+
+const countRange = (lo, hi, s) =&gt; countUpTo(hi, s) - countUpTo(lo - 1, s);
+
+console.log(countRange(0, 20, 2), countRange(10, 20, 2), countRange(0, 10 ** 15, 10));  // 3 2 1961241
+
+// Time Complexity: O(D * S * 10) - D digits, digit sum S
+// Space Complexity: O(D * S) - the memo
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t70-digits"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Numbers with no equal neighbouring digits</p>
+                    <p>Return how many numbers from 1 to <code>n</code> have no two equal digits next to each other.</p>
+                    <div class="ascii">n = 100  -&gt;  90      11, 22, ..., 99 and 100 drop out</div>
+                    <h4 id="70-digit-bitmask-dp-q2-remember-the-last-digit" class="theory-subheading">Remember the last digit <span class="sol-complexity">T(D * 10 * 10), S(D * 10)</span><a class="headerlink" href="#70-digit-bitmask-dp-q2-remember-the-last-digit" title="Permanent link">#</a></h4>
+                    <p>Now the state needs the previous digit. Leading zeros matter: <code>007</code> is the number 7 and does not contain two equal neighbours. The value <code>-1</code> for "not started yet" covers that.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Remember the last digit
+from functools import cache
+
+def count_smooth(n):
+    digits = list(map(int, str(n)))
+
+    @cache
+    def go(i, last, tight):                  # last = -1: only leading zeros so far
+        if i == len(digits):
+            return int(last &gt;= 0)
+        top = digits[i] if tight else 9
+        total = 0
+        for d in range(top + 1):
+            if d == last:
+                continue
+            started = last &gt;= 0 or d &gt; 0
+            total += go(i + 1, d if started else -1, tight and d == top)
+        return total
+
+    return go(0, -1, True)
+
+print(count_smooth(100), count_smooth(20), count_smooth(10**12))  # 90 19 317733228540
+
+# Time Complexity: O(D * 10 * 10) - D digits, the last digit and the new one
+# Space Complexity: O(D * 10) - the memo
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Remember the last digit
+function countSmooth(n) {
+    const digits = String(n).split("").map(Number), memo = new Map();
+    const go = (i, last, tight) =&gt; {         // last = -1: only leading zeros so far
+        if (i === digits.length) return last &gt;= 0 ? 1 : 0;
+        const key = `${i},${last},${tight}`;
+        if (!memo.has(key)) {
+            const top = tight ? digits[i] : 9;
+            let total = 0;
+            for (let d = 0; d &lt;= top; d++) {
+                if (d === last) continue;
+                const started = last &gt;= 0 || d &gt; 0;
+                total += go(i + 1, started ? d : -1, tight &amp;&amp; d === top);
+            }
+            memo.set(key, total);
+        }
+        return memo.get(key);
+    };
+    return go(0, -1, true);
+}
+
+console.log(countSmooth(100), countSmooth(20), countSmooth(10 ** 12));  // 90 19 317733228540
+
+// Time Complexity: O(D * 10 * 10) - D digits, the last digit and the new one
+// Space Complexity: O(D * 10) - the memo
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t70-smooth"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Assign tasks to workers</p>
+                    <p><code>cost[w][t]</code> is the cost if worker <code>w</code> does task <code>t</code>. Everybody gets exactly one task. Return the lowest total cost.</p>
+                    <div class="ascii">9 2 7
+6 4 3      -&gt;  9      worker 0: task 1, worker 1: task 2, worker 2: task 0
+4 8 1</div>
+                    <h4 id="70-digit-bitmask-dp-q3-mask-of-used-tasks" class="theory-subheading">Mask of used tasks <span class="sol-complexity">T(N * 2^N), S(2^N)</span><a class="headerlink" href="#70-digit-bitmask-dp-q3-mask-of-used-tasks" title="Permanent link">#</a></h4>
+                    <p>Give out the tasks worker by worker. The number of 1 bits in the mask says which worker is next, so the mask alone is the complete state.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Mask of used tasks
+def assign(cost):
+    n = len(cost)
+    best = [0] + [float("inf")] * ((1 &lt;&lt; n) - 1)
+    for mask in range(1 &lt;&lt; n):
+        worker = mask.bit_count()            # this many workers already have a task
+        for task in range(n):
+            if worker &lt; n and not mask &gt;&gt; task &amp; 1:
+                following = mask | 1 &lt;&lt; task
+                best[following] = min(best[following], best[mask] + cost[worker][task])
+    return best[-1]
+
+print(assign([[9, 2, 7], [6, 4, 3], [4, 8, 1]]), assign([[5]]))  # 9 5
+
+# Time Complexity: O(N * 2^N) - each mask tries every free task
+# Space Complexity: O(2^N) - one value per mask
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Mask of used tasks
+function assign(cost) {
+    const n = cost.length;
+    const best = Array(1 &lt;&lt; n).fill(Infinity);
+    best[0] = 0;
+    const bitCount = (x) =&gt; (x ? 1 + bitCount(x &amp; (x - 1)) : 0);
+    for (let mask = 0; mask &lt; (1 &lt;&lt; n) - 1; mask++) {
+        const worker = bitCount(mask);       // this many workers already have a task
+        for (let task = 0; task &lt; n; task++) {
+            if ((mask &gt;&gt; task) &amp; 1) continue;
+            const following = mask | (1 &lt;&lt; task);
+            best[following] = Math.min(best[following], best[mask] + cost[worker][task]);
+        }
+    }
+    return best.at(-1);
+}
+
+console.log(assign([[9, 2, 7], [6, 4, 3], [4, 8, 1]]), assign([[5]]));  // 9 5
+
+// Time Complexity: O(N * 2^N) - each mask tries every free task
+// Space Complexity: O(2^N) - one value per mask
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t70-assign"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Travelling salesman</p>
+                    <p>Start in city 0, visit every city once and return. Return the shortest tour.</p>
+                    <div class="ascii"> 0 10 15 20
+10  0 35 25      -&gt;  80      0 1 3 2 0
+15 35  0 30
+20 25 30  0</div>
+                    <h4 id="70-digit-bitmask-dp-q4-visited-set-and-last-city" class="theory-subheading">Visited set and last city <span class="sol-complexity">T(N^2 * 2^N), S(N * 2^N)</span><a class="headerlink" href="#70-digit-bitmask-dp-q4-visited-set-and-last-city" title="Permanent link">#</a></h4>
+                    <p>To continue, you must know which cities are done and where you are; the order of the earlier ones does not matter. Extend each state by one unvisited city, and at the end add the way back.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Visited set and last city
+def shortest_tour(dist):
+    n, INF = len(dist), float("inf")
+    best = [[INF] * n for _ in range(1 &lt;&lt; n)]
+    best[1][0] = 0                               # only city 0 is visited
+    for mask in range(1 &lt;&lt; n):
+        for last in range(n):
+            if best[mask][last] == INF:
+                continue
+            for city in range(n):
+                if not mask &gt;&gt; city &amp; 1:
+                    following = mask | 1 &lt;&lt; city
+                    best[following][city] = min(best[following][city], best[mask][last] + dist[last][city])
+    return min(best[-1][last] + dist[last][0] for last in range(n))
+
+print(shortest_tour([[0, 10, 15, 20], [10, 0, 35, 25], [15, 35, 0, 30], [20, 25, 30, 0]]))  # 80
+
+# Time Complexity: O(N^2 * 2^N) - each mask with each last city and each next city
+# Space Complexity: O(N * 2^N) - the table
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Visited set and last city
+function shortestTour(dist) {
+    const n = dist.length;
+    const best = Array.from({ length: 1 &lt;&lt; n }, () =&gt; Array(n).fill(Infinity));
+    best[1][0] = 0;                              // only city 0 is visited
+    for (let mask = 1; mask &lt; 1 &lt;&lt; n; mask++) {
+        for (let last = 0; last &lt; n; last++) {
+            if (best[mask][last] === Infinity) continue;
+            for (let city = 0; city &lt; n; city++) {
+                if ((mask &gt;&gt; city) &amp; 1) continue;
+                const following = mask | (1 &lt;&lt; city);
+                best[following][city] = Math.min(best[following][city], best[mask][last] + dist[last][city]);
+            }
+        }
+    }
+    return Math.min(...best.at(-1).map((length, last) =&gt; length + dist[last][0]));
+}
+
+console.log(shortestTour([[0, 10, 15, 20], [10, 0, 35, 25], [15, 35, 0, 30], [20, 25, 30, 0]]));  // 80
+
+// Time Complexity: O(N^2 * 2^N) - each mask with each last city and each next city
+// Space Complexity: O(N * 2^N) - the table
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t70-tour"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 71: Game Theory: Minimax &amp; Alpha-Beta ====== -->
+<section class="topic-section is-collapsed" id="sec-71-game-theory-minimax-alpha-beta" data-topic="71-game-theory-minimax-alpha-beta">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-71-game-theory-minimax-alpha-beta">
+        <div class="topic-header-main">
+            <span class="topic-badge">71</span>
+            <h2 id="71-game-theory-minimax-alpha-beta" class="topic-title">Game Theory: Minimax &amp; Alpha-Beta<a class="headerlink" href="#71-game-theory-minimax-alpha-beta" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-71-game-theory-minimax-alpha-beta">
+        <div class="part-section is-collapsed" id="71-game-theory-minimax-alpha-beta-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-71-game-theory-minimax-alpha-beta-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#71-game-theory-minimax-alpha-beta-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-71-game-theory-minimax-alpha-beta-theory">
+                <ul class="meta-strip">
+                    <li><b>Minimax</b> <code class="big-o o-bad">O(b^d)</code></li>
+                    <li><b>Alpha-beta, good order</b> <code class="big-o o-good">O(b^(d/2))</code></li>
+                    <li><b>Nim</b> <code class="big-o o-great">O(N)</code></li>
+                    <li><b>Interval games</b> <code class="big-o o-good">O(N^2)</code></li>
+                </ul>
+                <p>In a <strong>two-player game</strong> with full information, both players see everything and play as well as they can. To judge a move, ask: what is the best my opponent can do afterwards?</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Minimax.</strong> One player maximises the result, the other minimises it. The value of a position is the best value among its moves, from the point of view of the player whose turn it is.</li>
+                    <li><strong>Terminal positions</strong> have a known value: win, draw or loss.</li>
+                    <li><strong>Zero-sum.</strong> What is good for one is equally bad for the other. So one function is enough: <code>value = max(-value(after my move))</code>. This form is called <strong>negamax</strong>.</li>
+                    <li><strong>Alpha-beta pruning</strong> skips moves that cannot influence the result any more.</li>
+                </ol>
+                <div class="viz" data-viz="all-t71-minimax"></div>
+                <h4 id="71-game-theory-minimax-alpha-beta-alpha-beta-in-plain-words" class="theory-subheading">Alpha-beta in plain words<a class="headerlink" href="#71-game-theory-minimax-alpha-beta-alpha-beta-in-plain-words" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Alpha</strong> is the result the maximiser already has for certain. <strong>Beta</strong> is the result the minimiser already has for certain.</li>
+                    <li>As soon as <code>alpha &gt;= beta</code>, the rest of this position does not matter: the other player would never let it come to this.</li>
+                    <li>The result is <strong>always the same</strong> as with plain minimax.</li>
+                    <li><strong>Good move ordering</strong> (strong moves first) lets you search about twice as deep in the same time.</li>
+                </ol>
+                <div class="ascii">        MAX
+      /     \
+   MIN       MIN          left MIN = 3, so MAX has at least 3
+   / \       / \
+  3   5     2   ?         right MIN is at most 2: "?" does not matter</div>
+                <h4 id="71-game-theory-minimax-alpha-beta-win-or-lose-positions" class="theory-subheading">Win or lose positions<a class="headerlink" href="#71-game-theory-minimax-alpha-beta-win-or-lose-positions" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>A position is <strong>winning</strong> if at least one move leads to a losing position for the opponent.</li>
+                    <li>It is <strong>losing</strong> if every move leads to a winning position for the opponent.</li>
+                    <li><strong>Nim</strong>: several heaps; a move takes any number from one heap; whoever takes the last object wins. The position is losing exactly when the <strong>XOR</strong> of the heap sizes is 0.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">♟️</span>
+                    <div class="analogy-body"><b>Picture it &mdash; thinking for two</b><p>"If I move here, they answer there, and then I do this ...". Minimax is exactly this inner dialogue, carried through to the end. Alpha-beta is what every good player does by instinct: after seeing one refutation of a move, they stop looking for a second.</p></div>
+                </div>
+                <h4 id="71-game-theory-minimax-alpha-beta-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#71-game-theory-minimax-alpha-beta-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Both players play optimally": minimax or a DP on win/lose positions.</li>
+                    <li>The position can be written in a <strong>small state</strong> (a number, an interval): use a table.</li>
+                    <li>The position is a whole board: search with alpha-beta, a depth limit and an evaluation function.</li>
+                    <li>For large numbers, compute small cases and look for a <strong>pattern</strong>.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Perfect play.</b> With full search the result is proven and not only estimated.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Explodes quickly.</b> Chess has about 35 moves per position. Without a depth limit and an estimate it is hopeless.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Do not mix the two viewpoints. In negamax the sign changes with every call, and alpha and beta swap their roles.</p></div>
+                <div class="callout callout-interview"><p>Define the state and whose turn it is first. A very common question is the coin game on an interval; its state is <code>(i, j)</code> and the value is the score <strong>difference</strong>.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="71-game-theory-minimax-alpha-beta-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-71-game-theory-minimax-alpha-beta-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#71-game-theory-minimax-alpha-beta-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-71-game-theory-minimax-alpha-beta-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Who wins the coin game?</p>
+                    <p>Coins lie in a row. The players alternately take a coin from either end. Can the first player get at least as much as the second?</p>
+                    <div class="ascii">[1, 5, 2] -&gt; false        [1, 5, 233, 7] -&gt; true</div>
+                    <h4 id="71-game-theory-minimax-alpha-beta-q1-best-difference-on-an-interval" class="theory-subheading">Best difference on an interval <span class="sol-complexity">T(N^2), S(N)</span><a class="headerlink" href="#71-game-theory-minimax-alpha-beta-q1-best-difference-on-an-interval" title="Permanent link">#</a></h4>
+                    <p><code>lead(i, j)</code> is the largest lead that the player to move can achieve over the other with the coins <code>i..j</code>. After taking a coin, the other player has the lead for the rest, so subtract it. One number covers both players.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Best difference on an interval
+def best_lead(coins):
+    lead = coins[:]                          # intervals of length 1
+    for length in range(2, len(coins) + 1):
+        for i in range(len(coins) - length + 1):
+            j = i + length - 1
+            lead[i] = max(coins[i] - lead[i + 1], coins[j] - lead[i])
+    return lead[0]
+
+print(best_lead([1, 5, 2]) &gt;= 0, best_lead([1, 5, 233, 7]) &gt;= 0, best_lead([1, 5, 233, 7]))  # False True 222
+
+# Time Complexity: O(N^2) - each interval once
+# Space Complexity: O(N) - one row of the table
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Best difference on an interval
+function bestLead(coins) {
+    const lead = [...coins];                 // intervals of length 1
+    for (let length = 2; length &lt;= coins.length; length++) {
+        for (let i = 0; i + length &lt;= coins.length; i++) {
+            const j = i + length - 1;
+            lead[i] = Math.max(coins[i] - lead[i + 1], coins[j] - lead[i]);
+        }
+    }
+    return lead[0];
+}
+
+console.log(bestLead([1, 5, 2]) &gt;= 0, bestLead([1, 5, 233, 7]) &gt;= 0, bestLead([1, 5, 233, 7]));  // false true 222
+
+// Time Complexity: O(N^2) - each interval once
+// Space Complexity: O(N) - one row of the table
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t71-coins"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Perfect tic-tac-toe</p>
+                    <p>Return the result of a tic-tac-toe position when both sides play perfectly: <code>1</code> if the player to move wins, <code>0</code> for a draw, <code>-1</code> for a loss. Compare the number of positions visited with and without pruning.</p>
+                    <h4 id="71-game-theory-minimax-alpha-beta-q2-negamax-with-alpha-beta" class="theory-subheading">Negamax with alpha-beta <span class="sol-complexity">T(b^d), S(d)</span><a class="headerlink" href="#71-game-theory-minimax-alpha-beta-q2-negamax-with-alpha-beta" title="Permanent link">#</a></h4>
+                    <p>Try every free cell, and negate the value of the resulting position. <code>alpha</code> is what the current player already has; if it reaches <code>beta</code>, the opponent would avoid this position, so stop.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Negamax with alpha-beta
+LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
+
+def solve(board, player, prune=True):
+    """Return (value for the player to move, best cell, positions visited)."""
+    cells, visited = list(board), 0
+
+    def search(me, other, alpha, beta):
+        nonlocal visited
+        visited += 1
+        if any(all(cells[i] == other for i in line) for line in LINES):
+            return -1, None                      # the opponent has just won
+        if "." not in cells:
+            return 0, None
+        best, best_cell = -2, None
+        for i in range(9):
+            if cells[i] != ".":
+                continue
+            cells[i] = me
+            value = -search(other, me, -beta, -alpha)[0]
+            cells[i] = "."
+            if value &gt; best:
+                best, best_cell = value, i
+            alpha = max(alpha, best)
+            if prune and alpha &gt;= beta:
+                break                            # the opponent would avoid this position
+        return best, best_cell
+
+    value, cell = search(player, "O" if player == "X" else "X", -2, 2)
+    return value, cell, visited
+
+print(solve(".........", "X", prune=False), solve(".........", "X"))  # (0, 0, 549946) (0, 0, 18297)
+print(solve("XX.OO....", "X"), solve("XX..O....", "O"))  # (1, 2, 36) (0, 2, 75)
+
+# Time Complexity: O(b^d) - alpha-beta visits only a small part of these positions
+# Space Complexity: O(d) - the depth of the game
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Negamax with alpha-beta
+const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+
+function solve(board, player, prune = true) {
+    const cells = [...board];                    // returns [value, best cell, positions visited]
+    let visited = 0;
+    const search = (me, other, alpha, beta) =&gt; {
+        visited++;
+        if (LINES.some((line) =&gt; line.every((i) =&gt; cells[i] === other))) return [-1, null];
+        if (!cells.includes(".")) return [0, null];
+        let best = -2, bestCell = null;
+        for (let i = 0; i &lt; 9; i++) {
+            if (cells[i] !== ".") continue;
+            cells[i] = me;
+            const value = 0 - search(other, me, -beta, -alpha)[0];
+            cells[i] = ".";
+            if (value &gt; best) [best, bestCell] = [value, i];
+            alpha = Math.max(alpha, best);
+            if (prune &amp;&amp; alpha &gt;= beta) break;   // the opponent would avoid this position
+        }
+        return [best, bestCell];
+    };
+    const [value, cell] = search(player, player === "X" ? "O" : "X", -2, 2);
+    return [value, cell, visited];
+}
+
+console.log(solve(".........", "X", false), solve(".........", "X"));  // [ 0, 0, 549946 ] [ 0, 0, 18297 ]
+console.log(solve("XX.OO....", "X"), solve("XX..O....", "O"));  // [ 1, 2, 36 ] [ 0, 2, 75 ]
+
+// Time Complexity: O(b^d) - alpha-beta visits only a small part of these positions
+// Space Complexity: O(d) - the depth of the game
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t71-alphabeta"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Nim</p>
+                    <p>Players alternately take any number of stones from <strong>one</strong> heap. Whoever takes the last stone wins. Does the first player win, and with which move?</p>
+                    <div class="ascii">[3, 4, 5]  -&gt;  win: take 2 from the first heap        [1, 1]  -&gt;  loss</div>
+                    <h4 id="71-game-theory-minimax-alpha-beta-q3-xor-of-the-heaps" class="theory-subheading">XOR of the heaps <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#71-game-theory-minimax-alpha-beta-q3-xor-of-the-heaps" title="Permanent link">#</a></h4>
+                    <p>If the XOR is 0, every move makes it non-zero, and from a non-zero XOR there is always a move back to 0. So whoever leaves 0 behind wins. To find the move, look for a heap <code>h</code> with <code>h ^ x &lt; h</code> and reduce it to <code>h ^ x</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: XOR of the heaps
+from functools import cache
+
+def winning_move(heaps):
+    x = 0
+    for h in heaps:
+        x ^= h
+    for i, h in enumerate(heaps):
+        if h ^ x &lt; h:
+            return i, h - (h ^ x)                # (heap, stones to take)
+    return None                                  # every move loses
+
+@cache
+def wins(heaps):                                 # slow check by trying everything
+    return any(not wins(heaps[:i] + (left,) + heaps[i + 1:])
+               for i, h in enumerate(heaps) for left in range(h))
+
+print(winning_move([3, 4, 5]), winning_move([1, 1]))  # (0, 2) None
+small = [(a, b, c) for a in range(5) for b in range(5) for c in range(5)]
+print(all((winning_move(heaps) is not None) == wins(heaps) for heaps in small))  # True
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - one number
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: XOR of the heaps
+function winningMove(heaps) {
+    const x = heaps.reduce((a, b) =&gt; a ^ b, 0);
+    const i = heaps.findIndex((h) =&gt; (h ^ x) &lt; h);
+    return i &lt; 0 ? null : [i, heaps[i] - (heaps[i] ^ x)];    // [heap, stones to take]
+}
+
+const memo = new Map();
+function wins(heaps) {                           // slow check by trying everything
+    const key = heaps.join();
+    if (!memo.has(key)) {
+        memo.set(key, heaps.some((h, i) =&gt;
+            Array.from({ length: h }, (_, left) =&gt; left).some((left) =&gt; !wins(heaps.with(i, left)))));
+    }
+    return memo.get(key);
+}
+
+console.log(winningMove([3, 4, 5]), winningMove([1, 1]));  // [ 0, 2 ] null
+const all = Array.from({ length: 125 }, (_, n) =&gt; [Math.floor(n / 25), Math.floor(n / 5) % 5, n % 5]);
+console.log(all.every((heaps) =&gt; (winningMove(heaps) !== null) === wins(heaps)));  // true
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - one number
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t71-nim"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
                 <div class="unit-divider" id="unit-25">
                     <div class="unit-divider-badge">Unit 25</div>
                     <div class="unit-divider-text">

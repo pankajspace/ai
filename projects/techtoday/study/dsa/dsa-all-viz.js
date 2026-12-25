@@ -3697,4 +3697,401 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         f(graph(g, { Cid: "a", j2: "d" }, { "Bob-j0": "d", "Ann-j1": "d", "Cid-j2": "d" }), "Cid takes job 2 instead.");
         f(graph(g, { Ann: "d", Bob: "d", Cid: "d", j0: "d", j1: "d", j2: "d" }, { "Bob-j0": "d", "Ann-j1": "d", "Cid-j2": "d" }), "!All three jobs are filled. A simple \"first come, first served\" would have left Bob without a job.");
     });
+
+    widget("all-t63-ways", "ways(5) in three styles", [
+        { value: "memo", label: "Memoization", run: (f) => {
+            const m = {}, all = {};
+            const mk = (n, p) => ({ t: n, p, c: [] });
+            const T = mk(5, "");
+            const pt = (n) => ({ t: n.t, s: n.s, sub: n.sub, c: n.c.map(pt) });
+            const s = (x) => f(ntree(pt(T), 480, 56, 16), row("memo", kv(m)), x);
+            const go = (n) => {
+                n.s = "a";
+                if (n.t < 2) { n.s = "d"; n.sub = "1"; s(`\`ways(${n.t}) = 1\`: a base case.`); return 1; }
+                if (m[n.t]) { n.s = "c"; n.sub = `${m[n.t]}`; s(`\`ways(${n.t})\` is in the memo: ${m[n.t]}. No further calls.`); return m[n.t]; }
+                let r = 0;
+                for (const k of [1, 2]) { const c = mk(n.t - k); n.c.push(c); r += go(c); }
+                m[n.t] = r; n.s = "d"; n.sub = `${r}`; all[n.t] = 1;
+                s(`Store \`ways(${n.t}) = ${r}\`.`);
+                return r;
+            };
+            s("Top-down: ask for the large answer and remember every result.");
+            go(T);
+            f(ntree(pt(T), 480, 56, 16), row("memo", kv(m)), "!9 calls instead of 15. For `n = 40` it is 79 instead of 331 million.");
+        } },
+        { value: "table", label: "Table", run: (f) => {
+            const t = [1, 1, "", "", "", ""];
+            f(cells(t, { 0: "d", 1: "d" }), "Bottom-up: begin with the base cases.");
+            for (let i = 2; i < 6; i += 1) { t[i] = t[i - 1] + t[i - 2]; f(cells(t, { [i]: "a", [i - 1]: "c", [i - 2]: "c" }), `\`${t[i - 1]} + ${t[i - 2]} = ${t[i]}\`.`); }
+            f(cells(t, range(0, 5, "d")), "!Every state once, from small to large, without recursion.");
+        } },
+        { value: "two", label: "Two variables", run: (f) => {
+            let a = 1, b = 1;
+            f(row("before / current", chips([a, b])), "Only the last two entries are ever needed.");
+            for (let i = 2; i < 6; i += 1) { [a, b] = [b, a + b]; f(row("before / current", chips([a, b], { 1: "a" })), `Step ${i}: ${b}.`); }
+            f(row("answer", chips([b], { 0: "d" })), "!The same result, 8, with `O(1)` memory.");
+        } },
+    ]);
+    widget("all-t63-stairs", "Ways to reach each step", (f) => {
+        const w = [1, 1];
+        f(bars(w), "One way to stand at the bottom (step 0), and one way to reach step 1.");
+        for (let i = 2; i < 8; i += 1) { w.push(w[i - 1] + w[i - 2]); f(bars(w, { [i]: "a", [i - 1]: "c", [i - 2]: "c" }), `Step ${i}: from step ${i - 1} (${w[i - 1]} ways) or from step ${i - 2} (${w[i - 2]} ways). Together ${w[i]}.`); }
+        f(bars(w, range(0, 7, "d")), "!These are the Fibonacci numbers. Asking \"what was the last move?\" gave the formula.");
+    });
+    widget("all-t63-robber", "Take or skip", (f) => {
+        const a = [2, 7, 9, 3, 1], B = [];
+        f(row("money", cells(a)), row("best", cells(["", "", "", "", ""])), "`best[i]` is the largest amount using houses 0 to i.");
+        a.forEach((x, i) => { const p = B[i - 1] || 0, q = B[i - 2] || 0, t = q + x; B.push(Math.max(p, t)); f(row("money", cells(a, { [i]: "a" })), row("best", cells([...B, ...Array(4 - i).fill("")], { [i]: "d", [t > p ? i - 2 : i - 1]: "c" })), `House ${i}: skip gives ${p}, take gives \`${q} + ${x} = ${t}\`. ${t > p ? "Take" : "Skip"}.`); });
+        f(row("money", cells(a, { 0: "d", 2: "d", 4: "d" })), "!The best is `2 + 9 + 1 = 12`. Every decision needed only the last two results.");
+    });
+    widget("all-t63-coins", "Fewest coins for 6 with 1, 3, 4", (f) => {
+        const t = [0, "", "", "", "", "", ""], from = [];
+        f(row("fewest", cells(t, { 0: "d" })), "Amount 0 needs no coins. The index is the amount.");
+        for (let a = 1; a < 7; a += 1) { const o = [1, 3, 4].filter((c) => c <= a).map((c) => [t[a - c] + 1, c]); const b = o.reduce((x, y) => (y[0] < x[0] ? y : x)); t[a] = b[0]; from[a] = b[1]; f(row("fewest", cells(t, { ...Object.fromEntries(o.map(([, c]) => [a - c, "c"])), [a]: "a" })), `Amount ${a}: ${o.map(([n, c]) => `last coin ${c} gives ${n}`).join(", ")}. The best is ${b[0]}.`); }
+        f(row("fewest", cells(t, { 6: "d", 3: "d", 0: "d" })), "!Two coins, 3 + 3. Greedy would take the 4 first and need three coins.");
+    });
+
+    const patience = (f, a, intro, end) => {
+        const t = [];
+        f(cells(a), row("tails", chips(t)), intro);
+        a.forEach((v, i) => { let k = t.findIndex((x) => x >= v); const o = t[k]; const n = k < 0; if (n) k = t.length; t[k] = v; f(cells(a, { ...range(0, i - 1, "m"), [i]: "a" }), row("tails", chips(t, { [k]: n ? "d" : "a" })), n ? `${v} is larger than all tails: the longest subsequence grows to ${t.length}.` : `${v} replaces ${o}: length ${k + 1} can now end with a smaller value.`); });
+        f(cells(a), row("tails", chips(t, range(0, 9, "d"))), `!${end}`);
+    };
+    widget("all-t64-tails", "Keeping the smallest tails", (f) => patience(f, [4, 6, 3, 5, 8], "`tails[k]` is the smallest last value of an increasing subsequence with length `k + 1`.", "Length 3. The list 3, 5, 8 happens to be a real subsequence here, but that is not guaranteed."));
+    widget("all-t64-lis", "LIS of [10, 9, 2, 5, 3, 7, 101, 18]", [
+        { value: "dp", label: "Best chain ending here", run: (f) => {
+            const a = [10, 9, 2, 5, 3, 7, 101, 18], L = [];
+            f(row("A", cells(a)), "`length[i]` is the longest increasing subsequence that ends at index i.");
+            a.forEach((v, i) => { const j = L.map((x, k) => [x, k]).filter(([, k]) => a[k] < v).sort((p, q) => q[0] - p[0])[0]; L.push(j ? j[0] + 1 : 1); f(row("A", cells(a, { [i]: "a", ...(j ? { [j[1]]: "c" } : {}) })), row("length", cells([...L, ...Array(7 - i).fill("")], { [i]: "d" })), j ? `Extend the best chain that ends with a smaller value: ${a[j[1]]}. Length ${L[i]}.` : `No earlier value is smaller than ${v}. Length 1.`); });
+            f(row("A", cells(a)), row("length", cells(L, { 6: "d", 7: "d" })), "!The maximum is 4. Every element was compared with all earlier ones: `O(N^2)`.");
+        } },
+        { value: "patience", label: "Patience sorting", run: (f) => patience(f, [10, 9, 2, 5, 3, 7, 101, 18], "One binary search per value.", "The list has 4 entries, so the LIS has length 4: `O(N log N)`.") },
+    ]);
+    widget("all-t64-restore", "Following the links backward", (f) => {
+        const a = [10, 9, 2, 5, 3, 7, 101, 18], at = [], b = [];
+        a.forEach((v, i) => { let k = at.findIndex((x) => a[x] >= v); if (k < 0) k = at.length; at[k] = i; b.push(k ? at[k - 1] : -1); });
+        f(row("A", cells(a)), row("before", cells(b)), "`before[i]` is the index of the element in front of i in its chain; -1 means none.");
+        f(row("A", cells(a, { 7: "a" })), row("before", cells(b)), "Start with the last entry of `tails`: index 7, value 18.");
+        const o = [], m = {};
+        let i = at.at(-1);
+        while (i >= 0) { o.unshift(a[i]); m[i] = "d"; f(row("A", cells(a, m)), row("before", cells(b, { [i]: "a" })), row("LIS", chips(o)), b[i] >= 0 ? `Take ${a[i]} and go on to index ${b[i]}.` : `Take ${a[i]}. It has no predecessor.`); i = b[i]; }
+        f(row("LIS", chips(o, range(0, 3, "d"))), "!The subsequence is 2, 3, 7, 18. The links are needed because `tails` alone may mix different chains.");
+    });
+    widget("all-t64-dolls", "Four envelopes", (f) => {
+        const e = [[2, 3], [5, 4], [6, 7], [6, 4]];
+        f(row("sorted", chips(e.map((x) => x.join(" x ")))), "Sorted by width. For equal width 6 the taller one comes first.");
+        const t = [];
+        e.forEach(([w, h], i) => { let k = t.findIndex((x) => x >= h); const n = k < 0; if (n) k = t.length; t[k] = h; f(row("sorted", chips(e.map((x) => x.join(" x ")), { [i]: "a" })), row("tails (heights)", chips(t, { [k]: n ? "d" : "a" })), n ? `Height ${h} extends the chain to ${t.length}.` : `Height ${h} does not extend the chain. This is why \`6 x 7\` and \`6 x 4\` are not nested.`); });
+        f(row("nested", chips(["2 x 3", "5 x 4", "6 x 7"], range(0, 2, "d"))), "!Three envelopes. Sorting reduced a two-dimensional question to the ordinary LIS.");
+    });
+
+    const blank = (R, C) => Array.from({ length: R }, () => Array(C).fill(""));
+    widget("all-t65-grid", "Paths in an empty 3 x 4 grid", (f) => {
+        const t = blank(3, 4);
+        for (let i = 0; i < 4; i += 1) t[0][i] = 1;
+        for (let i = 0; i < 3; i += 1) t[i][0] = 1;
+        f(grid(t, { "0,0": "d" }), "First row and first column: only one way, straight ahead.");
+        for (let r = 1; r < 3; r += 1) for (let c = 1; c < 4; c += 1) { t[r][c] = t[r - 1][c] + t[r][c - 1]; f(grid(t, { [`${r},${c}`]: "a", [`${r - 1},${c}`]: "c", [`${r},${c - 1}`]: "c" }), `From above ${t[r - 1][c]}, from the left ${t[r][c - 1]}: ${t[r][c]}.`); }
+        f(grid(t, { "2,3": "d" }), "!10 paths. Each cell needed one addition, although nobody listed the paths.");
+    });
+    widget("all-t65-paths", "Around an obstacle", (f) => {
+        const g = [[0, 0, 0], [0, 1, 0], [0, 0, 0]], w = [1, 0, 0], T = blank(3, 3);
+        f(row("grid", grid(g)), row("ways", cells(w)), "One row of counters is enough.");
+        g.forEach((R, r) => R.forEach((b, c) => { if (b) w[c] = 0; else if (c) w[c] += w[c - 1]; T[r][c] = w[c]; if (r + c) f(row("table so far", grid(T, { [`${r},${c}`]: b ? "c" : "a" })), row("ways", cells(w, { [c]: "a", ...(c && !b ? { [c - 1]: "c" } : {}) })), b ? "The cell is blocked: 0 ways." : c ? `Old value from above plus the left value: ${w[c]}.` : `First column: only from above, ${w[c]}.`); }));
+        f(row("table", grid(T, { "2,2": "d" })), "!Two paths lead around the obstacle. The counter row was overwritten once per grid row.");
+    });
+    widget("all-t65-minpath", "Minimum path sum", (f) => {
+        const g = [[1, 3, 1], [1, 5, 1], [4, 2, 1]], t = blank(3, 3);
+        f(row("costs", grid(g)), "Each cell adds its cost to the cheaper way into it.");
+        g.forEach((R, r) => R.forEach((v, c) => { const a = r ? t[r - 1][c] : Infinity, b = c ? t[r][c - 1] : Infinity; t[r][c] = v + (r + c ? Math.min(a, b) : 0); f(row("best", grid(t, { [`${r},${c}`]: "a", ...(r + c ? { [a <= b ? `${r - 1},${c}` : `${r},${c - 1}`]: "c" } : {}) })), r + c ? `Cost ${v} plus ${Math.min(a, b)} from ${a <= b ? "above" : "the left"}: ${t[r][c]}.` : "The start costs 1."); }));
+        f(row("best", grid(t, { "0,0": "d", "0,1": "d", "0,2": "d", "1,2": "d", "2,2": "d" })), "!The best sum is 7: `1 + 3 + 1 + 1 + 1`. Following the smaller neighbours backward gives the path.");
+    });
+    widget("all-t65-dungeon", "Health needed on entering each cell", (f) => {
+        const g = [[-2, -3, 3], [-5, -10, 1], [10, 30, -5]], n = blank(3, 3);
+        f(row("dungeon", grid(g)), "Start at the exit and ask: how much health do I need here?");
+        for (let r = 2; r >= 0; r -= 1) for (let c = 2; c >= 0; c -= 1) { const d = r < 2 ? n[r + 1][c] : Infinity, e = c < 2 ? n[r][c + 1] : Infinity; const x = r === 2 && c === 2 ? 1 : Math.min(d, e); n[r][c] = Math.max(1, x - g[r][c]); f(row("needed", grid(n, { [`${r},${c}`]: "a", ...(r + c < 4 ? { [d <= e ? `${r + 1},${c}` : `${r},${c + 1}`]: "c" } : {}) })), `Cell (${r}, ${c}) with ${g[r][c]}: \`max(1, ${x} - (${g[r][c]})) = ${n[r][c]}\`.`); }
+        f(row("needed", grid(n, { "0,0": "d", "0,1": "d", "0,2": "d", "1,2": "d", "2,2": "d" })), "!7 is enough. The best way goes right, right, down, down.");
+    });
+    widget("all-t65-cherry", "Two walkers on the same diagonal", (f) => {
+        const g = [[0, 1, "#"], [1, 0, "#"], [1, 1, 1]];
+        const P = [[[0, 0], [0, 0]], [[0, 1], [1, 0]], [[1, 1], [2, 0]], [[2, 1], [2, 1]], [[2, 2], [2, 2]]];
+        const seen = {};
+        let t = 0;
+        f(grid(g), "Instead of there and back, send two people forward together. `#` is blocked.");
+        P.forEach(([a, b], d) => { let k = 0; [a, b].forEach(([r, c]) => { if (g[r][c] === 1 && !seen[`${r},${c}`]) k += 1; seen[`${r},${c}`] = "m"; }); t += k; const same = a.join() === b.join(); f(grid(g, { ...seen, [a.join(",")]: "a", [b.join(",")]: same ? "d" : "c" }), row("cherries", chips([t], k ? { 0: "d" } : {})), `Step ${d}: ${same ? `both stand on (${a}), so its cherry counts once` : `(${a}) and (${b}) lie on the same diagonal`}. ${k} new.`); });
+        f(grid(g, { "0,1": "d", "1,0": "d", "2,0": "d", "2,1": "d", "2,2": "d" }), row("cherries", chips([t], { 0: "d" })), "!All 5 cherries. Finding the best single path first and then a second one can miss the optimum.");
+    });
+    widget("all-t65-catalan", "Trees with n keys", (f) => {
+        const C = [1];
+        f(row("C", cells([1])), "One way to build an empty tree.");
+        for (let n = 1; n < 6; n += 1) { const p = Array.from({ length: n }, (_, i) => `${C[i]}*${C[n - 1 - i]}`); C.push(Array.from({ length: n }, (_, i) => C[i] * C[n - 1 - i]).reduce((a, b) => a + b)); f(row("left * right", chips(p)), row("C", cells(C, { [n]: "a" })), `n = ${n}: one product for each choice of the root. The sum is ${C[n]}.`); }
+        f(row("C", cells(C, range(0, 5, "d"))), "!1, 1, 2, 5, 14, 42: the Catalan numbers. They count every structure that splits into a left and a right part.");
+    });
+
+    widget("all-t66-table", "Take it or leave it", (f) => {
+        const it = [[2, 3], [3, 4], [4, 6]], W = 5, T = [[0, 0, 0, 0, 0, 0]];
+        const L = ["none", "2kg/3", "3kg/4", "4kg/6"], g = (m) => grid([...T, ...Array(4 - T.length).fill(Array(6).fill(""))], m, [L, [0, 1, 2, 3, 4, 5]]);
+        f(g({}), "Rows are items, columns are capacities. Without items every value is 0.");
+        it.forEach(([w, v], i) => {
+            const a = T[i], n = a.map((x, c) => (c >= w ? Math.max(x, a[c - w] + v) : x));
+            T.push(n);
+            const c = 5, t = a[c - w] + v;
+            f(g(Object.fromEntries(n.map((_, k) => [`${i + 1},${k}`, "c"]))), `Item ${w} kg, value ${v}: compare "leave" (cell above) with "take" for every capacity.`);
+            f(g({ [`${i + 1},${c}`]: "a", [`${i},${c}`]: "c", [`${i},${c - w}`]: "c" }), `Capacity 5: leave gives ${a[c]}, take gives \`${a[c - w]} + ${v} = ${t}\`. Keep ${n[c]}.`);
+        });
+        f(g({ "3,5": "d" }), "!The best value is 7, from the items with 2 kg and 3 kg. `N * W` cells, each with one comparison.");
+    });
+    const oneRow = (f, it, W, up, intro, end) => {
+        const b = Array(W + 1).fill(0);
+        f(row("best", cells(b)), intro);
+        it.forEach(([w, v]) => {
+            const ch = {}, p = [...b];
+            if (up) for (let c = w; c <= W; c += 1) { if (b[c - w] + v > b[c]) { b[c] = b[c - w] + v; ch[c] = "a"; } } else for (let c = W; c >= w; c -= 1) if (b[c - w] + v > b[c]) { b[c] = b[c - w] + v; ch[c] = "a"; }
+            f(row("before", cells(p)), row("best", cells(b, ch)), `Weight ${w}, value ${v}: go ${up ? "upward" : "downward"} through the capacities. ${Object.keys(ch).length} cell(s) improve.`);
+        });
+        f(row("best", cells(b, { [W]: "d" })), `!${end}`);
+    };
+    widget("all-t66-zero-one", "Capacity 7, each item once", (f) => oneRow(f, [[1, 1], [3, 4], [4, 5], [5, 7]], 7, false, "One row. High to low, so no item is counted twice.", "The best value is 9: the items with 3 kg and 4 kg."));
+    widget("all-t66-rod", "Rod of length 4", (f) => oneRow(f, [[1, 1], [2, 5], [3, 8], [4, 9]], 4, true, "Pieces may be repeated, so go from low to high.", "The best income is 10 with two pieces of length 2. They were found inside the same pass."));
+    widget("all-t66-subset", "Can [1, 5, 11, 5] be split equally?", (f) => {
+        const a = [1, 5, 11, 5], p = Array(12).fill(0);
+        p[0] = 1;
+        const s = (n, m = {}) => f(row("sums", cells(p.map((x, i) => (x ? i : "")), { ...Object.fromEntries(p.map((x, i) => [i, x ? "d" : ""])), ...m })), n);
+        s("The total is 22, so we look for a subset with sum 11. At first only sum 0 is possible.");
+        a.forEach((x) => { const m = {}; for (let i = 11; i >= x; i -= 1) if (!p[i] && p[i - x]) { p[i] = 1; m[i] = "a"; } s(`With ${x}: ${Object.keys(m).length ? `new sum(s) ${Object.keys(m).join(", ")}` : "no new sum"}.`, m); });
+        s("!Sum 11 is possible, so the other half is 11 as well. The answer is yes.", { 11: "a" });
+    });
+
+    /* fills a two-string table row by row; cell(i, j, T) returns [value, sources, note] */
+    const strTable = (f, a, b, base, cell, intro, finish, each) => {
+        const T = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i && j ? "" : base(i, j))));
+        const g = (m) => grid(T, m, [["", ...a], ["", ...b]]);
+        f(g({}), intro);
+        for (let i = 1; i <= a.length; i += 1) {
+            const m = {};
+            for (let j = 1; j <= b.length; j += 1) {
+                const [v, src, note] = cell(i, j, T);
+                T[i][j] = v;
+                if (each) f(g({ [`${i},${j}`]: "a", ...Object.fromEntries(src.map((x) => [x.join(","), "c"])) }), note);
+                else if (a[i - 1] === b[j - 1] || b[j - 1] === "?") m[`${i},${j}`] = "a";
+            }
+            if (!each) f(g({ ...Object.fromEntries(T[i].map((_, j) => [`${i},${j}`, "c"])), ...m }), `Row \`${a[i - 1]}\`: yellow cells have equal letters.`);
+        }
+        finish(g, T);
+    };
+    const lcsCell = (a, b) => (i, j, T) => (a[i - 1] === b[j - 1] ? [T[i - 1][j - 1] + 1, [[i - 1, j - 1]], `\`${a[i - 1]} == ${b[j - 1]}\`: diagonal plus one, ${T[i - 1][j - 1] + 1}.`] : [Math.max(T[i - 1][j], T[i][j - 1]), [[i - 1, j], [i, j - 1]], `\`${a[i - 1]}\` and \`${b[j - 1]}\` differ: the larger of ${T[i - 1][j]} (up) and ${T[i][j - 1]} (left).`]);
+    widget("all-t67-lcs-table", "LCS of cab and ab, cell by cell", (f) => strTable(f, "cab", "ab", () => 0, lcsCell("cab", "ab"), "The first row and column stand for the empty string: LCS length 0.", (g) => f(g({ "3,2": "d", "2,1": "d" }), "!The answer is in the last cell: 2, for `ab`. The green cells are where letters were equal."), true));
+    widget("all-t67-lcs", "abcde and ace", (f) => strTable(f, "abcde", "ace", () => 0, lcsCell("abcde", "ace"), "Rows: `abcde`. Columns: `ace`.", (g, T) => {
+        let i = 5, j = 3, o = "";
+        const m = {};
+        while (i && j) { if ("abcde"[i - 1] === "ace"[j - 1]) { o = "abcde"[i - 1] + o; m[`${i},${j}`] = "d"; f(g(m), row("letters", chips([...o])), `Walk back: \`${o[0]}\` is equal here. Take it and go diagonally.`); i -= 1; j -= 1; } else if (T[i - 1][j] >= T[i][j - 1]) i -= 1; else j -= 1; }
+        f(g(m), row("LCS", chips([...o], range(0, 2, "d"))), "!The LCS is `ace`. The table gives the length, and the way back gives the letters.");
+    }));
+    widget("all-t67-edit", "horse to ros", (f) => {
+        const a = "horse", b = "ros";
+        strTable(f, a, b, (i, j) => i + j, (i, j, T) => (a[i - 1] === b[j - 1] ? [T[i - 1][j - 1], [[i - 1, j - 1]], `\`${a[i - 1]}\` is equal: no cost, ${T[i - 1][j - 1]}.`] : (() => { const o = [[T[i - 1][j - 1], "replace", [i - 1, j - 1]], [T[i - 1][j], "delete", [i - 1, j]], [T[i][j - 1], "insert", [i, j - 1]]]; const m = o.reduce((x, y) => (y[0] < x[0] ? y : x)); return [m[0] + 1, [m[2]], `\`${a[i - 1]}\` and \`${b[j - 1]}\`: ${m[1]} is cheapest, \`${m[0]} + 1 = ${m[0] + 1}\`.`]; })()), "Borders: turning i letters into nothing takes i deletions.", (g) => f(g({ "5,3": "d" }), "!Three operations: replace `h` by `r`, delete `r`, delete `e`."), true);
+    });
+    widget("all-t67-distinct", "Ways to get bag from babgbag", (f) => {
+        const s = "babgbag", t = "bag", w = [1, 0, 0, 0];
+        f(cells(s), row("\"\", b, ba, bag", cells(w)), "One way to get the empty string: delete everything.");
+        [...s].forEach((c, i) => { const m = {}; for (let j = 3; j; j -= 1) if (c === t[j - 1]) { w[j] += w[j - 1]; m[j] = "a"; } f(cells(s, { ...range(0, i - 1, "m"), [i]: "a" }), row("\"\", b, ba, bag", cells(w, m)), `Letter \`${c}\` can end \`${t.slice(0, +Object.keys(m)[0])}\`: add the count before it, which gives ${w[Object.keys(m)[0]]}.`); });
+        f(row("\"\", b, ba, bag", cells(w, { 3: "d" })), "!Five ways. The counts grow from left to right, one letter of `s` at a time.");
+    });
+    widget("all-t67-words", "Splitting catsand", (f) => {
+        const s = "catsand", W = ["cat", "cats", "and", "sand"], ok = [1];
+        f(cells(s), row("dictionary", chips(W)), row("ok", cells([1, 0, 0, 0, 0, 0, 0, 0])), "`ok[i]` is 1 if the first i letters can be split. `ok[0] = 1`.");
+        for (let i = 1; i <= 7; i += 1) { const j = Array.from({ length: i }, (_, k) => k).find((k) => ok[k] && W.includes(s.slice(k, i))); ok[i] = j === undefined ? 0 : 1; f(cells(s, j === undefined ? range(0, i - 1, "w") : { ...range(0, j - 1, "m"), ...range(j, i - 1, "d") }), row("ok", cells([...ok, ...Array(7 - i).fill("")], { [i]: ok[i] ? "d" : "o", ...(j === undefined ? {} : { [j]: "c" }) })), j === undefined ? `No word ends at position ${i} after a valid start.` : `\`${s.slice(j, i)}\` is a word and \`ok[${j}]\` is 1.`); }
+        f(row("ok", cells(ok, { 7: "d" })), "!Yes: `cat` + `sand` or `cats` + `and`. Each prefix was decided once.");
+    });
+    widget("all-t67-wildcard", "adceb and *a*b", (f) => {
+        const a = "adceb", b = "*a*b", Y = (x) => (x ? "T" : "."), is = (x) => x === "T";
+        strTable(f, a, b, (i, j) => Y(!i && [...b.slice(0, j)].every((c) => c === "*")), (i, j, T) => { const p = b[j - 1]; if (p === "*") return [Y(is(T[i][j - 1]) || is(T[i - 1][j])), [], ""]; return [Y(is(T[i - 1][j - 1]) && (p === "?" || p === a[i - 1])), [], ""]; }, "`T` means that the parts match. A star at the beginning matches the empty string.", (g) => { f(g({ "0,0": "d", "0,1": "d", "1,2": "d", "2,3": "d", "3,3": "d", "4,3": "d", "5,4": "d" }), "One successful way: the first star matches nothing, `a` matches `a`, the second star matches `dce`, `b` matches `b`."); f(g({ "5,4": "d" }), "!The last cell is true. A star can go left (match nothing) or up (match one more letter)."); });
+    });
+
+    /* triangular table of intervals between positions; val(i, k, j) is the cost of choosing k */
+    const ivTable = (f, at, val, best, names, intro, end) => {
+        const n = at.length, T = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (j === i + 1 ? 0 : "")));
+        const g = (m) => grid(T, m, [names, names]);
+        f(g(Object.fromEntries(at.slice(1).map((_, i) => [`${i},${i + 1}`, "d"]))), intro);
+        for (let L = 2; L < n; L += 1) for (let i = 0; i + L < n; i += 1) {
+            const j = i + L, o = [];
+            for (let k = i + 1; k < j; k += 1) o.push([T[i][k] + T[k][j] + val(i, k, j), k]);
+            const b = o.reduce((x, y) => (best(y[0], x[0]) ? y : x));
+            T[i][j] = b[0];
+            f(g({ [`${i},${j}`]: "a", [`${i},${b[1]}`]: "c", [`${b[1]},${j}`]: "c" }), `From ${names[i]} to ${names[j]}: best at ${names[b[1]]}, \`${T[i][b[1]]} + ${T[b[1]][j]} + ${val(i, b[1], j)} = ${b[0]}\`${o.length > 1 ? ` (${o.length} choices compared)` : ""}.`);
+        }
+        f(g({ [`0,${n - 1}`]: "d" }), `!${end}`);
+    };
+    widget("all-t68-merge", "From short pieces to long ones", (f) => {
+        const g = (m) => spans([[0, 1, "0-1"], [1, 2, "1-2"], [2, 3, "2-3"], [3, 4, "3-4"], [0, 2, "0-2"], [1, 3, "1-3"], [2, 4, "2-4"], [0, 3, "0-3"], [1, 4, "1-4"], [0, 4, "0-4"]], m, 4);
+        f(g(range(0, 3, "d")), "Pieces of length 1 need no split. They are the base cases.");
+        f(g({ ...range(0, 3, "d"), ...range(4, 6, "a") }), "Length 2: one possible split each, into two known pieces.");
+        f(g({ ...range(0, 6, "d"), 7: "a", 8: "a" }), "Length 3: two possible splits each.");
+        f(g({ ...range(0, 6, "d"), 7: "a", 1: "c", 0: "c", 5: "c", 4: "c", 2: "c" }), "For example `0-3` is `0-1` with `1-3`, or `0-2` with `2-3`.");
+        f(g({ ...range(0, 8, "d"), 9: "a" }), "Length 4: three possible splits.");
+        f(g(range(0, 9, "d")), "!When a long piece is computed, all shorter ones are ready. That is why the outer loop runs over the length.");
+    });
+    widget("all-t68-stick", "Cuts at 1, 3, 4, 5 on a stick of length 7", (f) => { const a = [0, 1, 3, 4, 5, 7]; ivTable(f, a, (i, k, j) => a[j] - a[i], (x, y) => x < y, a.map(String), "Row = left end, column = right end. Between neighbouring positions nothing has to be cut.", "The best total is 16. The order of the cuts follows from the stored choices."); });
+    widget("all-t68-balloons", "Balloons 3, 1, 5, 8", (f) => { const v = [1, 3, 1, 5, 8, 1]; ivTable(f, v, (i, k, j) => v[i] * v[k] * v[j], (x, y) => x > y, ["1'", "3", "1", "5", "8", "1''"], "Rows and columns are the walls. `1'` and `1''` are the added ends. In each interval we choose the balloon that bursts **last**.", "The best total is 167. Thinking about the last balloon made both sides independent."); });
+    widget("all-t68-cuts", "Fewest cuts for aabba", (f) => {
+        const s = "aabba", c = [-1, 0, 1, 2, 3, 4];
+        f(cells(s), row("cuts", cells(c)), "`cuts[j]` belongs to the first j letters. Worst case: a cut after every letter.");
+        for (let m = 0; m < 5; m += 1) [[m, m], [m, m + 1]].forEach(([l, r]) => { while (l >= 0 && r < 5 && s[l] === s[r]) { const o = c[r + 1]; c[r + 1] = Math.min(o, c[l] + 1); if (r > l || c[r + 1] < o) f(cells(s, range(l, r, "d")), row("cuts", cells(c, { [r + 1]: c[r + 1] < o ? "a" : "w", [l]: "c" })), `\`${s.slice(l, r + 1)}\` is a palindrome: \`cuts[${l}] + 1 = ${c[l] + 1}\`${c[r + 1] < o ? `, better than ${o}` : `, not better than ${o}`}.`); l -= 1; r += 1; } });
+        f(cells(s, { 0: "d", ...range(1, 4, "c") }), row("cuts", cells(c, { 5: "d" })), "!One cut is enough: `a | abba`. Every palindrome was used once as a possible last part.");
+    });
+    widget("all-t68-chain", "Multiplying four matrices", (f) => { const s = [40, 20, 30, 10, 30]; ivTable(f, s, (i, k, j) => s[i] * s[k] * s[j], (x, y) => x < y, ["40", "20", "30", "10", "30'"], "The names are the sizes. The cell (40, 30) is the first two matrices together. A single matrix costs nothing.", "26000 multiplications for `((A(BC))D)`. The worst order would need far more."); });
+
+    const robTree = (f, t, intro, end) => {
+        const s = {}, m = {};
+        f(tree(t), intro);
+        const go = (i) => { if (i >= t.length || t[i] === null) return [0, 0]; const l = go(2 * i + 1), r = go(2 * i + 2); const x = [t[i] + l[1] + r[1], Math.max(...l) + Math.max(...r)]; s[i] = `${x[0]} | ${x[1]}`; f(tree(t, { ...m, [i]: "a" }, { ...s }), `Node ${t[i]}: robbed \`${t[i]} + ${l[1]} + ${r[1]} = ${x[0]}\`, skipped \`${Math.max(...l)} + ${Math.max(...r)} = ${x[1]}\`.`); m[i] = "d"; return x; };
+        go(0);
+        f(tree(t, m, s), `!${end}`);
+    };
+    widget("all-t69-tree", "Two numbers per node", (f) => robTree(f, [4, 1, 5, 6, 2], "Below each node: value if taken | value if skipped. Children come first.", "The larger number at the root is 13: skip 4 and 1, take 5, 6 and 2."));
+    widget("all-t69-rob", "House Robber III", (f) => robTree(f, [3, 2, 3, null, 3, null, 1], "No two directly connected houses.", "The best is 7: the root and the two lowest houses. One postorder pass was enough."));
+    widget("all-t69-critical", "Finish times", (f) => {
+        const g = { at: { "A": [50, 110], "B": [180, 45], "C": [180, 175], "D": [320, 110] }, w: 380, h: 230, directed: true, edges: [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"]] }, T = { A: 3, B: 2, C: 4, D: 1 }, F = {};
+        const s = (m, e, n) => f(graph(g, m, e, Object.fromEntries(Object.keys(T).map((k) => [k, k in F ? `ends ${F[k]}` : `takes ${T[k]}`]))), n);
+        s({}, {}, "Each task has a duration. An arrow means \"must be finished before\".");
+        F.A = 3;
+        s({ A: "a" }, {}, "A depends on nothing. It ends at 3.");
+        F.B = 5;
+        s({ A: "d", B: "a" }, { "A-B": "a" }, "B starts after A: `3 + 2 = 5`.");
+        F.C = 7;
+        s({ A: "d", B: "d", C: "a" }, { "A-C": "a" }, "C starts after A: `3 + 4 = 7`.");
+        F.D = 8;
+        s({ A: "d", B: "d", C: "d", D: "a" }, { "B-D": "a", "C-D": "a" }, "D waits for the later of B and C: `max(5, 7) + 1 = 8`.");
+        s({ A: "d", C: "d", D: "d" }, { "A-C": "d", "C-D": "d" }, "!8 units. A, C and D form the critical path: a delay in any of them delays everything.");
+    });
+    widget("all-t69-matrix", "Longest increasing path", (f) => {
+        const g = [[9, 9, 4], [6, 6, 8], [2, 1, 1]], M = g.map((r) => r.map(() => ""));
+        const N = (r, c) => [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]].filter(([x, y]) => g[x]?.[y] > g[r][c]);
+        f(row("values", grid(g)), "The answer of a cell depends only on larger neighbours, so start with the largest values.");
+        [9, 8, 6, 4, 2, 1].forEach((v) => { const m = {}; g.forEach((R, r) => R.forEach((x, c) => { if (x === v) { M[r][c] = 1 + Math.max(0, ...N(r, c).map(([a, b]) => M[a][b])); m[`${r},${c}`] = "a"; } })); f(row("values", grid(g, m)), row("longest from here", grid(M, m)), `Cells with ${v}: one more than the best larger neighbour.`); });
+        f(row("values", grid(g, { "2,1": "d", "2,0": "d", "1,0": "d", "0,0": "d" })), "!Length 4: 1, 2, 6, 9. The code computes the same values in DFS order and stores each one once.");
+    });
+    widget("all-t69-walks", "Walks from A, step by step", (f) => {
+        const E = [["A", "B"], ["B", "C"], ["C", "A"], ["A", "C"]], g = { at: { A: [70, 60], B: [250, 60], C: [160, 180] }, w: 320, h: 235, directed: true, edges: E };
+        let w = { A: 1, B: 0, C: 0 };
+        const s = (n, m = {}) => f(graph(g, m, {}, Object.fromEntries(Object.entries(w).map(([k, v]) => [k, `${v}`]))), n);
+        s("Number of walks from A that end at each vertex. After 0 steps we are at A.", { A: "a" });
+        for (let k = 1; k <= 5; k += 1) { const n = { A: 0, B: 0, C: 0 }; E.forEach(([u, v]) => { n[v] += w[u]; }); w = n; s(`After ${k} step(s): every vertex sums up the values of its predecessors. C has ${w.C}.`, Object.fromEntries(Object.entries(w).filter(([, v]) => v).map(([x]) => [x, "c"]))); }
+        s("!The graph has cycles, but the step counter always goes forward, so the DP has a clear order.");
+    });
+
+    widget("all-t70-tight", "Counting numbers from 0 to 347", (f) => {
+        const N = [..."347"];
+        const s = (m, n, x) => f(row("limit", cells(N, m)), row("counted", chips(x)), n);
+        s({}, "Decide digit by digit. As long as we follow the limit exactly, we are **tight**.", []);
+        s({ 0: "a" }, "First digit 0, 1 or 2: smaller than 3, so the other two digits are free. `3 * 100 = 300` numbers.", ["300"]);
+        s({ 0: "d", 1: "a" }, "First digit 3: still tight. Second digit 0 to 3: then the last digit is free. `4 * 10 = 40` numbers.", ["300", "40"]);
+        s({ 0: "d", 1: "d", 2: "a" }, "First digits 34: still tight. Last digit 0 to 7: 8 numbers.", ["300", "40", "8"]);
+        s({ 0: "d", 1: "d", 2: "d" }, "!`300 + 40 + 8 = 348` numbers, 0 to 347. Only one branch per position stays tight; all others can be reused.", ["348"]);
+    });
+    widget("all-t70-digits", "Digit sum 2, from 0 to 20", (f) => {
+        const mk = (t, l, bad, c = []) => ({ t, sub: `left ${l}`, s: bad ? "o" : "", c });
+        const T = { t: "", sub: "sum 2", c: [mk("0", 2, false, [mk("2", 0)]), mk("1", 1, false, [mk("1", 0)]), mk("2", 0, false, [mk("0", 0)])] };
+        const g = (n) => f(ntree(T, 460, 74, 18), n);
+        g("The limit is 20, so the first digit is 0, 1 or 2.");
+        T.c[0].s = "a";
+        g("First digit 0 (leading zero): the rest is free and needs a sum of 2. Only the digit 2 works: the number 2.");
+        T.c[0].s = "d"; T.c[0].c[0].s = "d"; T.c[1].s = "a";
+        g("First digit 1: the rest is free and needs a sum of 1: the number 11.");
+        T.c[1].s = "d"; T.c[1].c[0].s = "d"; T.c[2].s = "a";
+        g("First digit 2: still tight, so the next digit is at most 0. The sum is reached: the number 20.");
+        T.c[2].s = "d"; T.c[2].c[0].s = "d";
+        g("!Three numbers. For 15 digits the tree is not much wider, because equal states are computed only once.");
+    });
+    widget("all-t70-smooth", "Two-digit numbers without equal neighbours", (f) => {
+        const g = Array.from({ length: 10 }, (_, a) => Array.from({ length: 10 }, (_, b) => `${a || ""}${b}`));
+        const m = {};
+        f(grid(g), "Rows: first digit. Columns: second digit. Row 0 holds the one-digit numbers.");
+        for (let i = 0; i < 10; i += 1) m[`0,${i}`] = i ? "d" : "m";
+        f(grid(g, m), "First digit 0 means \"not started yet\". The numbers 1 to 9 are all fine; 0 itself is not counted.");
+        for (let b = 0; b < 10; b += 1) m[`1,${b}`] = b === 1 ? "o" : "d";
+        f(grid(g, { ...m, "1,1": "c" }), "First digit 1: the second digit may be anything except 1. That is 9 numbers.");
+        for (let a = 1; a < 10; a += 1) for (let b = 0; b < 10; b += 1) m[`${a},${b}`] = a === b ? "m" : "d";
+        f(grid(g, m), "The same holds for every other first digit: `9 * 9 = 81`.");
+        f(grid(g, m), "!`9 + 81 = 90` numbers up to 99, and 100 drops out because of its two zeros. The last digit is all the DP has to remember.");
+    });
+    widget("all-t70-assign", "Masks from 000 to 111", (f) => {
+        const c = [[9, 2, 7], [6, 4, 3], [4, 8, 1]], b = [0, ...Array(7).fill(Infinity)], q = (x) => x.toString(2).padStart(3, "0");
+        const s = (m, n) => f(row("cost", grid(c)), row("best per mask", chips(b.map((x, i) => `${q(i)}: ${x === Infinity ? "-" : x}`), m)), n);
+        s({ 0: "d" }, "Rows are workers and columns are tasks. Bit i of the mask (from the right) means that task i is taken.");
+        for (let k = 0; k < 7; k += 1) { const w = [...q(k)].filter((x) => x === "1").length, u = {}; for (let t = 0; t < 3; t += 1) if (!((k >> t) & 1)) { const n = k | (1 << t); if (b[k] + c[w][t] < b[n]) { b[n] = b[k] + c[w][t]; u[n] = "a"; } } s({ [k]: "c", ...u }, `Mask ${q(k)}: ${w} worker(s) are done. Give worker ${w} each free task and update the larger masks.`); }
+        s({ 7: "d" }, "!The answer is 9. 8 masks instead of 6 orders look like more work here, but for 15 workers it is 32,768 instead of 1.3 trillion.");
+    });
+    widget("all-t70-tour", "Extending partial tours", (f) => {
+        const D = [[0, 10, 15, 20], [10, 0, 35, 25], [15, 35, 0, 30], [20, 25, 30, 0]];
+        const g = { at: { 0: [60, 50], 1: [300, 50], 2: [60, 210], 3: [300, 210] }, w: 360, h: 260, edges: [["0", "1", 10], ["0", "2", 15], ["0", "3", 20], ["1", "2", 35], ["1", "3", 25], ["2", "3", 30]] };
+        const B = { "1,0": 0 };
+        f(graph(g, { 0: "a" }), "Start in city 0. A state is the set of visited cities plus the last city.");
+        for (let z = 1; z < 4; z += 1) {
+            const L = Object.entries(B).filter(([k]) => (+k.split(",")[0]).toString(2).replace(/0/g, "").length === z);
+            L.forEach(([k, v]) => { const [m, l] = k.split(",").map(Number); for (let c = 0; c < 4; c += 1) if (!((m >> c) & 1)) { const n = `${m | (1 << c)},${c}`; B[n] = Math.min(B[n] ?? Infinity, v + D[l][c]); } });
+            const N = Object.entries(B).filter(([k]) => (+k.split(",")[0]).toString(2).replace(/0/g, "").length === z + 1);
+            f(graph(g, { 0: "d" }), row("states", chips(N.map(([k, v]) => { const [m, l] = k.split(",").map(Number); return `{${[0, 1, 2, 3].filter((i) => (m >> i) & 1).join("")}} at ${l}: ${v}`; }))), `${z + 1} cities visited: ${N.length} states. For each set and last city only the cheapest way is kept.`);
+        }
+        f(graph(g, { 0: "a", 1: "c", 2: "c", 3: "c" }), row("with the way home", chips([1, 2, 3].map((l) => `${B[`15,${l}`]} + ${D[l][0]} = ${B[`15,${l}`] + D[l][0]}`))), "All cities are visited. Add the distance back to city 0.");
+        f(graph(g, { 0: "d", 1: "d", 2: "d", 3: "d" }, { "0-1": "d", "1-3": "d", "2-3": "d", "0-2": "d" }), "!The shortest tour is 80: 0, 1, 3, 2, 0. `2^N` sets replaced `N!` orders.");
+    });
+
+    const mmTree = () => ({ t: "MAX", c: [{ t: "MIN", c: [{ t: 3, c: [] }, { t: 5, c: [] }] }, { t: "MIN", c: [{ t: 2, c: [] }, { t: 9, c: [] }] }, { t: "MIN", c: [{ t: 4, c: [] }, { t: 6, c: [] }] }] });
+    widget("all-t71-minimax", "Values travel upward", [
+        { value: "mm", label: "Minimax", run: (f) => {
+            const T = mmTree(), s = (n) => f(ntree(T, 520, 72, 21), n);
+            s("The leaves are results. MAX moves first, then MIN answers.");
+            T.c.forEach((m, i) => { m.s = "a"; m.c.forEach((x) => { x.s = "c"; }); const v = Math.min(m.c[0].t, m.c[1].t); m.sub = `${v}`; s(`MIN node ${i + 1}: MIN chooses the smaller value, ${v}.`); m.s = "d"; });
+            T.s = "a";
+            T.sub = "4";
+            s("MAX chooses the largest of 3, 2 and 4.");
+            T.s = "d";
+            s("!The value is 4. MAX does not choose the branch with the 9, because MIN would answer with 2.");
+        } },
+        { value: "ab", label: "With alpha-beta", run: (f) => {
+            const T = mmTree(), s = (a, n) => f(ntree(T, 520, 72, 21), row("alpha (MAX has)", chips([a])), n);
+            s("-", "Alpha is what MAX already has for certain.");
+            T.c[0].c[0].s = T.c[0].c[1].s = "c"; T.c[0].s = "d"; T.c[0].sub = "3";
+            s(3, "First branch: 3. MAX can get at least 3 from now on.");
+            T.c[1].s = "a"; T.c[1].c[0].s = "c"; T.c[1].sub = "at most 2";
+            s(3, "Second branch: the first leaf is 2, so MIN will allow at most 2 here.");
+            T.c[1].c[1].s = "o"; T.c[1].s = "o";
+            s(3, "2 is less than 3, so MAX will never come here. The last leaf is **skipped**.");
+            T.c[2].c[0].s = T.c[2].c[1].s = "c"; T.c[2].s = "d"; T.c[2].sub = "4";
+            s(4, "Third branch: 4. MAX improves.");
+            T.s = "d"; T.sub = "4";
+            s(4, "!The same result, 4, with one leaf fewer. In deep trees whole subtrees disappear.");
+        } },
+    ]);
+    widget("all-t71-coins", "Coins [1, 5, 2]", (f) => {
+        const c = [1, 5, 2], T = [[1, "", ""], ["", 5, ""], ["", "", 2]];
+        const g = (m) => grid(T, m, [["i=0", "i=1", "i=2"], ["j=0", "j=1", "j=2"]]);
+        f(cells(c), g({ "0,0": "d", "1,1": "d", "2,2": "d" }), "`lead(i, j)`: lead of the player to move on the coins i to j. A single coin: take it.");
+        [[0, 1], [1, 2], [0, 2]].forEach(([i, j]) => { const a = c[i] - T[i + 1][j], b = c[j] - T[i][j - 1]; T[i][j] = Math.max(a, b); f(cells(c, range(i, j, "w")), g({ [`${i},${j}`]: "a", [`${i + 1},${j}`]: "c", [`${i},${j - 1}`]: "c" }), `Take the left coin: \`${c[i]} - ${T[i + 1][j]} = ${a}\`. Take the right coin: \`${c[j]} - ${T[i][j - 1]} = ${b}\`. Best ${T[i][j]}.`); });
+        f(cells(c), g({ "0,2": "d" }), "!The first player ends 2 behind. Whatever they take, the opponent gets the 5.");
+    });
+    widget("all-t71-alphabeta", "X to move and win", (f) => {
+        const b = [..."XX.OO...."], g = (m) => grid([0, 3, 6].map((i) => b.slice(i, i + 3).map((x) => (x === "." ? "" : x))), Object.fromEntries(Object.entries(m).map(([k, v]) => [`${Math.floor(k / 3)},${k % 3}`, v])));
+        f(g({}), "Both sides threaten to complete a row. It is X's turn.");
+        b[2] = "X";
+        f(g({ 0: "c", 1: "c", 2: "a" }), "Try cell 2: X completes the top row. Value 1, the best possible result.");
+        b[2] = ".";
+        f(g({ 5: "o", 6: "o", 7: "o", 8: "o" }), "Nothing can be better than a win, so the four other moves are pruned.");
+        b[5] = "X";
+        f(g({ 5: "a" }), "For comparison: with cell 5 X only blocks O.");
+        b[5] = "."; b[6] = "X"; b[5] = "O";
+        f(g({ 6: "a", 3: "c", 4: "c", 5: "c" }), "With cell 6 O would complete the middle row and win: value -1 for X.");
+        b[5] = "."; b[6] = "."; b[2] = "X";
+        f(g({ 0: "d", 1: "d", 2: "d" }), "!X plays cell 2 and wins. From the empty board perfect play always ends in a draw.");
+    });
+    widget("all-t71-nim", "Heaps 3, 4, 5", (f) => {
+        const s = (h, m, n) => { const x = h.reduce((a, b) => a ^ b); f(grid(h.map((v) => [...v.toString(2).padStart(3, "0"), `= ${v}`]), m), row("xor", chips([x.toString(2).padStart(3, "0")], { 0: x ? "a" : "d" })), n); };
+        s([3, 4, 5], {}, "Write the heaps in binary. The XOR is 010, not zero, so the player to move can win.");
+        s([3, 4, 5], { "0,1": "a" }, "The highest 1 of the XOR is in the second column. Heap 1 has a 1 there.");
+        s([1, 4, 5], { "0,3": "d" }, "Reduce it to `3 ^ 2 = 1`: take 2 stones. The XOR is now 0.");
+        s([1, 4, 2], { "2,3": "c" }, "The opponent must move, and any move makes the XOR non-zero. For example 5 becomes 2.");
+        s([1, 3, 2], { "1,3": "d" }, "Answer by restoring 0: reduce 4 to `4 ^ 7 = 3`.");
+        s([0, 0, 0], { "0,3": "d", "1,3": "d", "2,3": "d" }, "!Whoever always leaves XOR 0 behind also takes the last stone.");
+    });
 });
