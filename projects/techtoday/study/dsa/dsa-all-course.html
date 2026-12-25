@@ -7260,6 +7260,799 @@ console.log(demo(true));      // "a" was used last  // [ 'b', 'c', 'a' ]
                     </div>
                 </div>
 
+<!-- ====== 24: Binary Search Trees ====== -->
+<section class="topic-section is-collapsed" id="sec-24-binary-search-trees" data-topic="24-binary-search-trees">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-24-binary-search-trees">
+        <div class="topic-header-main">
+            <span class="topic-badge">24</span>
+            <h2 id="24-binary-search-trees" class="topic-title">Binary Search Trees<a class="headerlink" href="#24-binary-search-trees" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-24-binary-search-trees">
+        <div class="part-section is-collapsed" id="24-binary-search-trees-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-24-binary-search-trees-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#24-binary-search-trees-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-24-binary-search-trees-theory">
+                <ul class="meta-strip">
+                    <li><b>Search, insert, delete</b> <code class="big-o o-good">O(H)</code></li>
+                    <li><b>Balanced height</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Skewed height</b> <code class="big-o o-bad">O(N)</code></li>
+                    <li><b>Sorted output</b> <code class="big-o o-great">O(N)</code></li>
+                </ul>
+                <p>A <strong>binary search tree (BST)</strong> is a binary tree with an order rule: everything in the left subtree is smaller than the node, and everything in the right subtree is larger. Searching is binary search on links instead of indexes.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>The rule covers whole subtrees</strong>, not only the direct children.</li>
+                    <li><strong>Search</strong>: compare, then go left or right. Each step drops one subtree.</li>
+                    <li><strong>Insert</strong>: search until you fall off the tree, and attach the new node there.</li>
+                    <li><strong>Inorder traversal gives sorted order.</strong> Most BST questions use this fact.</li>
+                    <li><strong>Height is everything.</strong> Inserting sorted data builds a chain with height <code>N</code>. Topic 25 fixes that.</li>
+                </ol>
+                <div class="viz" data-viz="all-t24-search"></div>
+                <h4 id="24-binary-search-trees-deleting-a-node" class="theory-subheading">Deleting a node<a class="headerlink" href="#24-binary-search-trees-deleting-a-node" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>No child</strong>: remove it.</li>
+                    <li><strong>One child</strong>: replace the node by its child.</li>
+                    <li><strong>Two children</strong>: copy the smallest value of the right subtree (the <strong>inorder successor</strong>) into the node, then delete that value from the right subtree. The order stays correct, because the successor is the next larger value.</li>
+                </ol>
+                <div class="ascii">      5                      6
+     / \      delete 5      / \
+    3   8     --------&gt;    3   8
+       / \                      \
+      6   9                      9        6 is the smallest on the right</div>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+def inorder(node):              # sorted values of a BST
+    return inorder(node.left) + [node.val] + inorder(node.right) if node else []
+
+def bst_insert(node, val):
+    if node is None:
+        return TreeNode(val)
+    if val &lt; node.val:
+        node.left = bst_insert(node.left, val)
+    elif val &gt; node.val:
+        node.right = bst_insert(node.right, val)
+    return node
+
+root = None
+for value in [5, 3, 8, 6, 9]:
+    root = bst_insert(root, value)
+print(inorder(root))  # [3, 5, 6, 8, 9]
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+function inorder(node) {        // sorted values of a BST
+    return node ? [...inorder(node.left), node.val, ...inorder(node.right)] : [];
+}
+
+function bstInsert(node, val) {
+    if (!node) return new TreeNode(val);
+    if (val &lt; node.val) node.left = bstInsert(node.left, val);
+    else if (val &gt; node.val) node.right = bstInsert(node.right, val);
+    return node;
+}
+
+let root = null;
+for (const value of [5, 3, 8, 6, 9]) root = bstInsert(root, value);
+console.log(inorder(root));  // [ 3, 5, 6, 8, 9 ]
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🚦</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a guessing game with signs</b><p>At every junction a sign says "smaller: left, larger: right". Follow the signs and you reach the value, or a dead end that shows exactly where it would belong.</p></div>
+                </div>
+                <h4 id="24-binary-search-trees-how-to-approach-bst-problems" class="theory-subheading">How to approach BST problems<a class="headerlink" href="#24-binary-search-trees-how-to-approach-bst-problems" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Ask whether the <strong>order rule</strong> lets you skip a subtree. If you visit both sides, you are treating it as an ordinary tree.</li>
+                    <li>"K-th smallest", "sorted" or "closest" suggest an inorder walk.</li>
+                    <li>"Is it valid" or "in a range" suggest passing limits <code>(low, high)</code> downward.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Sorted and dynamic.</b> Unlike a sorted array, it accepts inserts without shifting anything.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Depends on input order.</b> Without balancing, sorted input gives a linked list.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Comparing a node only with its two children is not enough to validate a BST. A deep node can still break the rule of an ancestor.</p></div>
+                <div class="callout callout-interview"><p>Give the cost as <code>O(H)</code> and then say "which is <code>O(log N)</code> if the tree is balanced".</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="24-binary-search-trees-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-24-binary-search-trees-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#24-binary-search-trees-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-24-binary-search-trees-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Validate a binary search tree</p>
+                    <div class="ascii">[2, 1, 3]                       -&gt; true
+[5, 1, 7, null, null, 4, 8]     -&gt; false     (4 is in the right subtree of 5)</div>
+                    <h4 id="24-binary-search-trees-q1-pass-limits-downward" class="theory-subheading">1. Pass limits downward <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#24-binary-search-trees-q1-pass-limits-downward" title="Permanent link">#</a></h4>
+                    <p>Each node must lie strictly between a low and a high limit. Going left lowers the high limit; going right raises the low limit. This way every ancestor's rule travels along.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Pass limits downward
+# Helpers from topic 9: build_tree
+def is_bst(node, low=float("-inf"), high=float("inf")):
+    if node is None:
+        return True
+    if not low &lt; node.val &lt; high:
+        return False
+    return is_bst(node.left, low, node.val) and is_bst(node.right, node.val, high)
+
+print(is_bst(build_tree([2, 1, 3])))  # True
+print(is_bst(build_tree([5, 1, 7, None, None, 4, 8])))  # False
+
+# Time Complexity: O(N) - each node once
+# Space Complexity: O(H) - the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Pass limits downward
+// Helpers from topic 9: buildTree
+function isBst(node, low = -Infinity, high = Infinity) {
+    if (!node) return true;
+    if (node.val &lt;= low || node.val &gt;= high) return false;
+    return isBst(node.left, low, node.val) &amp;&amp; isBst(node.right, node.val, high);
+}
+
+console.log(isBst(buildTree([2, 1, 3])));  // true
+console.log(isBst(buildTree([5, 1, 7, null, null, 4, 8])));  // false
+
+// Time Complexity: O(N) - each node once
+// Space Complexity: O(H) - the call stack
+</code></pre></div>
+                    </div>
+                    <h4 id="24-binary-search-trees-q1-inorder-must-increase" class="theory-subheading">2. Inorder must increase <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#24-binary-search-trees-q1-inorder-must-increase" title="Permanent link">#</a></h4>
+                    <p>Walk the tree inorder and compare each value with the previous one. It is the same check as "is this array sorted?".</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Inorder must increase
+# Helpers from topic 9: build_tree
+def is_bst(root):
+    previous = float("-inf")
+
+    def visit(node):
+        nonlocal previous
+        if node is None:
+            return True
+        if not visit(node.left) or node.val &lt;= previous:
+            return False
+        previous = node.val
+        return visit(node.right)
+
+    return visit(root)
+
+print(is_bst(build_tree([2, 1, 3])))  # True
+print(is_bst(build_tree([5, 1, 7, None, None, 4, 8])))  # False
+
+# Time Complexity: O(N) - each node once
+# Space Complexity: O(H) - the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Inorder must increase
+// Helpers from topic 9: buildTree
+function isBst(root) {
+    let previous = -Infinity;
+    const visit = (node) =&gt; {
+        if (!node) return true;
+        if (!visit(node.left) || node.val &lt;= previous) return false;
+        previous = node.val;
+        return visit(node.right);
+    };
+    return visit(root);
+}
+
+console.log(isBst(buildTree([2, 1, 3])));  // true
+console.log(isBst(buildTree([5, 1, 7, null, null, 4, 8])));  // false
+
+// Time Complexity: O(N) - each node once
+// Space Complexity: O(H) - the call stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t24-validate"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Delete a value from a BST</p>
+                    <div class="ascii">[5, 3, 8, null, null, 6, 9], delete 5  -&gt;  [6, 3, 8, null, null, null, 9]</div>
+                    <h4 id="24-binary-search-trees-q2-replace-by-the-successor" class="theory-subheading">Replace by the successor <span class="sol-complexity">T(H), S(H)</span><a class="headerlink" href="#24-binary-search-trees-q2-replace-by-the-successor" title="Permanent link">#</a></h4>
+                    <p>Search for the node, then handle the three cases. Returning the new subtree root from every call means the parent link is repaired without a special case.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Replace by the successor
+# Helpers from topic 9: build_tree
+# Helpers from Theory above: inorder
+def delete(node, val):
+    if node is None:
+        return None
+    if val &lt; node.val:
+        node.left = delete(node.left, val)
+    elif val &gt; node.val:
+        node.right = delete(node.right, val)
+    elif node.left is None or node.right is None:
+        return node.left or node.right           # zero or one child
+    else:
+        successor = node.right
+        while successor.left:
+            successor = successor.left
+        node.val = successor.val                 # copy the next larger value
+        node.right = delete(node.right, successor.val)
+    return node
+
+root = delete(build_tree([5, 3, 8, None, None, 6, 9]), 5)
+print(root.val, inorder(root))  # 6 [3, 6, 8, 9]
+print(inorder(delete(root, 3)))  # [6, 8, 9]
+
+# Time Complexity: O(H) - one path down
+# Space Complexity: O(H) - the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Replace by the successor
+// Helpers from topic 9: buildTree
+// Helpers from Theory above: inorder
+function remove(node, val) {
+    if (!node) return null;
+    if (val &lt; node.val) node.left = remove(node.left, val);
+    else if (val &gt; node.val) node.right = remove(node.right, val);
+    else if (!node.left || !node.right) return node.left ?? node.right;  // zero or one child
+    else {
+        let successor = node.right;
+        while (successor.left) successor = successor.left;
+        node.val = successor.val;                // copy the next larger value
+        node.right = remove(node.right, successor.val);
+    }
+    return node;
+}
+
+const root = remove(buildTree([5, 3, 8, null, null, 6, 9]), 5);
+console.log(root.val, inorder(root));  // 6 [ 3, 6, 8, 9 ]
+console.log(inorder(remove(root, 3)));  // [ 6, 8, 9 ]
+
+// Time Complexity: O(H) - one path down
+// Space Complexity: O(H) - the call stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t24-delete"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">K-th smallest and k-th largest</p>
+                    <div class="ascii">[5, 3, 6, 2, 4, null, null, 1], k = 3  -&gt;  smallest 3, largest 4</div>
+                    <h4 id="24-binary-search-trees-q3-inorder-with-early-stop" class="theory-subheading">Inorder with early stop <span class="sol-complexity">T(H + K), S(H)</span><a class="headerlink" href="#24-binary-search-trees-q3-inorder-with-early-stop" title="Permanent link">#</a></h4>
+                    <p>The k-th node visited inorder is the k-th smallest. An explicit stack lets you stop at that moment. For the k-th largest, mirror the walk: right first, then the node, then left.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Inorder with early stop
+# Helpers from topic 9: build_tree
+def kth(root, k, first="left", second="right"):
+    stack, node = [], root
+    while True:
+        while node:
+            stack.append(node)
+            node = getattr(node, first)
+        node = stack.pop()
+        k -= 1
+        if k == 0:
+            return node.val
+        node = getattr(node, second)
+
+root = build_tree([5, 3, 6, 2, 4, None, None, 1])
+print(kth(root, 3), kth(root, 3, "right", "left"))  # 3 4
+
+# Time Complexity: O(H + K) - reach the first node, then K steps
+# Space Complexity: O(H) - the stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Inorder with early stop
+// Helpers from topic 9: buildTree
+function kth(root, k, first = "left", second = "right") {
+    const stack = [];
+    let node = root;
+    for (;;) {
+        for (; node; node = node[first]) stack.push(node);
+        node = stack.pop();
+        if (--k === 0) return node.val;
+        node = node[second];
+    }
+}
+
+const root = buildTree([5, 3, 6, 2, 4, null, null, 1]);
+console.log(kth(root, 3), kth(root, 3, "right", "left"));  // 3 4
+
+// Time Complexity: O(H + K) - reach the first node, then K steps
+// Space Complexity: O(H) - the stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t24-kth"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">BST to sorted doubly linked list</p>
+                    <p>Turn the tree into a sorted doubly linked list in place. <code>left</code> becomes <code>prev</code> and <code>right</code> becomes <code>next</code>.</p>
+                    <div class="ascii">[4, 2, 5, 1, 3]  -&gt;  1 &lt;-&gt; 2 &lt;-&gt; 3 &lt;-&gt; 4 &lt;-&gt; 5</div>
+                    <h4 id="24-binary-search-trees-q4-link-while-walking-inorder" class="theory-subheading">Link while walking inorder <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#24-binary-search-trees-q4-link-while-walking-inorder" title="Permanent link">#</a></h4>
+                    <p>Inorder visits nodes in the order of the final list. So remember the previously visited node and link it with the current one. By the time a node's links are changed, its left side is already finished.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Link while walking inorder
+# Helpers from topic 9: build_tree
+def to_dll(root):
+    head = previous = None
+
+    def visit(node):
+        nonlocal head, previous
+        if node is None:
+            return
+        visit(node.left)
+        if previous:
+            previous.right, node.left = node, previous
+        else:
+            head = node                  # the very first node
+        previous = node
+        visit(node.right)
+
+    visit(root)
+    return head
+
+node, forward = to_dll(build_tree([4, 2, 5, 1, 3])), []
+while node:
+    forward.append(node.val)
+    last, node = node, node.right
+print(forward, last.left.val)  # [1, 2, 3, 4, 5] 4
+
+# Time Complexity: O(N) - each node once
+# Space Complexity: O(H) - the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Link while walking inorder
+// Helpers from topic 9: buildTree
+function toDll(root) {
+    let head = null, previous = null;
+    const visit = (node) =&gt; {
+        if (!node) return;
+        visit(node.left);
+        if (previous) {
+            previous.right = node;
+            node.left = previous;
+        } else {
+            head = node;                 // the very first node
+        }
+        previous = node;
+        visit(node.right);
+    };
+    visit(root);
+    return head;
+}
+
+const forward = [];
+let last = null;
+for (let node = toDll(buildTree([4, 2, 5, 1, 3])); node; node = node.right) {
+    forward.push(node.val);
+    last = node;
+}
+console.log(forward, last.left.val);  // [ 1, 2, 3, 4, 5 ] 4
+
+// Time Complexity: O(N) - each node once
+// Space Complexity: O(H) - the call stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t24-dll"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 25: Balanced Trees &amp; B-Trees ====== -->
+<section class="topic-section is-collapsed" id="sec-25-balanced-trees-b-trees" data-topic="25-balanced-trees-b-trees">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-25-balanced-trees-b-trees">
+        <div class="topic-header-main">
+            <span class="topic-badge">25</span>
+            <h2 id="25-balanced-trees-b-trees" class="topic-title">Balanced Trees &amp; B-Trees<a class="headerlink" href="#25-balanced-trees-b-trees" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-25-balanced-trees-b-trees">
+        <div class="part-section is-collapsed" id="25-balanced-trees-b-trees-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-25-balanced-trees-b-trees-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#25-balanced-trees-b-trees-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-25-balanced-trees-b-trees-theory">
+                <ul class="meta-strip">
+                    <li><b>AVL and red-black</b> <code class="big-o o-great">O(log N) always</code></li>
+                    <li><b>B-tree</b> <code class="big-o o-great">O(log N) disk reads</code></li>
+                    <li><b>AVL height</b> <code class="big-o o-good">at most 1.44 log2 N</code></li>
+                </ul>
+                <p>A plain BST becomes a chain when the data arrives in sorted order. A <strong>balanced tree</strong> repairs its shape after every change, so the height stays <code>O(log N)</code> whatever happens.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>The tool is rotation.</strong> A rotation lifts one node and lowers another. The inorder sequence stays the same, so the search order is never broken.</li>
+                    <li><strong>AVL tree.</strong> At every node the two heights differ by at most 1. It is very flat, which suits data that is read often.</li>
+                    <li><strong>Red-black tree.</strong> Nodes are red or black, and the colour rules allow a slightly taller tree. It needs fewer rotations per change, so standard libraries use it.</li>
+                    <li><strong>B-tree.</strong> A node holds many keys and has many children. The tree is very shallow, which suits disks, where each node costs one slow read.</li>
+                </ol>
+                <div class="viz" data-viz="all-t25-rotate"></div>
+                <h4 id="25-balanced-trees-b-trees-the-four-avl-cases" class="theory-subheading">The four AVL cases<a class="headerlink" href="#25-balanced-trees-b-trees-the-four-avl-cases" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>The <strong>balance</strong> of a node is <code>height(left) - height(right)</code>. Values outside <code>-1..1</code> need a repair.</li>
+                    <li><strong>Left-left</strong>: rotate right.</li>
+                    <li><strong>Right-right</strong>: rotate left.</li>
+                    <li><strong>Left-right</strong>: rotate the left child left, then the node right.</li>
+                    <li><strong>Right-left</strong>: rotate the right child right, then the node left.</li>
+                </ol>
+                <div class="ascii">Left-left           Left-right
+    3                   3            3           2
+   /        2          /            /           / \
+  2   -&gt;   / \        1     -&gt;     2     -&gt;    1   3
+ /        1   3        \          /
+1                       2        1</div>
+                <h4 id="25-balanced-trees-b-trees-red-black-rules" class="theory-subheading">Red-black rules<a class="headerlink" href="#25-balanced-trees-b-trees-red-black-rules" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Every node is red or black, and the root is black.</li>
+                    <li>A red node has no red child.</li>
+                    <li>Every path from a node down to an empty spot passes the same number of black nodes.</li>
+                    <li>Together, the longest path is at most twice as long as the shortest. So the height is at most <code>2 log2(N + 1)</code>.</li>
+                </ol>
+                <h4 id="25-balanced-trees-b-trees-b-trees-and-b-trees" class="theory-subheading">B-trees and B+ trees<a class="headerlink" href="#25-balanced-trees-b-trees-b-trees-and-b-trees" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>In a B-tree of order <code>M</code>, a node has up to <code>M</code> children and <code>M - 1</code> sorted keys. All leaves are on the same level.</li>
+                    <li>A full node <strong>splits</strong>: the middle key moves up. The tree grows at the root, not at the leaves.</li>
+                    <li>With 200 keys per node, three levels already hold about 8 million keys.</li>
+                    <li>A <strong>B+ tree</strong> keeps all records in the leaves and links the leaves in order. A range scan finds the first leaf and then walks sideways. Most database indexes work this way.</li>
+                </ol>
+                <h4 id="25-balanced-trees-b-trees-ordered-set-and-ordered-map" class="theory-subheading">Ordered set and ordered map<a class="headerlink" href="#25-balanced-trees-b-trees-ordered-set-and-ordered-map" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><code>TreeSet</code> and <code>TreeMap</code> in Java, and <code>std::set</code> and <code>std::map</code> in C++, are red-black trees with a friendly interface.</li>
+                    <li>Besides <code>add</code> and <code>has</code>, they answer <strong>floor</strong> (largest key <code>&lt;= x</code>), <strong>ceiling</strong> (smallest key <code>&gt;= x</code>), first, last and range queries.</li>
+                    <li>Python and JavaScript have none built in. For moderate sizes, a sorted array with binary search is a good replacement: <code>O(log N)</code> to find and <code>O(N)</code> to insert, with a very small constant.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">🎠</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a mobile above a cradle</b><p>If one arm of the mobile is too heavy, you move the hook to the next bar. Every toy keeps its left-to-right place, but the whole thing hangs level again. That is a rotation.</p></div>
+                </div>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Guaranteed logarithmic.</b> No input order can make it slow, unlike a hash table or a plain BST.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Hard to write.</b> Nobody expects a full red-black tree from memory. Know the rules and the reasons.</li>
+                </ul>
+                <div class="callout callout-tip"><p>Choose by need: exact look-ups only means hash map; order, ranges or nearest key means balanced tree; data on disk means B+ tree.</p></div>
+                <div class="callout callout-interview"><p>Common question: "Why do databases use B+ trees and not red-black trees?" Because the cost is the number of disk pages read, and wide nodes keep the tree three or four levels deep.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="25-balanced-trees-b-trees-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-25-balanced-trees-b-trees-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#25-balanced-trees-b-trees-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-25-balanced-trees-b-trees-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Insert into an AVL tree</p>
+                    <p>Insert values one by one and keep the tree balanced. Show that sorted input stays flat.</p>
+                    <div class="ascii">insert 1..7 in order  -&gt;  height 3, not 7</div>
+                    <h4 id="25-balanced-trees-b-trees-q1-insert-update-the-height-rotate" class="theory-subheading">Insert, update the height, rotate <span class="sol-complexity">T(log N), S(log N)</span><a class="headerlink" href="#25-balanced-trees-b-trees-q1-insert-update-the-height-rotate" title="Permanent link">#</a></h4>
+                    <p>Insert as in a plain BST. On the way back up, update each height, check the balance, and rotate where it is off. After an insert at most one place needs a repair. <strong>Tip:</strong> check the child's balance to tell the straight cases from the bent ones.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Insert, update the height, rotate
+class Node:
+    def __init__(self, val):
+        self.val, self.left, self.right, self.height = val, None, None, 1
+
+def height(node):
+    return node.height if node else 0
+
+def update(node):
+    node.height = 1 + max(height(node.left), height(node.right))
+
+def balance(node):
+    return height(node.left) - height(node.right)
+
+def rotate_right(y):
+    x = y.left
+    y.left, x.right = x.right, y       # x moves up, its right part changes parent
+    update(y)
+    update(x)
+    return x
+
+def rotate_left(x):
+    y = x.right
+    x.right, y.left = y.left, x
+    update(x)
+    update(y)
+    return y
+
+def insert(node, val):
+    if node is None:
+        return Node(val)
+    if val &lt; node.val:
+        node.left = insert(node.left, val)
+    else:
+        node.right = insert(node.right, val)
+    update(node)
+    if balance(node) &gt; 1:
+        if balance(node.left) &lt; 0:                 # left-right
+            node.left = rotate_left(node.left)
+        return rotate_right(node)
+    if balance(node) &lt; -1:
+        if balance(node.right) &gt; 0:                # right-left
+            node.right = rotate_right(node.right)
+        return rotate_left(node)
+    return node
+
+def preorder(node):
+    return [node.val] + preorder(node.left) + preorder(node.right) if node else []
+
+root = None
+for value in range(1, 8):
+    root = insert(root, value)
+print(preorder(root), root.height)  # [4, 2, 1, 3, 6, 5, 7] 3
+root = None
+for value in [3, 1, 2]:                            # the left-right case
+    root = insert(root, value)
+print(preorder(root))  # [2, 1, 3]
+
+# Time Complexity: O(log N) - one path, with constant work per node
+# Space Complexity: O(log N) - the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Insert, update the height, rotate
+class Node {
+    constructor(val) {
+        Object.assign(this, { val, left: null, right: null, height: 1 });
+    }
+}
+
+const height = (node) =&gt; node?.height ?? 0;
+const update = (node) =&gt; { node.height = 1 + Math.max(height(node.left), height(node.right)); };
+const balance = (node) =&gt; height(node.left) - height(node.right);
+
+function rotateRight(y) {
+    const x = y.left;
+    y.left = x.right;                  // x moves up, its right part changes parent
+    x.right = y;
+    update(y);
+    update(x);
+    return x;
+}
+
+function rotateLeft(x) {
+    const y = x.right;
+    x.right = y.left;
+    y.left = x;
+    update(x);
+    update(y);
+    return y;
+}
+
+function insert(node, val) {
+    if (!node) return new Node(val);
+    if (val &lt; node.val) node.left = insert(node.left, val);
+    else node.right = insert(node.right, val);
+    update(node);
+    if (balance(node) &gt; 1) {
+        if (balance(node.left) &lt; 0) node.left = rotateLeft(node.left);      // left-right
+        return rotateRight(node);
+    }
+    if (balance(node) &lt; -1) {
+        if (balance(node.right) &gt; 0) node.right = rotateRight(node.right);  // right-left
+        return rotateLeft(node);
+    }
+    return node;
+}
+
+const preorder = (node) =&gt; (node ? [node.val, ...preorder(node.left), ...preorder(node.right)] : []);
+
+let root = null;
+for (let value = 1; value &lt;= 7; value++) root = insert(root, value);
+console.log(preorder(root), root.height);
+// [
+//   4, 2, 1, 3,
+//   6, 5, 7
+// ] 3
+root = null;
+for (const value of [3, 1, 2]) root = insert(root, value);                  // the left-right case
+console.log(preorder(root));  // [ 2, 1, 3 ]
+
+// Time Complexity: O(log N) - one path, with constant work per node
+// Space Complexity: O(log N) - the call stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t25-avl"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Insert into a B-tree and split</p>
+                    <p>Insert keys into a B-tree in which a node holds at most 2 keys (order 3). Return the tree as nested lists.</p>
+                    <div class="ascii">insert 10, 20, 5     -&gt;  [5, 10, 20] is too full  -&gt;  10 moves up:  [10] over [5] and [20]</div>
+                    <h4 id="25-balanced-trees-b-trees-q2-insert-in-a-leaf-split-upward" class="theory-subheading">Insert in a leaf, split upward <span class="sol-complexity">T(log N), S(log N)</span><a class="headerlink" href="#25-balanced-trees-b-trees-q2-insert-in-a-leaf-split-upward" title="Permanent link">#</a></h4>
+                    <p>Find the right leaf and insert there in sorted order. If a node now holds 3 keys, split it: the left key and the right key become two nodes, and the middle key goes to the parent. If the root splits, a new root appears, and that is the only way the tree gets taller.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Insert in a leaf, split upward
+from bisect import bisect_left
+
+class BNode:
+    def __init__(self, keys, children=()):
+        self.keys, self.children = list(keys), list(children)
+
+def add(node, key):
+    """Insert the key. Return (middle key, right node) if this node was split."""
+    i = bisect_left(node.keys, key)
+    if not node.children:
+        node.keys.insert(i, key)
+    else:
+        split = add(node.children[i], key)
+        if split:
+            node.keys.insert(i, split[0])
+            node.children.insert(i + 1, split[1])
+    if len(node.keys) &lt;= 2:
+        return None
+    right = BNode(node.keys[2:], node.children[2:])
+    middle = node.keys[1]
+    node.keys, node.children = node.keys[:1], node.children[:2]
+    return middle, right
+
+def insert(root, key):
+    split = add(root, key)
+    return BNode([split[0]], [root, split[1]]) if split else root   # a new root
+
+def show(node):
+    return [node.keys, *map(show, node.children)] if node.children else node.keys
+
+root = BNode([])
+for key in [10, 20, 5, 6, 12, 30, 7]:
+    root = insert(root, key)
+print(show(root))  # [[10], [[6], [5], [7]], [[20], [12], [30]]]
+
+# Time Complexity: O(log N) - one path down and splits on the way up
+# Space Complexity: O(log N) - the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Insert in a leaf, split upward
+class BNode {
+    constructor(keys, children = []) {
+        this.keys = keys;
+        this.children = children;
+    }
+}
+
+function add(node, key) {       // returns [middle key, right node] if this node was split
+    let i = node.keys.findIndex((k) =&gt; k &gt;= key);
+    if (i &lt; 0) i = node.keys.length;
+    if (!node.children.length) {
+        node.keys.splice(i, 0, key);
+    } else {
+        const split = add(node.children[i], key);
+        if (split) {
+            node.keys.splice(i, 0, split[0]);
+            node.children.splice(i + 1, 0, split[1]);
+        }
+    }
+    if (node.keys.length &lt;= 2) return null;
+    const right = new BNode(node.keys.slice(2), node.children.slice(2));
+    const middle = node.keys[1];
+    node.keys = node.keys.slice(0, 1);
+    node.children = node.children.slice(0, 2);
+    return [middle, right];
+}
+
+function insert(root, key) {
+    const split = add(root, key);
+    return split ? new BNode([split[0]], [root, split[1]]) : root;       // a new root
+}
+
+const show = (node) =&gt; (node.children.length ? [node.keys, ...node.children.map(show)] : node.keys);
+
+let root = new BNode([]);
+for (const key of [10, 20, 5, 6, 12, 30, 7]) root = insert(root, key);
+console.log(JSON.stringify(show(root)));  // [[10],[[6],[5],[7]],[[20],[12],[30]]]
+
+// Time Complexity: O(log N) - one path down and splits on the way up
+// Space Complexity: O(log N) - the call stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t25-btree"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Build a small ordered set</p>
+                    <p>Provide <code>add</code>, <code>floor(x)</code>, <code>ceiling(x)</code> and <code>count(lo, hi)</code> without a library tree.</p>
+                    <div class="ascii">set {10, 20, 30}:  floor(25) = 20   ceiling(25) = 30   count(10, 20) = 2</div>
+                    <h4 id="25-balanced-trees-b-trees-q3-sorted-array-with-binary-search" class="theory-subheading">Sorted array with binary search <span class="sol-complexity">T(log N), S(N)</span><a class="headerlink" href="#25-balanced-trees-b-trees-q3-sorted-array-with-binary-search" title="Permanent link">#</a></h4>
+                    <p>Every question becomes a lower-bound search (topic 14). Inserting shifts elements, but moving a block of memory is so fast that this beats a hand-written tree up to roughly 100,000 elements. <strong>Tip:</strong> for larger sets in Python, use the <code>sortedcontainers</code> package if it is allowed.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Sorted array with binary search
+from bisect import bisect_left, bisect_right
+
+class OrderedSet:
+    def __init__(self):
+        self.items = []
+
+    def add(self, x):
+        i = bisect_left(self.items, x)
+        if i == len(self.items) or self.items[i] != x:
+            self.items.insert(i, x)
+
+    def floor(self, x):                 # largest item &lt;= x
+        i = bisect_right(self.items, x)
+        return self.items[i - 1] if i else None
+
+    def ceiling(self, x):               # smallest item &gt;= x
+        i = bisect_left(self.items, x)
+        return self.items[i] if i &lt; len(self.items) else None
+
+    def count(self, lo, hi):            # items in [lo, hi]
+        return bisect_right(self.items, hi) - bisect_left(self.items, lo)
+
+s = OrderedSet()
+for x in [30, 10, 20, 10]:
+    s.add(x)
+print(s.items, s.floor(25), s.ceiling(25), s.count(10, 20), s.floor(5))  # [10, 20, 30] 20 30 2 None
+
+# Time Complexity: O(log N) - queries; add is O(N) because of shifting
+# Space Complexity: O(N) - the array
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Sorted array with binary search
+class OrderedSet {
+    items = [];
+
+    #bound(test) {                      // first index whose item passes the test
+        let lo = 0, hi = this.items.length;
+        while (lo &lt; hi) {
+            const mid = (lo + hi) &gt;&gt; 1;
+            if (test(this.items[mid])) hi = mid;
+            else lo = mid + 1;
+        }
+        return lo;
+    }
+
+    add(x) {
+        const i = this.#bound((v) =&gt; v &gt;= x);
+        if (this.items[i] !== x) this.items.splice(i, 0, x);
+    }
+
+    floor(x) {                          // largest item &lt;= x
+        return this.items[this.#bound((v) =&gt; v &gt; x) - 1] ?? null;
+    }
+
+    ceiling(x) {                        // smallest item &gt;= x
+        return this.items[this.#bound((v) =&gt; v &gt;= x)] ?? null;
+    }
+
+    count(lo, hi) {                     // items in [lo, hi]
+        return this.#bound((v) =&gt; v &gt; hi) - this.#bound((v) =&gt; v &gt;= lo);
+    }
+}
+
+const s = new OrderedSet();
+for (const x of [30, 10, 20, 10]) s.add(x);
+console.log(s.items, s.floor(25), s.ceiling(25), s.count(10, 20), s.floor(5));  // [ 10, 20, 30 ] 20 30 2 null
+
+// Time Complexity: O(log N) - queries; add is O(N) because of shifting
+// Space Complexity: O(N) - the array
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t25-ordered"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
                 <div class="unit-divider" id="unit-12">
                     <div class="unit-divider-badge">Unit 12</div>
                     <div class="unit-divider-text">
@@ -7268,6 +8061,341 @@ console.log(demo(true));      // "a" was used last  // [ 'b', 'c', 'a' ]
                     </div>
                 </div>
 
+<!-- ====== 26: Heaps &amp; Priority Queues ====== -->
+<section class="topic-section is-collapsed" id="sec-26-heaps-priority-queues" data-topic="26-heaps-priority-queues">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-26-heaps-priority-queues">
+        <div class="topic-header-main">
+            <span class="topic-badge">26</span>
+            <h2 id="26-heaps-priority-queues" class="topic-title">Heaps &amp; Priority Queues<a class="headerlink" href="#26-heaps-priority-queues" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-26-heaps-priority-queues">
+        <div class="part-section is-collapsed" id="26-heaps-priority-queues-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-26-heaps-priority-queues-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#26-heaps-priority-queues-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-26-heaps-priority-queues-theory">
+                <ul class="meta-strip">
+                    <li><b>Read min or max</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Insert</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Remove min or max</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Build from N items</b> <code class="big-o o-great">O(N)</code></li>
+                </ul>
+                <p>A <strong>heap</strong> is a complete binary tree in which every parent is smaller than or equal to its children (min-heap), or larger or equal (max-heap). It keeps the best element ready at the top and does not care about the rest of the order.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Only the top is guaranteed.</strong> The second smallest is one of the two children, and siblings are in no particular order.</li>
+                    <li><strong>It is stored in an array</strong>, level by level, without links. For index <code>i</code>: left child <code>2i + 1</code>, right child <code>2i + 2</code>, parent <code>(i - 1) // 2</code>.</li>
+                    <li><strong>Push</strong>: add at the end, then <strong>sift up</strong> while the parent is larger.</li>
+                    <li><strong>Pop</strong>: take the top, move the last element to the top, then <strong>sift down</strong> by swapping with the smaller child.</li>
+                    <li><strong>Priority queue</strong> is the job description; a heap is the usual way to do it.</li>
+                </ol>
+                <div class="viz" data-viz="all-t26-ops"></div>
+                <h4 id="26-heaps-priority-queues-why-building-is-o-n" class="theory-subheading">Why building is O(N)<a class="headerlink" href="#26-heaps-priority-queues-why-building-is-o-n" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Pushing <code>N</code> items one by one costs <code>O(N log N)</code>.</li>
+                    <li><strong>Bottom-up build</strong> starts at the last parent and sifts each one down.</li>
+                    <li>Half of the nodes are leaves and move 0 levels, a quarter move at most 1, an eighth at most 2. The sum stays below <code>N</code>.</li>
+                </ol>
+                <div class="ascii">index    0  1  2  3  4  5
+array    1  3  2  7  5  4             1
+                                     / \
+parent of 4 = (4 - 1) // 2 = 1      3   2
+children of 1 = 3 and 4            / \  /
+                                  7  5 4</div>
+                <p>JavaScript has no built-in heap. The class below takes a comparator, so it can be a min-heap, a max-heap or a heap of tuples. Python ships <code>heapq</code>, which is always a min-heap; store negative values to get a max-heap.</p>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+import heapq
+
+h = [5, 1, 4]
+heapq.heapify(h)                 # O(N)
+heapq.heappush(h, 0)
+print(heapq.heappop(h), heapq.heappop(h), h[0])  # 0 1 4
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+class Heap {
+    constructor(items = [], less = (a, b) =&gt; a &lt; b) {
+        this.a = [...items];
+        this.less = less;
+        for (let i = (this.a.length &gt;&gt; 1) - 1; i &gt;= 0; i--) this.#down(i);   // O(N)
+    }
+
+    get size() { return this.a.length; }
+
+    peek() { return this.a[0]; }
+
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        while (i &gt; 0 &amp;&amp; this.less(a[i], a[(i - 1) &gt;&gt; 1])) {
+            const p = (i - 1) &gt;&gt; 1;
+            [a[i], a[p]] = [a[p], a[i]];
+            i = p;
+        }
+    }
+
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            this.#down(0);
+        }
+        return top;
+    }
+
+    #down(i) {
+        const a = this.a;
+        for (;;) {
+            let best = i;
+            for (const c of [2 * i + 1, 2 * i + 2]) {
+                if (c &lt; a.length &amp;&amp; this.less(a[c], a[best])) best = c;
+            }
+            if (best === i) return;
+            [a[i], a[best]] = [a[best], a[i]];
+            i = best;
+        }
+    }
+}
+
+const h = new Heap([5, 1, 4]);
+h.push(0);
+console.log(h.pop(), h.pop(), h.peek());  // 0 1 4
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🏥</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a hospital waiting room</b><p>The most urgent patient is always next, no matter who came first. Nobody sorts the whole room; staff only make sure they know who is most urgent. When that patient leaves, a few comparisons find the next one.</p></div>
+                </div>
+                <h4 id="26-heaps-priority-queues-how-to-recognise-a-heap-problem" class="theory-subheading">How to recognise a heap problem<a class="headerlink" href="#26-heaps-priority-queues-how-to-recognise-a-heap-problem" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"K largest", "K closest", "K most frequent": a heap of size <code>K</code>.</li>
+                    <li>"Always take the smallest or largest, then add something new": repeated push and pop.</li>
+                    <li>"Merge K sorted things": a heap with one candidate from each.</li>
+                    <li>"Median of a stream": two heaps (topic 55).</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; The best item is always ready.</b> Constant to read and logarithmic to change.</li>
+                    <li class="is-bad"><b>Weakness &mdash; No search.</b> Finding or removing any other element takes <code>O(N)</code>.</li>
+                </ul>
+                <div class="callout callout-warn"><p>In Python, tuples are compared field by field. If two priorities are equal, the next field is compared, so add a counter when that field cannot be compared.</p></div>
+                <div class="callout callout-interview"><p>For the K largest, use a <strong>min</strong>-heap of size K. Its top is the weakest of your best, which is exactly the one to throw out.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="26-heaps-priority-queues-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-26-heaps-priority-queues-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#26-heaps-priority-queues-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-26-heaps-priority-queues-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Build a min-heap from scratch</p>
+                    <p>Implement <code>push</code>, <code>pop</code> and the bottom-up build without a library.</p>
+                    <h4 id="26-heaps-priority-queues-q1-array-with-sift-up-and-sift-down" class="theory-subheading">Array with sift up and sift down <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#26-heaps-priority-queues-q1-array-with-sift-up-and-sift-down" title="Permanent link">#</a></h4>
+                    <p>Two small helper movements do everything. The invariant is "every parent is <code>&lt;=</code> its children"; each operation breaks it in one place and repairs it along a single path.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Array with sift up and sift down
+class MinHeap:
+    def __init__(self, items=()):
+        self.a = list(items)
+        for i in range(len(self.a) // 2 - 1, -1, -1):    # last parent first
+            self._down(i)
+
+    def push(self, x):
+        self.a.append(x)
+        i = len(self.a) - 1
+        while i &gt; 0 and self.a[i] &lt; self.a[(i - 1) // 2]:
+            parent = (i - 1) // 2
+            self.a[i], self.a[parent] = self.a[parent], self.a[i]
+            i = parent
+
+    def pop(self):
+        top, last = self.a[0], self.a.pop()
+        if self.a:
+            self.a[0] = last
+            self._down(0)
+        return top
+
+    def _down(self, i):
+        while True:
+            best = i
+            for c in (2 * i + 1, 2 * i + 2):
+                if c &lt; len(self.a) and self.a[c] &lt; self.a[best]:
+                    best = c
+            if best == i:
+                return
+            self.a[i], self.a[best] = self.a[best], self.a[i]
+            i = best
+
+h = MinHeap([5, 3, 8, 1, 4])
+print(h.a)  # [1, 3, 8, 5, 4]
+h.push(2)
+print(h.a[:], h.pop(), h.a)  # [1, 3, 2, 5, 4, 8] 1 [2, 3, 8, 5, 4]
+
+# Time Complexity: O(log N) - push and pop; the build is O(N)
+# Space Complexity: O(1) - inside the array
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Array with sift up and sift down
+class MinHeap {
+    constructor(items = []) {
+        this.a = [...items];
+        for (let i = (this.a.length &gt;&gt; 1) - 1; i &gt;= 0; i--) this.down(i);    // last parent first
+    }
+
+    push(x) {
+        let i = this.a.push(x) - 1;
+        while (i &gt; 0 &amp;&amp; this.a[i] &lt; this.a[(i - 1) &gt;&gt; 1]) {
+            const parent = (i - 1) &gt;&gt; 1;
+            [this.a[i], this.a[parent]] = [this.a[parent], this.a[i]];
+            i = parent;
+        }
+    }
+
+    pop() {
+        const top = this.a[0], last = this.a.pop();
+        if (this.a.length) {
+            this.a[0] = last;
+            this.down(0);
+        }
+        return top;
+    }
+
+    down(i) {
+        for (;;) {
+            let best = i;
+            for (const c of [2 * i + 1, 2 * i + 2]) {
+                if (c &lt; this.a.length &amp;&amp; this.a[c] &lt; this.a[best]) best = c;
+            }
+            if (best === i) return;
+            [this.a[i], this.a[best]] = [this.a[best], this.a[i]];
+            i = best;
+        }
+    }
+}
+
+const h = new MinHeap([5, 3, 8, 1, 4]);
+console.log(h.a);  // [ 1, 3, 8, 5, 4 ]
+h.push(2);
+console.log([...h.a], h.pop(), h.a);  // [ 1, 3, 2, 5, 4, 8 ] 1 [ 2, 3, 8, 5, 4 ]
+
+// Time Complexity: O(log N) - push and pop; the build is O(N)
+// Space Complexity: O(1) - inside the array
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t26-build"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Cost of joining ropes</p>
+                    <p>Joining two ropes costs the sum of their lengths. Return the lowest total cost to join all ropes into one.</p>
+                    <div class="ascii">[4, 3, 2, 6]  -&gt;  29       2+3 = 5,  4+5 = 9,  6+9 = 15</div>
+                    <h4 id="26-heaps-priority-queues-q2-always-join-the-two-shortest" class="theory-subheading">Always join the two shortest <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#26-heaps-priority-queues-q2-always-join-the-two-shortest" title="Permanent link">#</a></h4>
+                    <p>A rope joined early is paid for again in every later join, so short ropes should go first. After each join a new length appears, so sorting once is not enough. A min-heap gives the two smallest at any time.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Always join the two shortest
+def join_cost(ropes):
+    heap = ropes[:]
+    heapq.heapify(heap)
+    cost = 0
+    while len(heap) &gt; 1:
+        joined = heapq.heappop(heap) + heapq.heappop(heap)
+        cost += joined
+        heapq.heappush(heap, joined)
+    return cost
+
+print(join_cost([4, 3, 2, 6]), join_cost([5]))  # 29 0
+
+# Time Complexity: O(N log N) - N joins with a few heap operations each
+# Space Complexity: O(N) - the heap
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Always join the two shortest
+// Helpers from Theory above: Heap
+function joinCost(ropes) {
+    const heap = new Heap(ropes);
+    let cost = 0;
+    while (heap.size &gt; 1) {
+        const joined = heap.pop() + heap.pop();
+        cost += joined;
+        heap.push(joined);
+    }
+    return cost;
+}
+
+console.log(joinCost([4, 3, 2, 6]), joinCost([5]));  // 29 0
+
+// Time Complexity: O(N log N) - N joins with a few heap operations each
+// Space Complexity: O(N) - the heap
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t26-ropes"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Merge K sorted lists</p>
+                    <div class="ascii">[[1, 4, 5], [1, 3, 4], [2, 6]]  -&gt;  [1, 1, 2, 3, 4, 4, 5, 6]</div>
+                    <h4 id="26-heaps-priority-queues-q3-one-candidate-per-list" class="theory-subheading">One candidate per list <span class="sol-complexity">T(N log K), S(K)</span><a class="headerlink" href="#26-heaps-priority-queues-q3-one-candidate-per-list" title="Permanent link">#</a></h4>
+                    <p>The next output is the smallest of the <code>K</code> front elements. Keep those in a heap. When one is taken, its follower from the same list replaces it. The heap never holds more than <code>K</code> entries.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: One candidate per list
+def merge_k(lists):
+    heap = [(items[0], i, 0) for i, items in enumerate(lists) if items]
+    heapq.heapify(heap)
+    out = []
+    while heap:
+        value, i, j = heapq.heappop(heap)
+        out.append(value)
+        if j + 1 &lt; len(lists[i]):
+            heapq.heappush(heap, (lists[i][j + 1], i, j + 1))   # follower
+    return out
+
+print(merge_k([[1, 4, 5], [1, 3, 4], [2, 6]]))  # [1, 1, 2, 3, 4, 4, 5, 6]
+print(merge_k([[], [3]]))  # [3]
+
+# Time Complexity: O(N log K) - N elements in total, each pushed once
+# Space Complexity: O(K) - not counting the output
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: One candidate per list
+// Helpers from Theory above: Heap
+function mergeK(lists) {
+    const fronts = lists.flatMap((items, i) =&gt; (items.length ? [[items[0], i, 0]] : []));
+    const heap = new Heap(fronts, (a, b) =&gt; a[0] &lt; b[0]);
+    const out = [];
+    while (heap.size) {
+        const [value, i, j] = heap.pop();
+        out.push(value);
+        if (j + 1 &lt; lists[i].length) heap.push([lists[i][j + 1], i, j + 1]);    // follower
+    }
+    return out;
+}
+
+console.log(JSON.stringify(mergeK([[1, 4, 5], [1, 3, 4], [2, 6]])));  // [1,1,2,3,4,4,5,6]
+console.log(JSON.stringify(mergeK([[], [3]])));  // [3]
+
+// Time Complexity: O(N log K) - N elements in total, each pushed once
+// Space Complexity: O(K) - not counting the output
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t26-merge"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
                 <div class="unit-divider" id="unit-13">
                     <div class="unit-divider-badge">Unit 13</div>
                     <div class="unit-divider-text">
@@ -7275,6 +8403,1018 @@ console.log(demo(true));      // "a" was used last  // [ 'b', 'c', 'a' ]
                         <p class="unit-divider-desc">Trees specialised for prefixes and for questions about ranges.</p>
                     </div>
                 </div>
+
+<!-- ====== 27: Tries ====== -->
+<section class="topic-section is-collapsed" id="sec-27-tries" data-topic="27-tries">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-27-tries">
+        <div class="topic-header-main">
+            <span class="topic-badge">27</span>
+            <h2 id="27-tries" class="topic-title">Tries<a class="headerlink" href="#27-tries" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-27-tries">
+        <div class="part-section is-collapsed" id="27-tries-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-27-tries-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#27-tries-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-27-tries-theory">
+                <ul class="meta-strip">
+                    <li><b>Insert a word</b> <code class="big-o o-great">O(L)</code></li>
+                    <li><b>Search a word</b> <code class="big-o o-great">O(L)</code></li>
+                    <li><b>Prefix check</b> <code class="big-o o-great">O(L)</code></li>
+                    <li><b>Space</b> <code class="big-o o-ok">O(total letters)</code></li>
+                </ul>
+                <p>A <strong>trie</strong> (say "try"), or prefix tree, stores words letter by letter along the paths of a tree. Words with the same beginning share the same path. <code>L</code> is the length of the word; the number of stored words does not matter.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Edges are letters.</strong> A node stands for the prefix spelled on the way to it.</li>
+                    <li><strong>An end mark</strong> on a node says that a complete word stops there. Without it, <code>"car"</code> would be found although only <code>"card"</code> was stored.</li>
+                    <li><strong>Children</strong> are kept in a map, or in an array of 26 for lowercase letters.</li>
+                    <li><strong>Compared with a hash set</strong>, exact look-up is equally fast. The advantage is <strong>prefixes</strong>: a hash set cannot list all words that start with "ca".</li>
+                </ol>
+                <div class="viz" data-viz="all-t27-words"></div>
+                <h4 id="27-tries-set-map-and-counters" class="theory-subheading">Set, map and counters<a class="headerlink" href="#27-tries-set-map-and-counters" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>TrieSet</strong> stores an end flag. <strong>TrieMap</strong> stores a value at the end node.</li>
+                    <li>A <strong>pass counter</strong> on each node tells how many words use that prefix. It answers "how many words start with ...?" directly and makes deletion safe.</li>
+                    <li><strong>Deleting</strong>: remove the end mark, then remove nodes that no other word uses.</li>
+                </ol>
+                <h4 id="27-tries-bitwise-trie" class="theory-subheading">Bitwise trie<a class="headerlink" href="#27-tries-bitwise-trie" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Store numbers as paths of bits, from the highest bit to the lowest. Every node has at most two children, 0 and 1.</li>
+                    <li>To maximise <code>x XOR y</code>, walk down and choose the <strong>opposite</strong> bit whenever it exists. A 1 in a high position is worth more than all lower bits together.</li>
+                </ol>
+                <div class="ascii">words: car, card, cat               numbers (3 bits): 3 = 011, 5 = 101
+root - c - a - r* - d*              root - 0 - 1 - 1
+             \ t*                        \ 1 - 0 - 1</div>
+                <div class="analogy">
+                    <span class="analogy-icon">📞</span>
+                    <div class="analogy-body"><b>Picture it &mdash; an automatic phone menu</b><p>Each key press takes you to a smaller menu. Everybody who wants the billing department presses the same first keys, and the menus are shared. A bell at a menu means "you have arrived"; the menu may still continue.</p></div>
+                </div>
+                <h4 id="27-tries-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#27-tries-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Starts with", "autocomplete", "suggestions", "word search in a grid with a dictionary".</li>
+                    <li>Many words checked against the same text or board.</li>
+                    <li>"Maximum XOR": the bitwise version.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Prefix questions are natural.</b> Every prefix is a node, so everything below it is the answer.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Memory heavy.</b> One node per letter with its own map costs far more than the text itself.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Do not confuse <code>search</code> with <code>starts_with</code>. Both walk the same path; only <code>search</code> checks the end mark.</p></div>
+                <div class="callout callout-interview"><p>Be ready to compare it with sorting plus binary search, which also finds a prefix range and uses less memory.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="27-tries-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-27-tries-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#27-tries-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-27-tries-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Implement a trie</p>
+                    <p>Support <code>insert</code>, <code>search</code>, <code>starts_with</code> and <code>count_prefix</code>.</p>
+                    <h4 id="27-tries-q1-nodes-with-a-map-of-children" class="theory-subheading">Nodes with a map of children <span class="sol-complexity">T(L), S(L)</span><a class="headerlink" href="#27-tries-q1-nodes-with-a-map-of-children" title="Permanent link">#</a></h4>
+                    <p>All operations share one helper that walks a string and returns the last node, or nothing. The rest is a single line each.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Nodes with a map of children
+class TrieNode:
+    def __init__(self):
+        self.children, self.end, self.passing = {}, False, 0
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            node = node.children.setdefault(ch, TrieNode())
+            node.passing += 1            # one more word uses this prefix
+        node.end = True
+
+    def _walk(self, text):
+        node = self.root
+        for ch in text:
+            node = node.children.get(ch)
+            if node is None:
+                return None
+        return node
+
+    def search(self, word):
+        node = self._walk(word)
+        return node is not None and node.end
+
+    def starts_with(self, prefix):
+        return self._walk(prefix) is not None
+
+    def count_prefix(self, prefix):
+        node = self._walk(prefix)
+        return node.passing if node else 0
+
+t = Trie()
+for word in ["car", "card", "cat"]:
+    t.insert(word)
+print(t.search("car"), t.search("ca"), t.starts_with("ca"), t.count_prefix("car"))  # True False True 2
+
+# Time Complexity: O(L) - one step per letter
+# Space Complexity: O(L) - at most one new node per letter
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Nodes with a map of children
+class TrieNode {
+    children = new Map();
+    end = false;
+    passing = 0;
+}
+
+class Trie {
+    root = new TrieNode();
+
+    insert(word) {
+        let node = this.root;
+        for (const ch of word) {
+            if (!node.children.has(ch)) node.children.set(ch, new TrieNode());
+            node = node.children.get(ch);
+            node.passing++;              // one more word uses this prefix
+        }
+        node.end = true;
+    }
+
+    #walk(text) {
+        let node = this.root;
+        for (const ch of text) node = node?.children.get(ch);
+        return node;
+    }
+
+    search(word) {
+        return this.#walk(word)?.end ?? false;
+    }
+
+    startsWith(prefix) {
+        return this.#walk(prefix) !== undefined;
+    }
+
+    countPrefix(prefix) {
+        return this.#walk(prefix)?.passing ?? 0;
+    }
+}
+
+const t = new Trie();
+for (const word of ["car", "card", "cat"]) t.insert(word);
+console.log(t.search("car"), t.search("ca"), t.startsWith("ca"), t.countPrefix("car"));  // true false true 2
+
+// Time Complexity: O(L) - one step per letter
+// Space Complexity: O(L) - at most one new node per letter
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t27-insert"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Search suggestions while typing</p>
+                    <p>After each typed letter, suggest up to three products that start with the typed text, in alphabetical order.</p>
+                    <div class="ascii">products mobile, mouse, moneypot, monitor, mousepad     typing "mou"
+"m"   -&gt; mobile, moneypot, monitor
+"mo"  -&gt; mobile, moneypot, monitor
+"mou" -&gt; mouse, mousepad</div>
+                    <h4 id="27-tries-q2-store-three-suggestions-in-every-node" class="theory-subheading">Store three suggestions in every node <span class="sol-complexity">T(M log M + S), S(S)</span><a class="headerlink" href="#27-tries-q2-store-three-suggestions-in-every-node" title="Permanent link">#</a></h4>
+                    <p>Sort the products once and insert them in order. The first three words that pass a node are the best three for that prefix, so save them there. Typing is then a walk with ready answers.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Store three suggestions in every node
+def suggest(products, typed):
+    root = {"top": []}
+    for word in sorted(products):
+        node = root
+        for ch in word:
+            node = node.setdefault(ch, {"top": []})
+            if len(node["top"]) &lt; 3:
+                node["top"].append(word)     # words arrive in sorted order
+    out, node = [], root
+    for ch in typed:
+        node = node.get(ch, {"top": []})
+        out.append(node["top"])
+    return out
+
+for_mou = suggest(["mobile", "mouse", "moneypot", "monitor", "mousepad"], "mou")
+print(for_mou[0])  # ['mobile', 'moneypot', 'monitor']
+print(for_mou[2])  # ['mouse', 'mousepad']
+
+# Time Complexity: O(M log M + S) - sorting M words of S letters in total, then O(1) per typed letter
+# Space Complexity: O(S) - the nodes, with three references each
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Store three suggestions in every node
+function suggest(products, typed) {
+    const make = () =&gt; ({ next: new Map(), top: [] });
+    const root = make();
+    for (const word of [...products].sort()) {
+        let node = root;
+        for (const ch of word) {
+            if (!node.next.has(ch)) node.next.set(ch, make());
+            node = node.next.get(ch);
+            if (node.top.length &lt; 3) node.top.push(word);    // words arrive in sorted order
+        }
+    }
+    let node = root;
+    return [...typed].map((ch) =&gt; {
+        node = node.next.get(ch) ?? make();
+        return node.top;
+    });
+}
+
+const forMou = suggest(["mobile", "mouse", "moneypot", "monitor", "mousepad"], "mou");
+console.log(forMou[0]);  // [ 'mobile', 'moneypot', 'monitor' ]
+console.log(forMou[2]);  // [ 'mouse', 'mousepad' ]
+
+// Time Complexity: O(M log M + S) - sorting M words of S letters in total, then O(1) per typed letter
+// Space Complexity: O(S) - the nodes, with three references each
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t27-suggest"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Maximum XOR of two numbers</p>
+                    <div class="ascii">[3, 10, 5, 25, 2, 8]  -&gt;  28      (5 XOR 25)</div>
+                    <h4 id="27-tries-q3-try-every-pair" class="theory-subheading">1. Try every pair <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#27-tries-q3-try-every-pair" title="Permanent link">#</a></h4>
+                    <p>XOR each pair and keep the maximum. It is short, and fine for small inputs.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Try every pair
+from itertools import combinations
+
+def max_xor(nums):
+    return max((a ^ b for a, b in combinations(nums, 2)), default=0)
+
+print(max_xor([3, 10, 5, 25, 2, 8]), max_xor([7]))  # 28 0
+
+# Time Complexity: O(N^2) - all pairs
+# Space Complexity: O(1) - one number
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Try every pair
+function maxXor(nums) {
+    let best = 0;
+    nums.forEach((a, i) =&gt; nums.slice(i + 1).forEach((b) =&gt; {
+        best = Math.max(best, a ^ b);
+    }));
+    return best;
+}
+
+console.log(maxXor([3, 10, 5, 25, 2, 8]), maxXor([7]));  // 28 0
+
+// Time Complexity: O(N^2) - all pairs
+// Space Complexity: O(1) - one number
+</code></pre></div>
+                    </div>
+                    <h4 id="27-tries-q3-bitwise-trie" class="theory-subheading">2. Bitwise trie <span class="sol-complexity">T(N * B), S(N * B)</span><a class="headerlink" href="#27-tries-q3-bitwise-trie" title="Permanent link">#</a></h4>
+                    <p>Insert every number as a path of bits. For each number walk again, choosing the opposite bit whenever possible. Being greedy is safe, because a higher bit outweighs all lower bits together.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Bitwise trie
+def max_xor(nums):
+    bits = max(nums).bit_length()
+    root = {}
+    for x in nums:
+        node = root
+        for shift in range(bits - 1, -1, -1):
+            node = node.setdefault(x &gt;&gt; shift &amp; 1, {})
+    best = 0
+    for x in nums:
+        node, value = root, 0
+        for shift in range(bits - 1, -1, -1):
+            want = 1 - (x &gt;&gt; shift &amp; 1)          # the opposite bit gives a 1
+            if want in node:
+                value |= 1 &lt;&lt; shift
+            else:
+                want = 1 - want
+            node = node[want]
+        best = max(best, value)
+    return best
+
+print(max_xor([3, 10, 5, 25, 2, 8]), max_xor([7]))  # 28 0
+
+# Time Complexity: O(N * B) - B bits per number
+# Space Complexity: O(N * B) - the nodes
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Bitwise trie
+function maxXor(nums) {
+    const bits = Math.max(...nums).toString(2).length;
+    const root = [];
+    for (const x of nums) {
+        let node = root;
+        for (let shift = bits - 1; shift &gt;= 0; shift--) node = node[(x &gt;&gt; shift) &amp; 1] ??= [];
+    }
+    let best = 0;
+    for (const x of nums) {
+        let node = root, value = 0;
+        for (let shift = bits - 1; shift &gt;= 0; shift--) {
+            let want = 1 - ((x &gt;&gt; shift) &amp; 1);   // the opposite bit gives a 1
+            if (node[want]) value |= 1 &lt;&lt; shift;
+            else want = 1 - want;
+            node = node[want];
+        }
+        best = Math.max(best, value);
+    }
+    return best;
+}
+
+console.log(maxXor([3, 10, 5, 25, 2, 8]), maxXor([7]));  // 28 0
+
+// Time Complexity: O(N * B) - B bits per number
+// Space Complexity: O(N * B) - the nodes
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t27-xor"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 28: Fenwick Trees ====== -->
+<section class="topic-section is-collapsed" id="sec-28-fenwick-trees" data-topic="28-fenwick-trees">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-28-fenwick-trees">
+        <div class="topic-header-main">
+            <span class="topic-badge">28</span>
+            <h2 id="28-fenwick-trees" class="topic-title">Fenwick Trees<a class="headerlink" href="#28-fenwick-trees" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-28-fenwick-trees">
+        <div class="part-section is-collapsed" id="28-fenwick-trees-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-28-fenwick-trees-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#28-fenwick-trees-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-28-fenwick-trees-theory">
+                <ul class="meta-strip">
+                    <li><b>Prefix sum</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Point update</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Build</b> <code class="big-o o-great">O(N)</code></li>
+                    <li><b>Space</b> <code class="big-o o-good">O(N)</code></li>
+                </ul>
+                <p>Prefix sums (topic 11) answer range sums in <code>O(1)</code>, but one change costs <code>O(N)</code>. A <strong>Fenwick tree</strong>, also called a binary indexed tree or BIT, does both in <code>O(log N)</code> with a single array and a few lines of code.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Positions start at 1.</strong> Entry <code>tree[i]</code> stores the sum of a block that <strong>ends</strong> at <code>i</code>.</li>
+                    <li><strong>Block length</strong> is the lowest set bit of <code>i</code>, written <code>i &amp; -i</code>. For <code>i = 6</code> (binary <code>110</code>) it is 2, so <code>tree[6] = a5 + a6</code>.</li>
+                    <li><strong>Query</strong>: to get the sum of <code>1..i</code>, add <code>tree[i]</code>, then jump to <code>i - (i &amp; -i)</code>, until 0. This removes one binary digit at a time.</li>
+                    <li><strong>Update</strong>: to change position <code>i</code>, update <code>tree[i]</code>, then jump to <code>i + (i &amp; -i)</code>. This visits every block that contains <code>i</code>.</li>
+                </ol>
+                <div class="viz" data-viz="all-t28-blocks"></div>
+                <div class="ascii">i          1    2     3    4       5    6     7    8
+i &amp; -i     1    2     1    4       1    2     1    8
+covers     1    1-2   3    1-4     5    5-6   7    1-8
+
+sum(1..7) = tree[7] + tree[6] + tree[4]          7 = 111, 6 = 110, 4 = 100</div>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+class Fenwick:
+    def __init__(self, size):
+        self.tree = [0] * (size + 1)
+
+    def add(self, i, delta):            # position i starts at 1
+        while i &lt; len(self.tree):
+            self.tree[i] += delta
+            i += i &amp; -i                 # next block that contains i
+
+    def total(self, i):                 # sum of positions 1..i
+        out = 0
+        while i &gt; 0:
+            out += self.tree[i]
+            i -= i &amp; -i                 # the block before this one
+        return out
+
+f = Fenwick(4)
+for i, value in enumerate([3, 2, 5, 1], 1):
+    f.add(i, value)
+print(f.tree, f.total(3), f.total(3) - f.total(1))  # [0, 3, 5, 5, 11] 10 7
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+class Fenwick {
+    constructor(size) {
+        this.tree = Array(size + 1).fill(0);
+    }
+
+    add(i, delta) {                     // position i starts at 1
+        for (; i &lt; this.tree.length; i += i &amp; -i) this.tree[i] += delta;
+    }
+
+    total(i) {                          // sum of positions 1..i
+        let out = 0;
+        for (; i &gt; 0; i -= i &amp; -i) out += this.tree[i];
+        return out;
+    }
+}
+
+const f = new Fenwick(4);
+[3, 2, 5, 1].forEach((value, i) =&gt; f.add(i + 1, value));
+console.log(f.tree, f.total(3), f.total(3) - f.total(1));  // [ 0, 3, 5, 5, 11 ] 10 7
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">💰</span>
+                    <div class="analogy-body"><b>Picture it &mdash; paying with powers of two</b><p>To pay 7 you use a 4, a 2 and a 1, not seven single coins. A Fenwick tree stores sums for blocks of size 1, 2, 4 and 8, so any prefix is covered by a few blocks.</p></div>
+                </div>
+                <h4 id="28-fenwick-trees-when-to-use-it" class="theory-subheading">When to use it<a class="headerlink" href="#28-fenwick-trees-when-to-use-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Values change <strong>and</strong> you need prefix or range sums.</li>
+                    <li><strong>Counting smaller or larger elements</strong> so far: use values as positions and add 1 for each number seen.</li>
+                    <li>The operation can be undone (sum, count, XOR). For minimum or maximum over any range use a segment tree.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Very short and fast.</b> About ten lines, one array, and small constants.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Needs an inverse.</b> A range is computed as <code>total(r) - total(l - 1)</code>, which is impossible for a maximum.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Position 0 loops forever in <code>add</code>, because <code>0 &amp; -0</code> is 0. Shift your indexes by one.</p></div>
+                <div class="callout callout-interview"><p>If you forget the details, say "each index is responsible for a block of length lowest-set-bit". The two loops follow from that.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="28-fenwick-trees-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-28-fenwick-trees-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#28-fenwick-trees-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-28-fenwick-trees-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Range sum with updates</p>
+                    <p>Support <code>update(i, value)</code> and <code>range_sum(l, r)</code> on an array.</p>
+                    <div class="ascii">[1, 3, 5]: range_sum(0, 2) = 9, update(1, 2), range_sum(0, 2) = 8</div>
+                    <h4 id="28-fenwick-trees-q1-fenwick-tree-with-differences" class="theory-subheading">Fenwick tree with differences <span class="sol-complexity">T(log N), S(N)</span><a class="headerlink" href="#28-fenwick-trees-q1-fenwick-tree-with-differences" title="Permanent link">#</a></h4>
+                    <p>The tree stores sums, so an assignment must be turned into a change: <code>delta = new - old</code>. Keep the current values next to the tree to know the old one.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Fenwick tree with differences
+# Helpers from Theory above: Fenwick
+class NumArray:
+    def __init__(self, nums):
+        self.nums, self.fenwick = nums[:], Fenwick(len(nums))
+        for i, value in enumerate(nums):
+            self.fenwick.add(i + 1, value)
+
+    def update(self, i, value):
+        self.fenwick.add(i + 1, value - self.nums[i])
+        self.nums[i] = value
+
+    def range_sum(self, l, r):
+        return self.fenwick.total(r + 1) - self.fenwick.total(l)
+
+a = NumArray([1, 3, 5])
+before = a.range_sum(0, 2)
+a.update(1, 2)
+print(before, a.range_sum(0, 2), a.range_sum(1, 1))  # 9 8 2
+
+# Time Complexity: O(log N) - per update and per query
+# Space Complexity: O(N) - the tree and the values
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Fenwick tree with differences
+// Helpers from Theory above: Fenwick
+class NumArray {
+    constructor(nums) {
+        this.nums = [...nums];
+        this.fenwick = new Fenwick(nums.length);
+        nums.forEach((value, i) =&gt; this.fenwick.add(i + 1, value));
+    }
+
+    update(i, value) {
+        this.fenwick.add(i + 1, value - this.nums[i]);
+        this.nums[i] = value;
+    }
+
+    rangeSum(l, r) {
+        return this.fenwick.total(r + 1) - this.fenwick.total(l);
+    }
+}
+
+const a = new NumArray([1, 3, 5]);
+const before = a.rangeSum(0, 2);
+a.update(1, 2);
+console.log(before, a.rangeSum(0, 2), a.rangeSum(1, 1));  // 9 8 2
+
+// Time Complexity: O(log N) - per update and per query
+// Space Complexity: O(N) - the tree and the values
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t28-update"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Count smaller numbers to the right</p>
+                    <p>For each element, count how many later elements are smaller.</p>
+                    <div class="ascii">[5, 2, 6, 1]  -&gt;  [2, 1, 1, 0]</div>
+                    <h4 id="28-fenwick-trees-q2-scan-from-the-right-with-a-counting-tree" class="theory-subheading">Scan from the right with a counting tree <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#28-fenwick-trees-q2-scan-from-the-right-with-a-counting-tree" title="Permanent link">#</a></h4>
+                    <p>Walk backward, so the tree always contains exactly the later elements. Position = rank of the value; adding 1 records that it was seen. The answer is the count of ranks below the current one. <strong>Tip:</strong> replace the values by their ranks first (coordinate compression), so that large or negative values fit.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Scan from the right with a counting tree
+# Helpers from Theory above: Fenwick
+def count_smaller(nums):
+    rank = {value: i for i, value in enumerate(sorted(set(nums)), 1)}
+    seen, out = Fenwick(len(rank)), []
+    for value in reversed(nums):
+        out.append(seen.total(rank[value] - 1))     # strictly smaller
+        seen.add(rank[value], 1)
+    return out[::-1]
+
+print(count_smaller([5, 2, 6, 1]))  # [2, 1, 1, 0]
+print(count_smaller([-1, -1]))  # [0, 0]
+
+# Time Complexity: O(N log N) - sorting plus one query and one update per element
+# Space Complexity: O(N) - ranks and the tree
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Scan from the right with a counting tree
+// Helpers from Theory above: Fenwick
+function countSmaller(nums) {
+    const sorted = [...new Set(nums)].sort((a, b) =&gt; a - b);
+    const rank = new Map(sorted.map((value, i) =&gt; [value, i + 1]));
+    const seen = new Fenwick(sorted.length);
+    return nums.reduceRight((out, value) =&gt; {
+        out.unshift(seen.total(rank.get(value) - 1));       // strictly smaller
+        seen.add(rank.get(value), 1);
+        return out;
+    }, []);
+}
+
+console.log(countSmaller([5, 2, 6, 1]));  // [ 2, 1, 1, 0 ]
+console.log(countSmaller([-1, -1]));  // [ 0, 0 ]
+
+// Time Complexity: O(N log N) - sorting plus one query and one update per element
+// Space Complexity: O(N) - ranks and the tree
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t28-smaller"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Range update and point query</p>
+                    <p>Add a value to every element of a range many times, and read single elements in between.</p>
+                    <div class="ascii">size 5: add 4 to 2..4, add 1 to 1..3   -&gt;   values 1 5 5 4 0</div>
+                    <h4 id="28-fenwick-trees-q3-fenwick-tree-over-differences" class="theory-subheading">Fenwick tree over differences <span class="sol-complexity">T(log N), S(N)</span><a class="headerlink" href="#28-fenwick-trees-q3-fenwick-tree-over-differences" title="Permanent link">#</a></h4>
+                    <p>Store the differences between neighbours instead of the values. Adding to a whole range changes only two differences: <code>+v</code> at the start and <code>-v</code> just after the end. The value at a position is then the prefix sum of the differences.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Fenwick tree over differences
+# Helpers from Theory above: Fenwick
+class RangeAdd:
+    def __init__(self, size):
+        self.diff = Fenwick(size + 1)
+
+    def add(self, l, r, value):
+        self.diff.add(l, value)          # everything from l on goes up
+        self.diff.add(r + 1, -value)     # and comes back down after r
+
+    def get(self, i):
+        return self.diff.total(i)
+
+a = RangeAdd(5)
+a.add(2, 4, 4)
+a.add(1, 3, 1)
+print([a.get(i) for i in range(1, 6)])  # [1, 5, 5, 4, 0]
+
+# Time Complexity: O(log N) - per range update and per point query
+# Space Complexity: O(N) - the tree
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Fenwick tree over differences
+// Helpers from Theory above: Fenwick
+class RangeAdd {
+    constructor(size) {
+        this.diff = new Fenwick(size + 1);
+    }
+
+    add(l, r, value) {
+        this.diff.add(l, value);         // everything from l on goes up
+        this.diff.add(r + 1, -value);    // and comes back down after r
+    }
+
+    get(i) {
+        return this.diff.total(i);
+    }
+}
+
+const a = new RangeAdd(5);
+a.add(2, 4, 4);
+a.add(1, 3, 1);
+console.log([1, 2, 3, 4, 5].map((i) =&gt; a.get(i)));  // [ 1, 5, 5, 4, 0 ]
+
+// Time Complexity: O(log N) - per range update and per point query
+// Space Complexity: O(N) - the tree
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t28-range-add"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 29: Segment Trees ====== -->
+<section class="topic-section is-collapsed" id="sec-29-segment-trees" data-topic="29-segment-trees">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-29-segment-trees">
+        <div class="topic-header-main">
+            <span class="topic-badge">29</span>
+            <h2 id="29-segment-trees" class="topic-title">Segment Trees<a class="headerlink" href="#29-segment-trees" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-29-segment-trees">
+        <div class="part-section is-collapsed" id="29-segment-trees-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-29-segment-trees-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#29-segment-trees-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-29-segment-trees-theory">
+                <ul class="meta-strip">
+                    <li><b>Range query</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Point update</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Range update with lazy</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Build</b> <code class="big-o o-great">O(N)</code></li>
+                    <li><b>Space</b> <code class="big-o o-ok">O(N)</code></li>
+                </ul>
+                <p>A <strong>segment tree</strong> answers questions about ranges, such as sum, minimum, maximum or GCD, while the data keeps changing. Each node stores the answer for one segment of the array; its two children split that segment in half.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Leaves</strong> hold single elements. <strong>The root</strong> holds the answer for the whole array.</li>
+                    <li><strong>Combine.</strong> A parent is <code>combine(left, right)</code>. Any operation works if it is <strong>associative</strong>, meaning that grouping does not matter.</li>
+                    <li><strong>Query.</strong> Split the wanted range into a few complete segments and combine their answers.</li>
+                    <li><strong>Update.</strong> Change one leaf and recompute its ancestors, about <code>log N</code> nodes.</li>
+                </ol>
+                <div class="viz" data-viz="all-t29-structure"></div>
+                <h4 id="29-segment-trees-three-cases-in-a-query" class="theory-subheading">Three cases in a query<a class="headerlink" href="#29-segment-trees-three-cases-in-a-query" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>The node's segment is completely <strong>outside</strong> the range: return the neutral value (0 for sum, infinity for minimum).</li>
+                    <li>It is completely <strong>inside</strong>: return the stored value at once.</li>
+                    <li>It <strong>overlaps partly</strong>: ask both children and combine.</li>
+                    <li>At most two partly overlapping nodes exist on each level, so a query visits about <code>4 log N</code> nodes.</li>
+                </ol>
+                <h4 id="29-segment-trees-lazy-propagation" class="theory-subheading">Lazy propagation<a class="headerlink" href="#29-segment-trees-lazy-propagation" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Adding a value to a whole range would touch many leaves. Instead, update the largest complete segments and leave a <strong>note</strong> on them: "my children still need +5".</li>
+                    <li>Push the note down only when somebody needs to enter those children.</li>
+                    <li>This makes range updates <code>O(log N)</code>.</li>
+                </ol>
+                <div class="ascii">sum tree of [2, 4, 1, 3]
+              10
+            /    \
+           6      4         query 1..3 = 4 (leaf) + 4 (right half) = 8
+          / \    / \
+         2   4  1   3</div>
+                <div class="analogy">
+                    <span class="analogy-icon">🏢</span>
+                    <div class="analogy-body"><b>Picture it &mdash; reports in a company</b><p>Each manager keeps the total of their team. A question about departments 2 to 5 needs only a few managers, not every employee. If one employee changes, only the chain of managers above updates. With lazy propagation, a manager writes "everybody gets +5" on a note and tells the teams only when somebody asks.</p></div>
+                </div>
+                <h4 id="29-segment-trees-fenwick-or-segment-tree" class="theory-subheading">Fenwick or segment tree?<a class="headerlink" href="#29-segment-trees-fenwick-or-segment-tree" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Sum or count with point updates: Fenwick. It is shorter and faster.</li>
+                    <li>Minimum, maximum, GCD, or a custom merge: segment tree.</li>
+                    <li>Range updates <strong>and</strong> range queries: segment tree with lazy propagation.</li>
+                    <li>No updates at all: prefix sums, or a sparse table for the minimum.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Very flexible.</b> One structure for any associative operation.</li>
+                    <li class="is-bad"><b>Weakness &mdash; More code and memory.</b> The recursive form uses up to <code>4N</code> slots.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Use the correct neutral value. Returning 0 outside the range breaks a minimum query without any error.</p></div>
+                <div class="callout callout-interview"><p>First define what a node stores and how two children combine. Many hard range problems are only a cleverly chosen node content.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="29-segment-trees-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-29-segment-trees-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#29-segment-trees-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-29-segment-trees-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Range sum with updates, recursive</p>
+                    <div class="ascii">[2, 4, 1, 3]: sum(1, 3) = 8, set index 2 to 6, sum(1, 3) = 13</div>
+                    <h4 id="29-segment-trees-q1-recursive-tree-in-an-array" class="theory-subheading">Recursive tree in an array <span class="sol-complexity">T(log N), S(N)</span><a class="headerlink" href="#29-segment-trees-q1-recursive-tree-in-an-array" title="Permanent link">#</a></h4>
+                    <p>Node <code>i</code> has children <code>2i</code> and <code>2i + 1</code>, and each call carries the segment <code>[lo, hi]</code> it is responsible for. Follow the three cases for the query.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Recursive tree in an array
+class SegmentTree:
+    def __init__(self, nums):
+        self.n = len(nums)
+        self.tree = [0] * (4 * self.n)
+        self._build(1, 0, self.n - 1, nums)
+
+    def _build(self, i, lo, hi, nums):
+        if lo == hi:
+            self.tree[i] = nums[lo]
+            return
+        mid = (lo + hi) // 2
+        self._build(2 * i, lo, mid, nums)
+        self._build(2 * i + 1, mid + 1, hi, nums)
+        self.tree[i] = self.tree[2 * i] + self.tree[2 * i + 1]
+
+    def update(self, pos, value, i=1, lo=0, hi=None):
+        hi = self.n - 1 if hi is None else hi
+        if lo == hi:
+            self.tree[i] = value
+            return
+        mid = (lo + hi) // 2
+        if pos &lt;= mid:
+            self.update(pos, value, 2 * i, lo, mid)
+        else:
+            self.update(pos, value, 2 * i + 1, mid + 1, hi)
+        self.tree[i] = self.tree[2 * i] + self.tree[2 * i + 1]
+
+    def query(self, l, r, i=1, lo=0, hi=None):
+        hi = self.n - 1 if hi is None else hi
+        if r &lt; lo or hi &lt; l:
+            return 0                     # outside: neutral value
+        if l &lt;= lo and hi &lt;= r:
+            return self.tree[i]          # completely inside
+        mid = (lo + hi) // 2
+        return self.query(l, r, 2 * i, lo, mid) + self.query(l, r, 2 * i + 1, mid + 1, hi)
+
+t = SegmentTree([2, 4, 1, 3])
+before = t.query(1, 3)
+t.update(2, 6)
+print(before, t.query(1, 3), t.query(0, 0))  # 8 13 2
+
+# Time Complexity: O(log N) - per query and per update
+# Space Complexity: O(N) - about 4N slots
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Recursive tree in an array
+class SegmentTree {
+    constructor(nums) {
+        this.n = nums.length;
+        this.tree = Array(4 * this.n).fill(0);
+        this.#build(1, 0, this.n - 1, nums);
+    }
+
+    #build(i, lo, hi, nums) {
+        if (lo === hi) {
+            this.tree[i] = nums[lo];
+            return;
+        }
+        const mid = (lo + hi) &gt;&gt; 1;
+        this.#build(2 * i, lo, mid, nums);
+        this.#build(2 * i + 1, mid + 1, hi, nums);
+        this.tree[i] = this.tree[2 * i] + this.tree[2 * i + 1];
+    }
+
+    update(pos, value, i = 1, lo = 0, hi = this.n - 1) {
+        if (lo === hi) {
+            this.tree[i] = value;
+            return;
+        }
+        const mid = (lo + hi) &gt;&gt; 1;
+        if (pos &lt;= mid) this.update(pos, value, 2 * i, lo, mid);
+        else this.update(pos, value, 2 * i + 1, mid + 1, hi);
+        this.tree[i] = this.tree[2 * i] + this.tree[2 * i + 1];
+    }
+
+    query(l, r, i = 1, lo = 0, hi = this.n - 1) {
+        if (r &lt; lo || hi &lt; l) return 0;                  // outside: neutral value
+        if (l &lt;= lo &amp;&amp; hi &lt;= r) return this.tree[i];     // completely inside
+        const mid = (lo + hi) &gt;&gt; 1;
+        return this.query(l, r, 2 * i, lo, mid) + this.query(l, r, 2 * i + 1, mid + 1, hi);
+    }
+}
+
+const t = new SegmentTree([2, 4, 1, 3]);
+const before = t.query(1, 3);
+t.update(2, 6);
+console.log(before, t.query(1, 3), t.query(0, 0));  // 8 13 2
+
+// Time Complexity: O(log N) - per query and per update
+// Space Complexity: O(N) - about 4N slots
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t29-query"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Range minimum, iterative</p>
+                    <div class="ascii">[5, 2, 6, 3, 1, 7]: min(0, 2) = 2, min(2, 4) = 1, set index 4 to 9, min(2, 5) = 3</div>
+                    <h4 id="29-segment-trees-q2-bottom-up-tree-of-size-2n" class="theory-subheading">Bottom-up tree of size 2N <span class="sol-complexity">T(log N), S(N)</span><a class="headerlink" href="#29-segment-trees-q2-bottom-up-tree-of-size-2n" title="Permanent link">#</a></h4>
+                    <p>Put the leaves at positions <code>N..2N - 1</code>; the parent of <code>i</code> is <code>i // 2</code>. For a query, start with both ends at the leaves and move up. If the left end is a right child, take it and step past it; the same applies in mirror form on the right. It is short, has no recursion, and uses exactly <code>2N</code> slots.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Bottom-up tree of size 2N
+class MinTree:
+    def __init__(self, nums):
+        self.n = len(nums)
+        self.tree = [0] * self.n + nums
+        for i in range(self.n - 1, 0, -1):
+            self.tree[i] = min(self.tree[2 * i], self.tree[2 * i + 1])
+
+    def update(self, pos, value):
+        i = pos + self.n
+        self.tree[i] = value
+        while i &gt; 1:
+            i //= 2
+            self.tree[i] = min(self.tree[2 * i], self.tree[2 * i + 1])
+
+    def query(self, l, r):                  # inclusive range
+        best = float("inf")
+        l, r = l + self.n, r + self.n + 1
+        while l &lt; r:
+            if l % 2:                       # right child: its parent reaches too far left
+                best = min(best, self.tree[l])
+                l += 1
+            if r % 2:
+                r -= 1
+                best = min(best, self.tree[r])
+            l //= 2
+            r //= 2
+        return best
+
+t = MinTree([5, 2, 6, 3, 1, 7])
+first = [t.query(0, 2), t.query(2, 4)]
+t.update(4, 9)
+print(first, t.query(2, 5))  # [2, 1] 3
+
+# Time Complexity: O(log N) - per query and per update
+# Space Complexity: O(N) - 2N slots
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Bottom-up tree of size 2N
+class MinTree {
+    constructor(nums) {
+        this.n = nums.length;
+        this.tree = [...Array(this.n).fill(0), ...nums];
+        for (let i = this.n - 1; i &gt; 0; i--) {
+            this.tree[i] = Math.min(this.tree[2 * i], this.tree[2 * i + 1]);
+        }
+    }
+
+    update(pos, value) {
+        let i = pos + this.n;
+        this.tree[i] = value;
+        while (i &gt; 1) {
+            i &gt;&gt;= 1;
+            this.tree[i] = Math.min(this.tree[2 * i], this.tree[2 * i + 1]);
+        }
+    }
+
+    query(l, r) {                           // inclusive range
+        let best = Infinity;
+        l += this.n;
+        r += this.n + 1;
+        while (l &lt; r) {
+            if (l % 2) best = Math.min(best, this.tree[l++]);   // parent reaches too far left
+            if (r % 2) best = Math.min(best, this.tree[--r]);
+            l &gt;&gt;= 1;
+            r &gt;&gt;= 1;
+        }
+        return best;
+    }
+}
+
+const t = new MinTree([5, 2, 6, 3, 1, 7]);
+const first = [t.query(0, 2), t.query(2, 4)];
+t.update(4, 9);
+console.log(first, t.query(2, 5));  // [ 2, 1 ] 3
+
+// Time Complexity: O(log N) - per query and per update
+// Space Complexity: O(N) - 2N slots
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t29-min"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Range add and range sum with lazy propagation</p>
+                    <div class="ascii">[1, 2, 3, 4]: add 10 to 0..2, sum(1, 3) = 12 + 13 + 4 = 29</div>
+                    <h4 id="29-segment-trees-q3-postponed-notes" class="theory-subheading">Postponed notes <span class="sol-complexity">T(log N), S(N)</span><a class="headerlink" href="#29-segment-trees-q3-postponed-notes" title="Permanent link">#</a></h4>
+                    <p>When an update covers a node completely, change its sum by <code>value * length</code> and write the value on its note. Before entering the children of any node, hand its note to both of them. <strong>Watch out:</strong> forgetting to push before going down is the standard bug.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Postponed notes
+class LazyTree:
+    def __init__(self, nums):
+        self.n = len(nums)
+        self.sum, self.note = [0] * (4 * self.n), [0] * (4 * self.n)
+        for i, value in enumerate(nums):
+            self.add(i, i, value)
+
+    def _apply(self, i, lo, hi, value):
+        self.sum[i] += value * (hi - lo + 1)
+        self.note[i] += value                      # the children do not know yet
+
+    def _push(self, i, lo, mid, hi):
+        self._apply(2 * i, lo, mid, self.note[i])
+        self._apply(2 * i + 1, mid + 1, hi, self.note[i])
+        self.note[i] = 0
+
+    def add(self, l, r, value, i=1, lo=0, hi=None):
+        hi = self.n - 1 if hi is None else hi
+        if r &lt; lo or hi &lt; l:
+            return
+        if l &lt;= lo and hi &lt;= r:
+            self._apply(i, lo, hi, value)
+            return
+        mid = (lo + hi) // 2
+        self._push(i, lo, mid, hi)
+        self.add(l, r, value, 2 * i, lo, mid)
+        self.add(l, r, value, 2 * i + 1, mid + 1, hi)
+        self.sum[i] = self.sum[2 * i] + self.sum[2 * i + 1]
+
+    def query(self, l, r, i=1, lo=0, hi=None):
+        hi = self.n - 1 if hi is None else hi
+        if r &lt; lo or hi &lt; l:
+            return 0
+        if l &lt;= lo and hi &lt;= r:
+            return self.sum[i]
+        mid = (lo + hi) // 2
+        self._push(i, lo, mid, hi)
+        return self.query(l, r, 2 * i, lo, mid) + self.query(l, r, 2 * i + 1, mid + 1, hi)
+
+t = LazyTree([1, 2, 3, 4])
+t.add(0, 2, 10)
+print(t.query(1, 3), t.query(0, 3))  # 29 40
+
+# Time Complexity: O(log N) - per range update and per range query
+# Space Complexity: O(N) - sums and notes
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Postponed notes
+class LazyTree {
+    constructor(nums) {
+        this.n = nums.length;
+        this.sum = Array(4 * this.n).fill(0);
+        this.note = Array(4 * this.n).fill(0);
+        nums.forEach((value, i) =&gt; this.add(i, i, value));
+    }
+
+    #apply(i, lo, hi, value) {
+        this.sum[i] += value * (hi - lo + 1);
+        this.note[i] += value;                     // the children do not know yet
+    }
+
+    #push(i, lo, mid, hi) {
+        this.#apply(2 * i, lo, mid, this.note[i]);
+        this.#apply(2 * i + 1, mid + 1, hi, this.note[i]);
+        this.note[i] = 0;
+    }
+
+    add(l, r, value, i = 1, lo = 0, hi = this.n - 1) {
+        if (r &lt; lo || hi &lt; l) return;
+        if (l &lt;= lo &amp;&amp; hi &lt;= r) {
+            this.#apply(i, lo, hi, value);
+            return;
+        }
+        const mid = (lo + hi) &gt;&gt; 1;
+        this.#push(i, lo, mid, hi);
+        this.add(l, r, value, 2 * i, lo, mid);
+        this.add(l, r, value, 2 * i + 1, mid + 1, hi);
+        this.sum[i] = this.sum[2 * i] + this.sum[2 * i + 1];
+    }
+
+    query(l, r, i = 1, lo = 0, hi = this.n - 1) {
+        if (r &lt; lo || hi &lt; l) return 0;
+        if (l &lt;= lo &amp;&amp; hi &lt;= r) return this.sum[i];
+        const mid = (lo + hi) &gt;&gt; 1;
+        this.#push(i, lo, mid, hi);
+        return this.query(l, r, 2 * i, lo, mid) + this.query(l, r, 2 * i + 1, mid + 1, hi);
+    }
+}
+
+const t = new LazyTree([1, 2, 3, 4]);
+t.add(0, 2, 10);
+console.log(t.query(1, 3), t.query(0, 3));  // 29 40
+
+// Time Complexity: O(log N) - per range update and per range query
+// Space Complexity: O(N) - sums and notes
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t29-lazy"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
                 <div class="unit-divider" id="unit-14">
                     <div class="unit-divider-badge">Unit 14</div>

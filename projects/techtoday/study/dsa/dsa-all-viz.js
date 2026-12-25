@@ -1522,4 +1522,347 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         s(2, "Unlink the node and append it at the end, because it was used just now.");
         f(row("list", list(o, { 0: "o" }, { 0: "oldest", 2: "newest" }, b)), "!b is now the least recently used key. Evicting it is `O(1)`, which gives an LRU cache.");
     });
+
+    widget("all-t24-search", "Search 6, then insert 7", (f) => {
+        const t = [5, 3, 8, 2, 4, 6, 9];
+        f(tree(t), "Smaller values are on the left and larger ones on the right.");
+        f(tree(t, { 0: "a", 1: "m", 3: "m", 4: "m" }), "`6 > 5`: go right. The left half can be ignored.");
+        f(tree(t, { 0: "c", 2: "a" }), "`6 < 8`: go left.");
+        f(tree(t, { 0: "c", 2: "c", 5: "d" }), "Found 6 after three comparisons.");
+        f(tree(t, { 0: "c", 2: "c", 5: "a" }), "To insert 7, follow the same path. `7 > 6`, and 6 has no right child.");
+        const u = [...t, null, null, null, null, null, 7];
+        f(tree(u, { 12: "d" }), "Attach 7 there. Nothing else moves.");
+        f(tree(u), "!Both operations follow one path, so they cost the height of the tree: `O(H)`.");
+    });
+    widget("all-t24-validate", "Limits travel down", (f) => {
+        const t = [5, 1, 7, null, null, 4, 8];
+        f(tree(t, { 0: "a" }, { 0: "any" }), "The root may hold any value.");
+        f(tree(t, { 0: "d", 1: "a" }, { 1: "< 5" }), "Left of 5 every value must be below 5. `1` is fine.");
+        f(tree(t, { 0: "d", 1: "d", 2: "a" }, { 2: "> 5" }), "Right of 5 every value must be above 5. `7` is fine.");
+        f(tree(t, { 0: "c", 1: "d", 2: "c", 5: "a" }, { 5: "5 < x < 7" }), "Node 4 is left of 7 and inside the right side of 5, so it needs `5 < x < 7`.");
+        f(tree(t, { 0: "c", 1: "d", 2: "c", 5: "o" }, { 5: "5 < x < 7" }), "`4` breaks the rule of the root, although it is a correct child of 7.");
+        f(tree(t, { 0: "c", 5: "o" }), "!Not a BST. Comparing only parent and child would have missed this.");
+    });
+    widget("all-t24-delete", "Delete 5, which has two children", (f) => {
+        f(tree([5, 3, 8, null, null, 6, 9], { 0: "o" }), "Node 5 has two children, so it cannot simply be removed.");
+        f(tree([5, 3, 8, null, null, 6, 9], { 0: "o", 2: "a" }), "Step into the right subtree.");
+        f(tree([5, 3, 8, null, null, 6, 9], { 0: "o", 2: "c", 5: "a" }), "Go left as far as possible: 6 is the next larger value, the successor.");
+        f(tree([6, 3, 8, null, null, 6, 9], { 0: "d", 5: "o" }), "Copy 6 into the root. Now 6 appears twice.");
+        f(tree([6, 3, 8, null, null, null, 9], { 0: "d" }), "Delete the old 6. It never has a left child, so this case is easy.");
+        f(tree([6, 3, 8, null, null, null, 9], { 0: "d", 1: "d", 2: "d", 6: "d" }), "!Inorder is 3, 6, 8, 9: still sorted. The work followed one path, `O(H)`.");
+    });
+    widget("all-t24-kth", "Third smallest", (f) => {
+        const t = [5, 3, 6, 2, 4, null, null, 1];
+        const st = [], m = {};
+        let i = 0, k = 0;
+        const s = (n) => f(tree(t, m), row("stack", chips(st.map((x) => t[x]))), row("visited", chips([k])), n);
+        s("Inorder visits the values in sorted order. Stop at the third one.");
+        for (;;) {
+            while (i < t.length && t[i] !== null) { st.push(i); m[i] = "c"; i = 2 * i + 1; }
+            s("Slide left and push the path.");
+            i = st.pop();
+            k += 1;
+            m[i] = k === 3 ? "a" : "d";
+            s(`Pop ${t[i]}: number ${k} in sorted order.`);
+            if (k === 3) break;
+            i = 2 * i + 2;
+        }
+        f(tree(t, m), "!The third smallest is 3. Nodes 4, 5 and 6 were never visited, so the cost is `O(H + K)`.");
+    });
+    widget("all-t24-dll", "Linking nodes in inorder", (f) => {
+        const t = [4, 2, 5, 1, 3], o = [3, 1, 4, 0, 2], out = [], m = {};
+        const b = { 0: "b", 1: "b", 2: "b", 3: "b" };
+        f(tree(t), "Visit the nodes in the order 1, 2, 3, 4, 5.");
+        o.forEach((i, k) => {
+            out.push(t[i]);
+            f(tree(t, { ...m, [i]: "a" }), list(out, { [k]: "a" }, {}, b), k ? `Link ${out[k - 1]} and ${out[k]} in both directions.` : "1 is the first node, so it becomes the head.");
+            m[i] = "d";
+        });
+        f(list(out, range(0, 4, "d"), { 0: "head" }, b), "!The same five nodes, now a sorted list. Only links changed.");
+    });
+
+    widget("all-t25-rotate", "Rotate right around 5", (f) => {
+        f(tree([5, 3, 8, 2, 4], { 0: "o" }), "The left side is heavier. We want 3 at the top.");
+        f(tree([5, 3, 8, 2, 4], { 0: "c", 1: "a" }), "3 will move up, and 5 will become its right child.");
+        f(tree([5, 3, 8, 2, 4], { 0: "c", 1: "a", 4: "c" }), "4 sits between 3 and 5. It must stay between them, so it moves to the left of 5.");
+        f(tree([3, 2, 5, null, null, 4, 8], { 0: "a", 2: "c", 5: "c" }), "After the rotation 3 is the root, and 4 hangs under 5.");
+        f(tree([3, 2, 5, null, null, 4, 8], range(0, 6, "d")), "!Inorder before and after: 2, 3, 4, 5, 8. Three links changed, so a rotation is `O(1)`.");
+    });
+    widget("all-t25-avl", "Inserting 1 to 7 in order", (f) => {
+        const H = (n) => (n ? n.h : 0);
+        const U = (n) => { n.h = 1 + Math.max(H(n.l), H(n.r)); return n; };
+        const arr = (r) => { const o = []; const go = (n, i) => { if (n) { o[i] = n.v; go(n.l, 2 * i + 1); go(n.r, 2 * i + 2); } }; go(r, 0); return Array.from(o, (x) => x ?? null); };
+        let msg = "";
+        const ins = (n, v) => {
+            if (!n) return { v, h: 1 };
+            n.r = ins(n.r, v);
+            U(n);
+            if (H(n.l) - H(n.r) < -1) { msg = `Node ${n.v} leans to the right by 2, so rotate it left. ${n.r.v} moves up.`; const y = n.r; n.r = y.l; y.l = n; U(n); return U(y); }
+            return n;
+        };
+        let r = null;
+        for (let v = 1; v <= 7; v += 1) {
+            msg = "Every node is still balanced.";
+            r = ins(r, v);
+            const a = arr(r);
+            f(tree(a, { [a.indexOf(v)]: "a" }), `Insert ${v}. ${msg}`);
+        }
+        f(tree(arr(r), range(0, 6, "d")), "!Seven sorted inserts give height 3. A plain BST would be a chain of height 7.");
+    });
+    widget("all-t25-btree", "Inserting 10, 20, 5, 6, 12, 30, 7", (f) => {
+        const n = (t, c, s) => ({ t, c, s });
+        const s = (x, m) => f(ntree(x, 520, 74, 26), m);
+        s(n("10"), "A node holds at most 2 keys.");
+        s(n("10 20", [], "a"), "Insert 20 into the same node.");
+        s(n("5 10 20", [], "o"), "Insert 5: three keys are too many.");
+        s(n("10", [n("5"), n("20")], "a"), "Split. The middle key 10 moves up and becomes the new root.");
+        s(n("10", [n("5 6", [], "a"), n("12 20", [], "a")]), "6 goes to the left leaf and 12 to the right leaf. Both fit.");
+        s(n("10", [n("5 6"), n("12 20 30", [], "o")]), "30 makes the right leaf too full.");
+        s(n("10 20", [n("5 6"), n("12"), n("30")], "a"), "Split it, and 20 moves up into the root.");
+        s(n("10 20", [n("5 6 7", [], "o"), n("12"), n("30")]), "7 makes the left leaf too full, so 6 must move up.");
+        s(n("6 10 20", [n("5"), n("7"), n("12"), n("30")], "o"), "Now the root is too full as well.");
+        s(n("10", [n("6", [n("5"), n("7")], "d"), n("20", [n("12"), n("30")], "d")], "d"), "!The root split, and the tree grew by one level at the top. All leaves stay on the same level.");
+    });
+    widget("all-t25-ordered", "Floor and ceiling of 25", (f) => {
+        const a = [];
+        f(row("items", cells(a.length ? a : [""])), "Keep the items sorted at all times.");
+        [30, 10, 20].forEach((x) => { a.push(x); a.sort((p, q) => p - q); f(cells(a, { [a.indexOf(x)]: "a" }), `Add ${x} at its sorted position.`); });
+        f(cells(a, { 1: "d" }), "`floor(25)`: the last item that is `<= 25` is 20.");
+        f(cells(a, { 2: "d" }), "`ceiling(25)`: the first item that is `>= 25` is 30.");
+        f(cells(a, { 0: "d", 1: "d" }), "!`count(10, 20)` is the difference of two positions: 2. Every query is one or two binary searches.");
+    });
+
+    widget("all-t26-ops", "Push 1, then pop", (f) => {
+        const a = [2, 4, 3, 9, 5];
+        const s = (m, n) => f(tree(a, m), cells(a, m), n);
+        s({}, "A min-heap as a tree and as its array.");
+        a.push(1);
+        let i = 5;
+        s({ 5: "a" }, "Push 1 at the end, so the tree stays complete.");
+        while (i > 0 && a[i] < a[(i - 1) >> 1]) { const p = (i - 1) >> 1; const x = a[p]; [a[i], a[p]] = [a[p], a[i]]; i = p; s({ [i]: "a" }, `1 is smaller than its parent ${x}: swap them.`); }
+        s({ 0: "o" }, "Pop: the smallest value 1 leaves from the top.");
+        a[0] = a.pop();
+        s({ 0: "a" }, `Move the last value ${a[0]} to the top.`);
+        i = 0;
+        for (;;) { let b = i; [2 * i + 1, 2 * i + 2].forEach((c) => { if (c < a.length && a[c] < a[b]) b = c; }); if (b === i) break; const x = a[b]; [a[i], a[b]] = [a[b], a[i]]; i = b; s({ [i]: "a" }, `Swap with the smaller child ${x}.`); }
+        s(range(0, 4, "d"), "!Both operations follow a single path between top and bottom: `O(log N)`.");
+    });
+    widget("all-t26-build", "Bottom-up build of [5, 3, 8, 1, 4]", (f) => {
+        const a = [5, 3, 8, 1, 4], m = { 2: "d", 3: "d", 4: "d" };
+        f(tree(a), cells(a), "The values in their original order. This is not a heap yet.");
+        f(tree(a, m), cells(a, m), "Leaves are already heaps of size one, so skip them.");
+        for (let p = 1; p >= 0; p -= 1) {
+            f(tree(a, { ...m, [p]: "a" }), cells(a, { ...m, [p]: "a" }), `Sift down index ${p}, value ${a[p]}.`);
+            let i = p;
+            for (;;) { let b = i; [2 * i + 1, 2 * i + 2].forEach((c) => { if (c < 5 && a[c] < a[b]) b = c; }); if (b === i) break; const x = a[b]; [a[i], a[b]] = [a[b], a[i]]; f(tree(a, { ...m, [i]: "c", [b]: "a" }), cells(a, { ...m, [i]: "c", [b]: "a" }), `Its smaller child is ${x}: swap.`); i = b; }
+            m[p] = "d";
+        }
+        f(tree(a, m), cells(a, m), "!Two parents were processed for five values. Most nodes are near the bottom and hardly move, so the build is `O(N)`.");
+    });
+    widget("all-t26-ropes", "Joining ropes 4, 3, 2, 6", (f) => {
+        let h = [2, 3, 4, 6], c = 0;
+        f(row("lengths", chips(h)), row("cost", chips([0])), "Always join the two shortest ropes.");
+        while (h.length > 1) {
+            const [x, y] = h;
+            f(row("lengths", chips(h, { 0: "a", 1: "a" })), row("cost", chips([c])), `Take ${x} and ${y} from the heap.`);
+            c += x + y;
+            h = [...h.slice(2), x + y].sort((p, q) => p - q);
+            f(row("lengths", chips(h, { [h.indexOf(x + y)]: "d" })), row("cost", chips([c], { 0: "c" })), `Put ${x + y} back. The total cost is ${c}.`);
+        }
+        f(row("cost", chips([c], { 0: "d" })), "!`5 + 9 + 15 = 29`. Short ropes are paid for most often, so they must be joined first.");
+    });
+    widget("all-t26-merge", "Merging three sorted lists", (f) => {
+        const L = [[1, 4, 5], [1, 3, 4], [2, 6]], p = [0, 0, 0], out = [];
+        const s = (k, n) => f(...L.map((l, i) => row(`list ${i}`, chips(l, { ...range(0, p[i] - 1, "m"), [p[i]]: k === i ? "a" : "c" }))), row("output", chips(out)), n);
+        s(-1, "Blue marks the front of each list. These are the only candidates.");
+        for (;;) {
+            let b = -1;
+            L.forEach((l, i) => { if (p[i] < l.length && (b < 0 || l[p[i]] < L[b][p[b]])) b = i; });
+            if (b < 0) break;
+            out.push(L[b][p[b]]);
+            s(b, `The heap returns ${out.at(-1)} from list ${b}. Its follower enters the heap.`);
+            p[b] += 1;
+        }
+        s(-1, "!Eight values, and the heap never held more than three: `O(N log K)`.");
+    });
+
+    const trieOf = (words, marks = {}, subs = {}) => {
+        const root = { t: "", p: "", c: [] };
+        words.forEach((w) => {
+            let n = root;
+            [...w].forEach((ch) => {
+                let k = n.c.find((x) => x.t[0] === ch);
+                if (!k) { k = { t: ch, p: n.p + ch, c: [] }; n.c.push(k); }
+                n = k;
+            });
+            n.end = true;
+        });
+        const paint = (n) => { n.s = marks[n.p]; n.sub = subs[n.p] ?? (n.end ? "end" : ""); n.c.forEach(paint); };
+        paint(root);
+        if (!root.t) root.t = "*";
+        return root;
+    };
+    widget("all-t27-words", "Shared prefixes", (f) => {
+        f(ntree(trieOf(["car"], { c: "a", ca: "a", car: "a" }), 360), "Insert `car`: three new nodes, and an end mark on `r`.");
+        f(ntree(trieOf(["car", "card"], { c: "c", ca: "c", car: "c", card: "a" }), 360), "Insert `card`: the path `car` exists, so only one node is new.");
+        f(ntree(trieOf(["car", "card", "cat"], { c: "c", ca: "c", cat: "a" }), 360), "Insert `cat`: it branches off after `ca`.");
+        f(ntree(trieOf(["car", "card", "cat"], { c: "a", ca: "o" }), 360), "Is `ca` a word? The node exists, but it has no end mark. No.");
+        f(ntree(trieOf(["car", "card", "cat"], { c: "d", ca: "d", car: "d", card: "d", cat: "d" }), 360), "!Everything below `ca` starts with \"ca\". Prefix search is only a walk to one node.");
+    });
+    widget("all-t27-insert", "Counting words per prefix", (f) => {
+        const ws = [], c = {};
+        f(ntree(trieOf([]), 360), "Each node counts the words that pass through it.");
+        ["car", "card", "cat"].forEach((w) => {
+            ws.push(w);
+            const m = {};
+            for (let i = 1; i <= w.length; i += 1) { c[w.slice(0, i)] = (c[w.slice(0, i)] || 0) + 1; m[w.slice(0, i)] = "a"; }
+            f(ntree(trieOf(ws, m, c), 360), `Insert \`${w}\` and add one along its path.`);
+        });
+        f(ntree(trieOf(ws, { c: "c", ca: "c", car: "d" }, c), 360), "`count_prefix(\"car\")`: walk three letters and read the counter, 2.");
+        f(ntree(trieOf(ws, {}, c), 360), "!The answer needed three steps. It would be the same with a million stored words.");
+    });
+    widget("all-t27-suggest", "Typing m, o, u", (f) => {
+        const w = ["mobile", "moneypot", "monitor", "mouse", "mousepad"];
+        f(row("sorted", chips(w)), "Sort once. Each node keeps the first three words that pass through it.");
+        ["m", "mo", "mou", "mous"].forEach((p) => {
+            const h = w.filter((x) => x.startsWith(p));
+            f(row("sorted", chips(w, Object.fromEntries(w.map((x, i) => [i, h.includes(x) ? "c" : "m"])))), row(`"${p}"`, chips(h.slice(0, 3), range(0, 2, "d"))), `${h.length} word(s) start with \`${p}\`. The node already stores the first ${Math.min(3, h.length)}.`);
+        });
+        f(row("answer", chips(["mouse", "mousepad"], { 0: "d", 1: "d" })), "!No searching while the user types. The work was done when the words were inserted.");
+    });
+    widget("all-t27-xor", "Best partner for 5 among 3, 10, 25", (f) => {
+        const b = (x) => x.toString(2).padStart(5, "0");
+        const N = [3, 10, 25].map(b);
+        const g = (m) => ntree(trieOf(N, m, Object.fromEntries([3, 10, 25].map((x) => [b(x), `${x}`]))), 420, 52, 15);
+        f(g({}), "Each number is a path of 5 bits, highest bit first.");
+        const x = b(5);
+        let p = "", v = "";
+        const m = {};
+        for (let i = 0; i < 5; i += 1) {
+            const w = x[i] === "0" ? "1" : "0";
+            const ok = N.some((n) => n.startsWith(p + w));
+            p += ok ? w : x[i];
+            v += ok ? "1" : "0";
+            m[p] = "a";
+            f(g({ ...m }), row("5", cells(x, { [i]: "a" })), row("xor", chips([v])), `Bit ${x[i]} of 5: we want ${w}. ${ok ? "It exists, so the result gets a 1." : "It does not exist, so take the same bit and get a 0."}`);
+        }
+        f(g(m), "!The path leads to 25, and `5 XOR 25 = 28`. Five steps found the best partner.");
+    });
+
+    widget("all-t28-blocks", "Which blocks cover 1 to 7?", (f) => {
+        const L = [1, 2, 3, 4, 5, 6, 7, 8];
+        const iv = L.map((i) => [i - (i & -i), i, `t${i}`]);
+        f(spans(iv, {}, 8), "Entry `i` covers the last `i & -i` positions up to `i`.");
+        let i = 7;
+        const m = {};
+        while (i > 0) {
+            m[i - 1] = "a";
+            f(spans(iv, { ...m }, 8), `Take \`tree[${i}]\`. In binary ${i} is ${i.toString(2).padStart(4, "0")}, so its block has length ${i & -i}.`);
+            m[i - 1] = "d";
+            i -= i & -i;
+        }
+        f(spans(iv, { ...m, 2: "", ...{ 2: "a", 3: "c" } }, 8), "An update goes the other way: position 3 lies inside blocks 3, 4 and 8.");
+        f(spans(iv, { 3: "d", 5: "d", 6: "d" }, 8), "!Three blocks cover seven positions. There are never more than `log2 N + 1` jumps.");
+    });
+    widget("all-t28-update", "Updating position 3 by +4", (f) => {
+        const a = [3, 2, 5, 1, 4, 2], t = [0, 0, 0, 0, 0, 0, 0];
+        a.forEach((v, k) => { for (let i = k + 1; i < 7; i += i & -i) t[i] += v; });
+        f(row("array", cells(["-", ...a])), row("tree", cells(t)), "Positions start at 1. Index 0 is not used.");
+        a[2] += 4;
+        for (let i = 3; i < 7; i += i & -i) { t[i] += 4; f(row("array", cells(["-", ...a], { 3: "c" })), row("tree", cells(t, { [i]: "a" })), `Add 4 to \`tree[${i}]\`. The next index is \`${i} + ${i & -i} = ${i + (i & -i)}\`.`); }
+        let s = 0;
+        for (let i = 5; i > 0; i -= i & -i) { s += t[i]; f(row("tree", cells(t, { [i]: "c" })), row("sum", chips([s])), `Query 1 to 5: add \`tree[${i}] = ${t[i]}\`. The next index is ${i - (i & -i)}.`); }
+        f(row("sum", chips([s], { 0: "d" })), "!`3 + 2 + 9 + 1 + 4 = 19`. The update changed two entries and the query read two.");
+    });
+    widget("all-t28-smaller", "Smaller numbers to the right in [5, 2, 6, 1]", (f) => {
+        const a = [5, 2, 6, 1], o = ["", "", "", ""], c = [0, 0, 0, 0], v = [1, 2, 5, 6];
+        f(row("A", cells(a)), row("seen (1, 2, 5, 6)", cells(c)), "Scan from the right and count which values have been seen.");
+        for (let i = 3; i >= 0; i -= 1) {
+            const r = v.indexOf(a[i]);
+            o[i] = c.slice(0, r).reduce((x, y) => x + y, 0);
+            f(row("A", cells(a, { [i]: "a" })), row("seen (1, 2, 5, 6)", cells(c, range(0, r - 1, "c"))), row("answer", cells(o, { [i]: "d" })), `${a[i]}: add the counters of all smaller values, which gives ${o[i]}.`);
+            c[r] += 1;
+        }
+        f(row("answer", cells(o, range(0, 3, "d"))), "!The answer is `[2, 1, 1, 0]`. The tree adds the counters in `O(log N)` instead of one by one.");
+    });
+    widget("all-t28-range-add", "Add to a range by changing two differences", (f) => {
+        const d = [0, 0, 0, 0, 0, 0];
+        const v = () => { let s = 0; return d.map((x) => (s += x)).slice(0, 5); };
+        f(row("differences", cells(d)), row("values", cells(v())), "Values are prefix sums of the differences. Index 0 is position 1.");
+        [[2, 4, 4], [1, 3, 1]].forEach(([l, r, x]) => {
+            d[l - 1] += x;
+            f(row("differences", cells(d, { [l - 1]: "a" })), row("values", cells(v(), range(l - 1, 4, "c"))), `Add ${x} at position ${l}. Everything from there on rises.`);
+            d[r] -= x;
+            f(row("differences", cells(d, { [r]: "a" })), row("values", cells(v(), range(l - 1, r - 1, "d"))), `Subtract ${x} at position ${r + 1}. Now only ${l} to ${r} changed.`);
+        });
+        f(row("values", cells(v(), range(0, 4, "d"))), "!The values are `1 5 5 4 0`. Each range update touched two entries, however wide the range.");
+    });
+
+    widget("all-t29-structure", "Building the sum tree of [2, 4, 1, 3]", (f) => {
+        const seg = { 0: "0-3", 1: "0-1", 2: "2-3", 3: "0", 4: "1", 5: "2", 6: "3" };
+        f(tree(["?", "?", "?", 2, 4, 1, 3], { 3: "a", 4: "a", 5: "a", 6: "a" }, seg), "The leaves are the array. The small text shows which segment a node covers.");
+        f(tree(["?", 6, "?", 2, 4, 1, 3], { 1: "a", 3: "c", 4: "c" }, seg), "`2 + 4 = 6` for segment 0-1.");
+        f(tree(["?", 6, 4, 2, 4, 1, 3], { 2: "a", 5: "c", 6: "c" }, seg), "`1 + 3 = 4` for segment 2-3.");
+        f(tree([10, 6, 4, 2, 4, 1, 3], { 0: "a", 1: "c", 2: "c" }, seg), "`6 + 4 = 10` for the whole array.");
+        f(tree([10, 6, 4, 2, 4, 1, 3], range(0, 6, "d"), seg), "!Seven nodes for four elements. A change to one leaf affects only the nodes above it.");
+    });
+    widget("all-t29-query", "sum(1, 3), then set index 2 to 6", (f) => {
+        const t = [10, 6, 4, 2, 4, 1, 3], S = [[0, 3], [0, 1], [2, 3], [0, 0], [1, 1], [2, 2], [3, 3]];
+        const sub = Object.fromEntries(S.map(([a, b], i) => [i, a === b ? `${a}` : `${a}-${b}`]));
+        const m = {};
+        let tot = 0;
+        f(tree(t, {}, sub), "Which nodes make up the range 1 to 3?");
+        const go = (i) => {
+            const [a, b] = S[i];
+            if (b < 1 || a > 3) { m[i] = "o"; f(tree(t, m, sub), row("sum", chips([tot])), `Segment ${sub[i]} is outside: return 0.`); return; }
+            if (a >= 1 && b <= 3) { m[i] = "d"; tot += t[i]; f(tree(t, m, sub), row("sum", chips([tot])), `Segment ${sub[i]} is completely inside: take ${t[i]}.`); return; }
+            m[i] = "c";
+            f(tree(t, m, sub), row("sum", chips([tot])), `Segment ${sub[i]} overlaps partly: ask both children.`);
+            go(2 * i + 1);
+            go(2 * i + 2);
+        };
+        go(0);
+        t[5] = 6;
+        f(tree(t, { 5: "a" }, sub), "Update index 2 to 6.");
+        t[2] = 9;
+        f(tree(t, { 5: "d", 2: "a" }, sub), "Recompute its parent: `6 + 3 = 9`.");
+        t[0] = 15;
+        f(tree(t, { 5: "d", 2: "d", 0: "a" }, sub), "Recompute the root: `6 + 9 = 15`.");
+        f(tree(t, {}, sub), "!Two complete segments answered the query, and the update touched one path: `O(log N)` each.");
+    });
+    widget("all-t29-min", "Bottom-up minimum of 1 to 3", (f) => {
+        const a = [5, 2, 6, 3], t = [0, 0, 0, 0, ...a];
+        for (let i = 3; i; i -= 1) t[i] = Math.min(t[2 * i], t[2 * i + 1]);
+        const tr = t.slice(1);
+        const S = Object.fromEntries(tr.map((_, i) => [i, `t${i + 1}`]));
+        let l = 5, r = 8, best = "inf";
+        const s = (m, n) => f(tree(tr, m, S), row("l / r / best", chips([l, r, best])), n);
+        s({ 3: "c", 4: "c", 5: "c", 6: "c" }, "Leaves are at t4 to t7. The query starts at `l = 5` and `r = 8` (r is not included).");
+        if (l % 2) { best = t[l]; s({ [l - 1]: "a" }, "l = 5 is a right child. Its parent would also cover index 0, so take t5 alone."); l += 1; }
+        l >>= 1; r >>= 1;
+        s({}, "Both ends move up: `l = 3` and `r = 4`.");
+        if (l % 2) { best = Math.min(best, t[l]); s({ [l - 1]: "a" }, `l = 3 is a right child: take t3, which is ${t[3]}.`); l += 1; }
+        l >>= 1; r >>= 1;
+        s({}, "`l = 2` and `r = 2`: the range is empty, so stop.");
+        f(tree(tr, { 4: "d", 2: "d" }, S), "!The minimum of 2, 6, 3 is 2. Two nodes covered three elements, without recursion.");
+    });
+    widget("all-t29-lazy", "Add 10 to 0-2 on [1, 2, 3, 4]", (f) => {
+        const t = [10, 3, 7, 1, 2, 3, 4];
+        const S = { 0: "0-3", 1: "0-1", 2: "2-3", 3: "0", 4: "1", 5: "2", 6: "3" };
+        const s = (m, n, x = {}) => f(tree(t, m, { ...S, ...x }), n);
+        s({}, "A sum tree with its segments.");
+        s({ 0: "c" }, "The root overlaps 0-2 only partly, so go down.");
+        t[1] = 23;
+        s({ 0: "c", 1: "a" }, "Segment 0-1 is completely inside: `3 + 10 * 2 = 23`. Leave a note and do not visit its children.", { 1: "note +10" });
+        t[5] = 13;
+        s({ 0: "c", 1: "d", 2: "c", 5: "a" }, "In the right half only index 2 is inside: `3 + 10 = 13`.", { 1: "note +10" });
+        t[2] = 17;
+        t[0] = 40;
+        s({ 0: "a", 1: "d", 2: "a" }, "Recompute the parents: 17 and 40.", { 1: "note +10" });
+        s({ 0: "c", 1: "c" }, "Now ask for the sum of 1 to 3. We must enter segment 0-1, so its note has to be delivered first.", { 1: "note +10" });
+        t[3] = 11;
+        t[4] = 12;
+        s({ 1: "c", 3: "a", 4: "a" }, "Push the note down: the leaves become 11 and 12.");
+        s({ 4: "d", 2: "d" }, "!`12 + 17 = 29`. Work on index 0 and 1 was postponed until somebody needed it.");
+    });
 });

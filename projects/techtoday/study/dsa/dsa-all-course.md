@@ -7498,17 +7498,2213 @@ console.log(demo(true));      // "a" was used last  // [ 'b', 'c', 'a' ]
 
 Keeping data sorted while it changes.
 
+<a id="24-binary-search-trees"></a>
+
+## 24. Binary Search Trees
+
+### Theory
+
+- **Search, insert, delete** `O(H)` <!-- good -->
+- **Balanced height** `O(log N)` <!-- great -->
+- **Skewed height** `O(N)` <!-- bad -->
+- **Sorted output** `O(N)` <!-- great -->
+
+A **binary search tree (BST)** is a binary tree with an order rule: everything in the left subtree is smaller than the node, and everything in the right subtree is larger. Searching is binary search on links instead of indexes.
+
+1. **The rule covers whole subtrees**, not only the direct children.
+2. **Search**: compare, then go left or right. Each step drops one subtree.
+3. **Insert**: search until you fall off the tree, and attach the new node there.
+4. **Inorder traversal gives sorted order.** Most BST questions use this fact.
+5. **Height is everything.** Inserting sorted data builds a chain with height `N`. Topic 25 fixes that.
+
+> **Interactive animation:** `all-t24-search`
+
+<a id="24-binary-search-trees-deleting-a-node"></a>
+
+#### Deleting a node
+
+1. **No child**: remove it.
+2. **One child**: replace the node by its child.
+3. **Two children**: copy the smallest value of the right subtree (the **inorder successor**) into the node, then delete that value from the right subtree. The order stays correct, because the successor is the next larger value.
+
+```text
+      5                      6
+     / \      delete 5      / \
+    3   8     -------->    3   8
+       / \                      \
+      6   9                      9        6 is the smallest on the right
+```
+
+```python
+def inorder(node):              # sorted values of a BST
+    return inorder(node.left) + [node.val] + inorder(node.right) if node else []
+
+def bst_insert(node, val):
+    if node is None:
+        return TreeNode(val)
+    if val < node.val:
+        node.left = bst_insert(node.left, val)
+    elif val > node.val:
+        node.right = bst_insert(node.right, val)
+    return node
+
+root = None
+for value in [5, 3, 8, 6, 9]:
+    root = bst_insert(root, value)
+print(inorder(root))  # [3, 5, 6, 8, 9]
+```
+
+```javascript
+function inorder(node) {        // sorted values of a BST
+    return node ? [...inorder(node.left), node.val, ...inorder(node.right)] : [];
+}
+
+function bstInsert(node, val) {
+    if (!node) return new TreeNode(val);
+    if (val < node.val) node.left = bstInsert(node.left, val);
+    else if (val > node.val) node.right = bstInsert(node.right, val);
+    return node;
+}
+
+let root = null;
+for (const value of [5, 3, 8, 6, 9]) root = bstInsert(root, value);
+console.log(inorder(root));  // [ 3, 5, 6, 8, 9 ]
+```
+
+> **Analogy** 🚦
+>
+> **Picture it — a guessing game with signs**
+>
+> At every junction a sign says "smaller: left, larger: right". Follow the signs and you reach the value, or a dead end that shows exactly where it would belong.
+
+<a id="24-binary-search-trees-how-to-approach-bst-problems"></a>
+
+#### How to approach BST problems
+
+1. Ask whether the **order rule** lets you skip a subtree. If you visit both sides, you are treating it as an ordinary tree.
+2. "K-th smallest", "sorted" or "closest" suggest an inorder walk.
+3. "Is it valid" or "in a range" suggest passing limits `(low, high)` downward.
+
+- **Strength — Sorted and dynamic.** Unlike a sorted array, it accepts inserts without shifting anything.
+- **Weakness — Depends on input order.** Without balancing, sorted input gives a linked list.
+
+> **Warning**
+>
+> Comparing a node only with its two children is not enough to validate a BST. A deep node can still break the rule of an ancestor.
+
+> **Interview**
+>
+> Give the cost as `O(H)` and then say "which is `O(log N)` if the tree is balanced".
+
+### Questions
+
+1. Validate a binary search tree
+
+```text
+[2, 1, 3]                       -> true
+[5, 1, 7, null, null, 4, 8]     -> false     (4 is in the right subtree of 5)
+```
+
+<a id="24-binary-search-trees-q1-pass-limits-downward"></a>
+
+#### 1. Pass limits downward **T(N), S(H)**
+
+Each node must lie strictly between a low and a high limit. Going left lowers the high limit; going right raises the low limit. This way every ancestor's rule travels along.
+
+```python
+# Approach: Pass limits downward
+# Helpers from topic 9: build_tree
+def is_bst(node, low=float("-inf"), high=float("inf")):
+    if node is None:
+        return True
+    if not low < node.val < high:
+        return False
+    return is_bst(node.left, low, node.val) and is_bst(node.right, node.val, high)
+
+print(is_bst(build_tree([2, 1, 3])))  # True
+print(is_bst(build_tree([5, 1, 7, None, None, 4, 8])))  # False
+
+# Time Complexity: O(N) - each node once
+# Space Complexity: O(H) - the call stack
+```
+
+```javascript
+// Approach: Pass limits downward
+// Helpers from topic 9: buildTree
+function isBst(node, low = -Infinity, high = Infinity) {
+    if (!node) return true;
+    if (node.val <= low || node.val >= high) return false;
+    return isBst(node.left, low, node.val) && isBst(node.right, node.val, high);
+}
+
+console.log(isBst(buildTree([2, 1, 3])));  // true
+console.log(isBst(buildTree([5, 1, 7, null, null, 4, 8])));  // false
+
+// Time Complexity: O(N) - each node once
+// Space Complexity: O(H) - the call stack
+```
+
+<a id="24-binary-search-trees-q1-inorder-must-increase"></a>
+
+#### 2. Inorder must increase **T(N), S(H)**
+
+Walk the tree inorder and compare each value with the previous one. It is the same check as "is this array sorted?".
+
+```python
+# Approach: Inorder must increase
+# Helpers from topic 9: build_tree
+def is_bst(root):
+    previous = float("-inf")
+
+    def visit(node):
+        nonlocal previous
+        if node is None:
+            return True
+        if not visit(node.left) or node.val <= previous:
+            return False
+        previous = node.val
+        return visit(node.right)
+
+    return visit(root)
+
+print(is_bst(build_tree([2, 1, 3])))  # True
+print(is_bst(build_tree([5, 1, 7, None, None, 4, 8])))  # False
+
+# Time Complexity: O(N) - each node once
+# Space Complexity: O(H) - the call stack
+```
+
+```javascript
+// Approach: Inorder must increase
+// Helpers from topic 9: buildTree
+function isBst(root) {
+    let previous = -Infinity;
+    const visit = (node) => {
+        if (!node) return true;
+        if (!visit(node.left) || node.val <= previous) return false;
+        previous = node.val;
+        return visit(node.right);
+    };
+    return visit(root);
+}
+
+console.log(isBst(buildTree([2, 1, 3])));  // true
+console.log(isBst(buildTree([5, 1, 7, null, null, 4, 8])));  // false
+
+// Time Complexity: O(N) - each node once
+// Space Complexity: O(H) - the call stack
+```
+
+> **Interactive animation:** `all-t24-validate`
+
+2. Delete a value from a BST
+
+```text
+[5, 3, 8, null, null, 6, 9], delete 5  ->  [6, 3, 8, null, null, null, 9]
+```
+
+<a id="24-binary-search-trees-q2-replace-by-the-successor"></a>
+
+#### Replace by the successor **T(H), S(H)**
+
+Search for the node, then handle the three cases. Returning the new subtree root from every call means the parent link is repaired without a special case.
+
+```python
+# Approach: Replace by the successor
+# Helpers from topic 9: build_tree
+# Helpers from Theory above: inorder
+def delete(node, val):
+    if node is None:
+        return None
+    if val < node.val:
+        node.left = delete(node.left, val)
+    elif val > node.val:
+        node.right = delete(node.right, val)
+    elif node.left is None or node.right is None:
+        return node.left or node.right           # zero or one child
+    else:
+        successor = node.right
+        while successor.left:
+            successor = successor.left
+        node.val = successor.val                 # copy the next larger value
+        node.right = delete(node.right, successor.val)
+    return node
+
+root = delete(build_tree([5, 3, 8, None, None, 6, 9]), 5)
+print(root.val, inorder(root))  # 6 [3, 6, 8, 9]
+print(inorder(delete(root, 3)))  # [6, 8, 9]
+
+# Time Complexity: O(H) - one path down
+# Space Complexity: O(H) - the call stack
+```
+
+```javascript
+// Approach: Replace by the successor
+// Helpers from topic 9: buildTree
+// Helpers from Theory above: inorder
+function remove(node, val) {
+    if (!node) return null;
+    if (val < node.val) node.left = remove(node.left, val);
+    else if (val > node.val) node.right = remove(node.right, val);
+    else if (!node.left || !node.right) return node.left ?? node.right;  // zero or one child
+    else {
+        let successor = node.right;
+        while (successor.left) successor = successor.left;
+        node.val = successor.val;                // copy the next larger value
+        node.right = remove(node.right, successor.val);
+    }
+    return node;
+}
+
+const root = remove(buildTree([5, 3, 8, null, null, 6, 9]), 5);
+console.log(root.val, inorder(root));  // 6 [ 3, 6, 8, 9 ]
+console.log(inorder(remove(root, 3)));  // [ 6, 8, 9 ]
+
+// Time Complexity: O(H) - one path down
+// Space Complexity: O(H) - the call stack
+```
+
+> **Interactive animation:** `all-t24-delete`
+
+3. K-th smallest and k-th largest
+
+```text
+[5, 3, 6, 2, 4, null, null, 1], k = 3  ->  smallest 3, largest 4
+```
+
+<a id="24-binary-search-trees-q3-inorder-with-early-stop"></a>
+
+#### Inorder with early stop **T(H + K), S(H)**
+
+The k-th node visited inorder is the k-th smallest. An explicit stack lets you stop at that moment. For the k-th largest, mirror the walk: right first, then the node, then left.
+
+```python
+# Approach: Inorder with early stop
+# Helpers from topic 9: build_tree
+def kth(root, k, first="left", second="right"):
+    stack, node = [], root
+    while True:
+        while node:
+            stack.append(node)
+            node = getattr(node, first)
+        node = stack.pop()
+        k -= 1
+        if k == 0:
+            return node.val
+        node = getattr(node, second)
+
+root = build_tree([5, 3, 6, 2, 4, None, None, 1])
+print(kth(root, 3), kth(root, 3, "right", "left"))  # 3 4
+
+# Time Complexity: O(H + K) - reach the first node, then K steps
+# Space Complexity: O(H) - the stack
+```
+
+```javascript
+// Approach: Inorder with early stop
+// Helpers from topic 9: buildTree
+function kth(root, k, first = "left", second = "right") {
+    const stack = [];
+    let node = root;
+    for (;;) {
+        for (; node; node = node[first]) stack.push(node);
+        node = stack.pop();
+        if (--k === 0) return node.val;
+        node = node[second];
+    }
+}
+
+const root = buildTree([5, 3, 6, 2, 4, null, null, 1]);
+console.log(kth(root, 3), kth(root, 3, "right", "left"));  // 3 4
+
+// Time Complexity: O(H + K) - reach the first node, then K steps
+// Space Complexity: O(H) - the stack
+```
+
+> **Interactive animation:** `all-t24-kth`
+
+4. BST to sorted doubly linked list
+
+Turn the tree into a sorted doubly linked list in place. `left` becomes `prev` and `right` becomes `next`.
+
+```text
+[4, 2, 5, 1, 3]  ->  1 <-> 2 <-> 3 <-> 4 <-> 5
+```
+
+<a id="24-binary-search-trees-q4-link-while-walking-inorder"></a>
+
+#### Link while walking inorder **T(N), S(H)**
+
+Inorder visits nodes in the order of the final list. So remember the previously visited node and link it with the current one. By the time a node's links are changed, its left side is already finished.
+
+```python
+# Approach: Link while walking inorder
+# Helpers from topic 9: build_tree
+def to_dll(root):
+    head = previous = None
+
+    def visit(node):
+        nonlocal head, previous
+        if node is None:
+            return
+        visit(node.left)
+        if previous:
+            previous.right, node.left = node, previous
+        else:
+            head = node                  # the very first node
+        previous = node
+        visit(node.right)
+
+    visit(root)
+    return head
+
+node, forward = to_dll(build_tree([4, 2, 5, 1, 3])), []
+while node:
+    forward.append(node.val)
+    last, node = node, node.right
+print(forward, last.left.val)  # [1, 2, 3, 4, 5] 4
+
+# Time Complexity: O(N) - each node once
+# Space Complexity: O(H) - the call stack
+```
+
+```javascript
+// Approach: Link while walking inorder
+// Helpers from topic 9: buildTree
+function toDll(root) {
+    let head = null, previous = null;
+    const visit = (node) => {
+        if (!node) return;
+        visit(node.left);
+        if (previous) {
+            previous.right = node;
+            node.left = previous;
+        } else {
+            head = node;                 // the very first node
+        }
+        previous = node;
+        visit(node.right);
+    };
+    visit(root);
+    return head;
+}
+
+const forward = [];
+let last = null;
+for (let node = toDll(buildTree([4, 2, 5, 1, 3])); node; node = node.right) {
+    forward.push(node.val);
+    last = node;
+}
+console.log(forward, last.left.val);  // [ 1, 2, 3, 4, 5 ] 4
+
+// Time Complexity: O(N) - each node once
+// Space Complexity: O(H) - the call stack
+```
+
+> **Interactive animation:** `all-t24-dll`
+
+<a id="25-balanced-trees-b-trees"></a>
+
+## 25. Balanced Trees & B-Trees
+
+### Theory
+
+- **AVL and red-black** `O(log N) always` <!-- great -->
+- **B-tree** `O(log N) disk reads` <!-- great -->
+- **AVL height** `at most 1.44 log2 N` <!-- good -->
+
+A plain BST becomes a chain when the data arrives in sorted order. A **balanced tree** repairs its shape after every change, so the height stays `O(log N)` whatever happens.
+
+1. **The tool is rotation.** A rotation lifts one node and lowers another. The inorder sequence stays the same, so the search order is never broken.
+2. **AVL tree.** At every node the two heights differ by at most 1. It is very flat, which suits data that is read often.
+3. **Red-black tree.** Nodes are red or black, and the colour rules allow a slightly taller tree. It needs fewer rotations per change, so standard libraries use it.
+4. **B-tree.** A node holds many keys and has many children. The tree is very shallow, which suits disks, where each node costs one slow read.
+
+> **Interactive animation:** `all-t25-rotate`
+
+<a id="25-balanced-trees-b-trees-the-four-avl-cases"></a>
+
+#### The four AVL cases
+
+1. The **balance** of a node is `height(left) - height(right)`. Values outside `-1..1` need a repair.
+2. **Left-left**: rotate right.
+3. **Right-right**: rotate left.
+4. **Left-right**: rotate the left child left, then the node right.
+5. **Right-left**: rotate the right child right, then the node left.
+
+```text
+Left-left           Left-right
+    3                   3            3           2
+   /        2          /            /           / \
+  2   ->   / \        1     ->     2     ->    1   3
+ /        1   3        \          /
+1                       2        1
+```
+
+<a id="25-balanced-trees-b-trees-red-black-rules"></a>
+
+#### Red-black rules
+
+1. Every node is red or black, and the root is black.
+2. A red node has no red child.
+3. Every path from a node down to an empty spot passes the same number of black nodes.
+4. Together, the longest path is at most twice as long as the shortest. So the height is at most `2 log2(N + 1)`.
+
+<a id="25-balanced-trees-b-trees-b-trees-and-b-trees"></a>
+
+#### B-trees and B+ trees
+
+1. In a B-tree of order `M`, a node has up to `M` children and `M - 1` sorted keys. All leaves are on the same level.
+2. A full node **splits**: the middle key moves up. The tree grows at the root, not at the leaves.
+3. With 200 keys per node, three levels already hold about 8 million keys.
+4. A **B+ tree** keeps all records in the leaves and links the leaves in order. A range scan finds the first leaf and then walks sideways. Most database indexes work this way.
+
+<a id="25-balanced-trees-b-trees-ordered-set-and-ordered-map"></a>
+
+#### Ordered set and ordered map
+
+1. `TreeSet` and `TreeMap` in Java, and `std::set` and `std::map` in C++, are red-black trees with a friendly interface.
+2. Besides `add` and `has`, they answer **floor** (largest key `<= x`), **ceiling** (smallest key `>= x`), first, last and range queries.
+3. Python and JavaScript have none built in. For moderate sizes, a sorted array with binary search is a good replacement: `O(log N)` to find and `O(N)` to insert, with a very small constant.
+
+> **Analogy** 🎠
+>
+> **Picture it — a mobile above a cradle**
+>
+> If one arm of the mobile is too heavy, you move the hook to the next bar. Every toy keeps its left-to-right place, but the whole thing hangs level again. That is a rotation.
+
+- **Strength — Guaranteed logarithmic.** No input order can make it slow, unlike a hash table or a plain BST.
+- **Weakness — Hard to write.** Nobody expects a full red-black tree from memory. Know the rules and the reasons.
+
+> **Tip**
+>
+> Choose by need: exact look-ups only means hash map; order, ranges or nearest key means balanced tree; data on disk means B+ tree.
+
+> **Interview**
+>
+> Common question: "Why do databases use B+ trees and not red-black trees?" Because the cost is the number of disk pages read, and wide nodes keep the tree three or four levels deep.
+
+### Questions
+
+1. Insert into an AVL tree
+
+Insert values one by one and keep the tree balanced. Show that sorted input stays flat.
+
+```text
+insert 1..7 in order  ->  height 3, not 7
+```
+
+<a id="25-balanced-trees-b-trees-q1-insert-update-the-height-rotate"></a>
+
+#### Insert, update the height, rotate **T(log N), S(log N)**
+
+Insert as in a plain BST. On the way back up, update each height, check the balance, and rotate where it is off. After an insert at most one place needs a repair. **Tip:** check the child's balance to tell the straight cases from the bent ones.
+
+```python
+# Approach: Insert, update the height, rotate
+class Node:
+    def __init__(self, val):
+        self.val, self.left, self.right, self.height = val, None, None, 1
+
+def height(node):
+    return node.height if node else 0
+
+def update(node):
+    node.height = 1 + max(height(node.left), height(node.right))
+
+def balance(node):
+    return height(node.left) - height(node.right)
+
+def rotate_right(y):
+    x = y.left
+    y.left, x.right = x.right, y       # x moves up, its right part changes parent
+    update(y)
+    update(x)
+    return x
+
+def rotate_left(x):
+    y = x.right
+    x.right, y.left = y.left, x
+    update(x)
+    update(y)
+    return y
+
+def insert(node, val):
+    if node is None:
+        return Node(val)
+    if val < node.val:
+        node.left = insert(node.left, val)
+    else:
+        node.right = insert(node.right, val)
+    update(node)
+    if balance(node) > 1:
+        if balance(node.left) < 0:                 # left-right
+            node.left = rotate_left(node.left)
+        return rotate_right(node)
+    if balance(node) < -1:
+        if balance(node.right) > 0:                # right-left
+            node.right = rotate_right(node.right)
+        return rotate_left(node)
+    return node
+
+def preorder(node):
+    return [node.val] + preorder(node.left) + preorder(node.right) if node else []
+
+root = None
+for value in range(1, 8):
+    root = insert(root, value)
+print(preorder(root), root.height)  # [4, 2, 1, 3, 6, 5, 7] 3
+root = None
+for value in [3, 1, 2]:                            # the left-right case
+    root = insert(root, value)
+print(preorder(root))  # [2, 1, 3]
+
+# Time Complexity: O(log N) - one path, with constant work per node
+# Space Complexity: O(log N) - the call stack
+```
+
+```javascript
+// Approach: Insert, update the height, rotate
+class Node {
+    constructor(val) {
+        Object.assign(this, { val, left: null, right: null, height: 1 });
+    }
+}
+
+const height = (node) => node?.height ?? 0;
+const update = (node) => { node.height = 1 + Math.max(height(node.left), height(node.right)); };
+const balance = (node) => height(node.left) - height(node.right);
+
+function rotateRight(y) {
+    const x = y.left;
+    y.left = x.right;                  // x moves up, its right part changes parent
+    x.right = y;
+    update(y);
+    update(x);
+    return x;
+}
+
+function rotateLeft(x) {
+    const y = x.right;
+    x.right = y.left;
+    y.left = x;
+    update(x);
+    update(y);
+    return y;
+}
+
+function insert(node, val) {
+    if (!node) return new Node(val);
+    if (val < node.val) node.left = insert(node.left, val);
+    else node.right = insert(node.right, val);
+    update(node);
+    if (balance(node) > 1) {
+        if (balance(node.left) < 0) node.left = rotateLeft(node.left);      // left-right
+        return rotateRight(node);
+    }
+    if (balance(node) < -1) {
+        if (balance(node.right) > 0) node.right = rotateRight(node.right);  // right-left
+        return rotateLeft(node);
+    }
+    return node;
+}
+
+const preorder = (node) => (node ? [node.val, ...preorder(node.left), ...preorder(node.right)] : []);
+
+let root = null;
+for (let value = 1; value <= 7; value++) root = insert(root, value);
+console.log(preorder(root), root.height);
+// [
+//   4, 2, 1, 3,
+//   6, 5, 7
+// ] 3
+root = null;
+for (const value of [3, 1, 2]) root = insert(root, value);                  // the left-right case
+console.log(preorder(root));  // [ 2, 1, 3 ]
+
+// Time Complexity: O(log N) - one path, with constant work per node
+// Space Complexity: O(log N) - the call stack
+```
+
+> **Interactive animation:** `all-t25-avl`
+
+2. Insert into a B-tree and split
+
+Insert keys into a B-tree in which a node holds at most 2 keys (order 3). Return the tree as nested lists.
+
+```text
+insert 10, 20, 5     ->  [5, 10, 20] is too full  ->  10 moves up:  [10] over [5] and [20]
+```
+
+<a id="25-balanced-trees-b-trees-q2-insert-in-a-leaf-split-upward"></a>
+
+#### Insert in a leaf, split upward **T(log N), S(log N)**
+
+Find the right leaf and insert there in sorted order. If a node now holds 3 keys, split it: the left key and the right key become two nodes, and the middle key goes to the parent. If the root splits, a new root appears, and that is the only way the tree gets taller.
+
+```python
+# Approach: Insert in a leaf, split upward
+from bisect import bisect_left
+
+class BNode:
+    def __init__(self, keys, children=()):
+        self.keys, self.children = list(keys), list(children)
+
+def add(node, key):
+    """Insert the key. Return (middle key, right node) if this node was split."""
+    i = bisect_left(node.keys, key)
+    if not node.children:
+        node.keys.insert(i, key)
+    else:
+        split = add(node.children[i], key)
+        if split:
+            node.keys.insert(i, split[0])
+            node.children.insert(i + 1, split[1])
+    if len(node.keys) <= 2:
+        return None
+    right = BNode(node.keys[2:], node.children[2:])
+    middle = node.keys[1]
+    node.keys, node.children = node.keys[:1], node.children[:2]
+    return middle, right
+
+def insert(root, key):
+    split = add(root, key)
+    return BNode([split[0]], [root, split[1]]) if split else root   # a new root
+
+def show(node):
+    return [node.keys, *map(show, node.children)] if node.children else node.keys
+
+root = BNode([])
+for key in [10, 20, 5, 6, 12, 30, 7]:
+    root = insert(root, key)
+print(show(root))  # [[10], [[6], [5], [7]], [[20], [12], [30]]]
+
+# Time Complexity: O(log N) - one path down and splits on the way up
+# Space Complexity: O(log N) - the call stack
+```
+
+```javascript
+// Approach: Insert in a leaf, split upward
+class BNode {
+    constructor(keys, children = []) {
+        this.keys = keys;
+        this.children = children;
+    }
+}
+
+function add(node, key) {       // returns [middle key, right node] if this node was split
+    let i = node.keys.findIndex((k) => k >= key);
+    if (i < 0) i = node.keys.length;
+    if (!node.children.length) {
+        node.keys.splice(i, 0, key);
+    } else {
+        const split = add(node.children[i], key);
+        if (split) {
+            node.keys.splice(i, 0, split[0]);
+            node.children.splice(i + 1, 0, split[1]);
+        }
+    }
+    if (node.keys.length <= 2) return null;
+    const right = new BNode(node.keys.slice(2), node.children.slice(2));
+    const middle = node.keys[1];
+    node.keys = node.keys.slice(0, 1);
+    node.children = node.children.slice(0, 2);
+    return [middle, right];
+}
+
+function insert(root, key) {
+    const split = add(root, key);
+    return split ? new BNode([split[0]], [root, split[1]]) : root;       // a new root
+}
+
+const show = (node) => (node.children.length ? [node.keys, ...node.children.map(show)] : node.keys);
+
+let root = new BNode([]);
+for (const key of [10, 20, 5, 6, 12, 30, 7]) root = insert(root, key);
+console.log(JSON.stringify(show(root)));  // [[10],[[6],[5],[7]],[[20],[12],[30]]]
+
+// Time Complexity: O(log N) - one path down and splits on the way up
+// Space Complexity: O(log N) - the call stack
+```
+
+> **Interactive animation:** `all-t25-btree`
+
+3. Build a small ordered set
+
+Provide `add`, `floor(x)`, `ceiling(x)` and `count(lo, hi)` without a library tree.
+
+```text
+set {10, 20, 30}:  floor(25) = 20   ceiling(25) = 30   count(10, 20) = 2
+```
+
+<a id="25-balanced-trees-b-trees-q3-sorted-array-with-binary-search"></a>
+
+#### Sorted array with binary search **T(log N), S(N)**
+
+Every question becomes a lower-bound search (topic 14). Inserting shifts elements, but moving a block of memory is so fast that this beats a hand-written tree up to roughly 100,000 elements. **Tip:** for larger sets in Python, use the `sortedcontainers` package if it is allowed.
+
+```python
+# Approach: Sorted array with binary search
+from bisect import bisect_left, bisect_right
+
+class OrderedSet:
+    def __init__(self):
+        self.items = []
+
+    def add(self, x):
+        i = bisect_left(self.items, x)
+        if i == len(self.items) or self.items[i] != x:
+            self.items.insert(i, x)
+
+    def floor(self, x):                 # largest item <= x
+        i = bisect_right(self.items, x)
+        return self.items[i - 1] if i else None
+
+    def ceiling(self, x):               # smallest item >= x
+        i = bisect_left(self.items, x)
+        return self.items[i] if i < len(self.items) else None
+
+    def count(self, lo, hi):            # items in [lo, hi]
+        return bisect_right(self.items, hi) - bisect_left(self.items, lo)
+
+s = OrderedSet()
+for x in [30, 10, 20, 10]:
+    s.add(x)
+print(s.items, s.floor(25), s.ceiling(25), s.count(10, 20), s.floor(5))  # [10, 20, 30] 20 30 2 None
+
+# Time Complexity: O(log N) - queries; add is O(N) because of shifting
+# Space Complexity: O(N) - the array
+```
+
+```javascript
+// Approach: Sorted array with binary search
+class OrderedSet {
+    items = [];
+
+    #bound(test) {                      // first index whose item passes the test
+        let lo = 0, hi = this.items.length;
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (test(this.items[mid])) hi = mid;
+            else lo = mid + 1;
+        }
+        return lo;
+    }
+
+    add(x) {
+        const i = this.#bound((v) => v >= x);
+        if (this.items[i] !== x) this.items.splice(i, 0, x);
+    }
+
+    floor(x) {                          // largest item <= x
+        return this.items[this.#bound((v) => v > x) - 1] ?? null;
+    }
+
+    ceiling(x) {                        // smallest item >= x
+        return this.items[this.#bound((v) => v >= x)] ?? null;
+    }
+
+    count(lo, hi) {                     // items in [lo, hi]
+        return this.#bound((v) => v > hi) - this.#bound((v) => v >= lo);
+    }
+}
+
+const s = new OrderedSet();
+for (const x of [30, 10, 20, 10]) s.add(x);
+console.log(s.items, s.floor(25), s.ceiling(25), s.count(10, 20), s.floor(5));  // [ 10, 20, 30 ] 20 30 2 null
+
+// Time Complexity: O(log N) - queries; add is O(N) because of shifting
+// Space Complexity: O(N) - the array
+```
+
+> **Interactive animation:** `all-t25-ordered`
+
 <a id="unit-12"></a>
 
 ## Unit 12 — Data Structures · Heaps
 
 Fast access to the smallest or largest element and nothing more.
 
+<a id="26-heaps-priority-queues"></a>
+
+## 26. Heaps & Priority Queues
+
+### Theory
+
+- **Read min or max** `O(1)` <!-- great -->
+- **Insert** `O(log N)` <!-- great -->
+- **Remove min or max** `O(log N)` <!-- great -->
+- **Build from N items** `O(N)` <!-- great -->
+
+A **heap** is a complete binary tree in which every parent is smaller than or equal to its children (min-heap), or larger or equal (max-heap). It keeps the best element ready at the top and does not care about the rest of the order.
+
+1. **Only the top is guaranteed.** The second smallest is one of the two children, and siblings are in no particular order.
+2. **It is stored in an array**, level by level, without links. For index `i`: left child `2i + 1`, right child `2i + 2`, parent `(i - 1) // 2`.
+3. **Push**: add at the end, then **sift up** while the parent is larger.
+4. **Pop**: take the top, move the last element to the top, then **sift down** by swapping with the smaller child.
+5. **Priority queue** is the job description; a heap is the usual way to do it.
+
+> **Interactive animation:** `all-t26-ops`
+
+<a id="26-heaps-priority-queues-why-building-is-o-n"></a>
+
+#### Why building is O(N)
+
+1. Pushing `N` items one by one costs `O(N log N)`.
+2. **Bottom-up build** starts at the last parent and sifts each one down.
+3. Half of the nodes are leaves and move 0 levels, a quarter move at most 1, an eighth at most 2. The sum stays below `N`.
+
+```text
+index    0  1  2  3  4  5
+array    1  3  2  7  5  4             1
+                                     / \
+parent of 4 = (4 - 1) // 2 = 1      3   2
+children of 1 = 3 and 4            / \  /
+                                  7  5 4
+```
+
+JavaScript has no built-in heap. The class below takes a comparator, so it can be a min-heap, a max-heap or a heap of tuples. Python ships `heapq`, which is always a min-heap; store negative values to get a max-heap.
+
+```python
+import heapq
+
+h = [5, 1, 4]
+heapq.heapify(h)                 # O(N)
+heapq.heappush(h, 0)
+print(heapq.heappop(h), heapq.heappop(h), h[0])  # 0 1 4
+```
+
+```javascript
+class Heap {
+    constructor(items = [], less = (a, b) => a < b) {
+        this.a = [...items];
+        this.less = less;
+        for (let i = (this.a.length >> 1) - 1; i >= 0; i--) this.#down(i);   // O(N)
+    }
+
+    get size() { return this.a.length; }
+
+    peek() { return this.a[0]; }
+
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        while (i > 0 && this.less(a[i], a[(i - 1) >> 1])) {
+            const p = (i - 1) >> 1;
+            [a[i], a[p]] = [a[p], a[i]];
+            i = p;
+        }
+    }
+
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            this.#down(0);
+        }
+        return top;
+    }
+
+    #down(i) {
+        const a = this.a;
+        for (;;) {
+            let best = i;
+            for (const c of [2 * i + 1, 2 * i + 2]) {
+                if (c < a.length && this.less(a[c], a[best])) best = c;
+            }
+            if (best === i) return;
+            [a[i], a[best]] = [a[best], a[i]];
+            i = best;
+        }
+    }
+}
+
+const h = new Heap([5, 1, 4]);
+h.push(0);
+console.log(h.pop(), h.pop(), h.peek());  // 0 1 4
+```
+
+> **Analogy** 🏥
+>
+> **Picture it — a hospital waiting room**
+>
+> The most urgent patient is always next, no matter who came first. Nobody sorts the whole room; staff only make sure they know who is most urgent. When that patient leaves, a few comparisons find the next one.
+
+<a id="26-heaps-priority-queues-how-to-recognise-a-heap-problem"></a>
+
+#### How to recognise a heap problem
+
+1. "K largest", "K closest", "K most frequent": a heap of size `K`.
+2. "Always take the smallest or largest, then add something new": repeated push and pop.
+3. "Merge K sorted things": a heap with one candidate from each.
+4. "Median of a stream": two heaps (topic 55).
+
+- **Strength — The best item is always ready.** Constant to read and logarithmic to change.
+- **Weakness — No search.** Finding or removing any other element takes `O(N)`.
+
+> **Warning**
+>
+> In Python, tuples are compared field by field. If two priorities are equal, the next field is compared, so add a counter when that field cannot be compared.
+
+> **Interview**
+>
+> For the K largest, use a **min**-heap of size K. Its top is the weakest of your best, which is exactly the one to throw out.
+
+### Questions
+
+1. Build a min-heap from scratch
+
+Implement `push`, `pop` and the bottom-up build without a library.
+
+<a id="26-heaps-priority-queues-q1-array-with-sift-up-and-sift-down"></a>
+
+#### Array with sift up and sift down **T(log N), S(1)**
+
+Two small helper movements do everything. The invariant is "every parent is `<=` its children"; each operation breaks it in one place and repairs it along a single path.
+
+```python
+# Approach: Array with sift up and sift down
+class MinHeap:
+    def __init__(self, items=()):
+        self.a = list(items)
+        for i in range(len(self.a) // 2 - 1, -1, -1):    # last parent first
+            self._down(i)
+
+    def push(self, x):
+        self.a.append(x)
+        i = len(self.a) - 1
+        while i > 0 and self.a[i] < self.a[(i - 1) // 2]:
+            parent = (i - 1) // 2
+            self.a[i], self.a[parent] = self.a[parent], self.a[i]
+            i = parent
+
+    def pop(self):
+        top, last = self.a[0], self.a.pop()
+        if self.a:
+            self.a[0] = last
+            self._down(0)
+        return top
+
+    def _down(self, i):
+        while True:
+            best = i
+            for c in (2 * i + 1, 2 * i + 2):
+                if c < len(self.a) and self.a[c] < self.a[best]:
+                    best = c
+            if best == i:
+                return
+            self.a[i], self.a[best] = self.a[best], self.a[i]
+            i = best
+
+h = MinHeap([5, 3, 8, 1, 4])
+print(h.a)  # [1, 3, 8, 5, 4]
+h.push(2)
+print(h.a[:], h.pop(), h.a)  # [1, 3, 2, 5, 4, 8] 1 [2, 3, 8, 5, 4]
+
+# Time Complexity: O(log N) - push and pop; the build is O(N)
+# Space Complexity: O(1) - inside the array
+```
+
+```javascript
+// Approach: Array with sift up and sift down
+class MinHeap {
+    constructor(items = []) {
+        this.a = [...items];
+        for (let i = (this.a.length >> 1) - 1; i >= 0; i--) this.down(i);    // last parent first
+    }
+
+    push(x) {
+        let i = this.a.push(x) - 1;
+        while (i > 0 && this.a[i] < this.a[(i - 1) >> 1]) {
+            const parent = (i - 1) >> 1;
+            [this.a[i], this.a[parent]] = [this.a[parent], this.a[i]];
+            i = parent;
+        }
+    }
+
+    pop() {
+        const top = this.a[0], last = this.a.pop();
+        if (this.a.length) {
+            this.a[0] = last;
+            this.down(0);
+        }
+        return top;
+    }
+
+    down(i) {
+        for (;;) {
+            let best = i;
+            for (const c of [2 * i + 1, 2 * i + 2]) {
+                if (c < this.a.length && this.a[c] < this.a[best]) best = c;
+            }
+            if (best === i) return;
+            [this.a[i], this.a[best]] = [this.a[best], this.a[i]];
+            i = best;
+        }
+    }
+}
+
+const h = new MinHeap([5, 3, 8, 1, 4]);
+console.log(h.a);  // [ 1, 3, 8, 5, 4 ]
+h.push(2);
+console.log([...h.a], h.pop(), h.a);  // [ 1, 3, 2, 5, 4, 8 ] 1 [ 2, 3, 8, 5, 4 ]
+
+// Time Complexity: O(log N) - push and pop; the build is O(N)
+// Space Complexity: O(1) - inside the array
+```
+
+> **Interactive animation:** `all-t26-build`
+
+2. Cost of joining ropes
+
+Joining two ropes costs the sum of their lengths. Return the lowest total cost to join all ropes into one.
+
+```text
+[4, 3, 2, 6]  ->  29       2+3 = 5,  4+5 = 9,  6+9 = 15
+```
+
+<a id="26-heaps-priority-queues-q2-always-join-the-two-shortest"></a>
+
+#### Always join the two shortest **T(N log N), S(N)**
+
+A rope joined early is paid for again in every later join, so short ropes should go first. After each join a new length appears, so sorting once is not enough. A min-heap gives the two smallest at any time.
+
+```python
+# Approach: Always join the two shortest
+def join_cost(ropes):
+    heap = ropes[:]
+    heapq.heapify(heap)
+    cost = 0
+    while len(heap) > 1:
+        joined = heapq.heappop(heap) + heapq.heappop(heap)
+        cost += joined
+        heapq.heappush(heap, joined)
+    return cost
+
+print(join_cost([4, 3, 2, 6]), join_cost([5]))  # 29 0
+
+# Time Complexity: O(N log N) - N joins with a few heap operations each
+# Space Complexity: O(N) - the heap
+```
+
+```javascript
+// Approach: Always join the two shortest
+// Helpers from Theory above: Heap
+function joinCost(ropes) {
+    const heap = new Heap(ropes);
+    let cost = 0;
+    while (heap.size > 1) {
+        const joined = heap.pop() + heap.pop();
+        cost += joined;
+        heap.push(joined);
+    }
+    return cost;
+}
+
+console.log(joinCost([4, 3, 2, 6]), joinCost([5]));  // 29 0
+
+// Time Complexity: O(N log N) - N joins with a few heap operations each
+// Space Complexity: O(N) - the heap
+```
+
+> **Interactive animation:** `all-t26-ropes`
+
+3. Merge K sorted lists
+
+```text
+[[1, 4, 5], [1, 3, 4], [2, 6]]  ->  [1, 1, 2, 3, 4, 4, 5, 6]
+```
+
+<a id="26-heaps-priority-queues-q3-one-candidate-per-list"></a>
+
+#### One candidate per list **T(N log K), S(K)**
+
+The next output is the smallest of the `K` front elements. Keep those in a heap. When one is taken, its follower from the same list replaces it. The heap never holds more than `K` entries.
+
+```python
+# Approach: One candidate per list
+def merge_k(lists):
+    heap = [(items[0], i, 0) for i, items in enumerate(lists) if items]
+    heapq.heapify(heap)
+    out = []
+    while heap:
+        value, i, j = heapq.heappop(heap)
+        out.append(value)
+        if j + 1 < len(lists[i]):
+            heapq.heappush(heap, (lists[i][j + 1], i, j + 1))   # follower
+    return out
+
+print(merge_k([[1, 4, 5], [1, 3, 4], [2, 6]]))  # [1, 1, 2, 3, 4, 4, 5, 6]
+print(merge_k([[], [3]]))  # [3]
+
+# Time Complexity: O(N log K) - N elements in total, each pushed once
+# Space Complexity: O(K) - not counting the output
+```
+
+```javascript
+// Approach: One candidate per list
+// Helpers from Theory above: Heap
+function mergeK(lists) {
+    const fronts = lists.flatMap((items, i) => (items.length ? [[items[0], i, 0]] : []));
+    const heap = new Heap(fronts, (a, b) => a[0] < b[0]);
+    const out = [];
+    while (heap.size) {
+        const [value, i, j] = heap.pop();
+        out.push(value);
+        if (j + 1 < lists[i].length) heap.push([lists[i][j + 1], i, j + 1]);    // follower
+    }
+    return out;
+}
+
+console.log(JSON.stringify(mergeK([[1, 4, 5], [1, 3, 4], [2, 6]])));  // [1,1,2,3,4,4,5,6]
+console.log(JSON.stringify(mergeK([[], [3]])));  // [3]
+
+// Time Complexity: O(N log K) - N elements in total, each pushed once
+// Space Complexity: O(K) - not counting the output
+```
+
+> **Interactive animation:** `all-t26-merge`
+
 <a id="unit-13"></a>
 
 ## Unit 13 — Data Structures · Tries & Range Queries
 
 Trees specialised for prefixes and for questions about ranges.
+
+<a id="27-tries"></a>
+
+## 27. Tries
+
+### Theory
+
+- **Insert a word** `O(L)` <!-- great -->
+- **Search a word** `O(L)` <!-- great -->
+- **Prefix check** `O(L)` <!-- great -->
+- **Space** `O(total letters)` <!-- ok -->
+
+A **trie** (say "try"), or prefix tree, stores words letter by letter along the paths of a tree. Words with the same beginning share the same path. `L` is the length of the word; the number of stored words does not matter.
+
+1. **Edges are letters.** A node stands for the prefix spelled on the way to it.
+2. **An end mark** on a node says that a complete word stops there. Without it, `"car"` would be found although only `"card"` was stored.
+3. **Children** are kept in a map, or in an array of 26 for lowercase letters.
+4. **Compared with a hash set**, exact look-up is equally fast. The advantage is **prefixes**: a hash set cannot list all words that start with "ca".
+
+> **Interactive animation:** `all-t27-words`
+
+<a id="27-tries-set-map-and-counters"></a>
+
+#### Set, map and counters
+
+1. **TrieSet** stores an end flag. **TrieMap** stores a value at the end node.
+2. A **pass counter** on each node tells how many words use that prefix. It answers "how many words start with ...?" directly and makes deletion safe.
+3. **Deleting**: remove the end mark, then remove nodes that no other word uses.
+
+<a id="27-tries-bitwise-trie"></a>
+
+#### Bitwise trie
+
+1. Store numbers as paths of bits, from the highest bit to the lowest. Every node has at most two children, 0 and 1.
+2. To maximise `x XOR y`, walk down and choose the **opposite** bit whenever it exists. A 1 in a high position is worth more than all lower bits together.
+
+```text
+words: car, card, cat               numbers (3 bits): 3 = 011, 5 = 101
+root - c - a - r* - d*              root - 0 - 1 - 1
+             \ t*                        \ 1 - 0 - 1
+```
+
+> **Analogy** 📞
+>
+> **Picture it — an automatic phone menu**
+>
+> Each key press takes you to a smaller menu. Everybody who wants the billing department presses the same first keys, and the menus are shared. A bell at a menu means "you have arrived"; the menu may still continue.
+
+<a id="27-tries-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Starts with", "autocomplete", "suggestions", "word search in a grid with a dictionary".
+2. Many words checked against the same text or board.
+3. "Maximum XOR": the bitwise version.
+
+- **Strength — Prefix questions are natural.** Every prefix is a node, so everything below it is the answer.
+- **Weakness — Memory heavy.** One node per letter with its own map costs far more than the text itself.
+
+> **Warning**
+>
+> Do not confuse `search` with `starts_with`. Both walk the same path; only `search` checks the end mark.
+
+> **Interview**
+>
+> Be ready to compare it with sorting plus binary search, which also finds a prefix range and uses less memory.
+
+### Questions
+
+1. Implement a trie
+
+Support `insert`, `search`, `starts_with` and `count_prefix`.
+
+<a id="27-tries-q1-nodes-with-a-map-of-children"></a>
+
+#### Nodes with a map of children **T(L), S(L)**
+
+All operations share one helper that walks a string and returns the last node, or nothing. The rest is a single line each.
+
+```python
+# Approach: Nodes with a map of children
+class TrieNode:
+    def __init__(self):
+        self.children, self.end, self.passing = {}, False, 0
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            node = node.children.setdefault(ch, TrieNode())
+            node.passing += 1            # one more word uses this prefix
+        node.end = True
+
+    def _walk(self, text):
+        node = self.root
+        for ch in text:
+            node = node.children.get(ch)
+            if node is None:
+                return None
+        return node
+
+    def search(self, word):
+        node = self._walk(word)
+        return node is not None and node.end
+
+    def starts_with(self, prefix):
+        return self._walk(prefix) is not None
+
+    def count_prefix(self, prefix):
+        node = self._walk(prefix)
+        return node.passing if node else 0
+
+t = Trie()
+for word in ["car", "card", "cat"]:
+    t.insert(word)
+print(t.search("car"), t.search("ca"), t.starts_with("ca"), t.count_prefix("car"))  # True False True 2
+
+# Time Complexity: O(L) - one step per letter
+# Space Complexity: O(L) - at most one new node per letter
+```
+
+```javascript
+// Approach: Nodes with a map of children
+class TrieNode {
+    children = new Map();
+    end = false;
+    passing = 0;
+}
+
+class Trie {
+    root = new TrieNode();
+
+    insert(word) {
+        let node = this.root;
+        for (const ch of word) {
+            if (!node.children.has(ch)) node.children.set(ch, new TrieNode());
+            node = node.children.get(ch);
+            node.passing++;              // one more word uses this prefix
+        }
+        node.end = true;
+    }
+
+    #walk(text) {
+        let node = this.root;
+        for (const ch of text) node = node?.children.get(ch);
+        return node;
+    }
+
+    search(word) {
+        return this.#walk(word)?.end ?? false;
+    }
+
+    startsWith(prefix) {
+        return this.#walk(prefix) !== undefined;
+    }
+
+    countPrefix(prefix) {
+        return this.#walk(prefix)?.passing ?? 0;
+    }
+}
+
+const t = new Trie();
+for (const word of ["car", "card", "cat"]) t.insert(word);
+console.log(t.search("car"), t.search("ca"), t.startsWith("ca"), t.countPrefix("car"));  // true false true 2
+
+// Time Complexity: O(L) - one step per letter
+// Space Complexity: O(L) - at most one new node per letter
+```
+
+> **Interactive animation:** `all-t27-insert`
+
+2. Search suggestions while typing
+
+After each typed letter, suggest up to three products that start with the typed text, in alphabetical order.
+
+```text
+products mobile, mouse, moneypot, monitor, mousepad     typing "mou"
+"m"   -> mobile, moneypot, monitor
+"mo"  -> mobile, moneypot, monitor
+"mou" -> mouse, mousepad
+```
+
+<a id="27-tries-q2-store-three-suggestions-in-every-node"></a>
+
+#### Store three suggestions in every node **T(M log M + S), S(S)**
+
+Sort the products once and insert them in order. The first three words that pass a node are the best three for that prefix, so save them there. Typing is then a walk with ready answers.
+
+```python
+# Approach: Store three suggestions in every node
+def suggest(products, typed):
+    root = {"top": []}
+    for word in sorted(products):
+        node = root
+        for ch in word:
+            node = node.setdefault(ch, {"top": []})
+            if len(node["top"]) < 3:
+                node["top"].append(word)     # words arrive in sorted order
+    out, node = [], root
+    for ch in typed:
+        node = node.get(ch, {"top": []})
+        out.append(node["top"])
+    return out
+
+for_mou = suggest(["mobile", "mouse", "moneypot", "monitor", "mousepad"], "mou")
+print(for_mou[0])  # ['mobile', 'moneypot', 'monitor']
+print(for_mou[2])  # ['mouse', 'mousepad']
+
+# Time Complexity: O(M log M + S) - sorting M words of S letters in total, then O(1) per typed letter
+# Space Complexity: O(S) - the nodes, with three references each
+```
+
+```javascript
+// Approach: Store three suggestions in every node
+function suggest(products, typed) {
+    const make = () => ({ next: new Map(), top: [] });
+    const root = make();
+    for (const word of [...products].sort()) {
+        let node = root;
+        for (const ch of word) {
+            if (!node.next.has(ch)) node.next.set(ch, make());
+            node = node.next.get(ch);
+            if (node.top.length < 3) node.top.push(word);    // words arrive in sorted order
+        }
+    }
+    let node = root;
+    return [...typed].map((ch) => {
+        node = node.next.get(ch) ?? make();
+        return node.top;
+    });
+}
+
+const forMou = suggest(["mobile", "mouse", "moneypot", "monitor", "mousepad"], "mou");
+console.log(forMou[0]);  // [ 'mobile', 'moneypot', 'monitor' ]
+console.log(forMou[2]);  // [ 'mouse', 'mousepad' ]
+
+// Time Complexity: O(M log M + S) - sorting M words of S letters in total, then O(1) per typed letter
+// Space Complexity: O(S) - the nodes, with three references each
+```
+
+> **Interactive animation:** `all-t27-suggest`
+
+3. Maximum XOR of two numbers
+
+```text
+[3, 10, 5, 25, 2, 8]  ->  28      (5 XOR 25)
+```
+
+<a id="27-tries-q3-try-every-pair"></a>
+
+#### 1. Try every pair **T(N^2), S(1)**
+
+XOR each pair and keep the maximum. It is short, and fine for small inputs.
+
+```python
+# Approach: Try every pair
+from itertools import combinations
+
+def max_xor(nums):
+    return max((a ^ b for a, b in combinations(nums, 2)), default=0)
+
+print(max_xor([3, 10, 5, 25, 2, 8]), max_xor([7]))  # 28 0
+
+# Time Complexity: O(N^2) - all pairs
+# Space Complexity: O(1) - one number
+```
+
+```javascript
+// Approach: Try every pair
+function maxXor(nums) {
+    let best = 0;
+    nums.forEach((a, i) => nums.slice(i + 1).forEach((b) => {
+        best = Math.max(best, a ^ b);
+    }));
+    return best;
+}
+
+console.log(maxXor([3, 10, 5, 25, 2, 8]), maxXor([7]));  // 28 0
+
+// Time Complexity: O(N^2) - all pairs
+// Space Complexity: O(1) - one number
+```
+
+<a id="27-tries-q3-bitwise-trie"></a>
+
+#### 2. Bitwise trie **T(N * B), S(N * B)**
+
+Insert every number as a path of bits. For each number walk again, choosing the opposite bit whenever possible. Being greedy is safe, because a higher bit outweighs all lower bits together.
+
+```python
+# Approach: Bitwise trie
+def max_xor(nums):
+    bits = max(nums).bit_length()
+    root = {}
+    for x in nums:
+        node = root
+        for shift in range(bits - 1, -1, -1):
+            node = node.setdefault(x >> shift & 1, {})
+    best = 0
+    for x in nums:
+        node, value = root, 0
+        for shift in range(bits - 1, -1, -1):
+            want = 1 - (x >> shift & 1)          # the opposite bit gives a 1
+            if want in node:
+                value |= 1 << shift
+            else:
+                want = 1 - want
+            node = node[want]
+        best = max(best, value)
+    return best
+
+print(max_xor([3, 10, 5, 25, 2, 8]), max_xor([7]))  # 28 0
+
+# Time Complexity: O(N * B) - B bits per number
+# Space Complexity: O(N * B) - the nodes
+```
+
+```javascript
+// Approach: Bitwise trie
+function maxXor(nums) {
+    const bits = Math.max(...nums).toString(2).length;
+    const root = [];
+    for (const x of nums) {
+        let node = root;
+        for (let shift = bits - 1; shift >= 0; shift--) node = node[(x >> shift) & 1] ??= [];
+    }
+    let best = 0;
+    for (const x of nums) {
+        let node = root, value = 0;
+        for (let shift = bits - 1; shift >= 0; shift--) {
+            let want = 1 - ((x >> shift) & 1);   // the opposite bit gives a 1
+            if (node[want]) value |= 1 << shift;
+            else want = 1 - want;
+            node = node[want];
+        }
+        best = Math.max(best, value);
+    }
+    return best;
+}
+
+console.log(maxXor([3, 10, 5, 25, 2, 8]), maxXor([7]));  // 28 0
+
+// Time Complexity: O(N * B) - B bits per number
+// Space Complexity: O(N * B) - the nodes
+```
+
+> **Interactive animation:** `all-t27-xor`
+
+<a id="28-fenwick-trees"></a>
+
+## 28. Fenwick Trees
+
+### Theory
+
+- **Prefix sum** `O(log N)` <!-- great -->
+- **Point update** `O(log N)` <!-- great -->
+- **Build** `O(N)` <!-- great -->
+- **Space** `O(N)` <!-- good -->
+
+Prefix sums (topic 11) answer range sums in `O(1)`, but one change costs `O(N)`. A **Fenwick tree**, also called a binary indexed tree or BIT, does both in `O(log N)` with a single array and a few lines of code.
+
+1. **Positions start at 1.** Entry `tree[i]` stores the sum of a block that **ends** at `i`.
+2. **Block length** is the lowest set bit of `i`, written `i & -i`. For `i = 6` (binary `110`) it is 2, so `tree[6] = a5 + a6`.
+3. **Query**: to get the sum of `1..i`, add `tree[i]`, then jump to `i - (i & -i)`, until 0. This removes one binary digit at a time.
+4. **Update**: to change position `i`, update `tree[i]`, then jump to `i + (i & -i)`. This visits every block that contains `i`.
+
+> **Interactive animation:** `all-t28-blocks`
+
+```text
+i          1    2     3    4       5    6     7    8
+i & -i     1    2     1    4       1    2     1    8
+covers     1    1-2   3    1-4     5    5-6   7    1-8
+
+sum(1..7) = tree[7] + tree[6] + tree[4]          7 = 111, 6 = 110, 4 = 100
+```
+
+```python
+class Fenwick:
+    def __init__(self, size):
+        self.tree = [0] * (size + 1)
+
+    def add(self, i, delta):            # position i starts at 1
+        while i < len(self.tree):
+            self.tree[i] += delta
+            i += i & -i                 # next block that contains i
+
+    def total(self, i):                 # sum of positions 1..i
+        out = 0
+        while i > 0:
+            out += self.tree[i]
+            i -= i & -i                 # the block before this one
+        return out
+
+f = Fenwick(4)
+for i, value in enumerate([3, 2, 5, 1], 1):
+    f.add(i, value)
+print(f.tree, f.total(3), f.total(3) - f.total(1))  # [0, 3, 5, 5, 11] 10 7
+```
+
+```javascript
+class Fenwick {
+    constructor(size) {
+        this.tree = Array(size + 1).fill(0);
+    }
+
+    add(i, delta) {                     // position i starts at 1
+        for (; i < this.tree.length; i += i & -i) this.tree[i] += delta;
+    }
+
+    total(i) {                          // sum of positions 1..i
+        let out = 0;
+        for (; i > 0; i -= i & -i) out += this.tree[i];
+        return out;
+    }
+}
+
+const f = new Fenwick(4);
+[3, 2, 5, 1].forEach((value, i) => f.add(i + 1, value));
+console.log(f.tree, f.total(3), f.total(3) - f.total(1));  // [ 0, 3, 5, 5, 11 ] 10 7
+```
+
+> **Analogy** 💰
+>
+> **Picture it — paying with powers of two**
+>
+> To pay 7 you use a 4, a 2 and a 1, not seven single coins. A Fenwick tree stores sums for blocks of size 1, 2, 4 and 8, so any prefix is covered by a few blocks.
+
+<a id="28-fenwick-trees-when-to-use-it"></a>
+
+#### When to use it
+
+1. Values change **and** you need prefix or range sums.
+2. **Counting smaller or larger elements** so far: use values as positions and add 1 for each number seen.
+3. The operation can be undone (sum, count, XOR). For minimum or maximum over any range use a segment tree.
+
+- **Strength — Very short and fast.** About ten lines, one array, and small constants.
+- **Weakness — Needs an inverse.** A range is computed as `total(r) - total(l - 1)`, which is impossible for a maximum.
+
+> **Warning**
+>
+> Position 0 loops forever in `add`, because `0 & -0` is 0. Shift your indexes by one.
+
+> **Interview**
+>
+> If you forget the details, say "each index is responsible for a block of length lowest-set-bit". The two loops follow from that.
+
+### Questions
+
+1. Range sum with updates
+
+Support `update(i, value)` and `range_sum(l, r)` on an array.
+
+```text
+[1, 3, 5]: range_sum(0, 2) = 9, update(1, 2), range_sum(0, 2) = 8
+```
+
+<a id="28-fenwick-trees-q1-fenwick-tree-with-differences"></a>
+
+#### Fenwick tree with differences **T(log N), S(N)**
+
+The tree stores sums, so an assignment must be turned into a change: `delta = new - old`. Keep the current values next to the tree to know the old one.
+
+```python
+# Approach: Fenwick tree with differences
+# Helpers from Theory above: Fenwick
+class NumArray:
+    def __init__(self, nums):
+        self.nums, self.fenwick = nums[:], Fenwick(len(nums))
+        for i, value in enumerate(nums):
+            self.fenwick.add(i + 1, value)
+
+    def update(self, i, value):
+        self.fenwick.add(i + 1, value - self.nums[i])
+        self.nums[i] = value
+
+    def range_sum(self, l, r):
+        return self.fenwick.total(r + 1) - self.fenwick.total(l)
+
+a = NumArray([1, 3, 5])
+before = a.range_sum(0, 2)
+a.update(1, 2)
+print(before, a.range_sum(0, 2), a.range_sum(1, 1))  # 9 8 2
+
+# Time Complexity: O(log N) - per update and per query
+# Space Complexity: O(N) - the tree and the values
+```
+
+```javascript
+// Approach: Fenwick tree with differences
+// Helpers from Theory above: Fenwick
+class NumArray {
+    constructor(nums) {
+        this.nums = [...nums];
+        this.fenwick = new Fenwick(nums.length);
+        nums.forEach((value, i) => this.fenwick.add(i + 1, value));
+    }
+
+    update(i, value) {
+        this.fenwick.add(i + 1, value - this.nums[i]);
+        this.nums[i] = value;
+    }
+
+    rangeSum(l, r) {
+        return this.fenwick.total(r + 1) - this.fenwick.total(l);
+    }
+}
+
+const a = new NumArray([1, 3, 5]);
+const before = a.rangeSum(0, 2);
+a.update(1, 2);
+console.log(before, a.rangeSum(0, 2), a.rangeSum(1, 1));  // 9 8 2
+
+// Time Complexity: O(log N) - per update and per query
+// Space Complexity: O(N) - the tree and the values
+```
+
+> **Interactive animation:** `all-t28-update`
+
+2. Count smaller numbers to the right
+
+For each element, count how many later elements are smaller.
+
+```text
+[5, 2, 6, 1]  ->  [2, 1, 1, 0]
+```
+
+<a id="28-fenwick-trees-q2-scan-from-the-right-with-a-counting-tree"></a>
+
+#### Scan from the right with a counting tree **T(N log N), S(N)**
+
+Walk backward, so the tree always contains exactly the later elements. Position = rank of the value; adding 1 records that it was seen. The answer is the count of ranks below the current one. **Tip:** replace the values by their ranks first (coordinate compression), so that large or negative values fit.
+
+```python
+# Approach: Scan from the right with a counting tree
+# Helpers from Theory above: Fenwick
+def count_smaller(nums):
+    rank = {value: i for i, value in enumerate(sorted(set(nums)), 1)}
+    seen, out = Fenwick(len(rank)), []
+    for value in reversed(nums):
+        out.append(seen.total(rank[value] - 1))     # strictly smaller
+        seen.add(rank[value], 1)
+    return out[::-1]
+
+print(count_smaller([5, 2, 6, 1]))  # [2, 1, 1, 0]
+print(count_smaller([-1, -1]))  # [0, 0]
+
+# Time Complexity: O(N log N) - sorting plus one query and one update per element
+# Space Complexity: O(N) - ranks and the tree
+```
+
+```javascript
+// Approach: Scan from the right with a counting tree
+// Helpers from Theory above: Fenwick
+function countSmaller(nums) {
+    const sorted = [...new Set(nums)].sort((a, b) => a - b);
+    const rank = new Map(sorted.map((value, i) => [value, i + 1]));
+    const seen = new Fenwick(sorted.length);
+    return nums.reduceRight((out, value) => {
+        out.unshift(seen.total(rank.get(value) - 1));       // strictly smaller
+        seen.add(rank.get(value), 1);
+        return out;
+    }, []);
+}
+
+console.log(countSmaller([5, 2, 6, 1]));  // [ 2, 1, 1, 0 ]
+console.log(countSmaller([-1, -1]));  // [ 0, 0 ]
+
+// Time Complexity: O(N log N) - sorting plus one query and one update per element
+// Space Complexity: O(N) - ranks and the tree
+```
+
+> **Interactive animation:** `all-t28-smaller`
+
+3. Range update and point query
+
+Add a value to every element of a range many times, and read single elements in between.
+
+```text
+size 5: add 4 to 2..4, add 1 to 1..3   ->   values 1 5 5 4 0
+```
+
+<a id="28-fenwick-trees-q3-fenwick-tree-over-differences"></a>
+
+#### Fenwick tree over differences **T(log N), S(N)**
+
+Store the differences between neighbours instead of the values. Adding to a whole range changes only two differences: `+v` at the start and `-v` just after the end. The value at a position is then the prefix sum of the differences.
+
+```python
+# Approach: Fenwick tree over differences
+# Helpers from Theory above: Fenwick
+class RangeAdd:
+    def __init__(self, size):
+        self.diff = Fenwick(size + 1)
+
+    def add(self, l, r, value):
+        self.diff.add(l, value)          # everything from l on goes up
+        self.diff.add(r + 1, -value)     # and comes back down after r
+
+    def get(self, i):
+        return self.diff.total(i)
+
+a = RangeAdd(5)
+a.add(2, 4, 4)
+a.add(1, 3, 1)
+print([a.get(i) for i in range(1, 6)])  # [1, 5, 5, 4, 0]
+
+# Time Complexity: O(log N) - per range update and per point query
+# Space Complexity: O(N) - the tree
+```
+
+```javascript
+// Approach: Fenwick tree over differences
+// Helpers from Theory above: Fenwick
+class RangeAdd {
+    constructor(size) {
+        this.diff = new Fenwick(size + 1);
+    }
+
+    add(l, r, value) {
+        this.diff.add(l, value);         // everything from l on goes up
+        this.diff.add(r + 1, -value);    // and comes back down after r
+    }
+
+    get(i) {
+        return this.diff.total(i);
+    }
+}
+
+const a = new RangeAdd(5);
+a.add(2, 4, 4);
+a.add(1, 3, 1);
+console.log([1, 2, 3, 4, 5].map((i) => a.get(i)));  // [ 1, 5, 5, 4, 0 ]
+
+// Time Complexity: O(log N) - per range update and per point query
+// Space Complexity: O(N) - the tree
+```
+
+> **Interactive animation:** `all-t28-range-add`
+
+<a id="29-segment-trees"></a>
+
+## 29. Segment Trees
+
+### Theory
+
+- **Range query** `O(log N)` <!-- great -->
+- **Point update** `O(log N)` <!-- great -->
+- **Range update with lazy** `O(log N)` <!-- great -->
+- **Build** `O(N)` <!-- great -->
+- **Space** `O(N)` <!-- ok -->
+
+A **segment tree** answers questions about ranges, such as sum, minimum, maximum or GCD, while the data keeps changing. Each node stores the answer for one segment of the array; its two children split that segment in half.
+
+1. **Leaves** hold single elements. **The root** holds the answer for the whole array.
+2. **Combine.** A parent is `combine(left, right)`. Any operation works if it is **associative**, meaning that grouping does not matter.
+3. **Query.** Split the wanted range into a few complete segments and combine their answers.
+4. **Update.** Change one leaf and recompute its ancestors, about `log N` nodes.
+
+> **Interactive animation:** `all-t29-structure`
+
+<a id="29-segment-trees-three-cases-in-a-query"></a>
+
+#### Three cases in a query
+
+1. The node's segment is completely **outside** the range: return the neutral value (0 for sum, infinity for minimum).
+2. It is completely **inside**: return the stored value at once.
+3. It **overlaps partly**: ask both children and combine.
+4. At most two partly overlapping nodes exist on each level, so a query visits about `4 log N` nodes.
+
+<a id="29-segment-trees-lazy-propagation"></a>
+
+#### Lazy propagation
+
+1. Adding a value to a whole range would touch many leaves. Instead, update the largest complete segments and leave a **note** on them: "my children still need +5".
+2. Push the note down only when somebody needs to enter those children.
+3. This makes range updates `O(log N)`.
+
+```text
+sum tree of [2, 4, 1, 3]
+              10
+            /    \
+           6      4         query 1..3 = 4 (leaf) + 4 (right half) = 8
+          / \    / \
+         2   4  1   3
+```
+
+> **Analogy** 🏢
+>
+> **Picture it — reports in a company**
+>
+> Each manager keeps the total of their team. A question about departments 2 to 5 needs only a few managers, not every employee. If one employee changes, only the chain of managers above updates. With lazy propagation, a manager writes "everybody gets +5" on a note and tells the teams only when somebody asks.
+
+<a id="29-segment-trees-fenwick-or-segment-tree"></a>
+
+#### Fenwick or segment tree?
+
+1. Sum or count with point updates: Fenwick. It is shorter and faster.
+2. Minimum, maximum, GCD, or a custom merge: segment tree.
+3. Range updates **and** range queries: segment tree with lazy propagation.
+4. No updates at all: prefix sums, or a sparse table for the minimum.
+
+- **Strength — Very flexible.** One structure for any associative operation.
+- **Weakness — More code and memory.** The recursive form uses up to `4N` slots.
+
+> **Warning**
+>
+> Use the correct neutral value. Returning 0 outside the range breaks a minimum query without any error.
+
+> **Interview**
+>
+> First define what a node stores and how two children combine. Many hard range problems are only a cleverly chosen node content.
+
+### Questions
+
+1. Range sum with updates, recursive
+
+```text
+[2, 4, 1, 3]: sum(1, 3) = 8, set index 2 to 6, sum(1, 3) = 13
+```
+
+<a id="29-segment-trees-q1-recursive-tree-in-an-array"></a>
+
+#### Recursive tree in an array **T(log N), S(N)**
+
+Node `i` has children `2i` and `2i + 1`, and each call carries the segment `[lo, hi]` it is responsible for. Follow the three cases for the query.
+
+```python
+# Approach: Recursive tree in an array
+class SegmentTree:
+    def __init__(self, nums):
+        self.n = len(nums)
+        self.tree = [0] * (4 * self.n)
+        self._build(1, 0, self.n - 1, nums)
+
+    def _build(self, i, lo, hi, nums):
+        if lo == hi:
+            self.tree[i] = nums[lo]
+            return
+        mid = (lo + hi) // 2
+        self._build(2 * i, lo, mid, nums)
+        self._build(2 * i + 1, mid + 1, hi, nums)
+        self.tree[i] = self.tree[2 * i] + self.tree[2 * i + 1]
+
+    def update(self, pos, value, i=1, lo=0, hi=None):
+        hi = self.n - 1 if hi is None else hi
+        if lo == hi:
+            self.tree[i] = value
+            return
+        mid = (lo + hi) // 2
+        if pos <= mid:
+            self.update(pos, value, 2 * i, lo, mid)
+        else:
+            self.update(pos, value, 2 * i + 1, mid + 1, hi)
+        self.tree[i] = self.tree[2 * i] + self.tree[2 * i + 1]
+
+    def query(self, l, r, i=1, lo=0, hi=None):
+        hi = self.n - 1 if hi is None else hi
+        if r < lo or hi < l:
+            return 0                     # outside: neutral value
+        if l <= lo and hi <= r:
+            return self.tree[i]          # completely inside
+        mid = (lo + hi) // 2
+        return self.query(l, r, 2 * i, lo, mid) + self.query(l, r, 2 * i + 1, mid + 1, hi)
+
+t = SegmentTree([2, 4, 1, 3])
+before = t.query(1, 3)
+t.update(2, 6)
+print(before, t.query(1, 3), t.query(0, 0))  # 8 13 2
+
+# Time Complexity: O(log N) - per query and per update
+# Space Complexity: O(N) - about 4N slots
+```
+
+```javascript
+// Approach: Recursive tree in an array
+class SegmentTree {
+    constructor(nums) {
+        this.n = nums.length;
+        this.tree = Array(4 * this.n).fill(0);
+        this.#build(1, 0, this.n - 1, nums);
+    }
+
+    #build(i, lo, hi, nums) {
+        if (lo === hi) {
+            this.tree[i] = nums[lo];
+            return;
+        }
+        const mid = (lo + hi) >> 1;
+        this.#build(2 * i, lo, mid, nums);
+        this.#build(2 * i + 1, mid + 1, hi, nums);
+        this.tree[i] = this.tree[2 * i] + this.tree[2 * i + 1];
+    }
+
+    update(pos, value, i = 1, lo = 0, hi = this.n - 1) {
+        if (lo === hi) {
+            this.tree[i] = value;
+            return;
+        }
+        const mid = (lo + hi) >> 1;
+        if (pos <= mid) this.update(pos, value, 2 * i, lo, mid);
+        else this.update(pos, value, 2 * i + 1, mid + 1, hi);
+        this.tree[i] = this.tree[2 * i] + this.tree[2 * i + 1];
+    }
+
+    query(l, r, i = 1, lo = 0, hi = this.n - 1) {
+        if (r < lo || hi < l) return 0;                  // outside: neutral value
+        if (l <= lo && hi <= r) return this.tree[i];     // completely inside
+        const mid = (lo + hi) >> 1;
+        return this.query(l, r, 2 * i, lo, mid) + this.query(l, r, 2 * i + 1, mid + 1, hi);
+    }
+}
+
+const t = new SegmentTree([2, 4, 1, 3]);
+const before = t.query(1, 3);
+t.update(2, 6);
+console.log(before, t.query(1, 3), t.query(0, 0));  // 8 13 2
+
+// Time Complexity: O(log N) - per query and per update
+// Space Complexity: O(N) - about 4N slots
+```
+
+> **Interactive animation:** `all-t29-query`
+
+2. Range minimum, iterative
+
+```text
+[5, 2, 6, 3, 1, 7]: min(0, 2) = 2, min(2, 4) = 1, set index 4 to 9, min(2, 5) = 3
+```
+
+<a id="29-segment-trees-q2-bottom-up-tree-of-size-2n"></a>
+
+#### Bottom-up tree of size 2N **T(log N), S(N)**
+
+Put the leaves at positions `N..2N - 1`; the parent of `i` is `i // 2`. For a query, start with both ends at the leaves and move up. If the left end is a right child, take it and step past it; the same applies in mirror form on the right. It is short, has no recursion, and uses exactly `2N` slots.
+
+```python
+# Approach: Bottom-up tree of size 2N
+class MinTree:
+    def __init__(self, nums):
+        self.n = len(nums)
+        self.tree = [0] * self.n + nums
+        for i in range(self.n - 1, 0, -1):
+            self.tree[i] = min(self.tree[2 * i], self.tree[2 * i + 1])
+
+    def update(self, pos, value):
+        i = pos + self.n
+        self.tree[i] = value
+        while i > 1:
+            i //= 2
+            self.tree[i] = min(self.tree[2 * i], self.tree[2 * i + 1])
+
+    def query(self, l, r):                  # inclusive range
+        best = float("inf")
+        l, r = l + self.n, r + self.n + 1
+        while l < r:
+            if l % 2:                       # right child: its parent reaches too far left
+                best = min(best, self.tree[l])
+                l += 1
+            if r % 2:
+                r -= 1
+                best = min(best, self.tree[r])
+            l //= 2
+            r //= 2
+        return best
+
+t = MinTree([5, 2, 6, 3, 1, 7])
+first = [t.query(0, 2), t.query(2, 4)]
+t.update(4, 9)
+print(first, t.query(2, 5))  # [2, 1] 3
+
+# Time Complexity: O(log N) - per query and per update
+# Space Complexity: O(N) - 2N slots
+```
+
+```javascript
+// Approach: Bottom-up tree of size 2N
+class MinTree {
+    constructor(nums) {
+        this.n = nums.length;
+        this.tree = [...Array(this.n).fill(0), ...nums];
+        for (let i = this.n - 1; i > 0; i--) {
+            this.tree[i] = Math.min(this.tree[2 * i], this.tree[2 * i + 1]);
+        }
+    }
+
+    update(pos, value) {
+        let i = pos + this.n;
+        this.tree[i] = value;
+        while (i > 1) {
+            i >>= 1;
+            this.tree[i] = Math.min(this.tree[2 * i], this.tree[2 * i + 1]);
+        }
+    }
+
+    query(l, r) {                           // inclusive range
+        let best = Infinity;
+        l += this.n;
+        r += this.n + 1;
+        while (l < r) {
+            if (l % 2) best = Math.min(best, this.tree[l++]);   // parent reaches too far left
+            if (r % 2) best = Math.min(best, this.tree[--r]);
+            l >>= 1;
+            r >>= 1;
+        }
+        return best;
+    }
+}
+
+const t = new MinTree([5, 2, 6, 3, 1, 7]);
+const first = [t.query(0, 2), t.query(2, 4)];
+t.update(4, 9);
+console.log(first, t.query(2, 5));  // [ 2, 1 ] 3
+
+// Time Complexity: O(log N) - per query and per update
+// Space Complexity: O(N) - 2N slots
+```
+
+> **Interactive animation:** `all-t29-min`
+
+3. Range add and range sum with lazy propagation
+
+```text
+[1, 2, 3, 4]: add 10 to 0..2, sum(1, 3) = 12 + 13 + 4 = 29
+```
+
+<a id="29-segment-trees-q3-postponed-notes"></a>
+
+#### Postponed notes **T(log N), S(N)**
+
+When an update covers a node completely, change its sum by `value * length` and write the value on its note. Before entering the children of any node, hand its note to both of them. **Watch out:** forgetting to push before going down is the standard bug.
+
+```python
+# Approach: Postponed notes
+class LazyTree:
+    def __init__(self, nums):
+        self.n = len(nums)
+        self.sum, self.note = [0] * (4 * self.n), [0] * (4 * self.n)
+        for i, value in enumerate(nums):
+            self.add(i, i, value)
+
+    def _apply(self, i, lo, hi, value):
+        self.sum[i] += value * (hi - lo + 1)
+        self.note[i] += value                      # the children do not know yet
+
+    def _push(self, i, lo, mid, hi):
+        self._apply(2 * i, lo, mid, self.note[i])
+        self._apply(2 * i + 1, mid + 1, hi, self.note[i])
+        self.note[i] = 0
+
+    def add(self, l, r, value, i=1, lo=0, hi=None):
+        hi = self.n - 1 if hi is None else hi
+        if r < lo or hi < l:
+            return
+        if l <= lo and hi <= r:
+            self._apply(i, lo, hi, value)
+            return
+        mid = (lo + hi) // 2
+        self._push(i, lo, mid, hi)
+        self.add(l, r, value, 2 * i, lo, mid)
+        self.add(l, r, value, 2 * i + 1, mid + 1, hi)
+        self.sum[i] = self.sum[2 * i] + self.sum[2 * i + 1]
+
+    def query(self, l, r, i=1, lo=0, hi=None):
+        hi = self.n - 1 if hi is None else hi
+        if r < lo or hi < l:
+            return 0
+        if l <= lo and hi <= r:
+            return self.sum[i]
+        mid = (lo + hi) // 2
+        self._push(i, lo, mid, hi)
+        return self.query(l, r, 2 * i, lo, mid) + self.query(l, r, 2 * i + 1, mid + 1, hi)
+
+t = LazyTree([1, 2, 3, 4])
+t.add(0, 2, 10)
+print(t.query(1, 3), t.query(0, 3))  # 29 40
+
+# Time Complexity: O(log N) - per range update and per range query
+# Space Complexity: O(N) - sums and notes
+```
+
+```javascript
+// Approach: Postponed notes
+class LazyTree {
+    constructor(nums) {
+        this.n = nums.length;
+        this.sum = Array(4 * this.n).fill(0);
+        this.note = Array(4 * this.n).fill(0);
+        nums.forEach((value, i) => this.add(i, i, value));
+    }
+
+    #apply(i, lo, hi, value) {
+        this.sum[i] += value * (hi - lo + 1);
+        this.note[i] += value;                     // the children do not know yet
+    }
+
+    #push(i, lo, mid, hi) {
+        this.#apply(2 * i, lo, mid, this.note[i]);
+        this.#apply(2 * i + 1, mid + 1, hi, this.note[i]);
+        this.note[i] = 0;
+    }
+
+    add(l, r, value, i = 1, lo = 0, hi = this.n - 1) {
+        if (r < lo || hi < l) return;
+        if (l <= lo && hi <= r) {
+            this.#apply(i, lo, hi, value);
+            return;
+        }
+        const mid = (lo + hi) >> 1;
+        this.#push(i, lo, mid, hi);
+        this.add(l, r, value, 2 * i, lo, mid);
+        this.add(l, r, value, 2 * i + 1, mid + 1, hi);
+        this.sum[i] = this.sum[2 * i] + this.sum[2 * i + 1];
+    }
+
+    query(l, r, i = 1, lo = 0, hi = this.n - 1) {
+        if (r < lo || hi < l) return 0;
+        if (l <= lo && hi <= r) return this.sum[i];
+        const mid = (lo + hi) >> 1;
+        this.#push(i, lo, mid, hi);
+        return this.query(l, r, 2 * i, lo, mid) + this.query(l, r, 2 * i + 1, mid + 1, hi);
+    }
+}
+
+const t = new LazyTree([1, 2, 3, 4]);
+t.add(0, 2, 10);
+console.log(t.query(1, 3), t.query(0, 3));  // 29 40
+
+// Time Complexity: O(log N) - per range update and per range query
+// Space Complexity: O(N) - sums and notes
+```
+
+> **Interactive animation:** `all-t29-lazy`
 
 <a id="unit-14"></a>
 
