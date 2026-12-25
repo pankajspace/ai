@@ -37,7 +37,7 @@ Fast-track Scaler DSA curriculum covering 56 topics across 5 units: time complex
 
 ### DSA All Course
 
-76 topics (245 questions, 325 animations) in 25 small units from Basic to Advanced, with data structures and algorithms kept separate — from arrays, trees and tries to greedy, graphs, DP and game theory, in Python and JavaScript.
+76 topics (245 questions, 468 animations, each solution stepped through line by line) in 25 small units from Basic to Advanced, with data structures and algorithms kept separate — from arrays, trees and tries to greedy, graphs, DP and game theory, in Python and JavaScript.
 
 [Start learning →](dsa-all-course.html)
 
