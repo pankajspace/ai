@@ -11,7 +11,7 @@
 10. AWS // done
 11. Databases // done
 12. HTML & CSS // done
-13. React Stack
+13. React Stack // done
 14. MERN
 15. Software Projects
 16. AI Engineering // done

@@ -137,6 +137,7 @@ projects/techtoday/
     ├── programming-languages/   ← programming-languages.html catalog (3 cards)
     │   ├── javascript/          ← javascript-course.html (Basic + Advanced)
     │   └── python/              ← python-course.html (Basic + Advanced) + my course
+    ├── react-stack/             ← react-stack-courses.html catalog + course (Basic + Advanced, 56 topics incl. 1 case study)
     └── software-architecture/   ← software-architecture-courses.html catalog + course (Basic + Advanced, 55 topics incl. 3 case studies)
 ```
 
@@ -146,7 +147,7 @@ projects/techtoday/
 
 1. **Dark theme** — background `#121212`, elevated surfaces `#1e1e1e`, accent `#90caf9` (Material Blue 200), with blue (`#90caf9`) accents and borders on homepage course tiles.
 2. **No frameworks** — zero runtime dependencies; no Node.js, no bundler.
-3. **Hub Tile Grid** — 24 category tiles on the homepage (Operating Systems, Networking, Programming, DSA, Design Patterns, LLD, HLD, Git, DevOps, AWS, Databases, HTML & CSS, React Stack, MERN, Distributed Communication Patterns, Software Architecture, Software Projects, Web Performance, Web Security, AI Engineering, AI Study, AI Demos, AI Bootcamp, Forward Deployed Engineer). Nineteen are populated with crash/detailed courses, revision guides, or active projects; the rest are placeholders awaiting content.
+3. **Hub Tile Grid** — 24 category tiles on the homepage (Operating Systems, Networking, Programming, DSA, Design Patterns, LLD, HLD, Git, DevOps, AWS, Databases, HTML & CSS, React Stack, MERN, Distributed Communication Patterns, Software Architecture, Software Projects, Web Performance, Web Security, AI Engineering, AI Study, AI Demos, AI Bootcamp, Forward Deployed Engineer). Twenty are populated with crash/detailed courses, revision guides, or active projects; the rest are placeholders awaiting content.
 4. **Responsive** — grid reorganizes cleanly from 3 columns on desktop to 2 columns on tablet and 1 column on mobile devices.
 5. **Accessible** — semantic HTML5 landmarks and structured hierarchy.
 
