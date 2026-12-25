@@ -4680,3 +4680,11 @@ pre.is-collapsible-code.is-code-collapsed > code[hidden="until-found"] {
     flex: 1 1 auto;
     min-width: 1px;
 }
+
+/* captions stay readable where an arrow passes behind them */
+
+.viz-stage svg .n-sub {
+    stroke: #080b0e;
+    stroke-width: 4px;
+    paint-order: stroke;
+}

@@ -17,7 +17,7 @@
 16. AI Engineering // done
 17. AI Demos // done
 18. Web Performance
-19. Web Security
+19. Web Security // done
 20. FDE // done
 
 ### All Courses
