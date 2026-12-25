@@ -2952,4 +2952,472 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         f(cells(s, { ...range(0, 2, "a"), ...range(3, 5, "c"), ...range(6, 8, "d") }), "3 divides 9, so the unit repeats exactly.");
         f(cells(s, range(0, 8, "d")), "!`abc` three times. For `aba` the period is 2, but 2 does not divide 3, so there is no repetition.");
     });
+
+    widget("all-t50-flow", "Summing [3, 1, 4] in two directions", [
+        { value: "down", label: "Top-down: pass the total along", run: (f) => {
+            const s = [], a = [3, 1, 4];
+            let t = 0;
+            f(panes([["call stack", s, {}, true]]), "The total travels down as a parameter.");
+            for (let i = 0; i <= 3; i += 1) { s.push(`go(i = ${i}, total = ${t})`); f(panes([["call stack", s, { [i]: i === 3 ? "d" : "a" }, true]]), i < 3 ? `Add ${a[i]} **before** the call: the next total is ${t + a[i]}.` : `The end is reached. The answer ${t} is already complete.`); t += a[i] || 0; }
+            f(panes([["call stack", s, range(0, 3, "d"), true]]), "!Nothing is left to do on the way back. Such a recursion turns into a loop easily.");
+        } },
+        { value: "up", label: "Bottom-up: combine the results", run: (f) => {
+            const a = [3, 1, 4], s = [];
+            f(panes([["call stack", s, {}, true]]), "The total is built from the return values.");
+            for (let i = 0; i <= 3; i += 1) { s.push(i < 3 ? `${a[i]} + ?` : "0"); f(panes([["call stack", s, { [i]: i === 3 ? "d" : "a" }, true]]), i < 3 ? `${a[i]} must wait for the sum of the rest.` : "The empty rest has sum 0."); }
+            let t = 0;
+            for (let i = 2; i >= 0; i -= 1) { s.pop(); s[i] = `${a[i]} + ${t} = ${a[i] + t}`; t += a[i]; f(panes([["call stack", s, { [i]: "d" }, true]]), `Return ${t}.`); }
+            f(panes([["call stack", s, { 0: "d" }, true]]), "!The work happens **after** the call. This is the natural form for trees, because two results can be combined.");
+        } },
+    ]);
+    widget("all-t50-diameter", "Height and best diameter", (f) => {
+        const t = [1, 2, 3, 4, 5, null, null, 6], s = {}, m = {};
+        f(tree(t), "Every node returns two numbers: its height and the best path below it.");
+        const go = (i) => { if (t[i] === null || t[i] === undefined) return [0, 0]; const [a, x] = go(2 * i + 1), [b, y] = go(2 * i + 2); const r = [1 + Math.max(a, b), Math.max(x, y, a + b)]; s[i] = `h${r[0]} b${r[1]}`; f(tree(t, { ...m, [i]: "a" }, { ...s }), `Node ${t[i]}: height \`1 + max(${a}, ${b}) = ${r[0]}\`. The path through it has \`${a} + ${b} = ${a + b}\` edges, and the best is ${r[1]}.`); m[i] = "d"; return r; };
+        const r = go(0);
+        f(tree(t, { 7: "d", 3: "d", 1: "d", 0: "d", 2: "d" }, s), `!The diameter is ${r[1]}: 6 - 4 - 2 - 1 - 3. One pass was enough, because each node returned everything its parent needed.`);
+    });
+    widget("all-t50-reroot", "Moving the root", (f) => {
+        const g = { at: { 0: [180, 50], 1: [80, 130], 2: [280, 130], 3: [200, 220], 4: [280, 220], 5: [360, 220] }, w: 440, h: 270, edges: [["0", "1"], ["0", "2"], ["2", "3"], ["2", "4"], ["2", "5"]] };
+        const z = { 0: 6, 1: 1, 2: 4, 3: 1, 4: 1, 5: 1 }, A = {};
+        f(graph(g, {}, {}, Object.fromEntries(Object.entries(z).map(([k, v]) => [k, `size ${v}`]))), "First pass, bottom-up: count the nodes in each subtree.");
+        A[0] = 8;
+        f(graph(g, { 0: "a" }, {}, { 0: "8" }), "Distances from node 0: `1 + 1 + 2 + 2 + 2 = 8`.");
+        [[0, 1], [0, 2], [2, 3], [2, 4], [2, 5]].forEach(([p, c]) => { A[c] = A[p] - z[c] + 6 - z[c]; f(graph(g, { [p]: "c", [c]: "a" }, { [`${p}-${c}`]: "a" }, { ...A }), `From ${p} to ${c}: ${z[c]} node(s) come closer and ${6 - z[c]} move away: \`${A[p]} - ${z[c]} + ${6 - z[c]} = ${A[c]}\`.`); });
+        f(graph(g, { 2: "d" }, {}, A), "!All six answers from two passes. Node 2 is the most central one, with sum 6.");
+    });
+    widget("all-t50-parse", "Parsing 2+3*(4-1)", (f) => {
+        const s = [..."2+3*(4-1)"], st = [];
+        const show = (i, n, m = "a") => f(cells(s, { [i]: "a" }), panes([["open calls", st, { [st.length - 1]: m }, true]]), n);
+        show(-1, "One function per grammar rule: expression, term, factor.");
+        st.push("expression: 2 + ?");
+        show(1, "`expression` reads the term 2 and sees `+`.");
+        st.push("term: 3 * ?");
+        show(3, "`term` reads 3 and sees `*`. It must finish before the addition.");
+        st.push("factor: ( ... )");
+        show(4, "`factor` sees a bracket and calls `expression` again. This is mutual recursion.");
+        st.push("expression: 4 - 1");
+        show(6, "The inner `expression` reads `4 - 1`.");
+        st.pop();
+        st.pop();
+        st[1] = "term: 3 * (4 - 1)";
+        show(8, "The bracket closes. `term` gets its right side.", "d");
+        st.pop();
+        st[0] = "expression: 2 + (3 * (4 - 1))";
+        show(-1, "`expression` gets its right side.", "d");
+        f(ntree({ t: "+", s: "d", c: [{ t: "2" }, { t: "*", s: "d", c: [{ t: "3" }, { t: "-", s: "d", c: [{ t: "4" }, { t: "1" }] }] }] }, 420), "!The tree holds the precedence: lower nodes are computed first. The value is 11.");
+    });
+
+    widget("all-t51-tail", "Frames for sum(4)", [
+        { value: "normal", label: "Normal recursion", run: (f) => {
+            const s = [];
+            f(panes([["call stack", s, {}, true]]), "`return n + sum(n - 1)`: the addition has to wait.");
+            for (let n = 4; n >= 0; n -= 1) { s.push(n ? `sum(${n}): ${n} + ?` : "sum(0): 0"); f(panes([["call stack", s, { [s.length - 1]: "a" }, true]]), n ? `Frame ${s.length} must stay, because an addition is pending.` : "The base case. Five frames are open."); }
+            f(panes([["call stack", s, range(0, 4, "o"), true]]), "!The depth equals n. For 100,000 the stack overflows.");
+        } },
+        { value: "tail", label: "Tail call with frame reuse", run: (f) => {
+            let t = 0;
+            f(panes([["call stack", ["sum(4, total 0)"], { 0: "a" }, true]]), "`return sum(n - 1, total + n)`: nothing is pending.");
+            for (let n = 4; n > 0; n -= 1) { t += n; f(panes([["call stack", [`sum(${n - 1}, total ${t})`], { 0: "a" }, true]]), `Overwrite the frame: \`n = ${n - 1}\`, \`total = ${t}\`.`); }
+            f(panes([["call stack", ["sum(0, total 10)"], { 0: "d" }, true]]), "!One frame from start to end. That is what a `while` loop does, and Python and most JavaScript engines leave this conversion to you.");
+        } },
+    ]);
+    widget("all-t51-trampoline", "Bouncing through sum(4)", (f) => {
+        let a = 0;
+        const h = [];
+        f(panes([["call stack", ["trampoline"], {}, true], ["returned steps", h]]), "The trampoline is an ordinary loop.");
+        for (let n = 4; n >= 0; n -= 1) {
+            f(panes([["call stack", ["trampoline", `total(${n}, ${a})`], { 1: "a" }, true], ["returned steps", h]]), `Run one step: \`total(${n}, ${a})\`.`);
+            h.push(n ? `() => total(${n - 1}, ${a + n})` : `value ${a}`);
+            f(panes([["call stack", ["trampoline"], {}, true], ["returned steps", h, { [h.length - 1]: n ? "c" : "d" }]]), n ? "It returns the next step and its frame disappears." : "It returns a value, so the loop stops.");
+            a += n;
+        }
+        f(panes([["call stack", ["trampoline"], { 0: "d" }, true], ["returned steps", h]]), "!The stack never held more than two frames. The price is one small function per step.");
+    });
+    widget("all-t51-cps", "Building and using continuations for 4!", (f) => {
+        const k = ["return the result"];
+        f(panes([["continuation chain", k, {}, true]]), "`k` says what to do with the result.");
+        for (let n = 4; n > 0; n -= 1) { k.push(`multiply by ${n}`); f(panes([["continuation chain", k, { [k.length - 1]: "a" }, true]]), `\`factorial(${n})\`: wrap \`k\` with "multiply by ${n}" and continue with ${n - 1}.`); }
+        let r = 1;
+        f(panes([["continuation chain", k, {}, true]]), row("result", chips([1])), "`factorial(0)` hands 1 to the chain.");
+        for (let n = 1; n <= 4; n += 1) { k.pop(); r *= n; f(panes([["continuation chain", k, {}, true]]), row("result", chips([r], { 0: "c" })), `Multiply by ${n}: ${r}.`); }
+        f(row("result", chips([r], { 0: "d" })), "!The chain is a call stack, but it lives on the heap. Its size is limited only by memory.");
+    });
+    widget("all-t51-frames", "Heights with an explicit stack", (f) => {
+        const t = ["a", "b", "c", null, null, "d"], ch = { 0: [1, 2], 2: [5] }, st = [[0, 0]], h = {}, m = {};
+        const s = (n) => f(tree(t, m, Object.fromEntries(Object.entries(h).map(([k, v]) => [k, `h=${v}`]))), panes([["stack", st.map(([i, d]) => `${t[i]} ${d ? "(done)" : ""}`.trim()), {}, true]]), n);
+        s("Start with the root.");
+        while (st.length) {
+            const [i, d] = st.pop(), k = ch[i] || [];
+            if (d) { h[i] = 1 + Math.max(0, ...k.map((x) => h[x])); m[i] = "d"; s(`\`${t[i]}\` is marked done, so its children have their heights: ${h[i]}.`); } else { st.push([i, 1]); k.forEach((x) => st.push([x, 0])); m[i] = "c"; s(`First visit to \`${t[i]}\`: push it as done${k.length ? `, then its children ${k.map((x) => t[x]).join(" and ")}` : ""}.`); }
+        }
+        s("!Height 3. The mark \"done\" plays the role of the return address.");
+    });
+
+    /* draws a decision tree while a depth-first search walks through it */
+    const walkTree = (f, root, W, gap, r, notes) => {
+        const all = [];
+        const cp = (n) => { const o = { t: n.t, s: n.s, sub: n.sub, c: n.c.map(cp) }; return o; };
+        const vis = (n) => ({ ...n, c: n.c.filter((x) => x.on).map(vis) });
+        const show = (t, ...ex) => f(ntree(cp(vis(root)), W, gap, r), ...ex, t);
+        const go = (n) => { n.on = true; n.s = "a"; show(notes(n, all)[0], ...(notes(n, all)[1] || [])); n.s = n.bad ? "o" : n.leaf ? "d" : "c"; if (n.leaf) all.push(n.v); n.c.forEach(go); if (!n.bad && !n.leaf) n.s = "d"; };
+        go(root);
+        return { all, show };
+    };
+    widget("all-t52-pattern", "Choose, explore, unchoose", (f) => {
+        const path = [], o = [];
+        const s = (n, m = {}) => f(row("path", chips(path, m)), row("results", chips(o, { [o.length - 1]: "d" })), n);
+        s("Choose 2 of the letters A, B, C. The path starts empty.");
+        const go = (st) => {
+            if (path.length === 2) { o.push(path.join("")); s(`The path is complete: store a copy of \`${path.join("")}\`.`); return; }
+            for (let i = st; i < 3; i += 1) { path.push("ABC"[i]); s(`**Choose** ${"ABC"[i]}.`, { [path.length - 1]: "a" }); go(i + 1); const x = path.pop(); s(`**Unchoose** ${x}. The path is as it was before.`); }
+        };
+        go(0);
+        f(row("results", chips(o, range(0, 2, "d"))), "!AB, AC and BC. One path was reused for everything, so the memory stayed `O(N)`.");
+    });
+    widget("all-t52-subsets", "Subsets of [1, 2, 2]", (f) => {
+        const a = [1, 2, 2];
+        const mk = (p, st) => ({ t: p.length ? p.join("") : "{}", v: p.join("") || "{}", c: a.flatMap((x, i) => (i < st ? [] : i > st && a[i] === a[i - 1] ? [{ t: [...p, x].join(""), bad: true, c: [] }] : [mk([...p, x], i + 1)])) });
+        const o = [];
+        const { show } = walkTree(f, mk([], 0), 480, 66, 21, (n) => { if (n.bad) return [`A second 2 on the same level would only repeat \`${n.t}\`. Skip it.`, [row("subsets", chips(o))]]; if (!o.includes(n.v)) o.push(n.v); return [`Record \`${n.v}\`.`, [row("subsets", chips(o, { [o.length - 1]: "d" }))]]; });
+        show("!Six different subsets. Skipping happens per level, so `22` is still allowed.", row("subsets", chips(o, range(0, 5, "d"))));
+    });
+    widget("all-t52-combination", "Target 7 from 2, 3, 6, 7", (f) => {
+        const a = [2, 3, 6, 7];
+        const mk = (t, st, l) => ({ bad: l > 0 && !a.some((x, i) => i >= st && x <= l), t: t || "7", sub: t ? `left ${l}` : "target", leaf: !l, v: "", l, c: l ? a.flatMap((x, i) => (i < st || x > l ? [] : [mk(`+${x}`, i, l - x)])) : [] });
+        const { show } = walkTree(f, mk("", 0, 7), 560, 68, 18, (n) => [!n.l ? "Nothing is left: a solution." : n.c.length ? `${n.l} is left. Try candidates that are not smaller than the last one.` : `${n.l} is left, but every allowed candidate is too large. Go back.`]);
+        show("!Two solutions: `2 + 2 + 3` and `7`. Branches stopped as soon as a candidate was larger than the rest.");
+    });
+    widget("all-t52-permutations", "Permutations of 1, 2, 3", [
+        { value: "used", label: "Used marks", run: (f) => {
+            const mk = (p) => ({ t: p.length ? p[p.length - 1] : "", v: p.join(""), leaf: p.length === 3, c: p.length === 3 ? [] : [1, 2, 3].filter((x) => !p.includes(x)).map((x) => mk([...p, x])) });
+            const o = [];
+            const { show } = walkTree(f, mk([]), 480, 62, 16, (n) => { if (n.leaf) o.push(n.v); return [n.leaf ? `Complete: \`${n.v}\`.` : n.v ? `\`${n.v}\` is fixed. Try every unused number next.` : "Three choices for the first position.", [row("orders", chips(o))]]; });
+            show("!`3 * 2 * 1 = 6` leaves. Each level has one choice fewer.", row("orders", chips(o, range(0, 5, "d"))));
+        } },
+        { value: "swap", label: "Swap in place", run: (f) => {
+            const a = [1, 2, 3], o = [];
+            f(cells(a), "Everything before `k` is fixed.");
+            const go = (k) => { if (k === 2) { o.push(a.join("")); f(cells(a, range(0, 2, "d")), row("orders", chips(o)), `Only one element is left: \`${a.join("")}\`.`); return; } for (let i = k; i < 3; i += 1) { [a[k], a[i]] = [a[i], a[k]]; f(cells(a, { ...range(0, k - 1, "d"), [k]: "a", ...(i !== k ? { [i]: "c" } : {}) }), row("orders", chips(o)), i === k ? `Keep ${a[k]} at position ${k}.` : `Swap ${a[k]} into position ${k}.`); go(k + 1); [a[k], a[i]] = [a[i], a[k]]; } };
+            go(0);
+            f(row("orders", chips(o, range(0, 5, "d"))), "!The same six orders without marks or a separate path. Swapping back restored the array each time.");
+        } },
+    ]);
+    widget("all-t52-partitions", "Cutting aab into palindromes", (f) => {
+        const s = "aab";
+        const mk = (t, st, p) => { const ok = t === [...t].reverse().join(""); return { t: t || "aab", v: p.join("|"), bad: !ok, leaf: ok && st === 3, c: ok && st < 3 || !t ? Array.from({ length: 3 - st }, (_, i) => mk(s.slice(st, st + i + 1), st + i + 1, [...p, s.slice(st, st + i + 1)])) : [] }; };
+        const o = [];
+        const root = mk("", 0, []);
+        root.bad = false;
+        root.leaf = false;
+        const { show } = walkTree(f, root, 420, 66, 21, (n) => { if (n.leaf) o.push(n.v); return [n === root ? "Choose where the first part ends." : n.bad ? `\`${n.t}\` is not a palindrome. Prune this branch.` : n.leaf ? `The end is reached: \`${n.v}\`.` : `\`${n.t}\` is a palindrome. Continue with the rest.`, [row("results", chips(o))]]; });
+        show("!Two ways. Checking each part immediately removed the useless branches.", row("results", chips(o, { 0: "d", 1: "d" })));
+    });
+
+    widget("all-t53-prune", "How much does an early check save?", (f) => {
+        const n = 4;
+        const full = [1, 4, 16, 64, 256], cut = [1, 0, 0, 0, 0];
+        const go = (r, p) => { if (r === n) return; for (let c = 0; c < n; c += 1) if (p.every((q, i) => q !== c && Math.abs(q - c) !== r - i)) { cut[r + 1] += 1; go(r + 1, [...p, c]); } };
+        go(0, []);
+        f(row("level", chips(["0", "1", "2", "3", "4"])), "Four queens on a 4 x 4 board, one per row. How many partial boards are visited?");
+        for (let i = 1; i < 5; i += 1) f(row("no checks", chips(full.slice(0, i + 1), { [i]: "a" })), row("with checks", chips(cut.slice(0, i + 1), { [i]: "d" })), `Row ${i}: ${full[i]} boards without checks, ${cut[i]} when attacked cells are skipped.`);
+        f(row("total", chips([full.reduce((a, b) => a + b), cut.reduce((a, b) => a + b)], { 0: "a", 1: "d" })), `!${cut.reduce((a, b) => a + b)} boards instead of ${full.reduce((a, b) => a + b)}. A branch cut near the top removes everything below it.`);
+    });
+    widget("all-t53-queens", "Four queens", (f) => {
+        const g = Array.from({ length: 4 }, () => ["", "", "", ""]);
+        const p = [];
+        let done = false;
+        const q = () => Object.fromEntries(p.map((c, r) => [`${r},${c}`, "d"]));
+        f(grid(g), "Place one queen per row.");
+        const go = (r) => {
+            if (r === 4) { done = true; return; }
+            const free = [0, 1, 2, 3].filter((c) => p.every((x, i) => x !== c && Math.abs(x - c) !== r - i));
+            if (!free.length) { f(grid(g, { ...q(), ...Object.fromEntries([0, 1, 2, 3].map((c) => [`${r},${c}`, "c"])) }), `Every cell of row ${r} is attacked. Take back the queen in row ${r - 1}.`); return; }
+            for (const c of free) { if (done) return; p.push(c); g[r][c] = "Q"; f(grid(g, { ...q(), [`${r},${c}`]: "a" }), `Row ${r}: column ${c} is safe.`); go(r + 1); if (done) return; p.pop(); g[r][c] = ""; }
+        };
+        go(0);
+        f(grid(g, q()), "!A solution: columns 1, 3, 0, 2. Three sets answered every \"is it attacked?\" question in constant time.");
+    });
+    widget("all-t53-sudoku", "Most constrained cell first (4 x 4)", (f) => {
+        const b = [["1", "", "", "4"], ["", "4", "1", ""], ["2", "1", "", ""], ["", "", "2", "1"]];
+        const C = (r, c) => ["1", "2", "3", "4"].filter((d) => !b[r].includes(d) && b.every((x) => x[c] !== d) && ![0, 1].some((i) => [0, 1].some((j) => b[(r >> 1) * 2 + i][(c >> 1) * 2 + j] === d)));
+        f(grid(b), "A small Sudoku: digits 1 to 4 in every row, column and 2 x 2 box.");
+        for (;;) {
+            let k = null;
+            b.forEach((x, r) => x.forEach((v, c) => { if (!v) { const o = C(r, c); if (!k || o.length < k[0].length) k = [o, r, c]; } }));
+            if (!k) break;
+            const [o, r, c] = k;
+            b[r][c] = o[0];
+            f(grid(b, { [`${r},${c}`]: "a" }), `Cell (${r}, ${c}) has ${o.length} candidate(s): ${o.join(", ")}. Write ${o[0]}.`);
+        }
+        f(grid(b, Object.fromEntries(b.flatMap((x, r) => x.map((_, c) => [`${r},${c}`, "d"])))), "!Solved without a wrong guess. Choosing the cell with the fewest candidates keeps the tree narrow.");
+    });
+    widget("all-t53-word", "Finding SEE", (f) => {
+        const g = [[..."ABCE"], [..."SFCS"], [..."ADEE"]], w = "SEE";
+        const m = {};
+        let done = false;
+        f(grid(g), row("word", cells(w)), "Try every cell as the start.");
+        const go = (r, c, k) => {
+            if (k === 3) { done = true; return; }
+            if (g[r]?.[c] !== w[k] || m[`${r},${c}`]) return;
+            m[`${r},${c}`] = "c";
+            f(grid(g, { ...m, [`${r},${c}`]: "a" }), row("word", cells(w, range(0, k, "d"))), `(${r}, ${c}) matches \`${w[k]}\`. Mark it and look at its neighbours.`);
+            for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { go(r + x, c + y, k + 1); if (done) return; }
+            delete m[`${r},${c}`];
+            f(grid(g, { ...m, [`${r},${c}`]: "m" }), row("word", cells(w, range(0, k - 1, "d"))), `No neighbour continues with \`${w[k + 1]}\`. Remove the mark at (${r}, ${c}) and go back.`);
+        };
+        for (let r = 0; r < 3 && !done; r += 1) for (let c = 0; c < 4 && !done; c += 1) go(r, c, 0);
+        f(grid(g, Object.fromEntries(Object.keys(m).map((k) => [k, "d"]))), row("word", cells(w, range(0, 2, "d"))), "!Found. Marks were removed on every way back, so other paths could use those cells.");
+    });
+
+    const pickIv = (f, v, max, intro, end) => {
+        const m = {};
+        let free = -1, n = 0;
+        f(spans(v, {}, max), intro);
+        v.forEach(([s, e], i) => { const k = s >= free; if (k) { free = e; n += 1; } m[i] = k ? "d" : "o"; f(spans(v, { ...m, [i]: k ? "a" : "o" }, max, k ? e : free), row("chosen", chips([n])), k ? `\`[${s},${e}]\` starts in free time. Take it; free again from ${e}.` : `\`[${s},${e}]\` starts before ${free}. Skip it.`); });
+        f(spans(v, m, max), row("chosen", chips([n], { 0: "d" })), `!${end}`);
+    };
+    widget("all-t54-activity", "Which rule is right?", [
+        { value: "end", label: "Earliest end", run: (f) => pickIv(f, [[4, 6], [0, 5], [5, 10]].sort((a, b) => a[1] - b[1]), 10, "Sorted by end: `[0,5]`, `[4,6]`, `[5,10]`.", "Two activities. Ending early leaves the most room for the rest.") },
+        { value: "short", label: "Shortest first", run: (f) => { const v = [[4, 6], [0, 5], [5, 10]]; f(spans(v, {}, 10), "Sorted by length: `[4,6]` comes first."); f(spans(v, { 0: "a" }, 10), "Take the shortest activity."); f(spans(v, { 0: "a", 1: "o" }, 10), "`[0,5]` overlaps with it."); f(spans(v, { 0: "a", 1: "o", 2: "o" }, 10), "`[5,10]` overlaps as well."); f(spans(v, { 0: "o", 1: "d", 2: "d" }, 10), "!Only one activity instead of two. One counterexample is enough to reject a greedy rule."); } },
+    ]);
+    widget("all-t54-activities", "Six activities", (f) => pickIv(f, [[1, 4], [3, 5], [0, 6], [5, 7], [8, 9], [5, 9]], 10, "They are sorted by their end.", "Three activities. Each choice ended as early as possible."));
+    widget("all-t54-jump", "Fewest jumps in [2, 3, 1, 1, 4]", (f) => {
+        const a = [2, 3, 1, 1, 4];
+        let r = 0, e = 0, j = 0;
+        f(cells(a, { 0: "a" }), row("reach / edge / jumps", chips([0, 0, 0])), "`edge` is how far the current number of jumps can take us.");
+        for (let i = 0; i < 4; i += 1) {
+            r = Math.max(r, i + a[i]);
+            f(cells(a, { ...range(0, Math.min(r, 4), "w"), [i]: "a" }), row("reach / edge / jumps", chips([r, e, j], { 0: "c" })), `Index ${i}: we could get as far as \`${i} + ${a[i]} = ${i + a[i]}\`. The best reach is ${r}.`);
+            if (i === e) { j += 1; e = r; f(cells(a, { ...range(0, Math.min(e, 4), "w"), [i]: "a" }), row("reach / edge / jumps", chips([r, e, j], { 1: "c", 2: "c" })), `The edge is reached, so one more jump is needed. The new edge is ${e}.`); }
+        }
+        f(cells(a, { 0: "d", 1: "d", 4: "d" }), row("jumps", chips([j], { 0: "d" })), "!Two jumps: index 0 to 1 to 4. We never had to decide where to land.");
+    });
+    widget("all-t54-gas", "Finding the start station", (f) => {
+        const d = [-2, -2, -2, 3, 3];
+        let t = 0, s = 0;
+        const m = {};
+        f(row("gas - cost", cells(d)), "Only the difference at each station matters. The total is 0, so a solution exists.");
+        d.forEach((x, i) => {
+            t += x;
+            f(row("gas - cost", cells(d, { ...m, [s]: "c", [i]: "a" }, { [s]: "start" })), row("tank", chips([t], t < 0 ? { 0: "a" } : { 0: "d" })), t < 0 ? `The tank would be ${t}. No start up to station ${i} can work.` : `The tank holds ${t}. Go on.`);
+            if (t < 0) { for (let k = s; k <= i; k += 1) m[k] = "o"; s = i + 1; t = 0; }
+        });
+        f(row("gas - cost", cells(d, { ...m, 3: "d" }, { 3: "start" })), "!Station 3. Every failed attempt ruled out all stations it had passed, so one pass was enough.");
+    });
+    widget("all-t54-knapsack", "Capacity 50", (f) => {
+        const it = [[60, 10], [100, 20], [120, 30]];
+        let c = 50, v = 0;
+        f(row("value / weight", chips(it.map(([a, b]) => `${a} / ${b} = ${a / b}`))), row("free / value", chips([c, v])), "Sort by value per kilo: 6, 5 and 4.");
+        it.forEach(([a, b], i) => { const k = Math.min(b, c); c -= k; v += (a * k) / b; f(row("value / weight", chips(it.map(([p, q]) => `${p} / ${q} = ${p / q}`), { ...range(0, i - 1, "d"), [i]: "a" })), row("free / value", chips([c, v], { 1: "c" })), k === b ? `Take the whole item: ${k} kilos worth ${a}.` : `Only ${k} of ${b} kilos fit: take that part, worth ${(a * k) / b}.`); });
+        f(row("value", chips([v], { 0: "d" })), "!The best value is 240. If items could not be cut, this method would give only 160, while 220 is possible.");
+    });
+    widget("all-t54-huffman", "Codes for a: 5, b: 2, c: 1, d: 1", (f) => {
+        let h = [["a", 5], ["b", 2], ["c", 1], ["d", 1]].map(([t, n]) => ({ t, n, sub: `${n}`, c: [] }));
+        const s = (n) => f(ntree({ t: "", c: h }, 460, 58, 17), n);
+        s("Every letter is a small tree. The empty node on top only holds the picture together.");
+        while (h.length > 1) {
+            h.sort((x, y) => x.n - y.n);
+            h[0].s = h[1].s = "a";
+            s(`The two rarest have ${h[0].n} and ${h[1].n} occurrences.`);
+            h[0].s = h[1].s = "";
+            const [x, y, ...r] = h;
+            h = [{ t: x.n + y.n, n: x.n + y.n, c: [x, y], s: "c" }, ...r];
+            s(`Join them into one tree with ${x.n + y.n}.`);
+            h[0].s = "";
+        }
+        const lab = (n, c) => { if (!n.c.length) { n.sub = c; n.s = "d"; } n.c.forEach((k, i) => lab(k, c + i)); };
+        lab(h[0], "");
+        f(ntree(h[0], 460, 58, 17), "Left adds a 0 and right adds a 1.");
+        f(ntree(h[0], 460, 58, 17), "!`a` needs 1 bit, `b` 2 bits, and `c` and `d` 3 bits: `5 + 4 + 3 + 3 = 15` bits instead of 18 with two bits each.");
+    });
+
+    widget("all-t55-topk", "The three largest of a stream", (f) => {
+        const a = [5, 9, 2, 7, 8, 1, 10];
+        let h = [];
+        f(cells(a), row("heap", chips(h)), "Keep a min-heap of size 3.");
+        a.forEach((x, i) => { h = [...h, x].sort((p, q) => p - q); const n = h.length > 3; const d = n ? h.shift() : 0; f(cells(a, { ...range(0, i - 1, "m"), [i]: "a" }), row("heap", chips(h, { 0: "c" })), n ? (d === x ? `${x} is not larger than the weakest member, so it leaves at once.` : `${x} enters, and the weakest member ${d} leaves.`) : `${x} enters. There is still room.`); });
+        f(row("heap", chips(h, range(0, 2, "d"))), "!The three largest are 8, 9 and 10. The heap never held more than K + 1 values.");
+    });
+    widget("all-t55-frequent", "Two most frequent in [1,1,1,2,2,3,3,3,3]", (f) => {
+        const c = { 1: 3, 2: 2, 3: 4 };
+        let h = [];
+        f(row("counts", kv(c)), "Count first.");
+        Object.entries(c).forEach(([v, n], i) => { h = [...h, [v, n]].sort((a, b) => a[1] - b[1]); f(row("counts", kv(c, { [i]: "a" })), row("heap", chips(h.map(([x, k]) => `${x} (${k}x)`), { 0: "c" })), `Push ${v} with ${n} occurrences.`); if (h.length > 2) { const d = h.shift(); f(row("heap", chips(h.map(([x, k]) => `${x} (${k}x)`))), `Three entries are too many. Drop the weakest: ${d[0]} with ${d[1]}.`); } });
+        f(row("answer", chips(h.map(([x]) => x).sort(), { 0: "d", 1: "d" })), "!1 and 3. With buckets per frequency the same answer needs no heap at all.");
+    });
+    widget("all-t55-median", "Median after each number", (f) => {
+        let l = [], h = [];
+        const s = (m, n, x, y) => f(panes([["lower half", l, x || (l.length ? { [l.length - 1]: "c" } : {})], ["upper half", h, y || (h.length ? { 0: "c" } : {})]]), ...(m === "" ? [] : [row("median", chips([m], { 0: "d" }))]), n);
+        s("", "Blue marks the tops: the largest of the lower half and the smallest of the upper half.");
+        [5, 2, 9, 4, 7].forEach((x) => {
+            l = [...l, x].sort((a, b) => a - b);
+            h = [l.pop(), ...h].sort((a, b) => a - b);
+            if (h.length > l.length) l = [...l, h.shift()];
+            const m = l.length > h.length ? l.at(-1) : (l.at(-1) + h[0]) / 2;
+            s(m, `Add ${x}. ${l.length > h.length ? "The lower half has one more, so its top is the median" : "Both halves are equal in size, so average the tops"}: ${m}.`);
+        });
+        s(5, "!The median was always at the tops. Neither half was ever sorted completely.", range(0, 2, "d"), {});
+    });
+    widget("all-t55-fuel", "Refuel only when needed", (f) => {
+        const st = [[10, 60], [20, 30], [30, 30], [60, 40]];
+        let r = 10, i = 0, n = 0, h = [];
+        const m = {};
+        const s = (t) => f(row("stations", chips(st.map(([p, l]) => `km ${p}: ${l} l`), { ...m })), row("passed, unused", chips(h)), row("reach / stops", chips([r, n])), t);
+        s("Target is km 100. With 10 litres we reach km 10.");
+        while (r < 100) {
+            while (i < 4 && st[i][0] <= r) { h.push(st[i][1]); m[i] = "c"; i += 1; }
+            h.sort((a, b) => b - a);
+            s(`We can drive up to km ${r}. Remember every station on the way.`);
+            const b = h.shift();
+            const k = st.findIndex(([, l], q) => l === b && m[q] === "c");
+            m[k] = "d";
+            r += b;
+            n += 1;
+            s(`The tank is empty. Use the best station passed so far: ${b} litres. The reach is now km ${r}.`);
+        }
+        s("!Two stops. The decision was postponed until it was clear which station helps most.");
+    });
+    widget("all-t55-schedule", "AAABBC with cooling time 2", (f) => {
+        const c = { A: 3, B: 2, C: 1 }, out = [], cool = {};
+        f(row("remaining", kv(c)), row("time line", chips(out)), "Always run the available task with the most copies left.");
+        for (let t = 1; Object.values(c).some((x) => x); t += 1) {
+            const a = Object.keys(c).filter((k) => c[k] && (cool[k] || 0) < t).sort((x, y) => c[y] - c[x])[0];
+            if (a) { c[a] -= 1; cool[a] = t + 2; out.push(a); } else out.push("idle");
+            f(row("remaining", kv(c)), row("time line", chips(out, { [t - 1]: a ? "a" : "o" })), a ? `Time ${t}: run ${a}. It may run again at time ${t + 3}.` : `Time ${t}: everything left is cooling, so wait.`);
+        }
+        f(row("time line", chips(out, Object.fromEntries(out.map((x, i) => [i, x === "A" ? "d" : x === "idle" ? "o" : "c"])))), "!Seven units. A forms the frame: `(3 - 1) * 3 + 1 = 7`.");
+    });
+
+    widget("all-t56-bend", "What is returned, what is recorded", (f) => {
+        const t = [2, 3, 1, 4, 5];
+        f(tree(t), "Look for the path with the largest sum.");
+        f(tree(t, { 3: "d", 4: "d" }, { 3: "returns 4", 4: "returns 5" }), "Leaves return their own value.");
+        f(tree(t, { 1: "a", 3: "c", 4: "c" }), "At node 3 the path 4 - 3 - 5 bends. Its sum is 12: **record** it.");
+        f(tree(t, { 1: "a", 4: "c", 3: "m" }, { 1: "returns 8" }), "But a path that goes on to the parent can use only one side: **return** `3 + 5 = 8`.");
+        f(tree(t, { 0: "a", 1: "c", 4: "c", 2: "c" }), "At the root: `8 + 2 + 1 = 11`, which is less than 12.");
+        f(tree(t, { 3: "d", 1: "d", 4: "d" }), "!The best path is 4 - 3 - 5 with sum 12. Recording and returning are two different things.");
+    });
+    widget("all-t56-morris", "Threads instead of a stack", (f) => {
+        const at = { 4: [240, 40], 2: [130, 115], 5: [350, 115], 1: [60, 195], 3: [200, 195] };
+        const E = [["4", "2"], ["4", "5"], ["2", "1"], ["2", "3"]];
+        let T = [];
+        const o = [], m = {};
+        const s = (k, n) => f(graph({ at, w: 420, h: 240, directed: true, edges: [...E, ...T] }, { ...m, [k]: "a" }, Object.fromEntries(T.map((e) => [e.join("-"), "a"]))), row("visited", chips(o)), n);
+        s(4, "Start at the root 4.");
+        T.push(["3", "4"]);
+        s(4, "4 has a left side. Its predecessor is 3: tie a thread `3 -> 4` and go left.");
+        T.push(["1", "2"]);
+        s(2, "2 has a left side. Its predecessor is 1: tie a thread `1 -> 2` and go left.");
+        o.push(1); m[1] = "d";
+        s(1, "1 has no left side. Visit it, then follow the thread back to 2.");
+        T = [["3", "4"]]; o.push(2); m[2] = "d";
+        s(2, "The thread to 2 exists already, so its left side is finished. Remove it, visit 2, go right.");
+        o.push(3); m[3] = "d";
+        s(3, "Visit 3 and follow the thread to 4.");
+        T = []; o.push(4); m[4] = "d";
+        s(4, "Remove the thread, visit 4, go right.");
+        o.push(5); m[5] = "d";
+        s(5, "Visit 5. Nothing is left.");
+        f(graph({ at, w: 420, h: 240, directed: true, edges: E }, m), row("visited", chips(o, range(0, 4, "d"))), "!Sorted output with two pointers and no stack. All threads are gone, so the tree is unchanged.");
+    });
+    widget("all-t56-width", "Positions as in a heap", (f) => {
+        const t = [1, 3, 2, 5, 3, null, 9];
+        let L = [[0, 0]], b = 0;
+        f(tree(t), "Children of position `i` get the positions `2i` and `2i + 1`.");
+        while (L.length) {
+            const a = L[0][1], z = L.at(-1)[1];
+            b = Math.max(b, z - a + 1);
+            f(tree(t, Object.fromEntries(L.map(([i]) => [i, "a"])), Object.fromEntries(L.map(([i, p]) => [i, `pos ${p}`]))), row("width / best", chips([z - a + 1, b])), `This level reaches from ${a} to ${z}: width \`${z} - ${a} + 1 = ${z - a + 1}\`.`);
+            L = L.flatMap(([i, p]) => [0, 1].filter((k) => t[2 * i + 1 + k]).map((k) => [2 * i + 1 + k, 2 * (p - a) + k]));
+        }
+        f(tree(t, { 3: "d", 6: "d", 4: "c" }), row("best", chips([b], { 0: "d" })), "!Width 4. The gap below node 2 counts, and the positions include it automatically.");
+    });
+    widget("all-t56-paths", "Paths with sum 22", (f) => {
+        const t = [5, 4, 8, 11, null, 13, 4, 7, 2], p = [], o = [], m = {};
+        f(tree(t), row("path", chips(p)), "Subtract values on the way down.");
+        const go = (i, l) => {
+            if (i >= t.length || t[i] === null) return;
+            p.push(t[i]);
+            m[i] = "c";
+            const r = l - t[i], leaf = !(t[2 * i + 1] || t[2 * i + 2]);
+            if (leaf && !r) o.push(p.join("-"));
+            f(tree(t, { ...m, [i]: leaf ? (r ? "o" : "d") : "a" }), row("path / left", chips([...p, `left ${r}`], { [p.length]: r ? "" : "d" })), leaf ? (r ? `Leaf ${t[i]}: ${r} is left, so this path fails.` : `Leaf ${t[i]}: nothing is left. Store the path.`) : `Node ${t[i]}: ${r} is left.`);
+            go(2 * i + 1, r);
+            go(2 * i + 2, r);
+            p.pop();
+            delete m[i];
+        };
+        go(0, 22);
+        f(tree(t, { 0: "d", 1: "d", 3: "d", 8: "d" }), row("result", chips(o, { 0: "d" })), "!One path. Removing the last value on the way back keeps a single list for all paths.");
+    });
+    widget("all-t56-maxpath", "Gains in [-10, 9, 20, _, _, 15, 7]", (f) => {
+        const t = [-10, 9, 20, null, null, 15, 7], s = {}, m = {};
+        let b = -99;
+        f(tree(t), "Each node returns its best one-sided gain.");
+        const go = (i) => { if (i > 6 || t[i] === null) return 0; const l = Math.max(0, go(2 * i + 1)), r = Math.max(0, go(2 * i + 2)); const c = l + t[i] + r, u = c > b; b = Math.max(b, c); const g = t[i] + Math.max(l, r); s[i] = `gain ${g}`; f(tree(t, { ...m, [i]: "a" }, { ...s }), row("best", chips([b], u ? { 0: "d" } : {})), `Node ${t[i]}: bending here gives \`${l} + ${t[i]} + ${r} = ${c}\`. Return ${g}.`); m[i] = "c"; return g; };
+        go(0);
+        f(tree(t, { 5: "d", 2: "d", 6: "d" }, s), row("best", chips([b], { 0: "d" })), "!The best path is 15 - 20 - 7 with sum 42. The root made it worse, so it is not part of it.");
+    });
+
+    const rebuild = (f, post) => {
+        const pre = [3, 9, 20, 15, 7], ino = [9, 3, 15, 20, 7], po = [9, 15, 7, 20, 3];
+        const S = post ? po : pre, T = [null, null, null, null, null, null, null], m = {};
+        let k = post ? 4 : 0;
+        f(row(post ? "postorder" : "preorder", cells(S)), row("inorder", cells(ino)), post ? "The root is the **last** value of the postorder." : "The root is the **first** value of the preorder.");
+        const go = (lo, hi, at) => {
+            if (lo > hi) return;
+            const v = S[k], q = ino.indexOf(v), kk = k;
+            k += post ? -1 : 1;
+            T[at] = v;
+            const L = q - lo, R = hi - q;
+            f(row(post ? "postorder" : "preorder", cells(S, { [kk]: "a" })), row("inorder", cells(ino, { ...range(lo, q - 1, "c"), ...range(q + 1, hi, "w"), [q]: "a" })), tree(T, { ...m, [at]: "a" }), `Root ${v}: ${L} node(s) on its left and ${R} on its right.`);
+            m[at] = "d";
+            if (post) { go(q + 1, hi, 2 * at + 2); go(lo, q - 1, 2 * at + 1); } else { go(lo, q - 1, 2 * at + 1); go(q + 1, hi, 2 * at + 2); }
+        };
+        go(0, 4, 0);
+        f(tree(T, m), post ? "!The same tree. Reading backward means the right side has to be built first." : "!The tree is complete. Every value was used once, with one look-up in the inorder map.");
+    };
+    widget("all-t57-build", "Which part belongs where?", (f) => {
+        const p = [1, 2, 4, 5, 3], o = [4, 2, 5, 1, 3];
+        f(row("preorder", cells(p)), row("inorder", cells(o)), "Two traversals of the same unknown tree.");
+        f(row("preorder", cells(p, { 0: "a" })), row("inorder", cells(o, { 3: "a" })), "The first preorder value, 1, is the root. Find it in the inorder list.");
+        f(row("preorder", cells(p, { 0: "a" })), row("inorder", cells(o, { ...range(0, 2, "c"), 3: "a", 4: "w" })), "In the inorder list 4, 2, 5 stand before it (left side), and 3 after it (right side).");
+        f(row("preorder", cells(p, { 0: "a", ...range(1, 3, "c"), 4: "w" })), row("inorder", cells(o, { ...range(0, 2, "c"), 3: "a", 4: "w" })), "The left side has 3 nodes, so the next 3 preorder values belong to it.");
+        f(tree([1, 2, 3, 4, 5], { 0: "a", 1: "c", 3: "c", 4: "c", 2: "w" }), "!Both sides are smaller versions of the same problem. Recursion finishes the job.");
+    });
+    widget("all-t57-rebuild", "Preorder and inorder", (f) => rebuild(f, false));
+    widget("all-t57-postorder", "Inorder and postorder", (f) => rebuild(f, true));
+    widget("all-t57-bst", "The middle becomes the root", (f) => {
+        const a = [1, 2, 3, 4, 5, 6, 7], T = Array(7).fill(null), m = {}, u = {};
+        f(cells(a), "A sorted array.");
+        const go = (l, h, at) => { if (l > h) return; const q = (l + h) >> 1; T[at] = a[q]; f(cells(a, { ...u, ...range(l, h, "w"), [q]: "a" }), tree(T, { ...m, [at]: "a" }), `Range ${l}..${h}: the middle is ${a[q]}.`); m[at] = u[q] = "d"; go(l, q - 1, 2 * at + 1); go(q + 1, h, 2 * at + 2); };
+        go(0, 6, 0);
+        f(tree(T, m), "!Height 3 for 7 values. Both sides always differ by at most one node.");
+    });
+    widget("all-t57-serialize", "Reading 1,2,#,#,3,4,#,#,5,#,#", (f) => {
+        const k = "1,2,#,#,3,4,#,#,5,#,#".split(","), T = Array(7).fill(null), m = {};
+        let i = 0;
+        f(row("tokens", chips(k)), "`#` marks a missing child.");
+        const go = (at) => { const t = k[i], j = i; i += 1; if (t !== "#") T[at] = +t; if (t !== "#" || at < 7) f(row("tokens", chips(k, { ...range(0, j - 1, "m"), [j]: "a" })), tree(T[0] ? T : [""], t === "#" ? m : { ...m, [at]: "a" }), t === "#" ? "Nothing here. This side is finished." : `Create node ${t}. Its left side comes next.`); if (t === "#") return; m[at] = "d"; go(2 * at + 1); go(2 * at + 2); };
+        go(0);
+        f(tree(T, m), "!The tree is back. The markers made one traversal sufficient.");
+    });
+    widget("all-t57-lca", "Lowest common ancestor", [
+        { value: "any", label: "Any binary tree: 0 and 4", run: (f) => {
+            const t = [6, 2, 8, 0, 4, 7, 9], m = {}, s = {};
+            f(tree(t, { 3: "c", 4: "c" }), "Look for 0 and 4 (blue).");
+            const go = (i) => { if (i > 6) return 0; if (i === 3 || i === 4) { m[i] = "d"; s[i] = `found ${t[i]}`; f(tree(t, { ...m, [i]: "a" }, { ...s }), `${t[i]} is one of the two. Return it.`); return t[i] || "zero"; } const l = go(2 * i + 1), r = go(2 * i + 2); const x = l && r ? t[i] : l || r; s[i] = x ? `returns ${x === "zero" ? 0 : x}` : "nothing"; m[i] = x ? "c" : "m"; f(tree(t, { ...m, [i]: "a" }, { ...s }), l && r ? `Node ${t[i]}: both sides found something, so this is the LCA.` : `Node ${t[i]}: ${x ? "only one side found something. Pass it up" : "neither side found anything"}.`); return x; };
+            go(0);
+            f(tree(t, { 1: "d" }, { 1: "LCA" }), "!The LCA is 2. Each node was asked once.");
+        } },
+        { value: "bst", label: "BST: 4 and 7, then 7 and 9", run: (f) => {
+            const t = [6, 2, 8, 0, 4, 7, 9];
+            f(tree(t, { 4: "c", 5: "c" }), "In a BST the order shows the way. First 4 and 7.");
+            f(tree(t, { 0: "d", 4: "c", 5: "c" }), "`4 < 6 < 7`: they are on different sides of the root. The LCA is 6.");
+            f(tree(t, { 0: "a", 5: "c", 6: "c" }), "Now 7 and 9: both are larger than 6, so go right.");
+            f(tree(t, { 2: "d", 5: "c", 6: "c" }), "`7 < 8 < 9`: the paths separate at 8.");
+            f(tree(t, { 2: "d" }), "!One path down and no recursion: `O(H)` time and `O(1)` memory.");
+        } },
+    ]);
 });

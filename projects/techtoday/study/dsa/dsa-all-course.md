@@ -15937,17 +15937,2765 @@ console.log(smallestUnit("abcabcabc"), smallestUnit("abab"), smallestUnit("aba")
 
 Recursion as a design tool, how the runtime executes it, and systematic search.
 
+<a id="50-recursion-patterns"></a>
+
+## 50. Recursion Patterns
+
+### Theory
+
+- **Time** `calls * work per call` <!-- good -->
+- **Space** `O(depth)` <!-- ok -->
+- **Design question** `what does the call return?` <!-- good -->
+
+Topic 16 introduced base case and recursive case. This topic is about **choosing the shape** of a recursion: how information flows, what a call returns, and how several functions can work together.
+
+1. **Parameterised (top-down).** Pass a partial answer down as an argument. The base case holds the finished answer.
+2. **Functional (bottom-up).** Ask for the answer of the smaller part and combine it on the way back.
+3. **Multiple return values.** Return a small tuple when the parent needs more than the final answer, for example height **and** diameter.
+4. **Mutual recursion.** `A` calls `B` and `B` calls `A`. Grammars have exactly this shape.
+
+> **Interactive animation:** `all-t50-flow`
+
+```text
+sum of [3, 1, 4]
+Top-down    go(0, 0) -> go(1, 3) -> go(2, 4) -> go(3, 8) -> answer 8
+Bottom-up   3 + sum([1, 4]) = 3 + (1 + sum([4])) = 3 + (1 + 4) = 8
+```
+
+<a id="50-recursion-patterns-tree-rerooting"></a>
+
+#### Tree rerooting
+
+1. Some questions need an answer **for every node as the root**, such as the sum of distances to all other nodes. Starting a new DFS for each node costs `O(N^2)`.
+2. First pass, bottom-up: answers for the original root and the subtree sizes.
+3. Second pass, top-down: derive a child's answer from its parent's. Moving the root from `p` to its child `c` brings `size[c]` nodes one step closer and pushes `N - size[c]` one step away.
+
+<a id="50-recursion-patterns-recursive-descent-parsing"></a>
+
+#### Recursive descent parsing
+
+1. Write one function per grammar rule. The nesting of the calls is the structure of the text.
+2. `expression = term { + term }`, `term = factor { * factor }`, `factor = number | ( expression )`.
+3. Precedence appears by itself: `term` finishes its multiplications before `expression` adds.
+4. Instead of a value, each function can return a **tree** (abstract syntax tree, AST), which is evaluated later.
+
+<a id="50-recursion-patterns-folds-unfolds-and-recursion-without-names"></a>
+
+#### Folds, unfolds and recursion without names
+
+1. A **fold** collapses a structure to one value: `sum`, `max` and `len` are folds. `reduce` is a fold over a list.
+2. An **unfold** grows a structure from a seed: counting down, or the digits of a number.
+3. A function without a name can still call itself if it receives itself as an argument. The **Z combinator** does this in general. It is a curiosity that shows recursion needs no special language support.
+
+```python
+from functools import reduce
+
+def fold(tree, leaf, node):                 # one fold for every question on nested lists
+    return node([fold(x, leaf, node) for x in tree]) if isinstance(tree, list) else leaf(tree)
+
+nested = [1, [2, [3, 4]], 5]
+print(fold(nested, lambda x: x, sum), fold(nested, lambda x: 0, lambda xs: 1 + max(xs)))  # 15 3
+print(reduce(lambda acc, x: acc + x, [3, 1, 4], 0))  # 8
+Z = lambda f: (lambda x: f(lambda v: x(x)(v)))(lambda x: f(lambda v: x(x)(v)))
+print(Z(lambda self: lambda n: 1 if n == 0 else n * self(n - 1))(5))  # 120
+```
+
+```javascript
+const fold = (tree, leaf, node) =>          // one fold for every question on nested arrays
+    Array.isArray(tree) ? node(tree.map((x) => fold(x, leaf, node))) : leaf(tree);
+
+const nested = [1, [2, [3, 4]], 5];
+const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+console.log(fold(nested, (x) => x, sum), fold(nested, () => 0, (xs) => 1 + Math.max(...xs)));  // 15 3
+console.log([3, 1, 4].reduce((acc, x) => acc + x, 0));  // 8
+const Z = (f) => ((x) => f((v) => x(x)(v)))((x) => f((v) => x(x)(v)));
+console.log(Z((self) => (n) => (n === 0 ? 1 : n * self(n - 1)))(5));  // 120
+```
+
+> **Analogy** 📨
+>
+> **Picture it — messages in an office**
+>
+> Top-down: the boss writes a note, and everybody adds a line and passes it on; the last person holds the result. Bottom-up: everybody asks their assistants, waits, and reports a summary to the boss.
+
+> **Tip**
+>
+> If a function needs a value from its parent, make it a **parameter**. If the parent needs a value from the child, make it a **return value**. Global variables are usually a missing return value.
+
+> **Warning**
+>
+> In Python do not use a mutable default argument such as `path=[]`. The same list is shared by all calls.
+
+> **Interview**
+>
+> State the contract before coding: "this function returns the height and updates the best diameter". Then every line can be checked against it.
+
+### Questions
+
+1. Diameter with two return values
+
+Return the number of edges on the longest path between any two nodes of a binary tree.
+
+```text
+[1, 2, 3, 4, 5]  ->  3      (4 - 2 - 1 - 3)
+```
+
+<a id="50-recursion-patterns-q1-return-height-and-best-together"></a>
+
+#### Return height and best together **T(N), S(H)**
+
+The longest path through a node uses the deepest path on each side. The parent needs only the **height**, but the answer needs the **best sum** seen so far. So return both. Computing the heights separately would cost `O(N^2)`.
+
+```python
+# Approach: Return height and best together
+# Helpers from topic 9: build_tree
+def diameter(root):
+    def visit(node):                     # returns (height, best diameter below)
+        if node is None:
+            return 0, 0
+        lh, lb = visit(node.left)
+        rh, rb = visit(node.right)
+        return 1 + max(lh, rh), max(lb, rb, lh + rh)
+    return visit(root)[1]
+
+print(diameter(build_tree([1, 2, 3, 4, 5])), diameter(build_tree([1])))  # 3 0
+
+# Time Complexity: O(N) - each node once
+# Space Complexity: O(H) - the call stack
+```
+
+```javascript
+// Approach: Return height and best together
+// Helpers from topic 9: buildTree
+function diameter(root) {
+    const visit = (node) => {            // returns [height, best diameter below]
+        if (!node) return [0, 0];
+        const [lh, lb] = visit(node.left);
+        const [rh, rb] = visit(node.right);
+        return [1 + Math.max(lh, rh), Math.max(lb, rb, lh + rh)];
+    };
+    return visit(root)[1];
+}
+
+console.log(diameter(buildTree([1, 2, 3, 4, 5])), diameter(buildTree([1])));  // 3 0
+
+// Time Complexity: O(N) - each node once
+// Space Complexity: O(H) - the call stack
+```
+
+> **Interactive animation:** `all-t50-diameter`
+
+2. Sum of distances to all nodes
+
+For every node of a tree, return the sum of the distances to all other nodes.
+
+```text
+edges 0-1, 0-2, 2-3, 2-4, 2-5   ->   [8, 12, 6, 10, 10, 10]
+```
+
+<a id="50-recursion-patterns-q2-rerooting-in-two-passes"></a>
+
+#### Rerooting in two passes **T(N), S(N)**
+
+Compute the answer for node 0 and all subtree sizes bottom-up. Then walk down: moving the root to a child changes the sum by `- size[child] + (N - size[child])`.
+
+```python
+# Approach: Rerooting in two passes
+def distance_sums(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+        graph[b].append(a)
+    size, answer = [1] * n, [0] * n
+
+    def up(u, parent):
+        for v in graph[u]:
+            if v != parent:
+                up(v, u)
+                size[u] += size[v]
+                answer[u] += answer[v] + size[v]     # every node below v is one step further
+
+    def down(u, parent):
+        for v in graph[u]:
+            if v != parent:
+                answer[v] = answer[u] - size[v] + (n - size[v])
+                down(v, u)
+
+    up(0, -1)
+    down(0, -1)
+    return answer
+
+print(distance_sums(6, [[0, 1], [0, 2], [2, 3], [2, 4], [2, 5]]))  # [8, 12, 6, 10, 10, 10]
+
+# Time Complexity: O(N) - two traversals
+# Space Complexity: O(N) - sizes, answers and the stack
+```
+
+```javascript
+// Approach: Rerooting in two passes
+function distanceSums(n, edges) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b] of edges) {
+        graph[a].push(b);
+        graph[b].push(a);
+    }
+    const size = Array(n).fill(1), answer = Array(n).fill(0);
+    const up = (u, parent) => {
+        for (const v of graph[u]) {
+            if (v === parent) continue;
+            up(v, u);
+            size[u] += size[v];
+            answer[u] += answer[v] + size[v];        // every node below v is one step further
+        }
+    };
+    const down = (u, parent) => {
+        for (const v of graph[u]) {
+            if (v === parent) continue;
+            answer[v] = answer[u] - size[v] + (n - size[v]);
+            down(v, u);
+        }
+    };
+    up(0, -1);
+    down(0, -1);
+    return answer;
+}
+
+console.log(distanceSums(6, [[0, 1], [0, 2], [2, 3], [2, 4], [2, 5]]));  // [ 8, 12, 6, 10, 10, 10 ]
+
+// Time Complexity: O(N) - two traversals
+// Space Complexity: O(N) - sizes, answers and the stack
+```
+
+> **Interactive animation:** `all-t50-reroot`
+
+3. Parse and evaluate an expression
+
+Support `+ - * /` and brackets by recursive descent. First build a tree, then evaluate it.
+
+```text
+"2+3*(4-1)"  ->  ["+", 2, ["*", 3, ["-", 4, 1]]]  ->  11
+```
+
+<a id="50-recursion-patterns-q3-one-function-per-rule"></a>
+
+#### One function per rule **T(N), S(D)**
+
+`expression` and `term` are the same loop with other operators, so one helper builds both. `factor` calls `expression` again for a bracket: that is mutual recursion. The evaluator is a short recursion over the tree.
+
+```python
+# Approach: One function per rule
+import re
+
+def parse(text):
+    tokens = re.findall(r"\d+|[-+*/()]", text)[::-1]     # reversed, so pop() reads the next one
+
+    def binary(part, operators):
+        left = part()
+        while tokens and tokens[-1] in operators:
+            left = [tokens.pop(), left, part()]          # grows to the left
+        return left
+
+    def expression():
+        return binary(term, "+-")
+
+    def term():
+        return binary(factor, "*/")
+
+    def factor():
+        token = tokens.pop()
+        if token != "(":
+            return int(token)
+        inner = expression()
+        tokens.pop()                                     # the closing bracket
+        return inner
+
+    return expression()
+
+def evaluate(tree):
+    if isinstance(tree, int):
+        return tree
+    op, a, b = tree[0], evaluate(tree[1]), evaluate(tree[2])
+    return {"+": a + b, "-": a - b, "*": a * b}[op] if op != "/" else int(a / b)
+
+tree = parse("2+3*(4-1)")
+print(tree, evaluate(tree))  # ['+', 2, ['*', 3, ['-', 4, 1]]] 11
+print(evaluate(parse("20/3-1-1")))  # 4
+
+# Time Complexity: O(N) - each token is read once
+# Space Complexity: O(D) - D is the nesting depth
+```
+
+```javascript
+// Approach: One function per rule
+function parse(text) {
+    const tokens = text.match(/\d+|[-+*/()]/g).reverse();    // reversed, so pop() reads the next one
+    const binary = (part, operators) => {
+        let left = part();
+        while (tokens.length && operators.includes(tokens.at(-1))) {
+            left = [tokens.pop(), left, part()];             // grows to the left
+        }
+        return left;
+    };
+    const expression = () => binary(term, "+-");
+    const term = () => binary(factor, "*/");
+    const factor = () => {
+        const token = tokens.pop();
+        if (token !== "(") return Number(token);
+        const inner = expression();
+        tokens.pop();                                        // the closing bracket
+        return inner;
+    };
+    return expression();
+}
+
+function evaluate(tree) {
+    if (typeof tree === "number") return tree;
+    const [op, a, b] = [tree[0], evaluate(tree[1]), evaluate(tree[2])];
+    return { "+": a + b, "-": a - b, "*": a * b, "/": Math.trunc(a / b) }[op];
+}
+
+const tree = parse("2+3*(4-1)");
+console.log(JSON.stringify(tree), evaluate(tree));  // ["+",2,["*",3,["-",4,1]]] 11
+console.log(evaluate(parse("20/3-1-1")));  // 4
+
+// Time Complexity: O(N) - each token is read once
+// Space Complexity: O(D) - D is the nesting depth
+```
+
+> **Interactive animation:** `all-t50-parse`
+
+<a id="51-tail-calls-trampolines-recursion-to-iteration"></a>
+
+## 51. Tail Calls, Trampolines & Recursion to Iteration
+
+### Theory
+
+- **Recursion depth** `O(N) frames` <!-- bad -->
+- **Tail call with TCO** `O(1) frames` <!-- great -->
+- **Trampoline** `O(1) frames` <!-- great -->
+- **Explicit stack** `O(N) on the heap` <!-- good -->
+
+Deep recursion fails because the call stack is small. This topic shows how to remove that limit: tail calls, trampolines, and a systematic way to turn any recursion into a loop with your own stack.
+
+1. **Tail call.** The recursive call is the **last action**. Nothing is left to do afterwards, so the current frame is no longer needed.
+2. `return n * fact(n - 1)` is **not** a tail call: the multiplication comes later. `return fact(n - 1, acc * n)` is one.
+3. **Tail call optimisation (TCO)** reuses the frame. Scheme and some other languages guarantee it. Python never does it, and among JavaScript engines only Safari's does.
+4. So in Python and JavaScript, **convert it yourself**: a tail-recursive function is a `while` loop in disguise.
+
+> **Interactive animation:** `all-t51-tail`
+
+<a id="51-tail-calls-trampolines-recursion-to-iteration-trampolines-and-continuations"></a>
+
+#### Trampolines and continuations
+
+1. A **trampoline** is a loop that keeps calling. The function does not call itself; it **returns a small function** that describes the next step. The stack never grows.
+2. **Continuation-passing style (CPS)**: every function gets another argument, "what to do with the result". Every call becomes a tail call, even in a tree recursion. Together with a trampoline, this makes any recursion safe.
+
+<a id="51-tail-calls-trampolines-recursion-to-iteration-from-recursion-to-iteration"></a>
+
+#### From recursion to iteration
+
+1. **Tail recursion**: a loop that updates the parameters.
+2. **Work before the calls (preorder)**: a stack of arguments. Push the right child first, so the left one is processed first.
+3. **Work after the calls (postorder)**: store a **state** with each frame: "just entered" or "children are done". This handles every recursion.
+
+```text
+Recursive call     push a frame with the arguments and state 0
+Return address     the state: which step comes next
+Local variables    fields of the frame
+Return value       a variable "result", read by the frame below
+```
+
+> **Analogy** 🎯
+>
+> **Picture it — leaving notes instead of waiting**
+>
+> Recursion is a person waiting on the phone until the other side has finished. A tail call hangs up and says "just report to my boss". A trampoline is a coordinator with one phone: each helper only says who should be called next.
+
+<a id="51-tail-calls-trampolines-recursion-to-iteration-when-does-it-matter"></a>
+
+#### When does it matter?
+
+1. Depth `O(log N)`, as in balanced trees and merge sort: plain recursion is fine.
+2. Depth `O(N)` with large `N`: linked lists, chains, DFS on big graphs. Convert it.
+3. For readability, keep the recursion whenever the depth is safe.
+
+- **Strength — No depth limit.** The heap holds millions of frames, while the call stack holds thousands.
+- **Weakness — Harder to read.** An explicit state machine hides an idea that recursion shows directly.
+
+> **Warning**
+>
+> Raising `sys.setrecursionlimit` in Python only moves the wall. With a very high limit the interpreter itself can crash.
+
+> **Interview**
+>
+> If asked "can you do it without recursion?", start from the frame: what would the call stack remember here? Those are the fields to push.
+
+### Questions
+
+1. Sum to N in four styles
+
+Return `1 + 2 + ... + n` for `n = 100,000` without a stack overflow.
+
+<a id="51-tail-calls-trampolines-recursion-to-iteration-q1-tail-form-then-a-loop"></a>
+
+#### 1. Tail form, then a loop **T(N), S(1)**
+
+Move the pending addition into a parameter `total`. Then nothing is left after the call, and the function becomes a loop: parameters turn into variables and the call turns into an update.
+
+```python
+# Approach: Tail form, then a loop
+def total_tail(n, total=0):              # tail call, but Python still uses N frames
+    return total if n == 0 else total_tail(n - 1, total + n)
+
+def total_loop(n):
+    total = 0
+    while n:                             # same parameters, updated in place
+        n, total = n - 1, total + n
+    return total
+
+print(total_tail(100), total_loop(100_000))  # 5050 5000050000
+
+# Time Complexity: O(N) - one step per number
+# Space Complexity: O(1) - two variables
+```
+
+```javascript
+// Approach: Tail form, then a loop
+function totalTail(n, total = 0) {       // tail call, but most engines still use N frames
+    return n === 0 ? total : totalTail(n - 1, total + n);
+}
+
+function totalLoop(n) {
+    let total = 0;
+    while (n) [n, total] = [n - 1, total + n];   // same parameters, updated in place
+    return total;
+}
+
+console.log(totalTail(100), totalLoop(100_000));  // 5050 5000050000
+
+// Time Complexity: O(N) - one step per number
+// Space Complexity: O(1) - two variables
+```
+
+<a id="51-tail-calls-trampolines-recursion-to-iteration-q1-trampoline"></a>
+
+#### 2. Trampoline **T(N), S(1)**
+
+Return a function for the next step instead of calling it. The trampoline runs steps until a real value appears. This keeps the recursive style and needs only one frame.
+
+```python
+# Approach: Trampoline
+def trampoline(step):
+    while callable(step):
+        step = step()                    # run one step, get the next one
+    return step
+
+def total(n, acc=0):
+    return acc if n == 0 else lambda: total(n - 1, acc + n)
+
+print(trampoline(total(100)), trampoline(total(100_000)))  # 5050 5000050000
+
+# Time Complexity: O(N) - one bounce per number
+# Space Complexity: O(1) - one frame at a time
+```
+
+```javascript
+// Approach: Trampoline
+function trampoline(step) {
+    while (typeof step === "function") step = step();   // run one step, get the next one
+    return step;
+}
+
+const total = (n, acc = 0) => (n === 0 ? acc : () => total(n - 1, acc + n));
+
+console.log(trampoline(total(100)), trampoline(total(100_000)));  // 5050 5000050000
+
+// Time Complexity: O(N) - one bounce per number
+// Space Complexity: O(1) - one frame at a time
+```
+
+> **Interactive animation:** `all-t51-trampoline`
+
+2. Factorial in continuation-passing style
+
+Write a factorial in which every call is a tail call, although the multiplication comes after the recursive result.
+
+<a id="51-tail-calls-trampolines-recursion-to-iteration-q2-pass-the-rest-of-the-work-along"></a>
+
+#### Pass the rest of the work along **T(N), S(N)**
+
+The argument `k` says what to do with the answer. For `n`, wrap it: "take the smaller answer, multiply by `n`, then go on with `k`". The pending work moves from the call stack into a chain of small functions on the heap. The trampoline executes them one by one.
+
+```python
+# Approach: Pass the rest of the work along
+def trampoline(step):
+    while callable(step):
+        step = step()
+    return step
+
+def factorial(n, k=lambda result: result):
+    if n == 0:
+        return lambda: k(1)
+    return lambda: factorial(n - 1, lambda small: lambda: k(n * small))
+
+print(trampoline(factorial(5)), len(str(trampoline(factorial(1000)))))  # 120 2568
+
+# Time Complexity: O(N) - two bounces per number
+# Space Complexity: O(N) - the chain of continuations, on the heap
+```
+
+```javascript
+// Approach: Pass the rest of the work along
+function trampoline(step) {
+    while (typeof step === "function") step = step();
+    return step;
+}
+
+const factorial = (n, k = (result) => result) => (n === 0n
+    ? () => k(1n)
+    : () => factorial(n - 1n, (small) => () => k(n * small)));
+
+console.log(String(trampoline(factorial(5n))), String(trampoline(factorial(1000n))).length);  // 120 2568
+
+// Time Complexity: O(N) - two bounces per number
+// Space Complexity: O(N) - the chain of continuations, on the heap
+```
+
+> **Interactive animation:** `all-t51-cps`
+
+3. Postorder without recursion
+
+Compute the height of a very deep tree (100,000 levels) with an explicit stack.
+
+<a id="51-tail-calls-trampolines-recursion-to-iteration-q3-frames-with-a-state"></a>
+
+#### Frames with a state **T(N), S(H)**
+
+Each entry is `(node, children done?)`. On the first visit push the node again with "done", then push its children. When the "done" entry appears, both child results are ready. This is exactly what the call stack does, so it works for every recursion on trees.
+
+```python
+# Approach: Frames with a state
+def height(children, root):
+    """children: dict from node to the list of its children"""
+    result, stack = {}, [(root, False)]
+    while stack:
+        node, done = stack.pop()
+        kids = children.get(node, [])
+        if done:
+            result[node] = 1 + max((result[k] for k in kids), default=0)
+        else:
+            stack.append((node, True))               # come back after the children
+            stack.extend((k, False) for k in kids)
+    return result[root]
+
+print(height({"a": ["b", "c"], "c": ["d"]}, "a"))  # 3
+print(height({i: [i + 1] for i in range(99_999)}, 0))  # 100000
+
+# Time Complexity: O(N) - each node is pushed twice
+# Space Complexity: O(H) - frames on the heap
+```
+
+```javascript
+// Approach: Frames with a state
+function height(children, root) {        // children: Map from node to the array of its children
+    const result = new Map(), stack = [[root, false]];
+    while (stack.length) {
+        const [node, done] = stack.pop();
+        const kids = children.get(node) ?? [];
+        if (done) {
+            result.set(node, 1 + Math.max(0, ...kids.map((k) => result.get(k))));
+        } else {
+            stack.push([node, true]);                // come back after the children
+            for (const k of kids) stack.push([k, false]);
+        }
+    }
+    return result.get(root);
+}
+
+console.log(height(new Map([["a", ["b", "c"]], ["c", ["d"]]]), "a"));  // 3
+console.log(height(new Map(Array.from({ length: 99_999 }, (_, i) => [i, [i + 1]])), 0));  // 100000
+
+// Time Complexity: O(N) - each node is pushed twice
+// Space Complexity: O(H) - frames on the heap
+```
+
+> **Interactive animation:** `all-t51-frames`
+
+<a id="52-subsets-combinations-permutations"></a>
+
+## 52. Subsets, Combinations & Permutations
+
+### Theory
+
+- **Subsets** `O(N * 2^N)` <!-- bad -->
+- **Permutations** `O(N * N!)` <!-- bad -->
+- **Space** `O(N)` <!-- good -->
+- **Largest practical N** `about 20 and 10` <!-- ok -->
+
+**Backtracking** builds a solution step by step. At every step it tries one choice, explores everything that follows from it, and then **undoes** the choice to try the next one. It is a depth-first search over a **decision tree**.
+
+1. **Choose**: add an option to the current path.
+2. **Explore**: recurse with the smaller problem.
+3. **Unchoose**: remove the option. The state is now exactly as before.
+4. **Record** the path when it is complete. Store a **copy**, because the path keeps changing.
+
+> **Interactive animation:** `all-t52-pattern`
+
+<a id="52-subsets-combinations-permutations-two-ways-to-draw-the-tree"></a>
+
+#### Two ways to draw the tree
+
+1. **Include or exclude**: one level per element with two branches. The leaves are the subsets.
+2. **Pick the next element**: every node is a result, and the loop starts after the last chosen index. This makes skipping duplicates easy.
+
+```text
+Pick next, for [1, 2, 3]
+                 []
+        /         |       \
+      [1]        [2]      [3]
+     /   \        |
+  [1,2] [1,3]   [2,3]
+    |
+ [1,2,3]                   8 nodes = 2^3 subsets
+```
+
+<a id="52-subsets-combinations-permutations-duplicates"></a>
+
+#### Duplicates
+
+1. Sort the input, so that equal values stand together.
+2. On the **same level** of the tree, skip a value that equals the previous one: `if i > start and nums[i] == nums[i - 1]: continue`.
+3. On a deeper level the same value is allowed, because it is another copy.
+
+<a id="52-subsets-combinations-permutations-where-does-the-loop-start"></a>
+
+#### Where does the loop start?
+
+1. **Combinations, each element once**: `i + 1`.
+2. **Combinations with reuse**: `i`.
+3. **Permutations**: `0`, together with a "used" mark.
+
+> **Analogy** 🌿
+>
+> **Picture it — a maze with a ball of thread**
+>
+> Go into a corridor and unroll the thread. At a dead end, roll it back to the last junction and take the next corridor. Rolling back is "unchoose"; without it you would not know where you are.
+
+- **Strength — Complete and memory friendly.** It finds every solution and stores only one path at a time.
+- **Weakness — Exponential.** Without pruning it is limited to small inputs. If you only need a count or an optimum, think of dynamic programming.
+
+> **Warning**
+>
+> The most common bug is storing `path` instead of `path[:]`. All results then point to the same list, which is empty at the end.
+
+> **Tip**
+>
+> Prune early: with sorted candidates, stop the loop as soon as the next candidate is larger than what remains.
+
+> **Interview**
+>
+> Draw the first two levels of the decision tree before coding. Say what one node means and how many children it has.
+
+### Questions
+
+1. Subsets with duplicates
+
+Return all different subsets of an array that may contain equal values.
+
+```text
+[1, 2, 2]  ->  [] [1] [1,2] [1,2,2] [2] [2,2]
+```
+
+<a id="52-subsets-combinations-permutations-q1-pick-the-next-element"></a>
+
+#### Pick the next element **T(N * 2^N), S(N)**
+
+Every node of the tree is a subset, so record the path at once. After sorting, skip equal values on the same level: the branch that begins with the second 2 would repeat the first one.
+
+```python
+# Approach: Pick the next element
+def subsets(nums):
+    nums, out, path = sorted(nums), [], []
+
+    def explore(start):
+        out.append(path[:])
+        for i in range(start, len(nums)):
+            if i > start and nums[i] == nums[i - 1]:
+                continue                 # the same value on this level again
+            path.append(nums[i])         # choose
+            explore(i + 1)               # explore
+            path.pop()                   # unchoose
+
+    explore(0)
+    return out
+
+print(subsets([1, 2, 2]))  # [[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]
+print(len(subsets([1, 2, 3])))  # 8
+
+# Time Complexity: O(N * 2^N) - up to 2^N subsets, each copied
+# Space Complexity: O(N) - the path, not counting the output
+```
+
+```javascript
+// Approach: Pick the next element
+function subsets(input) {
+    const nums = [...input].sort((a, b) => a - b), out = [], path = [];
+    const explore = (start) => {
+        out.push([...path]);
+        for (let i = start; i < nums.length; i++) {
+            if (i > start && nums[i] === nums[i - 1]) continue;   // same value on this level
+            path.push(nums[i]);          // choose
+            explore(i + 1);              // explore
+            path.pop();                  // unchoose
+        }
+    };
+    explore(0);
+    return out;
+}
+
+console.log(JSON.stringify(subsets([1, 2, 2])));  // [[],[1],[1,2],[1,2,2],[2],[2,2]]
+console.log(subsets([1, 2, 3]).length);  // 8
+
+// Time Complexity: O(N * 2^N) - up to 2^N subsets, each copied
+// Space Complexity: O(N) - the path, not counting the output
+```
+
+> **Interactive animation:** `all-t52-subsets`
+
+2. Combination sum
+
+Return all combinations of candidates that add up to the target. Each candidate may be used any number of times.
+
+```text
+[2, 3, 6, 7], target 7  ->  [2, 2, 3] [7]
+```
+
+<a id="52-subsets-combinations-permutations-q2-reuse-and-prune"></a>
+
+#### Reuse and prune **T(2^T), S(T)**
+
+Because reuse is allowed, the next call starts at the **same** index `i`. Never going back to smaller indexes prevents `[2, 3, 2]` as a second version of `[2, 2, 3]`. With sorted candidates, stop as soon as one is too large.
+
+```python
+# Approach: Reuse and prune
+def combination_sum(candidates, target):
+    candidates, out, path = sorted(candidates), [], []
+
+    def explore(start, left):
+        if left == 0:
+            out.append(path[:])
+            return
+        for i in range(start, len(candidates)):
+            if candidates[i] > left:
+                break                            # all later ones are larger too
+            path.append(candidates[i])
+            explore(i, left - candidates[i])     # i, not i + 1: reuse is allowed
+            path.pop()
+
+    explore(0, target)
+    return out
+
+print(combination_sum([2, 3, 6, 7], 7), combination_sum([2, 3, 5], 8))  # [[2, 2, 3], [7]] [[2, 2, 2, 2], [2, 3, 3], [3, 5]]
+
+# Time Complexity: O(2^T) - T = target / smallest candidate bounds the depth; an upper bound for the tree
+# Space Complexity: O(T) - the longest path
+```
+
+```javascript
+// Approach: Reuse and prune
+function combinationSum(input, target) {
+    const candidates = [...input].sort((a, b) => a - b), out = [], path = [];
+    const explore = (start, left) => {
+        if (left === 0) {
+            out.push([...path]);
+            return;
+        }
+        for (let i = start; i < candidates.length && candidates[i] <= left; i++) {
+            path.push(candidates[i]);
+            explore(i, left - candidates[i]);    // i, not i + 1: reuse is allowed
+            path.pop();
+        }
+    };
+    explore(0, target);
+    return out;
+}
+
+console.log(JSON.stringify(combinationSum([2, 3, 6, 7], 7)), JSON.stringify(combinationSum([2, 3, 5], 8)));  // [[2,2,3],[7]] [[2,2,2,2],[2,3,3],[3,5]]
+
+// Time Complexity: O(2^T) - T = target / smallest candidate bounds the depth; an upper bound for the tree
+// Space Complexity: O(T) - the longest path
+```
+
+> **Interactive animation:** `all-t52-combination`
+
+3. All permutations
+
+```text
+[1, 2, 3]  ->  6 orders
+```
+
+<a id="52-subsets-combinations-permutations-q3-used-marks"></a>
+
+#### 1. Used marks **T(N * N!), S(N)**
+
+Each level fills one position and tries every element that is not used yet. The results come out in sorted order if the input is sorted.
+
+```python
+# Approach: Used marks
+def permutations(nums):
+    out, path, used = [], [], [False] * len(nums)
+
+    def explore():
+        if len(path) == len(nums):
+            out.append(path[:])
+            return
+        for i, value in enumerate(nums):
+            if used[i]:
+                continue
+            used[i] = True
+            path.append(value)
+            explore()
+            path.pop()
+            used[i] = False
+
+    explore()
+    return out
+
+print(sorted(permutations([1, 2, 3])))  # [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
+
+# Time Complexity: O(N * N!) - N! orders, each copied
+# Space Complexity: O(N) - the path and the marks
+```
+
+```javascript
+// Approach: Used marks
+function permutations(nums) {
+    const out = [], path = [], used = Array(nums.length).fill(false);
+    const explore = () => {
+        if (path.length === nums.length) {
+            out.push([...path]);
+            return;
+        }
+        nums.forEach((value, i) => {
+            if (used[i]) return;
+            used[i] = true;
+            path.push(value);
+            explore();
+            path.pop();
+            used[i] = false;
+        });
+    };
+    explore();
+    return out;
+}
+
+console.log(JSON.stringify(permutations([1, 2, 3]).sort()));  // [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]
+
+// Time Complexity: O(N * N!) - N! orders, each copied
+// Space Complexity: O(N) - the path and the marks
+```
+
+<a id="52-subsets-combinations-permutations-q3-swap-in-place"></a>
+
+#### 2. Swap in place **T(N * N!), S(N)**
+
+Positions before `k` are fixed. Swap each remaining element into position `k`, recurse, and swap back. No marks and no path are needed, but the order of the results is not sorted.
+
+```python
+# Approach: Swap in place
+def permutations(nums):
+    out = []
+
+    def explore(k):
+        if k == len(nums):
+            out.append(nums[:])
+            return
+        for i in range(k, len(nums)):
+            nums[k], nums[i] = nums[i], nums[k]
+            explore(k + 1)
+            nums[k], nums[i] = nums[i], nums[k]      # swap back
+
+    explore(0)
+    return out
+
+print(sorted(permutations([1, 2, 3])))  # [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
+
+# Time Complexity: O(N * N!) - N! orders, each copied
+# Space Complexity: O(N) - the call stack
+```
+
+```javascript
+// Approach: Swap in place
+function permutations(nums) {
+    const out = [];
+    const explore = (k) => {
+        if (k === nums.length) {
+            out.push([...nums]);
+            return;
+        }
+        for (let i = k; i < nums.length; i++) {
+            [nums[k], nums[i]] = [nums[i], nums[k]];
+            explore(k + 1);
+            [nums[k], nums[i]] = [nums[i], nums[k]];     // swap back
+        }
+    };
+    explore(0);
+    return out;
+}
+
+console.log(JSON.stringify(permutations([1, 2, 3]).sort()));  // [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]
+
+// Time Complexity: O(N * N!) - N! orders, each copied
+// Space Complexity: O(N) - the call stack
+```
+
+> **Interactive animation:** `all-t52-permutations`
+
+4. Split a string into palindromes
+
+Return every way to cut the string so that each part is a palindrome.
+
+```text
+"aab"  ->  ["a", "a", "b"]  ["aa", "b"]
+```
+
+<a id="52-subsets-combinations-permutations-q4-choose-the-next-cut"></a>
+
+#### Choose the next cut **T(N * 2^N), S(N)**
+
+At each position try every end for the next part. Continue only if the part is a palindrome, which prunes the tree strongly. The state is only the start index.
+
+```python
+# Approach: Choose the next cut
+def partitions(s):
+    out, path = [], []
+
+    def explore(start):
+        if start == len(s):
+            out.append(path[:])
+            return
+        for end in range(start + 1, len(s) + 1):
+            part = s[start:end]
+            if part == part[::-1]:               # prune everything else
+                path.append(part)
+                explore(end)
+                path.pop()
+
+    explore(0)
+    return out
+
+print(partitions("aab"))  # [['a', 'a', 'b'], ['aa', 'b']]
+
+# Time Complexity: O(N * 2^N) - up to 2^(N-1) ways to cut
+# Space Complexity: O(N) - the path
+```
+
+```javascript
+// Approach: Choose the next cut
+function partitions(s) {
+    const out = [], path = [];
+    const explore = (start) => {
+        if (start === s.length) {
+            out.push([...path]);
+            return;
+        }
+        for (let end = start + 1; end <= s.length; end++) {
+            const part = s.slice(start, end);
+            if (part === [...part].reverse().join("")) {     // prune everything else
+                path.push(part);
+                explore(end);
+                path.pop();
+            }
+        }
+    };
+    explore(0);
+    return out;
+}
+
+console.log(partitions("aab"));  // [ [ 'a', 'a', 'b' ], [ 'aa', 'b' ] ]
+
+// Time Complexity: O(N * 2^N) - up to 2^(N-1) ways to cut
+// Space Complexity: O(N) - the path
+```
+
+> **Interactive animation:** `all-t52-partitions`
+
+<a id="53-constraint-satisfaction-grid-backtracking"></a>
+
+## 53. Constraint Satisfaction & Grid Backtracking
+
+### Theory
+
+- **N-Queens** `O(N!)` <!-- bad -->
+- **Sudoku** `exponential, fast with pruning` <!-- ok -->
+- **Word search** `O(R * C * 3^L)` <!-- ok -->
+
+In a **constraint satisfaction** problem every choice must respect rules: no two queens attack each other, no digit repeats in a row. Backtracking solves these by placing one item at a time and leaving a branch **as soon as a rule is broken**.
+
+1. **Choose the order of decisions**: one queen per row, one empty cell at a time, one letter at a time.
+2. **Check in `O(1)`**. Keep sets or bitmasks of what is already taken.
+3. **Prune early.** The higher in the tree a branch is cut, the more work is saved.
+4. **Undo completely**: remove the piece and all marks that belong to it.
+
+> **Interactive animation:** `all-t53-prune`
+
+<a id="53-constraint-satisfaction-grid-backtracking-making-it-faster"></a>
+
+#### Making it faster
+
+1. **Most constrained first.** In Sudoku, fill the cell with the fewest possible digits. Dead ends show up immediately.
+2. **Symmetry.** Skip choices that are mirror images of others.
+3. **Stop after the first solution** if only one is needed: let the function return true and leave all loops.
+
+<a id="53-constraint-satisfaction-grid-backtracking-backtracking-on-grids"></a>
+
+#### Backtracking on grids
+
+1. The path is a chain of neighbouring cells. Mark the current cell while it is in use and **restore it** afterwards.
+2. Compare with flood fill (topic 58), where cells stay marked forever. Here a cell may be part of several paths, so the mark must be removed.
+
+```text
+Diagonal keys on a board
+r - c   is constant on  \   diagonals
+r + c   is constant on  /   diagonals
+```
+
+> **Analogy** 🧳
+>
+> **Picture it — packing a suitcase with rules**
+>
+> If the shoes do not fit after the first two items, there is no point in trying every order of the remaining shirts. Take out the last item and try something else. Early checks save hours.
+
+- **Strength — Finds exact solutions.** It solves puzzles for which no fast formula is known.
+- **Weakness — Unpredictable time.** A harder instance of the same size can take a thousand times longer.
+
+> **Warning**
+>
+> After a successful recursive call in "find one solution" mode, return at once. Undoing the move after success erases the solution.
+
+> **Tip**
+>
+> Bitmasks make checks and undo trivial: pass `cols | bit` as an argument, and nothing has to be restored.
+
+> **Interview**
+>
+> Name the three parts explicitly: the decision at each level, the constraint check, and what you undo.
+
+### Questions
+
+1. N-Queens
+
+Place `n` queens on an `n x n` board so that no two attack each other. Return the number of solutions and the first one.
+
+```text
+n = 4:   . Q . .
+         . . . Q        2 solutions
+         Q . . .
+         . . Q .
+```
+
+<a id="53-constraint-satisfaction-grid-backtracking-q1-one-queen-per-row-with-three-sets"></a>
+
+#### One queen per row with three sets **T(N!), S(N)**
+
+Rows cannot clash, because each level fills one row. A column and both diagonals each have a single key, so three sets make every check `O(1)`.
+
+```python
+# Approach: One queen per row with three sets
+def queens(n):
+    cols, down, up, path, out = set(), set(), set(), [], []
+
+    def place(r):
+        if r == n:
+            out.append(path[:])
+            return
+        for c in range(n):
+            if c in cols or r - c in down or r + c in up:
+                continue                         # attacked
+            cols.add(c); down.add(r - c); up.add(r + c); path.append(c)
+            place(r + 1)
+            cols.remove(c); down.remove(r - c); up.remove(r + c); path.pop()
+
+    place(0)
+    return out
+
+print(len(queens(4)), queens(4)[0], [len(queens(n)) for n in range(1, 8)])  # 2 [1, 3, 0, 2] [1, 0, 0, 2, 10, 4, 40]
+
+# Time Complexity: O(N!) - at most N, then N - 2, then ... free columns
+# Space Complexity: O(N) - the sets and the path
+```
+
+```javascript
+// Approach: One queen per row with three sets
+function queens(n) {
+    const cols = new Set(), down = new Set(), up = new Set(), path = [], out = [];
+    const place = (r) => {
+        if (r === n) {
+            out.push([...path]);
+            return;
+        }
+        for (let c = 0; c < n; c++) {
+            if (cols.has(c) || down.has(r - c) || up.has(r + c)) continue;     // attacked
+            cols.add(c);
+            down.add(r - c);
+            up.add(r + c);
+            path.push(c);
+            place(r + 1);
+            cols.delete(c);
+            down.delete(r - c);
+            up.delete(r + c);
+            path.pop();
+        }
+    };
+    place(0);
+    return out;
+}
+
+console.log(queens(4).length, queens(4)[0], [1, 2, 3, 4, 5, 6, 7].map((n) => queens(n).length));
+// 2 [ 1, 3, 0, 2 ] [
+//    1, 0,  0, 2,
+//   10, 4, 40
+// ]
+
+// Time Complexity: O(N!) - at most N, then N - 2, then ... free columns
+// Space Complexity: O(N) - the sets and the path
+```
+
+> **Interactive animation:** `all-t53-queens`
+
+2. Sudoku solver
+
+Fill a 9 x 9 board so that every row, column and 3 x 3 box contains the digits 1 to 9.
+
+<a id="53-constraint-satisfaction-grid-backtracking-q2-most-constrained-cell-first"></a>
+
+#### Most constrained cell first **T(9^E), S(E)**
+
+Look for the empty cell with the fewest candidates and try only those. If a cell has none, go back at once. Return true as soon as the board is full, so the solution stays on the board. The box of a cell is `(r // 3, c // 3)`.
+
+```python
+# Approach: Most constrained cell first
+def solve(board):
+    def candidates(r, c):
+        taken = set(board[r]) | {board[i][c] for i in range(9)}
+        br, bc = r // 3 * 3, c // 3 * 3
+        taken |= {board[i][j] for i in range(br, br + 3) for j in range(bc, bc + 3)}
+        return [d for d in "123456789" if d not in taken]
+
+    empty = [(candidates(r, c), r, c) for r in range(9) for c in range(9) if board[r][c] == "."]
+    if not empty:
+        return True
+    options, r, c = min(empty, key=lambda cell: len(cell[0]))    # fewest candidates
+    for digit in options:
+        board[r][c] = digit
+        if solve(board):
+            return True                      # keep the solution
+        board[r][c] = "."
+    return False
+
+rows = ["53..7....", "6..195...", ".98....6.", "8...6...3", "4..8.3..1",
+        "7...2...6", ".6....28.", "...419..5", "....8..79"]
+board = [list(row) for row in rows]
+print(solve(board), "".join(board[0]), "".join(board[8]))  # True 534678912 345286179
+
+# Time Complexity: O(9^E) - E empty cells in the worst case; in practice only a few hundred steps
+# Space Complexity: O(E) - the call stack
+```
+
+```javascript
+// Approach: Most constrained cell first
+function solve(board) {
+    const candidates = (r, c) => {
+        const br = r - (r % 3), bc = c - (c % 3), taken = new Set();
+        for (let i = 0; i < 9; i++) {
+            taken.add(board[r][i]).add(board[i][c]).add(board[br + Math.floor(i / 3)][bc + (i % 3)]);
+        }
+        return [..."123456789"].filter((d) => !taken.has(d));
+    };
+    let best = null;
+    for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+            if (board[r][c] !== ".") continue;
+            const options = candidates(r, c);
+            if (!best || options.length < best[0].length) best = [options, r, c];   // fewest candidates
+        }
+    }
+    if (!best) return true;
+    const [options, r, c] = best;
+    for (const digit of options) {
+        board[r][c] = digit;
+        if (solve(board)) return true;       // keep the solution
+        board[r][c] = ".";
+    }
+    return false;
+}
+
+const rows = ["53..7....", "6..195...", ".98....6.", "8...6...3", "4..8.3..1",
+    "7...2...6", ".6....28.", "...419..5", "....8..79"];
+const board = rows.map((row) => [...row]);
+console.log(solve(board), board[0].join(""), board[8].join(""));  // true 534678912 345286179
+
+// Time Complexity: O(9^E) - E empty cells in the worst case; in practice only a few hundred steps
+// Space Complexity: O(E) - the call stack
+```
+
+> **Interactive animation:** `all-t53-sudoku`
+
+3. Word search in a grid
+
+Return true if the word can be read along neighbouring cells. A cell may be used once per word.
+
+```text
+A B C E
+S F C S       "ABCCED" -> true     "ABCB" -> false
+A D E E
+```
+
+<a id="53-constraint-satisfaction-grid-backtracking-q3-dfs-with-a-temporary-mark"></a>
+
+#### DFS with a temporary mark **T(R * C * 3^L), S(L)**
+
+Start at every cell and follow the word letter by letter. Overwrite the current cell so that the path cannot cross itself, and restore it when returning. **Tip:** if the last letter is rarer in the grid than the first, search for the reversed word.
+
+```python
+# Approach: DFS with a temporary mark
+def exists(grid, word):
+    rows, cols = len(grid), len(grid[0])
+
+    def follow(r, c, k):
+        if k == len(word):
+            return True
+        if not (0 <= r < rows and 0 <= c < cols) or grid[r][c] != word[k]:
+            return False
+        grid[r][c] = "#"                         # in use
+        found = any(follow(r + dr, c + dc, k + 1)
+                    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        grid[r][c] = word[k]                     # restore
+        return found
+
+    return any(follow(r, c, 0) for r in range(rows) for c in range(cols))
+
+grid = [list("ABCE"), list("SFCS"), list("ADEE")]
+print(exists(grid, "ABCCED"), exists(grid, "SEE"), exists(grid, "ABCB"))  # True True False
+
+# Time Complexity: O(R * C * 3^L) - three new directions per letter, L is the length of the word
+# Space Complexity: O(L) - the call stack
+```
+
+```javascript
+// Approach: DFS with a temporary mark
+function exists(grid, word) {
+    const follow = (r, c, k) => {
+        if (k === word.length) return true;
+        if (grid[r]?.[c] !== word[k]) return false;
+        grid[r][c] = "#";                        // in use
+        const found = follow(r + 1, c, k + 1) || follow(r - 1, c, k + 1)
+            || follow(r, c + 1, k + 1) || follow(r, c - 1, k + 1);
+        grid[r][c] = word[k];                    // restore
+        return found;
+    };
+    return grid.some((row, r) => row.some((_, c) => follow(r, c, 0)));
+}
+
+const grid = [[..."ABCE"], [..."SFCS"], [..."ADEE"]];
+console.log(exists(grid, "ABCCED"), exists(grid, "SEE"), exists(grid, "ABCB"));  // true true false
+
+// Time Complexity: O(R * C * 3^L) - three new directions per letter, L is the length of the word
+// Space Complexity: O(L) - the call stack
+```
+
+> **Interactive animation:** `all-t53-word`
+
 <a id="unit-21"></a>
 
 ## Unit 21 — Algorithms · Greedy & Heap Patterns
 
 When the best local choice is provably safe, and how a heap keeps finding it.
 
+<a id="54-greedy-algorithms"></a>
+
+## 54. Greedy Algorithms
+
+### Theory
+
+- **Usual cost** `O(N log N), sorting` <!-- good -->
+- **Extra space** `O(1) or O(N)` <!-- great -->
+- **Needs** `a proof` <!-- bad -->
+
+A **greedy** algorithm takes the choice that looks best right now and never changes its mind. It is fast and short. It is also wrong for most problems, so the important part is knowing **why** the local choice is safe.
+
+1. **Greedy choice property.** Some best solution begins with the greedy choice.
+2. **Optimal substructure.** After that choice, the rest is the same kind of problem, only smaller.
+3. **Exchange argument**, the usual proof: take any best solution and replace its first choice by the greedy one. If it does not get worse, greedy is safe.
+
+> **Interactive animation:** `all-t54-activity`
+
+<a id="54-greedy-algorithms-greedy-or-dynamic-programming"></a>
+
+#### Greedy or dynamic programming?
+
+1. **Coins 25, 10, 5, 1, amount 30**: greedy gives 25 + 5, which is the best.
+2. **Coins 4, 3, 1, amount 6**: greedy gives 4 + 1 + 1, but 3 + 3 is better. Here you need dynamic programming.
+3. If you find **one** counterexample, greedy is out. Search for one before you code.
+
+```text
+Fractional knapsack   items can be cut      greedy by value per kilo is correct
+0/1 knapsack          all or nothing        greedy fails, use DP (topic 66)
+```
+
+> **Analogy** 🥾
+>
+> **Picture it — walking uphill in fog**
+>
+> You always step in the steepest direction. On a hill with one summit you arrive at the top. On a landscape with many hills you may stop on a small one. Greedy works when the landscape has only one summit.
+
+<a id="54-greedy-algorithms-patterns-that-are-safe"></a>
+
+#### Patterns that are safe
+
+1. **Most intervals without overlap**: take the one that **ends first**.
+2. **Best value per unit** when parts are allowed.
+3. **Merge the two smallest** repeatedly: Huffman codes, joining ropes.
+4. **Farthest reach so far**: jump games, covering a line.
+5. **Reset when the balance goes negative**: gas station.
+
+- **Strength — Fast and simple.** Usually one sort and one pass.
+- **Weakness — Silent failure.** A wrong greedy produces plausible answers without any error.
+
+> **Warning**
+>
+> Sorting by start or by duration does **not** solve activity selection. A long first activity can block everything, and a short one can sit in the middle of two others.
+
+> **Interview**
+>
+> Give the exchange argument in one or two sentences. Without it a greedy answer is only a guess.
+
+### Questions
+
+1. Maximum number of activities
+
+Return the largest number of activities one person can attend. An activity may begin when another ends.
+
+```text
+[1,4] [3,5] [0,6] [5,7] [8,9] [5,9]  ->  3      [1,4] [5,7] [8,9]
+```
+
+<a id="54-greedy-algorithms-q1-earliest-end-first"></a>
+
+#### Earliest end first **T(N log N), S(1)**
+
+The activity that ends first leaves the most time for the rest. **Why it is safe:** in any best plan, replace the first activity by this one. It ends no later, so everything after it still fits.
+
+```python
+# Approach: Earliest end first
+def most_activities(activities):
+    count, free_from = 0, float("-inf")
+    for start, end in sorted(activities, key=lambda a: a[1]):
+        if start >= free_from:
+            count += 1
+            free_from = end
+    return count
+
+print(most_activities([[1, 4], [3, 5], [0, 6], [5, 7], [8, 9], [5, 9]]))  # 3
+
+# Time Complexity: O(N log N) - sorting by end
+# Space Complexity: O(1) - not counting the sort
+```
+
+```javascript
+// Approach: Earliest end first
+function mostActivities(activities) {
+    let count = 0, freeFrom = -Infinity;
+    for (const [start, end] of [...activities].sort((a, b) => a[1] - b[1])) {
+        if (start >= freeFrom) {
+            count++;
+            freeFrom = end;
+        }
+    }
+    return count;
+}
+
+console.log(mostActivities([[1, 4], [3, 5], [0, 6], [5, 7], [8, 9], [5, 9]]));  // 3
+
+// Time Complexity: O(N log N) - sorting by end
+// Space Complexity: O(1) - not counting the sort
+```
+
+> **Interactive animation:** `all-t54-activities`
+
+2. Jump game
+
+`nums[i]` is the longest jump from index `i`. **a)** Can you reach the last index? **b)** What is the smallest number of jumps?
+
+```text
+[2, 3, 1, 1, 4] -> true, 2 jumps      [3, 2, 1, 0, 4] -> false
+```
+
+<a id="54-greedy-algorithms-q2-farthest-reach"></a>
+
+#### Farthest reach **T(N), S(1)**
+
+You do not have to decide where to jump. Remember only the farthest index that is reachable. If you ever stand beyond it, the end cannot be reached. For **b)**, think of levels as in BFS: `edge` is the end of what the current number of jumps can reach; when you pass it, one more jump is needed.
+
+```python
+# Approach: Farthest reach
+def jump_game(nums):
+    """Return the smallest number of jumps, or -1 if the end cannot be reached."""
+    reach = edge = jumps = 0
+    for i in range(len(nums) - 1):
+        reach = max(reach, i + nums[i])
+        if i == edge:                    # end of the current level
+            if reach == i:
+                return -1                # stuck
+            jumps += 1
+            edge = reach
+    return jumps
+
+print(jump_game([2, 3, 1, 1, 4]), jump_game([3, 2, 1, 0, 4]), jump_game([0]))  # 2 -1 0
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - three numbers
+```
+
+```javascript
+// Approach: Farthest reach
+function jumpGame(nums) {                // smallest number of jumps, or -1
+    let reach = 0, edge = 0, jumps = 0;
+    for (let i = 0; i < nums.length - 1; i++) {
+        reach = Math.max(reach, i + nums[i]);
+        if (i === edge) {                // end of the current level
+            if (reach === i) return -1;  // stuck
+            jumps++;
+            edge = reach;
+        }
+    }
+    return jumps;
+}
+
+console.log(jumpGame([2, 3, 1, 1, 4]), jumpGame([3, 2, 1, 0, 4]), jumpGame([0]));  // 2 -1 0
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - three numbers
+```
+
+> **Interactive animation:** `all-t54-jump`
+
+3. Gas station
+
+Station `i` gives `gas[i]`, and the trip to the next station costs `cost[i]`. Return the station from which a full circle is possible, or `-1`.
+
+```text
+gas [1, 2, 3, 4, 5], cost [3, 4, 5, 1, 2]  ->  3
+```
+
+<a id="54-greedy-algorithms-q3-restart-after-a-negative-balance"></a>
+
+#### Restart after a negative balance **T(N), S(1)**
+
+If the tank becomes negative on the way from `s` to `i`, then **no** station between them works either: each was reached with a tank of at least zero and still failed. So jump directly to `i + 1`. A solution exists exactly when the total gas covers the total cost.
+
+```python
+# Approach: Restart after a negative balance
+def start_station(gas, cost):
+    tank = total = start = 0
+    for i in range(len(gas)):
+        tank += gas[i] - cost[i]
+        total += gas[i] - cost[i]
+        if tank < 0:
+            start, tank = i + 1, 0       # none of the stations so far can work
+    return start if total >= 0 else -1
+
+print(start_station([1, 2, 3, 4, 5], [3, 4, 5, 1, 2]), start_station([2, 3, 4], [3, 4, 3]))  # 3 -1
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - three numbers
+```
+
+```javascript
+// Approach: Restart after a negative balance
+function startStation(gas, cost) {
+    let tank = 0, total = 0, start = 0;
+    gas.forEach((g, i) => {
+        tank += g - cost[i];
+        total += g - cost[i];
+        if (tank < 0) {                  // none of the stations so far can work
+            start = i + 1;
+            tank = 0;
+        }
+    });
+    return total >= 0 ? start : -1;
+}
+
+console.log(startStation([1, 2, 3, 4, 5], [3, 4, 5, 1, 2]), startStation([2, 3, 4], [3, 4, 3]));  // 3 -1
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - three numbers
+```
+
+> **Interactive animation:** `all-t54-gas`
+
+4. Fractional knapsack
+
+Items have a value and a weight, and you may take parts of them. Return the largest value for the given capacity.
+
+```text
+items (60, 10) (100, 20) (120, 30), capacity 50  ->  240
+```
+
+<a id="54-greedy-algorithms-q4-best-value-per-unit-first"></a>
+
+#### Best value per unit first **T(N log N), S(1)**
+
+Every kilo of space should hold the most valuable material available. Sort by value per weight and take as much as possible. **Exchange argument:** replacing any kilo of a cheaper material with a dearer one never lowers the value.
+
+```python
+# Approach: Best value per unit first
+def fractional_knapsack(items, capacity):
+    total = 0
+    for value, weight in sorted(items, key=lambda x: -x[0] / x[1]):
+        take = min(weight, capacity)
+        total += value * take / weight
+        capacity -= take
+    return total
+
+print(fractional_knapsack([(60, 10), (100, 20), (120, 30)], 50))  # 240.0
+
+# Time Complexity: O(N log N) - sorting by ratio
+# Space Complexity: O(1) - not counting the sort
+```
+
+```javascript
+// Approach: Best value per unit first
+function fractionalKnapsack(items, capacity) {
+    let total = 0;
+    for (const [value, weight] of [...items].sort((a, b) => b[0] / b[1] - a[0] / a[1])) {
+        const take = Math.min(weight, capacity);
+        total += (value * take) / weight;
+        capacity -= take;
+    }
+    return total;
+}
+
+console.log(fractionalKnapsack([[60, 10], [100, 20], [120, 30]], 50));  // 240
+
+// Time Complexity: O(N log N) - sorting by ratio
+// Space Complexity: O(1) - not counting the sort
+```
+
+> **Interactive animation:** `all-t54-knapsack`
+
+5. Huffman coding
+
+Give each letter a bit code so that the text becomes as short as possible and no code is the beginning of another.
+
+```text
+"aaaabbc"  ->  a: 1 bit, b: 2 bits, c: 2 bits  ->  4 + 4 + 2 = 10 bits
+```
+
+<a id="54-greedy-algorithms-q5-join-the-two-rarest"></a>
+
+#### Join the two rarest **T(N + K log K), S(K)**
+
+Build a tree from the bottom. The two rarest letters should have the longest codes, so make them siblings and treat them as one letter with the summed frequency. Repeat until one tree is left; left is 0 and right is 1. Letters are only at the leaves, so no code can be a prefix of another.
+
+```python
+# Approach: Join the two rarest
+from collections import Counter
+
+def huffman(text):
+    heap = [(count, i, ch) for i, (ch, count) in enumerate(Counter(text).items())]
+    heapq.heapify(heap)
+    order = len(heap)                        # tie-breaker, so trees are never compared
+    while len(heap) > 1:
+        a, _, left = heapq.heappop(heap)
+        b, _, right = heapq.heappop(heap)
+        heapq.heappush(heap, (a + b, order, [left, right]))
+        order += 1
+    codes = {}
+
+    def walk(node, code):
+        if isinstance(node, str):
+            codes[node] = code or "0"        # a text with a single distinct letter
+        else:
+            walk(node[0], code + "0")
+            walk(node[1], code + "1")
+
+    walk(heap[0][2], "")
+    return codes
+
+codes = huffman("aaaabbc")
+print({ch: len(code) for ch, code in sorted(codes.items())}, sum(len(codes[ch]) for ch in "aaaabbc"))  # {'a': 1, 'b': 2, 'c': 2} 10
+
+# Time Complexity: O(N + K log K) - counting, then K distinct letters in a heap
+# Space Complexity: O(K) - the tree
+```
+
+```javascript
+// Approach: Join the two rarest
+// Helpers from topic 26: Heap
+function huffman(text) {
+    const count = new Map();
+    for (const ch of text) count.set(ch, (count.get(ch) ?? 0) + 1);
+    const heap = new Heap([...count].map(([ch, n]) => [n, ch]), (a, b) => a[0] < b[0]);
+    while (heap.size > 1) {
+        const [a, left] = heap.pop(), [b, right] = heap.pop();
+        heap.push([a + b, [left, right]]);
+    }
+    const codes = {};
+    const walk = (node, code) => {
+        if (typeof node === "string") {
+            codes[node] = code || "0";       // a text with a single distinct letter
+        } else {
+            walk(node[0], code + "0");
+            walk(node[1], code + "1");
+        }
+    };
+    walk(heap.pop()[1], "");
+    return codes;
+}
+
+const codes = huffman("aaaabbc");
+const lengths = Object.fromEntries(Object.entries(codes).sort().map(([ch, code]) => [ch, code.length]));
+console.log(JSON.stringify(lengths), [..."aaaabbc"].reduce((sum, ch) => sum + codes[ch].length, 0));  // {"a":1,"b":2,"c":2} 10
+
+// Time Complexity: O(N + K log K) - counting, then K distinct letters in a heap
+// Space Complexity: O(K) - the tree
+```
+
+> **Interactive animation:** `all-t54-huffman`
+
+<a id="55-heap-patterns"></a>
+
+## 55. Heap Patterns
+
+### Theory
+
+- **Top K** `O(N log K)` <!-- good -->
+- **Add to a running median** `O(log N)` <!-- great -->
+- **Read the median** `O(1)` <!-- great -->
+- **Schedule** `O(N log N)` <!-- good -->
+
+Topic 26 showed how a heap works. This topic is about the situations where a heap is the right **idea**: whenever you repeatedly need "the best one now", while the set keeps changing.
+
+1. **Top K**: keep a heap of only `K` elements. For the K **largest**, use a **min**-heap: its top is the weakest member and is replaced first.
+2. **Two heaps**: a max-heap for the lower half and a min-heap for the upper half. The median sits at the tops.
+3. **Heap-assisted greedy**: collect all options seen so far, and take the best one when it is needed.
+4. **K-way merge**: one candidate per source.
+
+> **Interactive animation:** `all-t55-topk`
+
+```text
+Two heaps
+   lower half (max-heap)      upper half (min-heap)
+        ... 3  5  [7]          [9]  12  15 ...
+Invariants: every lower value <= every upper value
+            sizes are equal, or the lower half has one more
+```
+
+<a id="55-heap-patterns-lazy-deletion"></a>
+
+#### Lazy deletion
+
+1. A heap cannot delete an element from the middle efficiently.
+2. Leave outdated entries inside and **ignore them when they reach the top**. Compare them with the current truth in a map or by index.
+3. Dijkstra (topic 60) and the sliding window median use this trick.
+
+> **Analogy** 🎤
+>
+> **Picture it — auditions with five places**
+>
+> Five chairs, and the weakest singer sits next to the door. A new singer only has to beat that one person. Nobody ranks the other four, and nobody remembers those who already left.
+
+<a id="55-heap-patterns-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "K largest, closest or most frequent".
+2. "Median of a stream", or any value in the middle.
+3. "At each step choose the best available": scheduling, refuelling, choosing projects.
+4. If `K = 1`, a simple variable is enough. If all data is present and you ask once, quickselect is faster.
+
+- **Strength — Works on streams.** It never needs all the data at once.
+- **Weakness — Top only.** For the K-th element after deletions, use a balanced tree or two heaps with lazy deletion.
+
+> **Warning**
+>
+> Python has only a min-heap. Store negative numbers, and do not forget to negate them again when reading.
+
+> **Interview**
+>
+> Explain why the heap for the K largest is a **min**-heap. It is the most common trick question here.
+
+### Questions
+
+1. Top K frequent elements
+
+```text
+[1, 1, 1, 2, 2, 3], k = 2  ->  [1, 2]
+```
+
+<a id="55-heap-patterns-q1-heap-of-size-k"></a>
+
+#### 1. Heap of size K **T(N log K), S(N)**
+
+Count first. Then keep the `k` best entries in a min-heap ordered by frequency, and drop the weakest whenever there are more than `k`.
+
+```python
+# Approach: Heap of size K
+from collections import Counter
+
+def top_k(nums, k):
+    heap = []
+    for value, count in Counter(nums).items():
+        heapq.heappush(heap, (count, value))
+        if len(heap) > k:
+            heapq.heappop(heap)              # drop the weakest
+    return sorted(value for _, value in heap)
+
+print(top_k([1, 1, 1, 2, 2, 3], 2), top_k([4], 1))  # [1, 2] [4]
+
+# Time Complexity: O(N log K) - one heap operation per distinct element
+# Space Complexity: O(N) - the counts
+```
+
+```javascript
+// Approach: Heap of size K
+// Helpers from topic 26: Heap
+function topK(nums, k) {
+    const counts = new Map();
+    for (const value of nums) counts.set(value, (counts.get(value) ?? 0) + 1);
+    const heap = new Heap([], (a, b) => a[1] < b[1]);
+    for (const entry of counts) {
+        heap.push(entry);
+        if (heap.size > k) heap.pop();       // drop the weakest
+    }
+    return heap.a.map(([value]) => value).sort((a, b) => a - b);
+}
+
+console.log(topK([1, 1, 1, 2, 2, 3], 2), topK([4], 1));  // [ 1, 2 ] [ 4 ]
+
+// Time Complexity: O(N log K) - one heap operation per distinct element
+// Space Complexity: O(N) - the counts
+```
+
+<a id="55-heap-patterns-q1-buckets-by-frequency"></a>
+
+#### 2. Buckets by frequency **T(N), S(N)**
+
+A frequency is at most `N`, so it can be an array index, as in counting sort. Read the buckets from the back until `k` values are collected.
+
+```python
+# Approach: Buckets by frequency
+from collections import Counter
+
+def top_k(nums, k):
+    buckets = [[] for _ in range(len(nums) + 1)]
+    for value, count in Counter(nums).items():
+        buckets[count].append(value)
+    best = [value for bucket in reversed(buckets) for value in bucket]
+    return sorted(best[:k])
+
+print(top_k([1, 1, 1, 2, 2, 3], 2), top_k([4], 1))  # [1, 2] [4]
+
+# Time Complexity: O(N) - counting and one pass over the buckets
+# Space Complexity: O(N) - the buckets
+```
+
+```javascript
+// Approach: Buckets by frequency
+function topK(nums, k) {
+    const counts = new Map();
+    for (const value of nums) counts.set(value, (counts.get(value) ?? 0) + 1);
+    const buckets = Array.from({ length: nums.length + 1 }, () => []);
+    for (const [value, count] of counts) buckets[count].push(value);
+    return buckets.reverse().flat().slice(0, k).sort((a, b) => a - b);
+}
+
+console.log(topK([1, 1, 1, 2, 2, 3], 2), topK([4], 1));  // [ 1, 2 ] [ 4 ]
+
+// Time Complexity: O(N) - counting and one pass over the buckets
+// Space Complexity: O(N) - the buckets
+```
+
+> **Interactive animation:** `all-t55-frequent`
+
+2. Median of a stream
+
+Support `add(x)` and `median()` at any time.
+
+```text
+add 5 -> 5     add 2 -> 3.5     add 9 -> 5     add 4 -> 4.5
+```
+
+<a id="55-heap-patterns-q2-two-heaps"></a>
+
+#### Two heaps **T(log N), S(N)**
+
+Push every new number through **both** heaps: into the lower half, move its largest to the upper half, and move one back if the upper half became larger. This way each half contains only what belongs there, without any case distinction.
+
+```python
+# Approach: Two heaps
+class MedianFinder:
+    def __init__(self):
+        self.low, self.high = [], []         # low holds negated values: a max-heap
+
+    def add(self, x):
+        heapq.heappush(self.low, -x)
+        heapq.heappush(self.high, -heapq.heappop(self.low))      # largest of low moves up
+        if len(self.high) > len(self.low):
+            heapq.heappush(self.low, -heapq.heappop(self.high))  # low may have one more
+
+    def median(self):
+        if len(self.low) > len(self.high):
+            return -self.low[0]
+        return (self.high[0] - self.low[0]) / 2
+
+m = MedianFinder()
+out = []
+for x in [5, 2, 9, 4]:
+    m.add(x)
+    out.append(m.median())
+print(out)  # [5, 3.5, 5, 4.5]
+
+# Time Complexity: O(log N) - per add; the median is O(1)
+# Space Complexity: O(N) - all numbers
+```
+
+```javascript
+// Approach: Two heaps
+// Helpers from topic 26: Heap
+class MedianFinder {
+    low = new Heap([], (a, b) => a > b);     // max-heap for the lower half
+    high = new Heap();                       // min-heap for the upper half
+
+    add(x) {
+        this.low.push(x);
+        this.high.push(this.low.pop());                          // largest of low moves up
+        if (this.high.size > this.low.size) this.low.push(this.high.pop());
+    }
+
+    median() {
+        if (this.low.size > this.high.size) return this.low.peek();
+        return (this.low.peek() + this.high.peek()) / 2;
+    }
+}
+
+const m = new MedianFinder();
+const out = [];
+for (const x of [5, 2, 9, 4]) {
+    m.add(x);
+    out.push(m.median());
+}
+console.log(out);  // [ 5, 3.5, 5, 4.5 ]
+
+// Time Complexity: O(log N) - per add; the median is O(1)
+// Space Complexity: O(N) - all numbers
+```
+
+> **Interactive animation:** `all-t55-median`
+
+3. Fewest refuelling stops
+
+A car starts with `fuel` litres and uses one litre per kilometre. Stations are given as `[position, litres]`. Return the smallest number of stops to reach the target, or `-1`.
+
+```text
+target 100, fuel 10, stations [10,60] [20,30] [30,30] [60,40]  ->  2
+```
+
+<a id="55-heap-patterns-q3-decide-later-with-a-max-heap"></a>
+
+#### Decide later with a max-heap **T(N log N), S(N)**
+
+Do not decide at a station whether to stop. Drive past it and remember its fuel. When the tank is empty, act as if you had stopped at the **largest** station passed so far. This turns a hard decision into a simple greedy one.
+
+```python
+# Approach: Decide later with a max-heap
+def fewest_stops(target, fuel, stations):
+    heap, i, stops, reach = [], 0, 0, fuel
+    while reach < target:
+        while i < len(stations) and stations[i][0] <= reach:
+            heapq.heappush(heap, -stations[i][1])    # remember this station
+            i += 1
+        if not heap:
+            return -1
+        reach -= heapq.heappop(heap)                 # refuel at the best one so far
+        stops += 1
+    return stops
+
+print(fewest_stops(100, 10, [[10, 60], [20, 30], [30, 30], [60, 40]]), fewest_stops(100, 1, [[10, 100]]))  # 2 -1
+
+# Time Complexity: O(N log N) - each station enters and leaves the heap once
+# Space Complexity: O(N) - the heap
+```
+
+```javascript
+// Approach: Decide later with a max-heap
+// Helpers from topic 26: Heap
+function fewestStops(target, fuel, stations) {
+    const heap = new Heap([], (a, b) => a > b);
+    let i = 0, stops = 0, reach = fuel;
+    while (reach < target) {
+        while (i < stations.length && stations[i][0] <= reach) heap.push(stations[i++][1]);
+        if (!heap.size) return -1;
+        reach += heap.pop();                         // refuel at the best one so far
+        stops++;
+    }
+    return stops;
+}
+
+console.log(fewestStops(100, 10, [[10, 60], [20, 30], [30, 30], [60, 40]]), fewestStops(100, 1, [[10, 100]]));  // 2 -1
+
+// Time Complexity: O(N log N) - each station enters and leaves the heap once
+// Space Complexity: O(N) - the heap
+```
+
+> **Interactive animation:** `all-t55-fuel`
+
+4. Task scheduler with cooling time
+
+Each task takes one unit of time. Between two equal tasks at least `n` units must pass. Return the total time.
+
+```text
+tasks "AAABBB", n = 2  ->  8      A B _ A B _ A B
+```
+
+<a id="55-heap-patterns-q4-most-frequent-task-first"></a>
+
+#### 1. Most frequent task first **T(T log K), S(K)**
+
+The task with the most remaining copies is the bottleneck, so always run it when it is available. A max-heap holds the available tasks, and a queue holds the cooling ones with the time at which they return.
+
+```python
+# Approach: Most frequent task first
+from collections import Counter, deque
+
+def schedule(tasks, n):
+    heap = [-count for count in Counter(tasks).values()]
+    heapq.heapify(heap)
+    cooling, time = deque(), 0               # (ready at, remaining count)
+    while heap or cooling:
+        time += 1
+        if cooling and cooling[0][0] == time:
+            heapq.heappush(heap, cooling.popleft()[1])
+        if heap:
+            left = heapq.heappop(heap) + 1   # run one copy (counts are negative)
+            if left:
+                cooling.append((time + n + 1, left))
+    return time
+
+print(schedule("AAABBB", 2), schedule("AAABBB", 0), schedule("AAAABC", 2))  # 8 6 10
+
+# Time Complexity: O(T log K) - T units of time and K different tasks
+# Space Complexity: O(K) - the heap and the queue
+```
+
+```javascript
+// Approach: Most frequent task first
+// Helpers from topic 26: Heap
+function schedule(tasks, n) {
+    const counts = {};
+    for (const t of tasks) counts[t] = (counts[t] ?? 0) + 1;
+    const heap = new Heap(Object.values(counts), (a, b) => a > b);
+    const cooling = [];                      // [ready at, remaining count]
+    let time = 0;
+    while (heap.size || cooling.length) {
+        time++;
+        if (cooling[0]?.[0] === time) heap.push(cooling.shift()[1]);
+        if (heap.size) {
+            const left = heap.pop() - 1;     // run one copy
+            if (left) cooling.push([time + n + 1, left]);
+        }
+    }
+    return time;
+}
+
+console.log(schedule("AAABBB", 2), schedule("AAABBB", 0), schedule("AAAABC", 2));  // 8 6 10
+
+// Time Complexity: O(T log K) - T units of time and K different tasks
+// Space Complexity: O(K) - the heap and the queue
+```
+
+<a id="55-heap-patterns-q4-formula-from-the-frame"></a>
+
+#### 2. Formula from the frame **T(T), S(K)**
+
+The most frequent task, with `m` copies, forms `m - 1` gaps of length `n + 1`, plus a last row with all tasks that also have `m` copies. If there are more tasks than the frame can hold, no idle time is needed at all, and the answer is the number of tasks.
+
+```python
+# Approach: Formula from the frame
+from collections import Counter
+
+def schedule(tasks, n):
+    counts = Counter(tasks).values()
+    most = max(counts)
+    last_row = sum(count == most for count in counts)
+    return max(len(tasks), (most - 1) * (n + 1) + last_row)
+
+print(schedule("AAABBB", 2), schedule("AAABBB", 0), schedule("AAAABC", 2))  # 8 6 10
+
+# Time Complexity: O(T) - counting
+# Space Complexity: O(K) - the counts
+```
+
+```javascript
+// Approach: Formula from the frame
+function schedule(tasks, n) {
+    const counts = {};
+    for (const t of tasks) counts[t] = (counts[t] ?? 0) + 1;
+    const values = Object.values(counts), most = Math.max(...values);
+    const lastRow = values.filter((count) => count === most).length;
+    return Math.max(tasks.length, (most - 1) * (n + 1) + lastRow);
+}
+
+console.log(schedule("AAABBB", 2), schedule("AAABBB", 0), schedule("AAAABC", 2));  // 8 6 10
+
+// Time Complexity: O(T) - counting
+// Space Complexity: O(K) - the counts
+```
+
+> **Interactive animation:** `all-t55-schedule`
+
 <a id="unit-22"></a>
 
 ## Unit 22 — Algorithms · Trees
 
 Traversal without a stack, path metrics, rebuilding trees and finding ancestors.
+
+<a id="56-morris-traversal-tree-metrics-paths"></a>
+
+## 56. Morris Traversal, Tree Metrics & Paths
+
+### Theory
+
+- **Morris traversal** `O(N) time, O(1) space` <!-- great -->
+- **Width** `O(N)` <!-- good -->
+- **Maximum path sum** `O(N)` <!-- good -->
+- **All root-to-leaf paths** `O(N * H)` <!-- ok -->
+
+This topic measures trees and follows paths through them. It also answers a classic question: how can you walk through a tree **without a stack and without recursion**?
+
+1. **Metrics** such as height, diameter and width need one traversal each.
+2. **Root-to-leaf paths**: carry the path down and undo on the way back, as in backtracking.
+3. **Paths between any two nodes** have a highest node. At that node, combine the best downward path from the left with the best from the right.
+4. **What you return is not what you record.** Return the best path that can be **extended** upward; record the best path that **bends** here.
+
+> **Interactive animation:** `all-t56-bend`
+
+<a id="56-morris-traversal-tree-metrics-paths-morris-traversal"></a>
+
+#### Morris traversal
+
+1. A stack is needed only to find the way back up. Morris stores that way in the tree itself.
+2. The inorder **predecessor** of a node is the rightmost node of its left subtree. Its right link is empty, so use it as a temporary **thread** back to the node.
+3. When you arrive over the thread, the left side is finished: remove the thread, visit the node and go right.
+4. Every edge is walked at most three times, so the time stays `O(N)`.
+
+```text
+      4            1. at 4: predecessor is 3, thread 3 -> 4, go left
+     / \           2. at 2: predecessor is 1, thread 1 -> 2, go left
+    2   5          3. at 1: no left side, visit 1, follow the thread to 2
+   / \             4. at 2 again: remove the thread, visit 2, go right to 3
+  1   3 ~~> 4      5. visit 3, follow the thread to 4, visit 4, go to 5
+```
+
+> **Analogy** 🧵
+>
+> **Picture it — the thread in the labyrinth**
+>
+> Before you enter the left part, tie a thread from its last room back to where you are. When you reach the last room, follow the thread home, and take it with you so the labyrinth looks as before.
+
+<a id="56-morris-traversal-tree-metrics-paths-how-to-approach-path-questions"></a>
+
+#### How to approach path questions
+
+1. Does the path have to start at the root? Then pass information **down**.
+2. May it start anywhere? Then return the best **downward** path and combine at each node.
+3. Can values be negative? Then a branch with a negative sum is worth 0: leave it out.
+4. "Count paths with sum K": prefix sums along the path, with a map and undo (topic 11).
+
+- **Strength — One pass answers most metrics.** Choosing the right return value avoids repeated work.
+- **Weakness — Morris changes the tree for a moment.** It is not safe when other threads read the tree at the same time.
+
+> **Warning**
+>
+> The answer for a maximum path sum can be negative. Start with minus infinity, not with 0.
+
+> **Interview**
+>
+> Say the difference explicitly: "I return the best one-sided path, and I update the answer with the two-sided one".
+
+### Questions
+
+1. Inorder traversal with O(1) memory
+
+<a id="56-morris-traversal-tree-metrics-paths-q1-morris-traversal"></a>
+
+#### Morris traversal **T(N), S(1)**
+
+Create a thread when you go left for the first time and remove it on the second visit. At the end the tree is unchanged.
+
+```python
+# Approach: Morris traversal
+# Helpers from topic 9: build_tree
+def morris(root):
+    out, node = [], root
+    while node:
+        if node.left is None:
+            out.append(node.val)
+            node = node.right                # a real child or a thread
+            continue
+        before = node.left                   # find the inorder predecessor
+        while before.right and before.right is not node:
+            before = before.right
+        if before.right is None:
+            before.right = node              # first visit: tie the thread
+            node = node.left
+        else:
+            before.right = None              # second visit: remove it
+            out.append(node.val)
+            node = node.right
+    return out
+
+root = build_tree([4, 2, 5, 1, 3])
+print(morris(root), morris(root))            # twice: the tree is intact  # [1, 2, 3, 4, 5] [1, 2, 3, 4, 5]
+
+# Time Complexity: O(N) - every edge at most three times
+# Space Complexity: O(1) - two pointers
+```
+
+```javascript
+// Approach: Morris traversal
+// Helpers from topic 9: buildTree
+function morris(root) {
+    const out = [];
+    let node = root;
+    while (node) {
+        if (!node.left) {
+            out.push(node.val);
+            node = node.right;               // a real child or a thread
+            continue;
+        }
+        let before = node.left;              // find the inorder predecessor
+        while (before.right && before.right !== node) before = before.right;
+        if (!before.right) {
+            before.right = node;             // first visit: tie the thread
+            node = node.left;
+        } else {
+            before.right = null;             // second visit: remove it
+            out.push(node.val);
+            node = node.right;
+        }
+    }
+    return out;
+}
+
+const root = buildTree([4, 2, 5, 1, 3]);
+console.log(morris(root), morris(root));     // twice: the tree is intact  // [ 1, 2, 3, 4, 5 ] [ 1, 2, 3, 4, 5 ]
+
+// Time Complexity: O(N) - every edge at most three times
+// Space Complexity: O(1) - two pointers
+```
+
+> **Interactive animation:** `all-t56-morris`
+
+2. Maximum width of a tree
+
+The width of a level is the distance between its first and its last node, counting the gaps in between. Return the largest width.
+
+```text
+      1
+     / \
+    3   2          last level: 5 3 . 9  ->  width 4
+   / \   \
+  5   3   9
+```
+
+<a id="56-morris-traversal-tree-metrics-paths-q2-number-the-positions-as-in-a-heap"></a>
+
+#### Number the positions as in a heap **T(N), S(W)**
+
+Give each node an index: children of `i` are `2i` and `2i + 1`. The width of a level is `last - first + 1`. **Tip:** start each level again from 0 by subtracting the first index; otherwise deep trees produce huge numbers.
+
+```python
+# Approach: Number the positions as in a heap
+# Helpers from topic 9: build_tree
+def max_width(root):
+    best, level = 0, [(root, 0)] if root else []
+    while level:
+        first, last = level[0][1], level[-1][1]
+        best = max(best, last - first + 1)
+        level = [(child, 2 * (i - first) + side)
+                 for node, i in level
+                 for side, child in enumerate((node.left, node.right)) if child]
+    return best
+
+print(max_width(build_tree([1, 3, 2, 5, 3, None, 9])), max_width(build_tree([1])))  # 4 1
+
+# Time Complexity: O(N) - one level-order pass
+# Space Complexity: O(W) - the widest level
+```
+
+```javascript
+// Approach: Number the positions as in a heap
+// Helpers from topic 9: buildTree
+function maxWidth(root) {
+    let best = 0;
+    let level = root ? [[root, 0]] : [];
+    while (level.length) {
+        const first = level[0][1], last = level.at(-1)[1];
+        best = Math.max(best, last - first + 1);
+        level = level.flatMap(([node, i]) => [
+            ...(node.left ? [[node.left, 2 * (i - first)]] : []),
+            ...(node.right ? [[node.right, 2 * (i - first) + 1]] : []),
+        ]);
+    }
+    return best;
+}
+
+console.log(maxWidth(buildTree([1, 3, 2, 5, 3, null, 9])), maxWidth(buildTree([1])));  // 4 1
+
+// Time Complexity: O(N) - one level-order pass
+// Space Complexity: O(W) - the widest level
+```
+
+> **Interactive animation:** `all-t56-width`
+
+3. Root-to-leaf paths with a given sum
+
+Return every path from the root to a leaf whose values add up to the target.
+
+```text
+[5, 4, 8, 11, null, 13, 4, 7, 2], target 22  ->  [5, 4, 11, 2]
+```
+
+<a id="56-morris-traversal-tree-metrics-paths-q3-carry-the-path-undo-on-return"></a>
+
+#### Carry the path, undo on return **T(N * H), S(H)**
+
+Subtract the node's value on the way down. At a **leaf** with nothing left, store a copy of the path. **Watch out:** check that the node is a leaf; a sum that is reached in the middle does not count.
+
+```python
+# Approach: Carry the path, undo on return
+# Helpers from topic 9: build_tree
+def path_sum(root, target):
+    out, path = [], []
+
+    def visit(node, left):
+        if node is None:
+            return
+        path.append(node.val)
+        left -= node.val
+        if left == 0 and node.left is None and node.right is None:
+            out.append(path[:])
+        visit(node.left, left)
+        visit(node.right, left)
+        path.pop()                           # undo
+
+    visit(root, target)
+    return out
+
+print(path_sum(build_tree([5, 4, 8, 11, None, 13, 4, 7, 2]), 22))  # [[5, 4, 11, 2]]
+print(path_sum(build_tree([1, 2]), 1))  # []
+
+# Time Complexity: O(N * H) - each stored path is copied
+# Space Complexity: O(H) - the path and the call stack
+```
+
+```javascript
+// Approach: Carry the path, undo on return
+// Helpers from topic 9: buildTree
+function pathSum(root, target) {
+    const out = [], path = [];
+    const visit = (node, left) => {
+        if (!node) return;
+        path.push(node.val);
+        left -= node.val;
+        if (left === 0 && !node.left && !node.right) out.push([...path]);
+        visit(node.left, left);
+        visit(node.right, left);
+        path.pop();                          // undo
+    };
+    visit(root, target);
+    return out;
+}
+
+console.log(pathSum(buildTree([5, 4, 8, 11, null, 13, 4, 7, 2]), 22));  // [ [ 5, 4, 11, 2 ] ]
+console.log(pathSum(buildTree([1, 2]), 1));  // []
+
+// Time Complexity: O(N * H) - each stored path is copied
+// Space Complexity: O(H) - the path and the call stack
+```
+
+> **Interactive animation:** `all-t56-paths`
+
+4. Maximum path sum
+
+A path connects any two nodes and may bend once. Return the largest sum of its values.
+
+```text
+[-10, 9, 20, null, null, 15, 7]  ->  42      15 - 20 - 7
+```
+
+<a id="56-morris-traversal-tree-metrics-paths-q4-best-one-sided-path"></a>
+
+#### Best one-sided path **T(N), S(H)**
+
+Each node returns the best sum of a path that starts at it and goes down one side. A negative side is replaced by 0. At each node the candidate for the answer is `left + value + right`.
+
+```python
+# Approach: Best one-sided path
+# Helpers from topic 9: build_tree
+def max_path_sum(root):
+    best = float("-inf")
+
+    def gain(node):                          # best path going down from this node
+        nonlocal best
+        if node is None:
+            return 0
+        left, right = max(0, gain(node.left)), max(0, gain(node.right))
+        best = max(best, left + node.val + right)     # the path bends here
+        return node.val + max(left, right)            # only one side can go on upward
+
+    gain(root)
+    return best
+
+print(max_path_sum(build_tree([-10, 9, 20, None, None, 15, 7])), max_path_sum(build_tree([-3])))  # 42 -3
+
+# Time Complexity: O(N) - each node once
+# Space Complexity: O(H) - the call stack
+```
+
+```javascript
+// Approach: Best one-sided path
+// Helpers from topic 9: buildTree
+function maxPathSum(root) {
+    let best = -Infinity;
+    const gain = (node) => {                 // best path going down from this node
+        if (!node) return 0;
+        const left = Math.max(0, gain(node.left)), right = Math.max(0, gain(node.right));
+        best = Math.max(best, left + node.val + right);   // the path bends here
+        return node.val + Math.max(left, right);          // only one side can go on upward
+    };
+    gain(root);
+    return best;
+}
+
+console.log(maxPathSum(buildTree([-10, 9, 20, null, null, 15, 7])), maxPathSum(buildTree([-3])));  // 42 -3
+
+// Time Complexity: O(N) - each node once
+// Space Complexity: O(H) - the call stack
+```
+
+> **Interactive animation:** `all-t56-maxpath`
+
+<a id="57-tree-construction-serialization-lca"></a>
+
+## 57. Tree Construction, Serialization & LCA
+
+### Theory
+
+- **Build from two traversals** `O(N)` <!-- great -->
+- **Serialize and read back** `O(N)` <!-- great -->
+- **LCA in a binary tree** `O(N)` <!-- good -->
+- **LCA in a BST** `O(H)` <!-- great -->
+
+Three connected skills: rebuilding a tree from its traversals, turning a tree into text and back, and finding the **lowest common ancestor** (LCA), the deepest node that has both given nodes below it.
+
+1. **Preorder tells you the root**: it is the first value. **Postorder** has it last.
+2. **Inorder tells you the sides**: everything left of the root belongs to the left subtree.
+3. **One of preorder or postorder, plus inorder, is enough** if all values are different. Preorder and postorder together are not, because a single child could be left or right.
+4. **With markers for missing children**, one traversal alone is enough. That is what serialization uses.
+
+> **Interactive animation:** `all-t57-build`
+
+```text
+preorder  3 | 9 | 20 15 7        root 3
+inorder   9 | 3 | 15 20 7        left side has 1 node, right side has 3
+```
+
+<a id="57-tree-construction-serialization-lca-lowest-common-ancestor"></a>
+
+#### Lowest common ancestor
+
+1. **In a binary tree**: ask both sides "did you find one of the two?". If both sides say yes, the current node is the LCA. If only one does, pass its answer up.
+2. **In a BST**: walk down from the root. As long as both values are on the same side, go there. The first node that separates them is the LCA.
+3. **With parent links**: it is the meeting point of two linked lists.
+4. **Distance between two nodes**: `depth(a) + depth(b) - 2 * depth(lca)`.
+
+> **Analogy** 👨‍👩‍👧
+>
+> **Picture it — the nearest common relative**
+>
+> Two cousins ask their parents, who ask their parents, until both questions arrive at the same person. This is the LCA. In a BST the family is sorted, so the question can be answered from the top without asking anybody else.
+
+<a id="57-tree-construction-serialization-lca-how-to-approach-construction-problems"></a>
+
+#### How to approach construction problems
+
+1. Which value is the root?
+2. Which values belong to the left and which to the right?
+3. Recurse with **index ranges** and not with copies of the arrays.
+4. A hash map from value to inorder index removes the search and brings the time from `O(N^2)` to `O(N)`.
+
+- **Strength — Recursion does everything.** Each task is "handle the root, then both sides".
+- **Weakness — Needs unique values.** With duplicates the position of the root in the inorder list is ambiguous.
+
+> **Warning**
+>
+> When building from postorder, read from the end and build the **right** side first.
+
+> **Interview**
+>
+> For the LCA, ask three questions: is it a BST, are both nodes guaranteed to exist, and may a node be its own ancestor (usually yes)?
+
+### Questions
+
+1. Build a tree from preorder and inorder
+
+```text
+preorder [3, 9, 20, 15, 7], inorder [9, 3, 15, 20, 7]  ->  [3, 9, 20, null, null, 15, 7]
+```
+
+<a id="57-tree-construction-serialization-lca-q1-consume-preorder-split-inorder"></a>
+
+#### Consume preorder, split inorder **T(N), S(N)**
+
+Read the preorder from left to right: each value is the root of the next subtree. Its position in the inorder list splits the current range. Because preorder lists the whole left side first, building left before right uses the values in exactly the right order.
+
+```python
+# Approach: Consume preorder, split inorder
+# Helpers from topic 9: TreeNode
+def build_from(preorder, inorder):
+    where = {value: i for i, value in enumerate(inorder)}
+    values = iter(preorder)
+
+    def build(lo, hi):                       # inorder range of this subtree
+        if lo > hi:
+            return None
+        root = TreeNode(next(values))
+        mid = where[root.val]
+        root.left = build(lo, mid - 1)       # must come before the right side
+        root.right = build(mid + 1, hi)
+        return root
+
+    return build(0, len(inorder) - 1)
+
+def postorder(node):
+    return postorder(node.left) + postorder(node.right) + [node.val] if node else []
+
+root = build_from([3, 9, 20, 15, 7], [9, 3, 15, 20, 7])
+print(root.val, root.right.left.val, postorder(root))  # 3 15 [9, 15, 7, 20, 3]
+
+# Time Complexity: O(N) - one map look-up per node
+# Space Complexity: O(N) - the map and the call stack
+```
+
+```javascript
+// Approach: Consume preorder, split inorder
+// Helpers from topic 9: TreeNode
+function buildFrom(preorder, inorder) {
+    const where = new Map(inorder.map((value, i) => [value, i]));
+    let next = 0;
+    const build = (lo, hi) => {              // inorder range of this subtree
+        if (lo > hi) return null;
+        const root = new TreeNode(preorder[next++]);
+        const mid = where.get(root.val);
+        root.left = build(lo, mid - 1);      // must come before the right side
+        root.right = build(mid + 1, hi);
+        return root;
+    };
+    return build(0, inorder.length - 1);
+}
+
+const postorder = (node) => (node ? [...postorder(node.left), ...postorder(node.right), node.val] : []);
+
+const root = buildFrom([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]);
+console.log(root.val, root.right.left.val, postorder(root));  // 3 15 [ 9, 15, 7, 20, 3 ]
+
+// Time Complexity: O(N) - one map look-up per node
+// Space Complexity: O(N) - the map and the call stack
+```
+
+> **Interactive animation:** `all-t57-rebuild`
+
+2. Build from inorder and postorder
+
+<a id="57-tree-construction-serialization-lca-q2-read-postorder-from-the-back"></a>
+
+#### Read postorder from the back **T(N), S(N)**
+
+The last value is the root. Before it stands the whole right side, so build **right before left** while reading backward.
+
+```python
+# Approach: Read postorder from the back
+# Helpers from topic 9: TreeNode
+def build_from(inorder, postorder):
+    where = {value: i for i, value in enumerate(inorder)}
+    values = postorder[:]
+
+    def build(lo, hi):
+        if lo > hi:
+            return None
+        root = TreeNode(values.pop())        # from the back
+        mid = where[root.val]
+        root.right = build(mid + 1, hi)      # right side first
+        root.left = build(lo, mid - 1)
+        return root
+
+    return build(0, len(inorder) - 1)
+
+def preorder(node):
+    return [node.val] + preorder(node.left) + preorder(node.right) if node else []
+
+print(preorder(build_from([9, 3, 15, 20, 7], [9, 15, 7, 20, 3])))  # [3, 9, 20, 15, 7]
+
+# Time Complexity: O(N) - one map look-up per node
+# Space Complexity: O(N) - the map and the call stack
+```
+
+```javascript
+// Approach: Read postorder from the back
+// Helpers from topic 9: TreeNode
+function buildFrom(inorder, postorder) {
+    const where = new Map(inorder.map((value, i) => [value, i]));
+    const values = [...postorder];
+    const build = (lo, hi) => {
+        if (lo > hi) return null;
+        const root = new TreeNode(values.pop());     // from the back
+        const mid = where.get(root.val);
+        root.right = build(mid + 1, hi);             // right side first
+        root.left = build(lo, mid - 1);
+        return root;
+    };
+    return build(0, inorder.length - 1);
+}
+
+const preorder = (node) => (node ? [node.val, ...preorder(node.left), ...preorder(node.right)] : []);
+
+console.log(preorder(buildFrom([9, 3, 15, 20, 7], [9, 15, 7, 20, 3])));  // [ 3, 9, 20, 15, 7 ]
+
+// Time Complexity: O(N) - one map look-up per node
+// Space Complexity: O(N) - the map and the call stack
+```
+
+> **Interactive animation:** `all-t57-postorder`
+
+3. Sorted array to balanced BST
+
+```text
+[1, 2, 3, 4, 5, 6, 7]  ->  4 at the top, height 3
+```
+
+<a id="57-tree-construction-serialization-lca-q3-middle-becomes-the-root"></a>
+
+#### Middle becomes the root **T(N), S(log N)**
+
+Taking the middle gives both sides the same number of nodes, so the tree is balanced. It is binary search turned into a tree.
+
+```python
+# Approach: Middle becomes the root
+# Helpers from topic 9: TreeNode
+def to_bst(nums, lo=0, hi=None):
+    hi = len(nums) - 1 if hi is None else hi
+    if lo > hi:
+        return None
+    mid = (lo + hi) // 2
+    return TreeNode(nums[mid], to_bst(nums, lo, mid - 1), to_bst(nums, mid + 1, hi))
+
+def preorder(node):
+    return [node.val] + preorder(node.left) + preorder(node.right) if node else []
+
+print(preorder(to_bst([1, 2, 3, 4, 5, 6, 7])))  # [4, 2, 1, 3, 6, 5, 7]
+
+# Time Complexity: O(N) - each element once
+# Space Complexity: O(log N) - the call stack
+```
+
+```javascript
+// Approach: Middle becomes the root
+// Helpers from topic 9: TreeNode
+function toBst(nums, lo = 0, hi = nums.length - 1) {
+    if (lo > hi) return null;
+    const mid = (lo + hi) >> 1;
+    return new TreeNode(nums[mid], toBst(nums, lo, mid - 1), toBst(nums, mid + 1, hi));
+}
+
+const preorder = (node) => (node ? [node.val, ...preorder(node.left), ...preorder(node.right)] : []);
+
+console.log(preorder(toBst([1, 2, 3, 4, 5, 6, 7])));
+// [
+//   4, 2, 1, 3,
+//   6, 5, 7
+// ]
+
+// Time Complexity: O(N) - each element once
+// Space Complexity: O(log N) - the call stack
+```
+
+> **Interactive animation:** `all-t57-bst`
+
+4. Serialize and deserialize a tree
+
+Turn a tree into a string and back.
+
+```text
+[1, 2, 3, null, null, 4, 5]  <->  "1,2,#,#,3,4,#,#,5,#,#"
+```
+
+<a id="57-tree-construction-serialization-lca-q4-preorder-with-markers"></a>
+
+#### Preorder with markers **T(N), S(N)**
+
+Write a `#` for every missing child. When reading back, the first token is the root, then comes the complete left side, then the right side. The markers show where a side ends, so no second traversal is needed and duplicates are no problem.
+
+```python
+# Approach: Preorder with markers
+# Helpers from topic 9: TreeNode, build_tree
+def serialize(node):
+    if node is None:
+        return "#"
+    return f"{node.val},{serialize(node.left)},{serialize(node.right)}"
+
+def deserialize(text):
+    tokens = iter(text.split(","))
+
+    def build():
+        token = next(tokens)
+        if token == "#":
+            return None
+        return TreeNode(int(token), build(), build())      # left, then right
+
+    return build()
+
+text = serialize(build_tree([1, 2, 3, None, None, 4, 5]))
+print(text)  # 1,2,#,#,3,4,#,#,5,#,#
+print(serialize(deserialize(text)) == text)  # True
+
+# Time Complexity: O(N) - each node and marker once
+# Space Complexity: O(N) - the text and the call stack
+```
+
+```javascript
+// Approach: Preorder with markers
+// Helpers from topic 9: TreeNode, buildTree
+function serialize(node) {
+    return node ? `${node.val},${serialize(node.left)},${serialize(node.right)}` : "#";
+}
+
+function deserialize(text) {
+    const tokens = text.split(",");
+    let i = 0;
+    const build = () => {
+        const token = tokens[i++];
+        return token === "#" ? null : new TreeNode(Number(token), build(), build());  // left, then right
+    };
+    return build();
+}
+
+const text = serialize(buildTree([1, 2, 3, null, null, 4, 5]));
+console.log(text);  // 1,2,#,#,3,4,#,#,5,#,#
+console.log(serialize(deserialize(text)) === text);  // true
+
+// Time Complexity: O(N) - each node and marker once
+// Space Complexity: O(N) - the text and the call stack
+```
+
+> **Interactive animation:** `all-t57-serialize`
+
+5. Lowest common ancestor
+
+Return the LCA of two nodes, first in any binary tree, then in a BST.
+
+```text
+[6, 2, 8, 0, 4, 7, 9]:  lca(0, 4) = 2     lca(2, 4) = 2     lca(4, 7) = 6
+```
+
+<a id="57-tree-construction-serialization-lca-q5-ask-both-sides"></a>
+
+#### 1. Ask both sides **T(N), S(H)**
+
+A call returns one of the two nodes, or their LCA, or nothing. If both sides return something, the two nodes were found on different sides, so this node is the answer. A node that is itself one of the two stops the search below it.
+
+```python
+# Approach: Ask both sides
+# Helpers from topic 9: build_tree
+def lca(node, a, b):
+    if node is None or node.val in (a, b):
+        return node
+    left, right = lca(node.left, a, b), lca(node.right, a, b)
+    if left and right:
+        return node                          # one on each side
+    return left or right
+
+root = build_tree([6, 2, 8, 0, 4, 7, 9])
+print(lca(root, 0, 4).val, lca(root, 2, 4).val, lca(root, 4, 7).val)  # 2 2 6
+
+# Time Complexity: O(N) - each node at most once
+# Space Complexity: O(H) - the call stack
+```
+
+```javascript
+// Approach: Ask both sides
+// Helpers from topic 9: buildTree
+function lca(node, a, b) {
+    if (!node || node.val === a || node.val === b) return node;
+    const left = lca(node.left, a, b), right = lca(node.right, a, b);
+    if (left && right) return node;          // one on each side
+    return left ?? right;
+}
+
+const root = buildTree([6, 2, 8, 0, 4, 7, 9]);
+console.log(lca(root, 0, 4).val, lca(root, 2, 4).val, lca(root, 4, 7).val);  // 2 2 6
+
+// Time Complexity: O(N) - each node at most once
+// Space Complexity: O(H) - the call stack
+```
+
+<a id="57-tree-construction-serialization-lca-q5-use-the-order-of-a-bst"></a>
+
+#### 2. Use the order of a BST **T(H), S(1)**
+
+Both values smaller: go left. Both larger: go right. Otherwise the paths separate here. No recursion is needed.
+
+```python
+# Approach: Use the order of a BST
+# Helpers from topic 9: build_tree
+def lca(node, a, b):
+    while True:
+        if max(a, b) < node.val:
+            node = node.left
+        elif min(a, b) > node.val:
+            node = node.right
+        else:
+            return node                      # the paths separate here
+
+root = build_tree([6, 2, 8, 0, 4, 7, 9])
+print(lca(root, 0, 4).val, lca(root, 2, 4).val, lca(root, 4, 7).val)  # 2 2 6
+
+# Time Complexity: O(H) - one path down
+# Space Complexity: O(1) - one pointer
+```
+
+```javascript
+// Approach: Use the order of a BST
+// Helpers from topic 9: buildTree
+function lca(node, a, b) {
+    for (;;) {
+        if (Math.max(a, b) < node.val) node = node.left;
+        else if (Math.min(a, b) > node.val) node = node.right;
+        else return node;                    // the paths separate here
+    }
+}
+
+const root = buildTree([6, 2, 8, 0, 4, 7, 9]);
+console.log(lca(root, 0, 4).val, lca(root, 2, 4).val, lca(root, 4, 7).val);  // 2 2 6
+
+// Time Complexity: O(H) - one path down
+// Space Complexity: O(1) - one pointer
+```
+
+> **Interactive animation:** `all-t57-lca`
 
 <a id="unit-23"></a>
 
