@@ -223,7 +223,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             if (a.length === cap) {
                 copies += a.length;
                 cap *= 2;
-                f(cells([...a, ...Array(cap - a.length).fill("")], range(0, a.length - 1, "o")), row("copies", chips([copies], { 0: "o" })), `Full. Double the capacity to ${cap} and copy ${a.length} element(s). Total copies ${copies}.`);
+                f(cells([...a, ...Array(cap - a.length).fill("")], range(0, a.length - 1, "o")), row("copies", chips([copies], { 0: "c" })), `Full. Double the capacity to ${cap} and copy ${a.length} element(s). Total copies ${copies}.`);
             }
             a.push(i);
             f(cells([...a, ...Array(cap - a.length).fill("")], { [i - 1]: "a" }), row("copies", chips([copies])), `Append ${i} into a free slot: one write.`);
@@ -1232,5 +1232,294 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             q = nx;
         }
         f(grid(d, { ...m, "2,2": "a" }), "!The exit is reached at distance 4. BFS explores by distance, so the first arrival is the shortest.");
+    });
+
+    widget("all-t19-dll", "Removing B from a doubly linked list", (f) => {
+        const b = { 0: "b", 1: "b", 2: "b", 3: "b" };
+        f(list(["H", "A", "B", "C", "T"], {}, { 0: "dummy", 4: "dummy" }, b), "Every node knows both neighbours.");
+        f(list(["H", "A", "B", "C", "T"], { 2: "a" }, { 2: "remove" }, b), "We hold only node B. That is enough.");
+        f(list(["H", "A", "B", "C", "T"], { 1: "c", 2: "a", 3: "c" }, { 1: "B.prev", 3: "B.next" }, b), "B tells us its two neighbours.");
+        f(list(["H", "A", "C", "T"], { 1: "d", 2: "d" }, {}, { 0: "b", 1: "", 2: "b" }), "`A.next = C`. The forward direction is repaired.");
+        f(list(["H", "A", "C", "T"], { 1: "d", 2: "d" }, {}, b), "`C.prev = A`. The backward direction is repaired.");
+        f(list(["H", "A", "C", "T"], range(0, 3, "d"), {}, b), "!Two links changed and nothing was searched: `O(1)`.");
+    });
+    widget("all-t19-flatten", "Flattening child lists", (f) => {
+        const st = [], out = [];
+        const nx = { 1: 2, 2: 3, 3: 4, 7: 8 }, ch = { 2: 7, 8: 9 };
+        const show = (n) => f(row("flat", list(out.length ? out : [""], { [out.length - 1]: "a" })), panes([["saved for later", st, {}, true]]), n);
+        show("Walk the list. A child list comes before the rest of the current list.");
+        let u = 1;
+        while (u) {
+            out.push(u);
+            if (ch[u]) {
+                if (nx[u]) st.push(nx[u]);
+                show(`Node ${u} has a child, so go to ${ch[u]}${nx[u] ? ` and save ${nx[u]}` : ""}.`);
+                u = ch[u];
+            } else if (nx[u]) { show(`Node ${u}: continue with ${nx[u]}.`); u = nx[u]; } else if (st.length) { show(`Node ${u} ends its list. Return to ${st.at(-1)}.`); u = st.pop(); } else { show(`Node ${u} ends the whole list.`); u = 0; }
+        }
+        f(list(out, range(0, 6, "d")), "!The order is 1 2 7 8 9 3 4. The stack is only as deep as the nesting.");
+    });
+    widget("all-t19-random", "Copying random pointers", [
+        { value: "weave", label: "Weave the copies in", run: (f) => {
+            f(list(["A", "B", "C"], {}, { 0: "", 1: "rnd A", 2: "rnd C" }), "B points at A, and C points at itself. A has no random link.");
+            f(list(["A", "A'", "B", "C"], { 1: "a" }), "Place the copy of A directly behind A.");
+            f(list(["A", "A'", "B", "B'", "C", "C'"], { 1: "a", 3: "a", 5: "a" }), "Do the same for B and C. A node's copy is always `node.next`.");
+            f(list(["A", "A'", "B", "B'", "C", "C'"], { 0: "c", 2: "c", 1: "a", 3: "a" }, { 2: "rnd A", 3: "rnd A'" }), "B's random is A, so the copy B' gets `A.next`, which is A'.");
+            f(list(["A", "A'", "B", "B'", "C", "C'"], { 4: "c", 5: "a" }, { 4: "rnd C", 5: "rnd C'" }), "C's random is C, so C' gets C'.");
+            f(row("original", list(["A", "B", "C"])), row("copy", list(["A'", "B'", "C'"], range(0, 2, "d"))), "!Pull the two lists apart. No map was needed: `O(1)` extra space.");
+        } },
+        { value: "map", label: "Hash map", run: (f) => {
+            const m = {};
+            f(list(["A", "B", "C"], {}, { 1: "rnd A", 2: "rnd C" }), row("map", kv(m)), "First pass: create every copy.");
+            ["A", "B", "C"].forEach((x, i) => { m[x] = `${x}'`; f(list(["A", "B", "C"], { [i]: "a" }), row("map", kv(m, { [i]: "a" })), `Create ${x}' and store \`${x} -> ${x}'\`.`); });
+            f(list(["A", "B", "C"], { 1: "a" }, { 1: "rnd A" }), row("map", kv(m, { 0: "c", 1: "c" })), "Second pass: B's random is A, so B' points at `map[A] = A'`.");
+            f(row("copy", list(["A'", "B'", "C'"], range(0, 2, "d"))), "!Simple and safe, at the price of `O(N)` memory.");
+        } },
+    ]);
+    widget("all-t19-josephus", "Five people, remove every second", (f) => {
+        const at = {};
+        for (let i = 0; i < 5; i += 1) at[i + 1] = [140 + 85 * Math.sin((i * 2 * Math.PI) / 5), 120 - 85 * Math.cos((i * 2 * Math.PI) / 5)];
+        const edges = (p) => p.map((x, i) => [`${x}`, `${p[(i + 1) % p.length]}`]).filter(([a, b]) => a !== b);
+        let p = [1, 2, 3, 4, 5], i = 0;
+        const m = {};
+        const show = (x, n) => f(graph({ at, w: 280, h: 240, directed: true, edges: edges(p) }, { ...m, ...x }), n);
+        show({ 1: "a" }, "Start counting at person 1.");
+        while (p.length > 1) {
+            i = (i + 1) % p.length;
+            const x = p[i];
+            show({ [x]: "c" }, `Count two people: person ${x} must leave.`);
+            p = p.filter((v) => v !== x);
+            m[x] = "o";
+            i %= p.length;
+            if (p.length > 1) show({ [p[i]]: "a" }, `Person ${x} is out. Continue from ${p[i]}.`);
+        }
+        show({ [p[0]]: "d" }, `!Person ${p[0]} remains. The recurrence \`(f + k) % size\` gives the same answer without a ring.`);
+    });
+
+    widget("all-t20-next", "A decreasing stack at work", (f) => {
+        const a = [6, 3, 1, 4, 7];
+        const st = [];
+        f(bars(a), panes([["waiting", st, {}, true]]), "Everyone waits for a taller bar on the right.");
+        a.forEach((v, i) => {
+            while (st.length && st.at(-1) < v) {
+                const x = st.pop();
+                f(bars(a, { [i]: "a", [a.indexOf(x)]: "d" }), panes([["waiting", st, {}, true]]), `${v} is taller than ${x}, so ${x} has its answer: ${v}.`);
+            }
+            st.push(v);
+            f(bars(a, { [i]: "a" }), panes([["waiting", st, { [st.length - 1]: "a" }, true]]), `${v} starts waiting. The stack is still decreasing.`);
+        });
+        f(bars(a, { 4: "c" }), panes([["waiting", st, {}, true]]), "!7 never finds a taller bar, so its answer is -1. Five pushes and four pops in total.");
+    });
+    widget("all-t20-greater", "Next greater for [4, 5, 2, 10, 8]", (f) => {
+        const a = [4, 5, 2, 10, 8], o = Array(5).fill("?"), st = [];
+        const s = (m) => [row("A", cells(a, m)), row("answer", cells(o, Object.fromEntries(o.map((x, i) => [i, x === "?" ? "" : "d"])))), row("stack", chips(st.map((i) => `${i}:${a[i]}`)))];
+        f(...s({}), "The stack holds `index:value` pairs that still wait.");
+        a.forEach((v, i) => {
+            const p = [];
+            while (st.length && a[st.at(-1)] < v) { const j = st.pop(); o[j] = v; p.push(a[j]); }
+            st.push(i);
+            f(...s({ [i]: "a" }), p.length ? `${v} answers ${p.join(" and ")}, then waits itself.` : `${v} is not larger than the top, so it waits.`);
+        });
+        st.forEach((j) => { o[j] = -1; });
+        st.length = 0;
+        f(...s({}), "!Indexes that are still waiting get -1. The result is `[5, 10, 10, -1, -1]` in `O(N)`.");
+    });
+    widget("all-t20-histogram", "Largest rectangle in [2, 1, 5, 6, 2, 3]", (f) => {
+        const a = [2, 1, 5, 6, 2, 3], st = [];
+        let best = 0;
+        f(bars(a), row("stack", chips([])), row("best", chips([0])), "Each popped bar is the height of one candidate rectangle.");
+        [...a, 0].forEach((h, i) => {
+            while (st.length && a[st.at(-1)] >= h) {
+                const t = a[st.pop()], l = st.length ? st.at(-1) : -1;
+                const area = t * (i - l - 1);
+                best = Math.max(best, area);
+                f(bars(a, range(l + 1, i - 1, "a", i < 6 ? { [i]: "c" } : {})), row("stack", chips(st.map((j) => a[j]))), row("best", chips([best], area === best ? { 0: "d" } : {})), `Height ${t} reaches from index ${l + 1} to ${i - 1}: \`${t} * ${i - l - 1} = ${area}\`.`);
+            }
+            st.push(i);
+            if (i < 6) f(bars(a, { [i]: "c" }), row("stack", chips(st.map((j) => a[j]))), row("best", chips([best])), `Push ${h}. The stack stays increasing.`);
+        });
+        f(bars(a, { 2: "d", 3: "d" }), row("best", chips([best], { 0: "d" })), "!The best area is `5 * 2 = 10`. Every bar was pushed and popped once.");
+    });
+    widget("all-t20-rain", "Water in [4, 2, 0, 3, 2, 5]", (f) => {
+        const a = [4, 2, 0, 3, 2, 5];
+        let l = 0, r = 5, L = 0, R = 0, w = 0;
+        const m = {};
+        f(bars(a, { 0: "a", 5: "a" }), row("water", chips([0])), "Two pointers. Remember the tallest bar seen from each side.");
+        while (l < r) {
+            L = Math.max(L, a[l]);
+            R = Math.max(R, a[r]);
+            const left = L < R, i = left ? l : r, lim = left ? L : R;
+            w += lim - a[i];
+            f(bars(a, { ...m, [l]: "a", [r]: "a" }), row("left max / right max", chips([L, R], { [left ? 0 : 1]: "c" })), row("water", chips([w])), `The ${left ? "left" : "right"} limit is lower. Index ${i} holds \`${lim} - ${a[i]} = ${lim - a[i]}\`.`);
+            m[i] = "d";
+            if (left) l += 1; else r -= 1;
+        }
+        f(bars(a, range(0, 5, "d")), row("water", chips([w], { 0: "d" })), "!The total is 9. The lower side's limit is final, so each step settles one bar.");
+    });
+
+    widget("all-t21-postfix", "Evaluating 3 4 2 * +", (f) => {
+        const t = ["3", "4", "2", "*", "+"], s = [];
+        const show = (i, m, n) => f(row("tokens", chips(t, { [i]: "a" })), panes([["values", s, m, true]]), n);
+        show(-1, {}, "Read tokens from left to right.");
+        t.forEach((x, i) => {
+            if (/\d/.test(x)) { s.push(+x); show(i, { [s.length - 1]: "a" }, `Push ${x}.`); return; }
+            const b = s.pop(), a = s.pop();
+            s.push(x === "*" ? a * b : a + b);
+            show(i, { [s.length - 1]: "d" }, `Pop ${b} and ${a}, then push \`${a} ${x} ${b} = ${s.at(-1)}\`.`);
+        });
+        show(-1, { 0: "d" }, "!The result is 11. The order of the tokens already contains the precedence.");
+    });
+    widget("all-t21-eval", "4 + 13 / 5 in postfix", (f) => {
+        const t = ["4", "13", "5", "/", "+"], s = [];
+        const show = (i, m, n) => f(row("tokens", chips(t, { [i]: "a" })), row("stack", chips(s, m)), n);
+        show(-1, {}, "The stack holds values that no operator has used yet.");
+        t.forEach((x, i) => {
+            if (/\d/.test(x)) { s.push(+x); show(i, { [s.length - 1]: "a" }, `Push ${x}.`); return; }
+            const r = s.pop(), l = s.pop();
+            show(i, {}, `\`right = ${r}\` comes off first, then \`left = ${l}\`.`);
+            s.push(x === "/" ? Math.trunc(l / r) : l + r);
+            show(i, { [s.length - 1]: "d" }, `Push \`${l} ${x} ${r} = ${s.at(-1)}\`${x === "/" ? ", rounded toward zero" : ""}.`);
+        });
+        show(-1, { 0: "d" }, "!One value is left: the answer, 6.");
+    });
+    widget("all-t21-shunting", "a+b*(c-d) to postfix", (f) => {
+        const e = "a+b*(c-d)", k = { "+": 1, "-": 1, "*": 2 }, o = [], s = [];
+        const show = (i, n) => f(cells(e, { [i]: "a" }), row("operators", chips(s)), row("output", chips(o)), n);
+        show(-1, "Operands go to the output. Operators wait on the stack.");
+        [...e].forEach((c, i) => {
+            if (c === "(") { s.push(c); show(i, "`(` is a wall. Nothing below it can be popped now."); } else if (c === ")") {
+                while (s.at(-1) !== "(") o.push(s.pop());
+                s.pop();
+                show(i, "`)` pops everything down to the wall.");
+            } else if (k[c]) {
+                const p = [];
+                while (s.length && (k[s.at(-1)] || 0) >= k[c]) { p.push(s.at(-1)); o.push(s.pop()); }
+                const top = s.at(-1);
+                s.push(c);
+                show(i, p.length ? `Pop ${p.join(" ")} first, then push \`${c}\`.` : top ? `\`${top}\` ${top === "(" ? "is a wall" : `is weaker than \`${c}\``}, so just push \`${c}\`.` : `Push \`${c}\`.`);
+            } else { o.push(c); show(i, `Send \`${c}\` to the output.`); }
+        });
+        while (s.length) o.push(s.pop());
+        f(row("output", chips(o, range(0, o.length - 1, "d"))), "!Pop what remains: `abcd-*+`. The bracket disappeared, because the order now carries its meaning.");
+    });
+    widget("all-t21-calculator", "9-(2+(5-3))", (f) => {
+        const e = "9-(2+(5-3))", st = [];
+        let t = 0, g = 1, n = 0;
+        const show = (i, m) => f(cells(e, { [i]: "a" }), row("total / sign / number", chips([t, g > 0 ? "+" : "-", n])), row("paused", chips(st.map(([a, b]) => `${a} ${b > 0 ? "+" : "-"}`))), m);
+        show(-1, "Keep a total, a sign and the number being read.");
+        [...e].forEach((c, i) => {
+            if (/\d/.test(c)) { n = n * 10 + +c; show(i, `Read the number ${n}.`); } else if (c === "(") { st.push([t, g]); show(i, "Pause the outer calculation and start a new one."); t = 0; g = 1; } else if (c === ")") { const x = t + g * n; [t, g] = st.pop(); n = x; show(i, `The bracket is worth ${x}. Resume the outer calculation with it as the number.`); } else { t += g * n; n = 0; g = c === "+" ? 1 : -1; show(i, `Add the finished number. The total is ${t} and the next sign is \`${c}\`.`); }
+        });
+        t += g * n;
+        f(row("total", chips([t], { 0: "d" })), "!`9 - (2 + 2) = 5`. Each open bracket cost one stack entry.");
+    });
+
+    widget("all-t22-ends", "Working at both ends", (f) => {
+        const d = [];
+        const s = (m, n) => f(row("front", chips(d, m)), n);
+        s({}, "An empty deque.");
+        [["pb", 5], ["pb", 6], ["pf", 4], ["pf", 3], ["ob"], ["of"]].forEach(([o, v]) => {
+            if (o === "pb") { d.push(v); s({ [d.length - 1]: "a" }, `Push ${v} at the back.`); }
+            if (o === "pf") { d.unshift(v); s({ 0: "a" }, `Push ${v} at the front.`); }
+            if (o === "ob") { const x = d.pop(); s({ [d.length - 1]: "c" }, `Pop ${x} from the back, like a stack.`); }
+            if (o === "of") { const x = d.shift(); s({ 0: "c" }, `Pop ${x} from the front, like a queue.`); }
+        });
+        s({ 0: "d", 1: "d" }, "!Use only the back and it is a stack. Use opposite ends and it is a queue.");
+    });
+    widget("all-t22-ring", "Circular deque with capacity 4", (f) => {
+        const a = ["", "", "", ""];
+        let h = 0, n = 0;
+        const s = (i, m, t) => f(cells(a, { ...Object.fromEntries(Array.from({ length: n }, (_, k) => [(h + k) % 4, "w"])), [i]: m }, { [h]: "head" }), t);
+        s(-1, "", "`head` marks the front, and `size` tells how many items follow.");
+        [["b", 1], ["b", 2], ["f", 0], ["f", 9], ["x"], ["f", 8]].forEach(([o, v]) => {
+            if (o === "b") { const i = (h + n) % 4; a[i] = v; n += 1; s(i, "a", `Push ${v} at the back: index ${i}.`); }
+            if (o === "f") { const p = h; h = (h + 3) % 4; a[h] = v; n += 1; s(h, "a", `Push ${v} at the front: \`(${p} - 1) % 4 = ${h}\`.`); }
+            if (o === "x") { n -= 1; const i = (h + n) % 4; const x = a[i]; a[i] = ""; s(i, "c", `Pop ${x} from the back. Only the size changes.`); }
+        });
+        s(-1, "", "!Reading from `head` with wrap-around gives 8, 9, 0, 1. No element was ever moved.");
+    });
+    widget("all-t22-window", "Window maximum, k = 3", (f) => {
+        const a = [1, 3, -1, -3, 5, 3], d = [], out = [];
+        const s = (l, r, m, n) => f(cells(a, { ...range(Math.max(l, 0), r, "w"), ...m }), row("deque", chips(d.map((i) => `${i}:${a[i]}`), d.length ? { 0: "d" } : {})), row("maximum", chips(out)), n);
+        s(0, -1, {}, "The deque keeps `index:value` in decreasing order of value.");
+        a.forEach((v, i) => {
+            const p = [];
+            while (d.length && a[d.at(-1)] <= v) p.push(a[d.pop()]);
+            d.push(i);
+            let e = "";
+            if (d[0] === i - 3) e = ` ${a[d.shift()]} left the window.`;
+            if (i >= 2) out.push(a[d[0]]);
+            s(i - 2, i, { [i]: "a" }, `${v} arrives.${p.length ? ` Remove ${p.join(", ")}: older and smaller.` : ""}${e}${i >= 2 ? ` The maximum is ${a[d[0]]}.` : ""}`);
+        });
+        f(cells(a), row("maximum", chips(out, range(0, 3, "d"))), "!Maximums 3, 3, 5, 5. Each index entered and left once, so the window size does not matter.");
+    });
+    widget("all-t22-range", "Longest subarray with range at most 5", (f) => {
+        const a = [10, 1, 2, 4, 7, 2];
+        let l = 0, best = 0;
+        f(cells(a), "The window is valid while its maximum minus its minimum is at most 5.");
+        for (let r = 0; r < 6; r += 1) {
+            const w = () => a.slice(l, r + 1);
+            const p = l;
+            while (Math.max(...w()) - Math.min(...w()) > 5) l += 1;
+            best = Math.max(best, r - l + 1);
+            const hi = Math.max(...w()), lo = Math.min(...w());
+            f(cells(a, { ...range(0, l - 1, "m"), ...range(l, r, "w"), [r]: "a" }), row("max / min", chips([hi, lo])), row("best", chips([best])), `${a[r]} arrives.${l > p ? ` The range was too large, so L moves to ${l}.` : ""} Range \`${hi} - ${lo} = ${hi - lo}\`, length ${r - l + 1}.`);
+        }
+        f(cells(a, range(2, 5, "d")), row("best", chips([best], { 0: "d" })), "!The longest is `[2, 4, 7, 2]`, length 4. Two deques give the maximum and the minimum in `O(1)`.");
+    });
+
+    widget("all-t23-chain", "Chaining and probing with the same keys", [
+        { value: "chain", label: "Separate chaining", run: (f) => {
+            const b = Array.from({ length: 7 }, () => []);
+            const s = (i, n) => f(panes(b.map((x, k) => [`slot ${k}`, x, k === i ? { [x.length - 1]: "a" } : {}])), n);
+            s(-1, "Seven slots. Each slot holds a small list.");
+            [10, 5, 17, 24].forEach((k) => { const h = k % 7; b[h].push(k); s(h, `\`${k} % 7 = ${h}\`${b[h].length > 1 ? `: a collision, so ${k} joins the list` : ""}.`); });
+            s(-1, "!Slot 3 has three entries, so finding 24 takes three comparisons. The other slots are unaffected.");
+        } },
+        { value: "probe", label: "Linear probing", run: (f) => {
+            const a = Array(7).fill("");
+            f(cells(a), "Seven slots. All keys live in the array itself.");
+            [10, 5, 17, 24].forEach((k) => {
+                let i = k % 7;
+                while (a[i] !== "") { f(cells(a, { [i]: "o" }), `${k} wants slot ${i}, but it is taken by ${a[i]}. Try the next slot.`); i = (i + 1) % 7; }
+                a[i] = k;
+                f(cells(a, { [i]: "a" }), `Store ${k} in slot ${i}.`);
+            });
+            f(cells(a), "!24 ended up three slots from home. Full areas grow together, which is why the load factor must stay low.");
+        } },
+    ]);
+    widget("all-t23-grow", "Growing at load factor 0.75", (f) => {
+        let b = [[], [], [], []], n = 0;
+        const s = (i, t) => f(panes(b.map((x, k) => [`slot ${k}`, x, k === i ? { [x.length - 1]: "a" } : {}])), row("load", chips([`${n} / ${b.length} = ${(n / b.length).toFixed(2)}`], { 0: n / b.length > 0.75 ? "a" : "" })), t);
+        s(-1, "Four slots and no entries.");
+        [1, 5, 9, 2].forEach((k) => { b[k % b.length].push(k); n += 1; s(k % b.length, `\`${k} % 4 = ${k % 4}\`.`); });
+        const all = b.flat();
+        b = Array.from({ length: 8 }, () => []);
+        s(-1, "The load is above 0.75. Create eight slots and place every key again.");
+        all.forEach((k) => { b[k % 8].push(k); s(k % 8, `\`${k} % 8 = ${k % 8}\`.`); });
+        s(-1, "!The chain 1, 5, 9 became shorter. One rehash costs `O(N)`, but it happens rarely enough to be `O(1)` amortized.");
+    });
+    widget("all-t23-probe", "Why deletion needs a tombstone", (f) => {
+        const a = ["", "", "", 10, 17, 24, ""];
+        f(cells(a), "10, 17 and 24 all have home slot 3.");
+        f(cells(a, { 4: "a" }), "Remove 17 from slot 4.");
+        f(cells(["", "", "", 10, "", 24, ""], { 3: "c", 4: "o" }), "If slot 4 became empty, a search for 24 would stop there and wrongly report \"missing\".");
+        a[4] = "x";
+        f(cells(a, { 4: "m" }), "So leave a tombstone `x` instead.");
+        f(cells(a, { 3: "c", 4: "c", 5: "d" }), "Now the search for 24 walks over the tombstone and finds it.");
+        a[4] = 31;
+        f(cells(a, { 4: "a" }), "Adding 31 (`31 % 7 = 3`) may reuse the tombstone slot.");
+        f(cells(a, range(3, 5, "d")), "!An empty slot means \"never used, stop here\". A tombstone means \"used before, keep going\".");
+    });
+    widget("all-t23-ordered", "Map plus linked list, access order", (f) => {
+        let o = [];
+        const b = { 0: "b", 1: "b", 2: "b" };
+        const s = (i, n) => f(row("list", list(o.length ? o : ["-"], { [i]: "a" }, { 0: "oldest", ...(o.length > 1 ? { [o.length - 1]: "newest" } : {}) }, b)), row("map", chips(o.map((k) => `${k} -> node`).sort())), n);
+        s(-1, "The map finds nodes, and the list keeps the order.");
+        ["a", "b", "c"].forEach((k) => { o.push(k); s(o.length - 1, `Put ${k}: append a node and store it in the map.`); });
+        s(0, "Get a: the map leads directly to the node. No scan of the list is needed.");
+        o = ["b", "c", "a"];
+        s(2, "Unlink the node and append it at the end, because it was used just now.");
+        f(row("list", list(o, { 0: "o" }, { 0: "oldest", 2: "newest" }, b)), "!b is now the least recently used key. Evicting it is `O(1)`, which gives an LRU cache.");
     });
 });

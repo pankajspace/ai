@@ -5510,11 +5510,1987 @@ Internals, specialised structures and the full algorithm toolkit: balanced trees
 
 Two-way links, monotonic order and expression stacks.
 
+<a id="19-doubly-circular-random-pointer-lists"></a>
+
+## 19. Doubly, Circular & Random-Pointer Lists
+
+### Theory
+
+- **Delete a known node (doubly)** `O(1)` <!-- great -->
+- **Traverse backward** `yes` <!-- great -->
+- **Extra link per node** `1` <!-- ok -->
+- **Search** `O(N)` <!-- bad -->
+
+A singly linked list only knows what comes next. This topic adds links: a **doubly linked list** also points back, a **circular list** joins the end to the start, and some lists carry a **random** or **child** pointer as well.
+
+1. **Doubly linked list (DLL).** Each node has `prev` and `next`. You can delete a node when you hold only that node, because its neighbours are one step away.
+2. **Every change touches both directions.** Inserting a node sets four links; removing one sets two.
+3. **Sentinel nodes.** Put a dummy node at both ends. Then every real node has two neighbours and there are no special cases.
+4. **Circular list.** The last node points to the first. There is no natural end, so stop when you return to the start node.
+
+```text
+head <-> [A] <-> [B] <-> [C] <-> tail        (head and tail are dummies)
+remove B:   A.next = C     C.prev = A        two links, no search
+```
+
+> **Interactive animation:** `all-t19-dll`
+
+<a id="19-doubly-circular-random-pointer-lists-where-these-lists-are-used"></a>
+
+#### Where these lists are used
+
+1. **LRU caches** move a node to the front in `O(1)` (topic 31).
+2. **Browser history** walks back and forward.
+3. **Round-robin scheduling** goes around a circular list forever.
+4. **Editors** keep lines or text blocks in a DLL, so inserting is cheap.
+
+```python
+class Node:
+    def __init__(self, val):
+        self.val, self.prev, self.next = val, None, None
+
+class DoublyLinkedList:
+    def __init__(self):
+        self.head, self.tail = Node("H"), Node("T")     # sentinels
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    def push_front(self, val):
+        node, after = Node(val), self.head.next
+        node.prev, node.next = self.head, after
+        self.head.next = after.prev = node
+        return node
+
+    def remove(self, node):
+        node.prev.next, node.next.prev = node.next, node.prev
+
+    def values(self):
+        out, node = [], self.head.next
+        while node is not self.tail:
+            out.append(node.val)
+            node = node.next
+        return out
+
+items = DoublyLinkedList()
+c, b, a = [items.push_front(x) for x in "CBA"]
+print(items.values())  # ['A', 'B', 'C']
+items.remove(b)
+print(items.values())  # ['A', 'C']
+```
+
+```javascript
+class Node {
+    constructor(val) {
+        Object.assign(this, { val, prev: null, next: null });
+    }
+}
+
+class DoublyLinkedList {
+    constructor() {
+        this.head = new Node("H");                      // sentinels
+        this.tail = new Node("T");
+        this.head.next = this.tail;
+        this.tail.prev = this.head;
+    }
+
+    pushFront(val) {
+        const node = new Node(val), after = this.head.next;
+        node.prev = this.head;
+        node.next = after;
+        this.head.next = after.prev = node;
+        return node;
+    }
+
+    remove(node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+
+    values() {
+        const out = [];
+        for (let n = this.head.next; n !== this.tail; n = n.next) out.push(n.val);
+        return out;
+    }
+}
+
+const items = new DoublyLinkedList();
+const [c, b, a] = [..."CBA"].map((x) => items.pushFront(x));
+console.log(items.values());  // [ 'A', 'B', 'C' ]
+items.remove(b);
+console.log(items.values());  // [ 'A', 'C' ]
+```
+
+> **Analogy** 🤝
+>
+> **Picture it — people holding hands**
+>
+> In a doubly linked list each person holds hands on both sides. Someone who leaves joins their two neighbours' hands and walks away; nobody else needs to know. In a singly linked list the person can only reach forward, so you must first find whoever holds their other hand.
+
+<a id="19-doubly-circular-random-pointer-lists-how-to-approach-these-problems"></a>
+
+#### How to approach these problems
+
+1. Draw **both** arrows for each connection, and update them in pairs.
+2. For lists with an extra pointer, ask how to get from an original node to its copy in `O(1)`: a hash map, or weaving the copies between the originals.
+3. For nested lists, treat the child pointer like the left branch of a tree and use a stack or recursion.
+
+- **Strength — Delete and move in constant time.** No need to search for the previous node.
+- **Weakness — More to maintain.** Each change updates more links, and one forgotten `prev` breaks the backward walk.
+
+> **Warning**
+>
+> After an operation, walk the list backward as well as forward in your tests. Forward-only tests hide broken `prev` links.
+
+> **Interview**
+>
+> Use sentinels and say why. They remove four null checks from every insert and remove.
+
+### Questions
+
+1. Flatten a multilevel doubly linked list
+
+Some nodes have a `child` that points to another list. Put every child list directly after its parent, so that one flat list remains.
+
+```text
+1 - 2 - 3 - 4
+    |
+    7 - 8          ->   1 2 7 8 9 3 4
+        |
+        9
+```
+
+<a id="19-doubly-circular-random-pointer-lists-q1-stack-for-the-postponed-part"></a>
+
+#### Stack for the postponed part **T(N), S(D)**
+
+Follow `child` when it exists, and save the old `next` on a stack for later. When a list ends, continue with the saved node. This is a preorder walk where `child` is "left" and `next` is "right".
+
+```python
+# Approach: Stack for the postponed part
+class Node:
+    def __init__(self, val, next=None, child=None):
+        self.val, self.next, self.child, self.prev = val, next, child, None
+        if next:
+            next.prev = self
+
+def flatten(head):
+    stack, node = [], head
+    while node:
+        if node.child:
+            if node.next:
+                stack.append(node.next)      # come back to it later
+            node.next, node.child = node.child, None
+        elif node.next is None and stack:
+            node.next = stack.pop()
+        if node.next:
+            node.next.prev = node            # keep the backward link right
+        node = node.next
+    return head
+
+node = flatten(Node(1, Node(2, Node(3, Node(4)), Node(7, Node(8, None, Node(9))))))
+forward = []
+while node:
+    forward.append(node.val)
+    last, node = node, node.next
+backward = []
+while last:
+    backward.append(last.val)
+    last = last.prev
+print(forward)  # [1, 2, 7, 8, 9, 3, 4]
+print(backward)  # [4, 3, 9, 8, 7, 2, 1]
+
+# Time Complexity: O(N) - each node once
+# Space Complexity: O(D) - D is the nesting depth
+```
+
+```javascript
+// Approach: Stack for the postponed part
+class Node {
+    constructor(val, next = null, child = null) {
+        Object.assign(this, { val, next, child, prev: null });
+        if (next) next.prev = this;
+    }
+}
+
+function flatten(head) {
+    const stack = [];
+    for (let node = head; node; node = node.next) {
+        if (node.child) {
+            if (node.next) stack.push(node.next);    // come back to it later
+            node.next = node.child;
+            node.child = null;
+        } else if (!node.next && stack.length) {
+            node.next = stack.pop();
+        }
+        if (node.next) node.next.prev = node;        // keep the backward link right
+    }
+    return head;
+}
+
+let node = flatten(new Node(1, new Node(2, new Node(3, new Node(4)), new Node(7, new Node(8, null, new Node(9))))));
+const forward = [], backward = [];
+let last = null;
+for (; node; last = node, node = node.next) forward.push(node.val);
+for (; last; last = last.prev) backward.push(last.val);
+console.log(forward);
+// [
+//   1, 2, 7, 8,
+//   9, 3, 4
+// ]
+console.log(backward);
+// [
+//   4, 3, 9, 8,
+//   7, 2, 1
+// ]
+
+// Time Complexity: O(N) - each node once
+// Space Complexity: O(D) - D is the nesting depth
+```
+
+> **Interactive animation:** `all-t19-flatten`
+
+2. Copy a list with random pointers
+
+Every node has a `next` and a `random` pointer to any node or to nothing. Return a deep copy that shares no node with the original.
+
+```text
+[7, random->none], [13, random->0], [11, random->2]     (random given as an index)
+```
+
+<a id="19-doubly-circular-random-pointer-lists-q2-hash-map-from-original-to-copy"></a>
+
+#### 1. Hash map from original to copy **T(N), S(N)**
+
+First create every copy and remember `original -> copy`. Then set the links: the copy of `node.random` is one look-up away. Two passes are simple, because all copies exist before any link is needed.
+
+```python
+# Approach: Hash map from original to copy
+class Node:
+    def __init__(self, val):
+        self.val, self.next, self.random = val, None, None
+
+def make(values):                       # [(value, random index)]
+    nodes = [Node(v) for v, _ in values]
+    for i, (_, r) in enumerate(values):
+        nodes[i].next = nodes[i + 1] if i + 1 < len(nodes) else None
+        nodes[i].random = None if r is None else nodes[r]
+    return nodes[0]
+
+def show(node):
+    out = []
+    while node:
+        out.append([node.val, node.random.val if node.random else None])
+        node = node.next
+    return out
+
+def copy_list(head):
+    copy = {None: None}
+    node = head
+    while node:
+        copy[node] = Node(node.val)
+        node = node.next
+    node = head
+    while node:
+        copy[node].next = copy[node.next]
+        copy[node].random = copy[node.random]
+        node = node.next
+    return copy[head]
+
+head = make([(7, None), (13, 0), (11, 2)])
+clone = copy_list(head)
+print(show(clone), clone is head)  # [[7, None], [13, 7], [11, 11]] False
+
+# Time Complexity: O(N) - two passes
+# Space Complexity: O(N) - the map
+```
+
+```javascript
+// Approach: Hash map from original to copy
+class Node {
+    constructor(val) {
+        Object.assign(this, { val, next: null, random: null });
+    }
+}
+
+function make(values) {                 // [[value, random index]]
+    const nodes = values.map(([v]) => new Node(v));
+    nodes.forEach((node, i) => {
+        node.next = nodes[i + 1] ?? null;
+        node.random = nodes[values[i][1]] ?? null;
+    });
+    return nodes[0];
+}
+
+function show(node) {
+    const out = [];
+    for (; node; node = node.next) out.push([node.val, node.random ? node.random.val : null]);
+    return out;
+}
+
+function copyList(head) {
+    const copy = new Map([[null, null]]);
+    for (let node = head; node; node = node.next) copy.set(node, new Node(node.val));
+    for (let node = head; node; node = node.next) {
+        copy.get(node).next = copy.get(node.next);
+        copy.get(node).random = copy.get(node.random);
+    }
+    return copy.get(head);
+}
+
+const head = make([[7, null], [13, 0], [11, 2]]);
+const clone = copyList(head);
+console.log(show(clone), clone === head);  // [ [ 7, null ], [ 13, 7 ], [ 11, 11 ] ] false
+
+// Time Complexity: O(N) - two passes
+// Space Complexity: O(N) - the map
+```
+
+<a id="19-doubly-circular-random-pointer-lists-q2-weave-the-copies-into-the-list"></a>
+
+#### 2. Weave the copies into the list **T(N), S(1)**
+
+Put each copy right after its original: `A A' B B'`. Now the copy of any node is simply `node.next`, so no map is needed. Set the random links, then pull the two lists apart. **Watch out:** set all random links before you separate anything.
+
+```python
+# Approach: Weave the copies into the list
+class Node:
+    def __init__(self, val):
+        self.val, self.next, self.random = val, None, None
+
+def make(values):
+    nodes = [Node(v) for v, _ in values]
+    for i, (_, r) in enumerate(values):
+        nodes[i].next = nodes[i + 1] if i + 1 < len(nodes) else None
+        nodes[i].random = None if r is None else nodes[r]
+    return nodes[0]
+
+def show(node):
+    out = []
+    while node:
+        out.append([node.val, node.random.val if node.random else None])
+        node = node.next
+    return out
+
+def copy_list(head):
+    node = head
+    while node:                                  # 1. weave the copies in
+        twin = Node(node.val)
+        twin.next, node.next = node.next, twin
+        node = twin.next
+    node = head
+    while node:                                  # 2. set the random links
+        if node.random:
+            node.next.random = node.random.next
+        node = node.next.next
+    clone, node = head.next, head
+    while node:                                  # 3. pull the lists apart
+        twin = node.next
+        node.next = twin.next
+        twin.next = twin.next.next if twin.next else None
+        node = node.next
+    return clone
+
+head = make([(7, None), (13, 0), (11, 2)])
+clone = copy_list(head)
+print(show(clone), clone is head)  # [[7, None], [13, 7], [11, 11]] False
+print(show(head))                                # the original is restored  # [[7, None], [13, 7], [11, 11]]
+
+# Time Complexity: O(N) - three passes
+# Space Complexity: O(1) - not counting the copy itself
+```
+
+```javascript
+// Approach: Weave the copies into the list
+class Node {
+    constructor(val) {
+        Object.assign(this, { val, next: null, random: null });
+    }
+}
+
+function make(values) {
+    const nodes = values.map(([v]) => new Node(v));
+    nodes.forEach((node, i) => {
+        node.next = nodes[i + 1] ?? null;
+        node.random = nodes[values[i][1]] ?? null;
+    });
+    return nodes[0];
+}
+
+function show(node) {
+    const out = [];
+    for (; node; node = node.next) out.push([node.val, node.random ? node.random.val : null]);
+    return out;
+}
+
+function copyList(head) {
+    for (let node = head; node; node = node.next.next) {     // 1. weave the copies in
+        const twin = new Node(node.val);
+        twin.next = node.next;
+        node.next = twin;
+    }
+    for (let node = head; node; node = node.next.next) {     // 2. set the random links
+        if (node.random) node.next.random = node.random.next;
+    }
+    const clone = head.next;
+    for (let node = head; node; node = node.next) {          // 3. pull the lists apart
+        const twin = node.next;
+        node.next = twin.next;
+        twin.next = twin.next ? twin.next.next : null;
+    }
+    return clone;
+}
+
+const head = make([[7, null], [13, 0], [11, 2]]);
+const clone = copyList(head);
+console.log(show(clone), clone === head);  // [ [ 7, null ], [ 13, 7 ], [ 11, 11 ] ] false
+console.log(show(head));                                     // the original is restored  // [ [ 7, null ], [ 13, 7 ], [ 11, 11 ] ]
+
+// Time Complexity: O(N) - three passes
+// Space Complexity: O(1) - not counting the copy itself
+```
+
+> **Interactive animation:** `all-t19-random`
+
+3. Last person in the circle
+
+`n` people stand in a circle. Count `k` people, remove the k-th, and continue from the next person. Return who remains. This is the Josephus problem.
+
+```text
+n = 5, k = 2   ->   removed 2, 4, 1, 5   ->   3 remains
+```
+
+<a id="19-doubly-circular-random-pointer-lists-q3-simulate-with-a-circular-list"></a>
+
+#### 1. Simulate with a circular list **T(N * K), S(N)**
+
+Build a ring and walk it. Stop on the node **before** the one to remove, because in a singly linked ring that is the node whose link changes.
+
+```python
+# Approach: Simulate with a circular list
+# Helpers from topic 5: build
+def last_person(n, k):
+    head = build(range(1, n + 1))
+    before = head
+    while before.next:
+        before = before.next
+    before.next = head                   # close the ring
+    while before.next is not before:
+        for _ in range(k - 1):
+            before = before.next
+        before.next = before.next.next   # remove the k-th person
+    return before.val
+
+print(last_person(5, 2), last_person(7, 3))  # 3 4
+
+# Time Complexity: O(N * K) - K steps for each removal
+# Space Complexity: O(N) - the ring
+```
+
+```javascript
+// Approach: Simulate with a circular list
+// Helpers from topic 5: build
+function lastPerson(n, k) {
+    const head = build(Array.from({ length: n }, (_, i) => i + 1));
+    let before = head;
+    while (before.next) before = before.next;
+    before.next = head;                  // close the ring
+    while (before.next !== before) {
+        for (let i = 1; i < k; i++) before = before.next;
+        before.next = before.next.next;  // remove the k-th person
+    }
+    return before.val;
+}
+
+console.log(lastPerson(5, 2), lastPerson(7, 3));  // 3 4
+
+// Time Complexity: O(N * K) - K steps for each removal
+// Space Complexity: O(N) - the ring
+```
+
+<a id="19-doubly-circular-random-pointer-lists-q3-recurrence"></a>
+
+#### 2. Recurrence **T(N), S(1)**
+
+After the first removal the problem is the same with `n - 1` people, only the numbering is shifted by `k`. With positions counted from 0: `f(1) = 0` and `f(n) = (f(n - 1) + k) % n`. Build it up from one person.
+
+```python
+# Approach: Recurrence
+def last_person(n, k):
+    position = 0                         # with one person, position 0 survives
+    for size in range(2, n + 1):
+        position = (position + k) % size
+    return position + 1
+
+print(last_person(5, 2), last_person(7, 3))  # 3 4
+
+# Time Complexity: O(N) - one step per circle size
+# Space Complexity: O(1) - one number
+```
+
+```javascript
+// Approach: Recurrence
+function lastPerson(n, k) {
+    let position = 0;                    // with one person, position 0 survives
+    for (let size = 2; size <= n; size++) position = (position + k) % size;
+    return position + 1;
+}
+
+console.log(lastPerson(5, 2), lastPerson(7, 3));  // 3 4
+
+// Time Complexity: O(N) - one step per circle size
+// Space Complexity: O(1) - one number
+```
+
+> **Interactive animation:** `all-t19-josephus`
+
+<a id="20-monotonic-stacks"></a>
+
+## 20. Monotonic Stacks
+
+### Theory
+
+- **Time** `O(N)` <!-- great -->
+- **Brute force** `O(N^2)` <!-- bad -->
+- **Space** `O(N)` <!-- ok -->
+
+A **monotonic stack** keeps its elements in sorted order by removing everything that breaks the order before each push. It answers "what is the nearest larger (or smaller) element?" for every position in one pass.
+
+1. **What is on the stack.** Indexes that are still waiting for their answer.
+2. **What a pop means.** The element that causes the pop is the answer for the popped one.
+3. **Why it is linear.** Every index is pushed once and popped at most once, so the inner loop runs `N` times in total, not `N` times per element.
+4. **Store indexes, not values.** An index gives you the value and the distance.
+
+> **Interactive animation:** `all-t20-next`
+
+<a id="20-monotonic-stacks-which-order-do-i-need"></a>
+
+#### Which order do I need?
+
+1. **Next greater**: keep a **decreasing** stack. Pop while the new value is larger than the top.
+2. **Next smaller**: keep an **increasing** stack. Pop while the new value is smaller than the top.
+3. **Previous greater or smaller**: after popping, the element that is **still on top** is the answer for the new one.
+4. So a single pass gives both sides: the pop gives "next" and the remaining top gives "previous".
+
+```text
+Value     2  1  5         stack before 5: [2, 1]   (decreasing)
+5 arrives: pop 1 -> next greater of 1 is 5
+           pop 2 -> next greater of 2 is 5
+           push 5
+```
+
+> **Analogy** 🌇
+>
+> **Picture it — people looking right in a queue**
+>
+> Everyone waits to see someone taller. When a tall person arrives, all shorter people at the end of the waiting group have their answer and stop waiting. Whoever is taller than the newcomer keeps waiting.
+
+<a id="20-monotonic-stacks-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Next / previous greater / smaller", "days until", "how far can I see".
+2. "Largest rectangle" or "how far does this minimum reach": find the nearest smaller value on both sides.
+3. The brute force scans left or right from each element until some value is larger or smaller.
+
+<a id="20-monotonic-stacks-equal-values"></a>
+
+#### Equal values
+
+1. Decide whether equal elements should pop each other. For "strictly greater", do not pop on equal.
+2. When you count subarrays, use `<` on one side and `<=` on the other. Otherwise ties are counted twice or not at all.
+
+- **Strength — Turns nested scans into one pass.** The savings come from never looking at a finished element again.
+- **Weakness — One question only.** It finds the nearest larger or smaller element, not the k-th largest.
+
+> **Warning**
+>
+> Elements left on the stack at the end have no answer. Fill in the default (`-1`, `0` or `N`) for them.
+
+> **Interview**
+>
+> The words to say: "each index is pushed and popped at most once, so despite the nested loop it is `O(N)`".
+
+### Questions
+
+1. Next greater element
+
+For each value return the first larger value to its right, or `-1`.
+
+```text
+[4, 5, 2, 10, 8]  ->  [5, 10, 10, -1, -1]
+```
+
+<a id="20-monotonic-stacks-q1-scan-right-from-each-element"></a>
+
+#### 1. Scan right from each element **T(N^2), S(1)**
+
+Look right until something larger appears. A decreasing array forces a full scan every time.
+
+```python
+# Approach: Scan right from each element
+def next_greater(nums):
+    out = []
+    for i, value in enumerate(nums):
+        out.append(next((x for x in nums[i + 1:] if x > value), -1))
+    return out
+
+print(next_greater([4, 5, 2, 10, 8]))  # [5, 10, 10, -1, -1]
+
+# Time Complexity: O(N^2) - a scan per element
+# Space Complexity: O(1) - not counting the output
+```
+
+```javascript
+// Approach: Scan right from each element
+function nextGreater(nums) {
+    return nums.map((value, i) => nums.slice(i + 1).find((x) => x > value) ?? -1);
+}
+
+console.log(nextGreater([4, 5, 2, 10, 8]));  // [ 5, 10, 10, -1, -1 ]
+
+// Time Complexity: O(N^2) - a scan per element
+// Space Complexity: O(1) - not counting the output
+```
+
+<a id="20-monotonic-stacks-q1-decreasing-stack-of-indexes"></a>
+
+#### 2. Decreasing stack of indexes **T(N), S(N)**
+
+Keep the indexes that still wait. When a value arrives, it is the answer for every smaller value at the top. After the pops, the new index starts waiting too.
+
+```python
+# Approach: Decreasing stack of indexes
+def next_greater(nums):
+    out, stack = [-1] * len(nums), []
+    for i, value in enumerate(nums):
+        while stack and nums[stack[-1]] < value:
+            out[stack.pop()] = value       # value answers the waiting index
+        stack.append(i)
+    return out
+
+print(next_greater([4, 5, 2, 10, 8]))  # [5, 10, 10, -1, -1]
+
+# Time Complexity: O(N) - one push and at most one pop per index
+# Space Complexity: O(N) - the stack
+```
+
+```javascript
+// Approach: Decreasing stack of indexes
+function nextGreater(nums) {
+    const out = Array(nums.length).fill(-1), stack = [];
+    nums.forEach((value, i) => {
+        while (stack.length && nums[stack.at(-1)] < value) {
+            out[stack.pop()] = value;      // value answers the waiting index
+        }
+        stack.push(i);
+    });
+    return out;
+}
+
+console.log(nextGreater([4, 5, 2, 10, 8]));  // [ 5, 10, 10, -1, -1 ]
+
+// Time Complexity: O(N) - one push and at most one pop per index
+// Space Complexity: O(N) - the stack
+```
+
+> **Interactive animation:** `all-t20-greater`
+
+2. Largest rectangle in a histogram
+
+Bars have width 1. Return the area of the largest rectangle that fits under the bars.
+
+```text
+[2, 1, 5, 6, 2, 3]  ->  10      (bars 5 and 6, height 5, width 2)
+```
+
+<a id="20-monotonic-stacks-q2-increasing-stack"></a>
+
+#### Increasing stack **T(N), S(N)**
+
+Fix one bar as the lowest. Its rectangle stretches until the nearest smaller bar on each side. In an increasing stack, the bar that causes a pop is the smaller one on the right, and the bar left below is the smaller one on the left. **Tip:** add a bar of height 0 at the end so that everything is popped.
+
+```python
+# Approach: Increasing stack
+def largest_rectangle(heights):
+    best, stack = 0, []
+    for i, h in enumerate(heights + [0]):        # the final 0 empties the stack
+        while stack and heights[stack[-1]] >= h:
+            height = heights[stack.pop()]
+            left = stack[-1] if stack else -1    # nearest smaller on the left
+            best = max(best, height * (i - left - 1))
+        stack.append(i)
+    return best
+
+print(largest_rectangle([2, 1, 5, 6, 2, 3]))  # 10
+print(largest_rectangle([2, 2]))  # 4
+
+# Time Complexity: O(N) - each bar is pushed and popped once
+# Space Complexity: O(N) - the stack
+```
+
+```javascript
+// Approach: Increasing stack
+function largestRectangle(heights) {
+    let best = 0;
+    const stack = [];
+    [...heights, 0].forEach((h, i) => {          // the final 0 empties the stack
+        while (stack.length && heights[stack.at(-1)] >= h) {
+            const height = heights[stack.pop()];
+            const left = stack.length ? stack.at(-1) : -1;   // nearest smaller on the left
+            best = Math.max(best, height * (i - left - 1));
+        }
+        stack.push(i);
+    });
+    return best;
+}
+
+console.log(largestRectangle([2, 1, 5, 6, 2, 3]));  // 10
+console.log(largestRectangle([2, 2]));  // 4
+
+// Time Complexity: O(N) - each bar is pushed and popped once
+// Space Complexity: O(N) - the stack
+```
+
+> **Interactive animation:** `all-t20-histogram`
+
+3. Trapping rain water
+
+Return how much water stays between the bars after rain.
+
+```text
+[4, 2, 0, 3, 2, 5]  ->  9
+```
+
+<a id="20-monotonic-stacks-q3-decreasing-stack-layer-by-layer"></a>
+
+#### 1. Decreasing stack, layer by layer **T(N), S(N)**
+
+A pit needs a left wall, a bottom and a right wall. When a higher bar arrives, the popped bar is the bottom, the bar under it is the left wall and the new bar is the right wall. Water is added in horizontal layers.
+
+```python
+# Approach: Decreasing stack, layer by layer
+def trap(heights):
+    water, stack = 0, []
+    for right, h in enumerate(heights):
+        while stack and heights[stack[-1]] < h:
+            bottom = heights[stack.pop()]
+            if not stack:
+                break                       # no left wall
+            left = stack[-1]
+            level = min(heights[left], h) - bottom
+            water += level * (right - left - 1)
+        stack.append(right)
+    return water
+
+print(trap([4, 2, 0, 3, 2, 5]), trap([1, 2, 3]))  # 9 0
+
+# Time Complexity: O(N) - each bar is pushed and popped once
+# Space Complexity: O(N) - the stack
+```
+
+```javascript
+// Approach: Decreasing stack, layer by layer
+function trap(heights) {
+    let water = 0;
+    const stack = [];
+    heights.forEach((h, right) => {
+        while (stack.length && heights[stack.at(-1)] < h) {
+            const bottom = heights[stack.pop()];
+            if (!stack.length) break;       // no left wall
+            const left = stack.at(-1);
+            const level = Math.min(heights[left], h) - bottom;
+            water += level * (right - left - 1);
+        }
+        stack.push(right);
+    });
+    return water;
+}
+
+console.log(trap([4, 2, 0, 3, 2, 5]), trap([1, 2, 3]));  // 9 0
+
+// Time Complexity: O(N) - each bar is pushed and popped once
+// Space Complexity: O(N) - the stack
+```
+
+<a id="20-monotonic-stacks-q3-two-pointers"></a>
+
+#### 2. Two pointers **T(N), S(1)**
+
+Water above a bar is `min(highest left, highest right) - height`. Move the side with the lower maximum: its limit is already known, whatever lies in between. No stack is needed.
+
+```python
+# Approach: Two pointers
+def trap(heights):
+    left, right = 0, len(heights) - 1
+    left_max = right_max = water = 0
+    while left < right:
+        left_max = max(left_max, heights[left])
+        right_max = max(right_max, heights[right])
+        if left_max < right_max:
+            water += left_max - heights[left]
+            left += 1
+        else:
+            water += right_max - heights[right]
+            right -= 1
+    return water
+
+print(trap([4, 2, 0, 3, 2, 5]), trap([1, 2, 3]))  # 9 0
+
+# Time Complexity: O(N) - each step finishes one bar
+# Space Complexity: O(1) - four numbers
+```
+
+```javascript
+// Approach: Two pointers
+function trap(heights) {
+    let left = 0, right = heights.length - 1;
+    let leftMax = 0, rightMax = 0, water = 0;
+    while (left < right) {
+        leftMax = Math.max(leftMax, heights[left]);
+        rightMax = Math.max(rightMax, heights[right]);
+        if (leftMax < rightMax) water += leftMax - heights[left++];
+        else water += rightMax - heights[right--];
+    }
+    return water;
+}
+
+console.log(trap([4, 2, 0, 3, 2, 5]), trap([1, 2, 3]));  // 9 0
+
+// Time Complexity: O(N) - each step finishes one bar
+// Space Complexity: O(1) - four numbers
+```
+
+> **Interactive animation:** `all-t20-rain`
+
+<a id="21-expression-evaluation-stacks"></a>
+
+## 21. Expression Evaluation Stacks
+
+### Theory
+
+- **Evaluate postfix** `O(N)` <!-- great -->
+- **Infix to postfix** `O(N)` <!-- great -->
+- **Space** `O(N)` <!-- ok -->
+
+People write **infix** expressions such as `3 + 4 * 2`, where the operator sits between its operands. To compute them, a program must know precedence and brackets. A stack handles both.
+
+1. **Infix**: `3 + 4 * 2`. Easy to read, but it needs rules about what goes first.
+2. **Postfix**, also called Reverse Polish Notation: `3 4 2 * +`. The operator follows its operands. It needs no brackets and no precedence.
+3. **Prefix**: `+ 3 * 4 2`. The operator comes first.
+4. **Evaluating postfix**: push numbers. On an operator, pop two values, compute, and push the result.
+
+> **Interactive animation:** `all-t21-postfix`
+
+<a id="21-expression-evaluation-stacks-turning-infix-into-postfix"></a>
+
+#### Turning infix into postfix
+
+1. Send numbers straight to the output.
+2. Before pushing an operator, pop every operator on the stack with **the same or higher** precedence. They must be done first.
+3. Push `(`. On `)`, pop until the matching `(`.
+4. At the end, pop everything that remains. This method is called the **shunting-yard algorithm**.
+
+```text
+Infix     3 + 4 * 2          Postfix   3 4 2 * +
+Infix     (3 + 4) * 2        Postfix   3 4 + 2 *
+Infix     8 - 3 - 2          Postfix   8 3 - 2 -     same precedence: left to right
+```
+
+> **Analogy** 🧾
+>
+> **Picture it — waiting for a more urgent job**
+>
+> Your desk has a pile of started jobs. A more urgent one lands on top and is finished first. When a less urgent job arrives, you clear the urgent ones above it before you start. Operators wait on the stack in exactly this way.
+
+<a id="21-expression-evaluation-stacks-how-to-approach-expression-problems"></a>
+
+#### How to approach expression problems
+
+1. Split the text into tokens first: multi-digit numbers, operators and brackets.
+2. Decide what the stack stores: finished **values**, waiting **operators**, or a saved **state** for each bracket.
+3. For `+` and `-` only, one running total and a sign are enough.
+4. For `*` and `/`, combine with the previous number at once and postpone only the additions.
+
+- **Strength — One pass.** Each token is pushed and popped at most once.
+- **Weakness — Many small rules.** Unary minus, spaces and integer division each need attention.
+
+> **Warning**
+>
+> Order matters when you pop: the first pop is the **right** operand. `8 - 3` needs `left - right`, with `right` popped first.
+
+> **Interview**
+>
+> Ask how division rounds. Python `//` rounds down while most problems want rounding toward zero, so use `int(a / b)` or `Math.trunc`.
+
+### Questions
+
+1. Evaluate a postfix expression
+
+Tokens are numbers or `+ - * /`. Division rounds toward zero.
+
+```text
+["2", "1", "+", "3", "*"]        -> (2 + 1) * 3 = 9
+["4", "13", "5", "/", "+"]       -> 4 + 13 / 5 = 6
+```
+
+<a id="21-expression-evaluation-stacks-q1-one-stack-of-values"></a>
+
+#### One stack of values **T(N), S(N)**
+
+The stack holds results that no operator has used yet. An operator always takes the two most recent ones.
+
+```python
+# Approach: One stack of values
+def eval_postfix(tokens):
+    ops = {"+": lambda a, b: a + b, "-": lambda a, b: a - b,
+           "*": lambda a, b: a * b, "/": lambda a, b: int(a / b)}
+    stack = []
+    for token in tokens:
+        if token in ops:
+            right, left = stack.pop(), stack.pop()     # right comes off first
+            stack.append(ops[token](left, right))
+        else:
+            stack.append(int(token))
+    return stack[0]
+
+print(eval_postfix(["2", "1", "+", "3", "*"]))  # 9
+print(eval_postfix(["4", "13", "5", "/", "+"]))  # 6
+
+# Time Complexity: O(N) - one step per token
+# Space Complexity: O(N) - waiting values
+```
+
+```javascript
+// Approach: One stack of values
+function evalPostfix(tokens) {
+    const ops = {
+        "+": (a, b) => a + b,
+        "-": (a, b) => a - b,
+        "*": (a, b) => a * b,
+        "/": (a, b) => Math.trunc(a / b),
+    };
+    const stack = [];
+    for (const token of tokens) {
+        if (token in ops) {
+            const right = stack.pop(), left = stack.pop();   // right comes off first
+            stack.push(ops[token](left, right));
+        } else {
+            stack.push(Number(token));
+        }
+    }
+    return stack[0];
+}
+
+console.log(evalPostfix(["2", "1", "+", "3", "*"]));  // 9
+console.log(evalPostfix(["4", "13", "5", "/", "+"]));  // 6
+
+// Time Complexity: O(N) - one step per token
+// Space Complexity: O(N) - waiting values
+```
+
+> **Interactive animation:** `all-t21-eval`
+
+2. Convert infix to postfix
+
+Letters are operands. Operators are `+ - * /` with the usual precedence and brackets.
+
+```text
+"a+b*(c-d)"  ->  "abcd-*+"
+```
+
+<a id="21-expression-evaluation-stacks-q2-shunting-yard"></a>
+
+#### Shunting-yard **T(N), S(N)**
+
+Operators wait on a stack until something of equal or lower precedence arrives. An open bracket is a wall: operators below it cannot be popped until the bracket closes.
+
+```python
+# Approach: Shunting-yard
+def to_postfix(expression):
+    rank = {"+": 1, "-": 1, "*": 2, "/": 2}
+    out, stack = [], []
+    for ch in expression:
+        if ch == "(":
+            stack.append(ch)
+        elif ch == ")":
+            while stack[-1] != "(":
+                out.append(stack.pop())
+            stack.pop()                                  # drop the "("
+        elif ch in rank:
+            while stack and rank.get(stack[-1], 0) >= rank[ch]:
+                out.append(stack.pop())                  # must happen earlier
+            stack.append(ch)
+        else:
+            out.append(ch)
+    return "".join(out + stack[::-1])
+
+print(to_postfix("a+b*(c-d)"), to_postfix("a-b-c"))  # abcd-*+ ab-c-
+
+# Time Complexity: O(N) - each token is pushed and popped once
+# Space Complexity: O(N) - waiting operators
+```
+
+```javascript
+// Approach: Shunting-yard
+function toPostfix(expression) {
+    const rank = { "+": 1, "-": 1, "*": 2, "/": 2 };
+    const out = [], stack = [];
+    for (const ch of expression) {
+        if (ch === "(") {
+            stack.push(ch);
+        } else if (ch === ")") {
+            while (stack.at(-1) !== "(") out.push(stack.pop());
+            stack.pop();                                 // drop the "("
+        } else if (ch in rank) {
+            while (stack.length && (rank[stack.at(-1)] ?? 0) >= rank[ch]) {
+                out.push(stack.pop());                   // must happen earlier
+            }
+            stack.push(ch);
+        } else {
+            out.push(ch);
+        }
+    }
+    return [...out, ...stack.reverse()].join("");
+}
+
+console.log(toPostfix("a+b*(c-d)"), toPostfix("a-b-c"));  // abcd-*+ ab-c-
+
+// Time Complexity: O(N) - each token is pushed and popped once
+// Space Complexity: O(N) - waiting operators
+```
+
+> **Interactive animation:** `all-t21-shunting`
+
+3. Basic calculator with + and - and brackets
+
+Evaluate a string with digits, spaces, `+`, `-` and brackets.
+
+```text
+"(1+(4+5+2)-3)+(6+8)"  ->  23
+```
+
+<a id="21-expression-evaluation-stacks-q3-save-the-state-at-each-bracket"></a>
+
+#### Save the state at each bracket **T(N), S(D)**
+
+Keep a running `total` and the current `sign`. At `(`, put both on the stack and start fresh. At `)`, the inner total is finished: multiply it by the saved sign and add the saved total. Each stack entry is a paused calculation.
+
+```python
+# Approach: Save the state at each bracket
+def calculate(s):
+    total, sign, number, stack = 0, 1, 0, []
+    for ch in s + "+":                   # the extra "+" flushes the last number
+        if ch.isdigit():
+            number = number * 10 + int(ch)
+        elif ch in "+-":
+            total += sign * number
+            number, sign = 0, 1 if ch == "+" else -1
+        elif ch == "(":
+            stack.append((total, sign))  # pause the outer calculation
+            total, sign = 0, 1
+        elif ch == ")":
+            inner = total + sign * number
+            outer, outer_sign = stack.pop()
+            total, sign, number = outer, outer_sign, inner
+    return total
+
+print(calculate("(1+(4+5+2)-3)+(6+8)"))  # 23
+print(calculate("10 - (2 - 5)"))  # 13
+
+# Time Complexity: O(N) - one pass over the characters
+# Space Complexity: O(D) - D is the bracket depth
+```
+
+```javascript
+// Approach: Save the state at each bracket
+function calculate(s) {
+    let total = 0, sign = 1, number = 0;
+    const stack = [];
+    for (const ch of s + "+") {          // the extra "+" flushes the last number
+        if (ch >= "0" && ch <= "9") {
+            number = number * 10 + Number(ch);
+        } else if (ch === "+" || ch === "-") {
+            total += sign * number;
+            number = 0;
+            sign = ch === "+" ? 1 : -1;
+        } else if (ch === "(") {
+            stack.push([total, sign]);   // pause the outer calculation
+            total = 0;
+            sign = 1;
+        } else if (ch === ")") {
+            const inner = total + sign * number;
+            [total, sign] = stack.pop();
+            number = inner;
+        }
+    }
+    return total;
+}
+
+console.log(calculate("(1+(4+5+2)-3)+(6+8)"));  // 23
+console.log(calculate("10 - (2 - 5)"));  // 13
+
+// Time Complexity: O(N) - one pass over the characters
+// Space Complexity: O(D) - D is the bracket depth
+```
+
+> **Interactive animation:** `all-t21-calculator`
+
+<a id="22-deques-monotonic-queues"></a>
+
+## 22. Deques & Monotonic Queues
+
+### Theory
+
+- **Push or pop at either end** `O(1)` <!-- great -->
+- **Read both ends** `O(1)` <!-- great -->
+- **Sliding window maximum** `O(N)` <!-- great -->
+
+A **deque** (double-ended queue, say "deck") lets you add and remove at both ends. It can act as a stack, as a queue, or as both at once.
+
+1. **Four operations**: push front, push back, pop front, pop back. All are `O(1)`.
+2. **Built with a ring buffer** (Python's `deque` uses linked blocks) or a doubly linked list.
+3. **JavaScript has no deque.** `Array.shift()` can be `O(N)`. For algorithms, use an array plus a `head` index if you only remove at the front.
+
+> **Interactive animation:** `all-t22-ends`
+
+<a id="22-deques-monotonic-queues-monotonic-queue"></a>
+
+#### Monotonic queue
+
+1. A **monotonic queue** is a deque whose values stay sorted. It gives the maximum or minimum of a sliding window.
+2. **At the back**: before adding a new value, remove all smaller ones. They are older **and** smaller, so they can never be the maximum again.
+3. **At the front**: remove the index that has left the window.
+4. The maximum is always at the front. For the minimum, remove larger values instead.
+
+```text
+Window of 3 over [1, 3, -1, -3, 5]
+[1]  ->  3 arrives, 1 can never win  ->  [3]  ->  [3, -1]  ->  [3, -1, -3]
+5 arrives: 3 has left the window, -1 and -3 are smaller  ->  [5]
+```
+
+```python
+from collections import deque
+
+d = deque([2, 3])
+d.appendleft(1)
+d.append(4)
+print(list(d), d.popleft(), d.pop(), list(d))  # [1, 2, 3, 4] 1 4 [2, 3]
+last_two = deque(maxlen=2)          # drops the oldest automatically
+for x in [1, 2, 3]:
+    last_two.append(x)
+print(list(last_two))  # [2, 3]
+```
+
+```javascript
+const d = [2, 3];
+d.unshift(1);
+d.push(4);
+console.log([...d], d.shift(), d.pop(), d);  // [ 1, 2, 3, 4 ] 1 4 [ 2, 3 ]
+const lastTwo = [];                 // keep only the last two
+for (const x of [1, 2, 3]) {
+    lastTwo.push(x);
+    if (lastTwo.length > 2) lastTwo.shift();
+}
+console.log(lastTwo);  // [ 2, 3 ]
+```
+
+> **Analogy** 🏅
+>
+> **Picture it — a team selection line**
+>
+> A new player who is both younger and stronger makes the older, weaker players in front useless: they will retire sooner and never be the best. They go home at once. The strongest player who has not retired stands at the front.
+
+<a id="22-deques-monotonic-queues-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Maximum or minimum of every window of size K": monotonic queue.
+2. "Longest subarray where max minus min is at most L": two monotonic queues.
+3. "Shortest subarray with sum at least K, with negative numbers": prefix sums plus an increasing deque.
+4. Edges with cost 0 or 1: a deque replaces the heap (topic 58).
+
+- **Strength — Best of both structures.** Fast at both ends, and every element enters and leaves once.
+- **Weakness — No fast middle.** Reaching an element in the middle of a linked deque takes `O(N)`.
+
+> **Warning**
+>
+> Store **indexes** in a monotonic queue. With values only, you cannot tell when an element has left the window.
+
+> **Interview**
+>
+> Explain why dropping the smaller values is safe: they expire earlier and are smaller, so they can never be an answer.
+
+### Questions
+
+1. Design a circular deque
+
+Implement a fixed-size deque with `push_front`, `push_back`, `pop_front` and `pop_back`. Return whether the operation succeeded.
+
+<a id="22-deques-monotonic-queues-q1-ring-buffer-with-head-and-size"></a>
+
+#### 1. Ring buffer with head and size **T(1), S(K)**
+
+This extends the circular queue from topic 7. Adding at the front moves `head` one step back, wrapping around with `%`. Everything else follows from `head` and `size`.
+
+```python
+# Approach: Ring buffer with head and size
+class CircularDeque:
+    def __init__(self, capacity):
+        self.data, self.head, self.size = [None] * capacity, 0, 0
+
+    def push_front(self, value):
+        if self.size == len(self.data):
+            return False
+        self.head = (self.head - 1) % len(self.data)     # step back, wrap around
+        self.data[self.head] = value
+        self.size += 1
+        return True
+
+    def push_back(self, value):
+        if self.size == len(self.data):
+            return False
+        self.data[(self.head + self.size) % len(self.data)] = value
+        self.size += 1
+        return True
+
+    def pop_front(self):
+        if self.size == 0:
+            return False
+        self.head = (self.head + 1) % len(self.data)
+        self.size -= 1
+        return True
+
+    def pop_back(self):
+        if self.size == 0:
+            return False
+        self.size -= 1
+        return True
+
+    def items(self):
+        return [self.data[(self.head + i) % len(self.data)] for i in range(self.size)]
+
+d = CircularDeque(3)
+print(d.push_back(1), d.push_back(2), d.push_front(0), d.push_front(9), d.items())  # True True True False [0, 1, 2]
+print(d.pop_back(), d.push_front(9), d.items())  # True True [9, 0, 1]
+
+# Time Complexity: O(1) - index arithmetic only
+# Space Complexity: O(K) - the fixed buffer
+```
+
+```javascript
+// Approach: Ring buffer with head and size
+class CircularDeque {
+    constructor(capacity) {
+        this.data = Array(capacity).fill(null);
+        this.head = 0;
+        this.size = 0;
+    }
+
+    pushFront(value) {
+        const n = this.data.length;
+        if (this.size === n) return false;
+        this.head = (this.head - 1 + n) % n;     // JavaScript % can be negative, so add n
+        this.data[this.head] = value;
+        this.size++;
+        return true;
+    }
+
+    pushBack(value) {
+        const n = this.data.length;
+        if (this.size === n) return false;
+        this.data[(this.head + this.size) % n] = value;
+        this.size++;
+        return true;
+    }
+
+    popFront() {
+        if (this.size === 0) return false;
+        this.head = (this.head + 1) % this.data.length;
+        this.size--;
+        return true;
+    }
+
+    popBack() {
+        if (this.size === 0) return false;
+        this.size--;
+        return true;
+    }
+
+    items() {
+        return Array.from({ length: this.size }, (_, i) => this.data[(this.head + i) % this.data.length]);
+    }
+}
+
+const d = new CircularDeque(3);
+console.log(d.pushBack(1), d.pushBack(2), d.pushFront(0), d.pushFront(9), d.items());  // true true true false [ 0, 1, 2 ]
+console.log(d.popBack(), d.pushFront(9), d.items());  // true true [ 9, 0, 1 ]
+
+// Time Complexity: O(1) - index arithmetic only
+// Space Complexity: O(K) - the fixed buffer
+```
+
+<a id="22-deques-monotonic-queues-q1-doubly-linked-list-with-sentinels"></a>
+
+#### 2. Doubly linked list with sentinels **T(1), S(N)**
+
+When there is no size limit, use a doubly linked list. Both ends are next to a sentinel, so each operation changes a few links and nothing needs `%`.
+
+```python
+# Approach: Doubly linked list with sentinels
+class Node:
+    def __init__(self, val=None):
+        self.val, self.prev, self.next = val, None, None
+
+class LinkedDeque:
+    def __init__(self):
+        self.head, self.tail = Node(), Node()
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    def _insert(self, before, val):                  # insert right after `before`
+        node, after = Node(val), before.next
+        node.prev, node.next = before, after
+        before.next = after.prev = node
+
+    def _remove(self, node):
+        if node.val is None:                         # a sentinel: the deque is empty
+            return None
+        node.prev.next, node.next.prev = node.next, node.prev
+        return node.val
+
+    def push_front(self, val): self._insert(self.head, val)
+    def push_back(self, val): self._insert(self.tail.prev, val)
+    def pop_front(self): return self._remove(self.head.next)
+    def pop_back(self): return self._remove(self.tail.prev)
+
+d = LinkedDeque()
+d.push_back(1)
+d.push_back(2)
+d.push_front(0)
+print(d.pop_back(), d.pop_front(), d.pop_front(), d.pop_front())  # 2 0 1 None
+
+# Time Complexity: O(1) - a few link changes
+# Space Complexity: O(N) - one node per item
+```
+
+```javascript
+// Approach: Doubly linked list with sentinels
+class Node {
+    constructor(val = null) {
+        Object.assign(this, { val, prev: null, next: null });
+    }
+}
+
+class LinkedDeque {
+    constructor() {
+        this.head = new Node();
+        this.tail = new Node();
+        this.head.next = this.tail;
+        this.tail.prev = this.head;
+    }
+
+    #insert(before, val) {                           // insert right after `before`
+        const node = new Node(val), after = before.next;
+        node.prev = before;
+        node.next = after;
+        before.next = after.prev = node;
+    }
+
+    #remove(node) {
+        if (node.val === null) return null;          // a sentinel: the deque is empty
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+        return node.val;
+    }
+
+    pushFront(val) { this.#insert(this.head, val); }
+    pushBack(val) { this.#insert(this.tail.prev, val); }
+    popFront() { return this.#remove(this.head.next); }
+    popBack() { return this.#remove(this.tail.prev); }
+}
+
+const d = new LinkedDeque();
+d.pushBack(1);
+d.pushBack(2);
+d.pushFront(0);
+console.log(d.popBack(), d.popFront(), d.popFront(), d.popFront());  // 2 0 1 null
+
+// Time Complexity: O(1) - a few link changes
+// Space Complexity: O(N) - one node per item
+```
+
+> **Interactive animation:** `all-t22-ring`
+
+2. Maximum of every window of size K
+
+```text
+[1, 3, -1, -3, 5, 3, 6, 7], k = 3  ->  [3, 3, 5, 5, 6, 7]
+```
+
+<a id="22-deques-monotonic-queues-q2-decreasing-deque-of-indexes"></a>
+
+#### Decreasing deque of indexes **T(N), S(K)**
+
+Remove smaller values from the back, add the new index, and remove the front if it has left the window. The front is the maximum. Each index enters and leaves once, so the cost does not depend on `k`.
+
+```python
+# Approach: Decreasing deque of indexes
+from collections import deque
+
+def window_max(nums, k):
+    out, d = [], deque()
+    for i, value in enumerate(nums):
+        while d and nums[d[-1]] <= value:
+            d.pop()                  # older and not larger: useless
+        d.append(i)
+        if d[0] == i - k:
+            d.popleft()              # it left the window
+        if i >= k - 1:
+            out.append(nums[d[0]])
+    return out
+
+print(window_max([1, 3, -1, -3, 5, 3, 6, 7], 3))  # [3, 3, 5, 5, 6, 7]
+
+# Time Complexity: O(N) - one push and at most one pop per index
+# Space Complexity: O(K) - at most K indexes
+```
+
+```javascript
+// Approach: Decreasing deque of indexes
+function windowMax(nums, k) {
+    const out = [], d = [];
+    let head = 0;                    // front of the deque, so no shift() is needed
+    nums.forEach((value, i) => {
+        while (d.length > head && nums[d.at(-1)] <= value) d.pop();   // useless
+        d.push(i);
+        if (d[head] === i - k) head++;                                // left the window
+        if (i >= k - 1) out.push(nums[d[head]]);
+    });
+    return out;
+}
+
+console.log(windowMax([1, 3, -1, -3, 5, 3, 6, 7], 3));  // [ 3, 3, 5, 5, 6, 7 ]
+
+// Time Complexity: O(N) - one push and at most one pop per index
+// Space Complexity: O(K) - at most K indexes
+```
+
+> **Interactive animation:** `all-t22-window`
+
+3. Longest subarray with a small range
+
+Return the length of the longest subarray whose maximum minus minimum is at most `limit`.
+
+```text
+[8, 2, 4, 7], limit = 4            ->  2      ([2, 4] or [4, 7])
+[10, 1, 2, 4, 7, 2], limit = 5     ->  4      ([2, 4, 7, 2])
+```
+
+<a id="22-deques-monotonic-queues-q3-two-monotonic-queues-in-one-window"></a>
+
+#### Two monotonic queues in one window **T(N), S(N)**
+
+This is a variable sliding window (topic 13) whose rule needs the window maximum and minimum. One decreasing and one increasing deque provide both in `O(1)`. When the range is too large, move the left edge and drop the fronts that fall out.
+
+```python
+# Approach: Two monotonic queues in one window
+from collections import deque
+
+def longest(nums, limit):
+    high, low, left, best = deque(), deque(), 0, 0
+    for right, value in enumerate(nums):
+        while high and nums[high[-1]] < value:
+            high.pop()
+        while low and nums[low[-1]] > value:
+            low.pop()
+        high.append(right)
+        low.append(right)
+        while nums[high[0]] - nums[low[0]] > limit:
+            left += 1
+            if high[0] < left:
+                high.popleft()
+            if low[0] < left:
+                low.popleft()
+        best = max(best, right - left + 1)
+    return best
+
+print(longest([8, 2, 4, 7], 4), longest([10, 1, 2, 4, 7, 2], 5))  # 2 4
+
+# Time Complexity: O(N) - each index enters and leaves each deque once
+# Space Complexity: O(N) - the two deques
+```
+
+```javascript
+// Approach: Two monotonic queues in one window
+function longest(nums, limit) {
+    const high = [], low = [];
+    let h = 0, l = 0, left = 0, best = 0;      // h and l are the deque fronts
+    nums.forEach((value, right) => {
+        while (high.length > h && nums[high.at(-1)] < value) high.pop();
+        while (low.length > l && nums[low.at(-1)] > value) low.pop();
+        high.push(right);
+        low.push(right);
+        while (nums[high[h]] - nums[low[l]] > limit) {
+            left++;
+            if (high[h] < left) h++;
+            if (low[l] < left) l++;
+        }
+        best = Math.max(best, right - left + 1);
+    });
+    return best;
+}
+
+console.log(longest([8, 2, 4, 7], 4), longest([10, 1, 2, 4, 7, 2], 5));  // 2 4
+
+// Time Complexity: O(N) - each index enters and leaves each deque once
+// Space Complexity: O(N) - the two deques
+```
+
+> **Interactive animation:** `all-t22-range`
+
 <a id="unit-10"></a>
 
 ## Unit 10 — Data Structures · Hash Table Internals
 
 What happens inside a map when keys collide and the table fills up.
+
+<a id="23-hash-table-internals-ordered-maps"></a>
+
+## 23. Hash Table Internals & Ordered Maps
+
+### Theory
+
+- **Average operation** `O(1)` <!-- great -->
+- **Worst case** `O(N)` <!-- bad -->
+- **Typical load factor** `0.7` <!-- ok -->
+- **Rehash** `O(N), rare` <!-- ok -->
+
+A hash table is an array of slots plus a function that turns a key into a slot number. Two problems must be solved: different keys that want the **same slot**, and a table that becomes **too full**.
+
+1. **Hash function.** It must give the same number for equal keys, spread different keys evenly, and be fast.
+2. **Slot.** `hash(key) % capacity`.
+3. **Collision.** Two keys land in the same slot. This cannot be avoided: with 23 people, two probably share a birthday although there are 365 days.
+4. **Load factor.** `size / capacity`. Above a limit, usually about 0.7, the table grows and every key is placed again. This is **rehashing**.
+
+> **Interactive animation:** `all-t23-chain`
+
+<a id="23-hash-table-internals-ordered-maps-two-ways-to-handle-collisions"></a>
+
+#### Two ways to handle collisions
+
+1. **Separate chaining.** Each slot holds a small list of entries. Simple, and deleting is easy.
+2. **Open addressing.** All entries live in the array itself. If the slot is taken, look at the next one (**linear probing**) until a free slot appears.
+3. **Deleting in open addressing** must leave a marker, called a **tombstone**. An empty slot would stop the search too early and hide later keys.
+4. Python's `dict` uses open addressing. Java's `HashMap` uses chaining and turns long chains into trees.
+
+```text
+capacity 7, keys 10, 17, 24       all give slot 3
+
+Chaining   [ ][ ][ ][10 -> 17 -> 24][ ][ ][ ]
+Probing    [ ][ ][ ][10][17][24][ ]
+```
+
+<a id="23-hash-table-internals-ordered-maps-why-the-average-is-constant"></a>
+
+#### Why the average is constant
+
+1. With `N` keys in `C` slots, a chain has about `N / C` entries, which is the load factor.
+2. Rehashing keeps the load factor below a fixed limit, so the chain length stays constant.
+3. Rehashing costs `O(N)`, but it happens only after `N` inserts. Like a growing array, that is `O(1)` amortized.
+4. If all keys collide, every operation becomes `O(N)`. Attackers can cause this on purpose, so Python and others use a random seed for string hashes.
+
+> **Analogy** 📬
+>
+> **Picture it — mail slots in a lobby**
+>
+> The first letter of your name picks your slot. If two people share a slot, you either put both letters in it and look through them (chaining), or put the second letter in the next free slot (probing). When most slots are full, the building buys a bigger wall of slots and sorts all the mail again.
+
+- **Strength — Constant time on average.** The number of stored keys does not matter.
+- **Weakness — No order and a slow worst case.** Neighbouring keys are scattered, so range queries are impossible.
+
+> **Warning**
+>
+> A key must not change after it is stored. If its hash changes, the table looks in the wrong slot and the entry is lost.
+
+> **Interview**
+>
+> Be ready to explain: slot, collision, load factor, rehash. Those four words cover almost every follow-up question.
+
+### Questions
+
+1. Build a hash map with chaining
+
+Implement `put`, `get` and `remove`, and grow when the load factor passes 0.75.
+
+<a id="23-hash-table-internals-ordered-maps-q1-array-of-buckets"></a>
+
+#### Array of buckets **T(1) average, S(N)**
+
+Each bucket is a list of `[key, value]` pairs. Every operation first finds the bucket, then scans it. When growing, all keys must be placed again, because the slot depends on the capacity.
+
+```python
+# Approach: Array of buckets
+class HashMap:
+    def __init__(self, capacity=4):
+        self.buckets = [[] for _ in range(capacity)]
+        self.size = 0
+
+    def _bucket(self, key):
+        return self.buckets[key % len(self.buckets)]     # integer keys
+
+    def put(self, key, value):
+        for pair in self._bucket(key):
+            if pair[0] == key:
+                pair[1] = value                          # overwrite
+                return
+        self._bucket(key).append([key, value])
+        self.size += 1
+        if self.size > 0.75 * len(self.buckets):
+            self._grow()
+
+    def get(self, key):
+        return next((v for k, v in self._bucket(key) if k == key), None)
+
+    def remove(self, key):
+        bucket = self._bucket(key)
+        for i, (k, _) in enumerate(bucket):
+            if k == key:
+                bucket.pop(i)
+                self.size -= 1
+                return True
+        return False
+
+    def _grow(self):
+        pairs = [pair for bucket in self.buckets for pair in bucket]
+        self.buckets = [[] for _ in range(2 * len(self.buckets))]
+        for pair in pairs:
+            self._bucket(pair[0]).append(pair)           # every slot changes
+
+m = HashMap()
+for key in [1, 5, 9]:
+    m.put(key, key * 10)
+print([len(b) for b in m.buckets])  # [0, 3, 0, 0]
+m.put(2, 20)
+print([len(b) for b in m.buckets])  # [0, 2, 1, 0, 0, 1, 0, 0]
+print(m.get(5), m.remove(5), m.get(5), m.size)  # 50 True None 3
+
+# Time Complexity: O(1) average - O(N) if every key collides
+# Space Complexity: O(N) - all entries plus the bucket array
+```
+
+```javascript
+// Approach: Array of buckets
+class HashMap {
+    constructor(capacity = 4) {
+        this.buckets = Array.from({ length: capacity }, () => []);
+        this.size = 0;
+    }
+
+    #bucket(key) {
+        return this.buckets[key % this.buckets.length];  // integer keys
+    }
+
+    put(key, value) {
+        const pair = this.#bucket(key).find(([k]) => k === key);
+        if (pair) {
+            pair[1] = value;                             // overwrite
+            return;
+        }
+        this.#bucket(key).push([key, value]);
+        this.size++;
+        if (this.size > 0.75 * this.buckets.length) this.#grow();
+    }
+
+    get(key) {
+        return this.#bucket(key).find(([k]) => k === key)?.[1] ?? null;
+    }
+
+    remove(key) {
+        const bucket = this.#bucket(key);
+        const i = bucket.findIndex(([k]) => k === key);
+        if (i < 0) return false;
+        bucket.splice(i, 1);
+        this.size--;
+        return true;
+    }
+
+    #grow() {
+        const pairs = this.buckets.flat();
+        this.buckets = Array.from({ length: 2 * this.buckets.length }, () => []);
+        for (const pair of pairs) this.#bucket(pair[0]).push(pair);  // every slot changes
+    }
+}
+
+const m = new HashMap();
+for (const key of [1, 5, 9]) m.put(key, key * 10);
+console.log(m.buckets.map((b) => b.length));  // [ 0, 3, 0, 0 ]
+m.put(2, 20);
+console.log(m.buckets.map((b) => b.length));
+// [
+//   0, 2, 1, 0,
+//   0, 1, 0, 0
+// ]
+console.log(m.get(5), m.remove(5), m.get(5), m.size);  // 50 true null 3
+
+// Time Complexity: O(1) average - O(N) if every key collides
+// Space Complexity: O(N) - all entries plus the bucket array
+```
+
+> **Interactive animation:** `all-t23-grow`
+
+2. Hash set with linear probing
+
+Implement `add`, `has` and `remove` in a single array. Show why deletion needs a marker.
+
+<a id="23-hash-table-internals-ordered-maps-q2-probing-with-tombstones"></a>
+
+#### Probing with tombstones **T(1) average, S(C)**
+
+Start at the home slot and step right until you find the key or a slot that was **never used**. A removed key leaves a tombstone: a search walks over it, and an insert may reuse it.
+
+```python
+# Approach: Probing with tombstones
+DELETED = "x"
+
+class ProbingSet:
+    def __init__(self, capacity=7):
+        self.slots = [None] * capacity
+
+    def _find(self, key):
+        i, free = key % len(self.slots), None
+        for _ in range(len(self.slots)):
+            if self.slots[i] is None:                    # never used: stop
+                return False, i if free is None else free
+            if self.slots[i] == key:
+                return True, i
+            if self.slots[i] == DELETED and free is None:
+                free = i                                 # an insert may reuse it
+            i = (i + 1) % len(self.slots)
+        return False, free
+
+    def add(self, key):
+        found, i = self._find(key)
+        if not found:
+            self.slots[i] = key
+
+    def has(self, key):
+        return self._find(key)[0]
+
+    def remove(self, key):
+        found, i = self._find(key)
+        if found:
+            self.slots[i] = DELETED
+
+s = ProbingSet()
+for key in [10, 17, 24]:                                 # all want slot 3
+    s.add(key)
+print(s.slots)  # [None, None, None, 10, 17, 24, None]
+s.remove(17)
+print(s.slots, s.has(24))  # [None, None, None, 10, 'x', 24, None] True
+s.add(31)
+print(s.slots)  # [None, None, None, 10, 31, 24, None]
+
+# Time Complexity: O(1) average - rises quickly as the table fills up
+# Space Complexity: O(C) - the slot array
+```
+
+```javascript
+// Approach: Probing with tombstones
+const DELETED = "x";
+
+class ProbingSet {
+    constructor(capacity = 7) {
+        this.slots = Array(capacity).fill(null);
+    }
+
+    #find(key) {
+        const n = this.slots.length;
+        let free = -1;
+        for (let step = 0, i = key % n; step < n; step++, i = (i + 1) % n) {
+            if (this.slots[i] === null) return [false, free < 0 ? i : free];  // never used: stop
+            if (this.slots[i] === key) return [true, i];
+            if (this.slots[i] === DELETED && free < 0) free = i;              // may be reused
+        }
+        return [false, free];
+    }
+
+    add(key) {
+        const [found, i] = this.#find(key);
+        if (!found) this.slots[i] = key;
+    }
+
+    has(key) {
+        return this.#find(key)[0];
+    }
+
+    remove(key) {
+        const [found, i] = this.#find(key);
+        if (found) this.slots[i] = DELETED;
+    }
+}
+
+const s = new ProbingSet();
+for (const key of [10, 17, 24]) s.add(key);              // all want slot 3
+console.log(s.slots);
+// [
+//   null, null, null,
+//   10,   17,   24,
+//   null
+// ]
+s.remove(17);
+console.log(s.slots, s.has(24));
+// [
+//   null, null, null,
+//   10,   'x',  24,
+//   null
+// ] true
+s.add(31);
+console.log(s.slots);
+// [
+//   null, null, null,
+//   10,   31,   24,
+//   null
+// ]
+
+// Time Complexity: O(1) average - rises quickly as the table fills up
+// Space Complexity: O(C) - the slot array
+```
+
+> **Interactive animation:** `all-t23-probe`
+
+3. Ordered hash map
+
+Build a map that remembers insertion order and can move a key to the end when it is used. Java calls it `LinkedHashMap`.
+
+<a id="23-hash-table-internals-ordered-maps-q3-hash-map-plus-doubly-linked-list"></a>
+
+#### Hash map plus doubly linked list **T(1) average, S(N)**
+
+The hash map finds an entry in `O(1)`; the linked list keeps the order and lets any entry move in `O(1)`. Each structure covers the weakness of the other. With "move to the end on access", the first entry is the least recently used one, which is the core of an LRU cache.
+
+```python
+# Approach: Hash map plus doubly linked list
+class Node:
+    def __init__(self, key=None, value=None):
+        self.key, self.value, self.prev, self.next = key, value, None, None
+
+class LinkedHashMap:
+    def __init__(self, access_order=False):
+        self.nodes, self.access_order = {}, access_order
+        self.head, self.tail = Node(), Node()
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    def _unlink(self, node):
+        node.prev.next, node.next.prev = node.next, node.prev
+
+    def _append(self, node):
+        last = self.tail.prev
+        last.next, node.prev, node.next, self.tail.prev = node, last, self.tail, node
+
+    def put(self, key, value):
+        if key in self.nodes:
+            self.nodes[key].value = value
+        else:
+            self.nodes[key] = Node(key, value)
+            self._append(self.nodes[key])
+
+    def get(self, key):
+        node = self.nodes[key]
+        if self.access_order:            # used now, so it becomes the newest
+            self._unlink(node)
+            self._append(node)
+        return node.value
+
+    def keys(self):
+        out, node = [], self.head.next
+        while node is not self.tail:
+            out.append(node.key)
+            node = node.next
+        return out
+
+def demo(access_order):
+    m = LinkedHashMap(access_order)
+    for key in "abc":
+        m.put(key, ord(key))
+    m.get("a")
+    return m.keys()
+
+print(demo(False))      # insertion order  # ['a', 'b', 'c']
+print(demo(True))       # "a" was used last  # ['b', 'c', 'a']
+
+# Time Complexity: O(1) average - a look-up and a few links
+# Space Complexity: O(N) - one node per key
+```
+
+```javascript
+// Approach: Hash map plus doubly linked list
+class Node {
+    constructor(key = null, value = null) {
+        Object.assign(this, { key, value, prev: null, next: null });
+    }
+}
+
+class LinkedHashMap {
+    constructor(accessOrder = false) {
+        this.nodes = new Map();
+        this.accessOrder = accessOrder;
+        this.head = new Node();
+        this.tail = new Node();
+        this.head.next = this.tail;
+        this.tail.prev = this.head;
+    }
+
+    #unlink(node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+
+    #append(node) {
+        const last = this.tail.prev;
+        last.next = node;
+        node.prev = last;
+        node.next = this.tail;
+        this.tail.prev = node;
+    }
+
+    put(key, value) {
+        if (this.nodes.has(key)) {
+            this.nodes.get(key).value = value;
+            return;
+        }
+        this.nodes.set(key, new Node(key, value));
+        this.#append(this.nodes.get(key));
+    }
+
+    get(key) {
+        const node = this.nodes.get(key);
+        if (this.accessOrder) {          // used now, so it becomes the newest
+            this.#unlink(node);
+            this.#append(node);
+        }
+        return node.value;
+    }
+
+    keys() {
+        const out = [];
+        for (let n = this.head.next; n !== this.tail; n = n.next) out.push(n.key);
+        return out;
+    }
+}
+
+function demo(accessOrder) {
+    const m = new LinkedHashMap(accessOrder);
+    for (const key of "abc") m.put(key, key.charCodeAt(0));
+    m.get("a");
+    return m.keys();
+}
+
+console.log(demo(false));     // insertion order  // [ 'a', 'b', 'c' ]
+console.log(demo(true));      // "a" was used last  // [ 'b', 'c', 'a' ]
+
+// Time Complexity: O(1) average - a look-up and a few links
+// Space Complexity: O(N) - one node per key
+```
+
+> **Interactive animation:** `all-t23-ordered`
 
 <a id="unit-11"></a>
 
