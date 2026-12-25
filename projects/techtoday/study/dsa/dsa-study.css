@@ -159,6 +159,16 @@ body.is-all .study>h1:first-child::before {
     content: "DSA all course";
 }
 
+/* leave room above the stage for bar values and cell tags, on phones too */
+body.is-all .viz-stage {
+    padding-top: 22px;
+}
+
+body.is-all .bars {
+    height: auto;
+    padding-top: 6px;
+}
+
 body.is-advanced .study>h1:first-child::before,
 body.is-crash.is-advanced .study>h1:first-child::before {
     content: "DSA my advanced course";

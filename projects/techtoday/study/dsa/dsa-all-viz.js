@@ -229,4 +229,179 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(cells(a, range(0, 8, "d")), row("copies", chips([copies], { 0: "d" })), "!Nine appends caused 15 copies, fewer than `2N = 18`. Expensive steps get rarer as fast as they get bigger, so each append averages `O(1)`.");
     });
+
+    widget("all-t02-insert", "Insert 15 at index 1", (f) => {
+        const a = [10, 20, 30, 40, ""];
+        f(cells(a), "There is one free slot at the end. We want 15 at index 1.");
+        for (let i = 4; i > 1; i -= 1) {
+            a[i] = a[i - 1];
+            f(cells(a, { [i]: "a", [i - 1]: "c" }), `Shift ${a[i]} from index ${i - 1} to index ${i}.`);
+        }
+        a[1] = 15;
+        f(cells(a, { 1: "d" }), "Index 1 is free now, so write 15.");
+        f(cells(a, { 1: "d" }), "!Three elements had to move. Inserting at the front would move all `N`, which is why middle inserts cost `O(N)`.");
+    });
+    widget("all-t02-reverse", "Reverse [1, 2, 3, 4, 5]", (f) => {
+        const a = [1, 2, 3, 4, 5];
+        const done = {};
+        let l = 0, r = 4;
+        f(cells(a, {}, { 0: "L", 4: "R" }), "Start with one pointer on each end.");
+        while (l < r) {
+            f(cells(a, { ...done, [l]: "a", [r]: "a" }, { [l]: "L", [r]: "R" }), `Swap ${a[l]} and ${a[r]}.`);
+            [a[l], a[r]] = [a[r], a[l]];
+            done[l] = done[r] = "d";
+            l += 1;
+            r -= 1;
+        }
+        f(cells(a, done, { [l]: "L=R" }), "The pointers met. The middle element is already in place.");
+        f(cells(a, range(0, 4, "d")), "!Two swaps reversed five elements: `O(N)` time and `O(1)` space.");
+    });
+    widget("all-t02-rotate", "Rotate right by 3", [
+        { value: "flip", label: "Three reversals", run: (f) => {
+            let a = [1, 2, 3, 4, 5, 6, 7];
+            const flip = (l, r) => { a = [...a.slice(0, l), ...a.slice(l, r + 1).reverse(), ...a.slice(r + 1)]; };
+            f(cells(a, range(4, 6, "c")), "The last three elements must come to the front.");
+            flip(0, 6);
+            f(cells(a, range(0, 6, "a")), "Reverse everything. The right elements are in front, but backwards.");
+            flip(0, 2);
+            f(cells(a, range(0, 2, "d")), "Reverse the first `k = 3`. That part is finished.");
+            flip(3, 6);
+            f(cells(a, range(0, 6, "d")), "Reverse the remaining four.");
+            f(cells(a, range(0, 6, "d")), "!Three reversals rotate the array in `O(N)` time with no second array.");
+        } },
+        { value: "copy", label: "Copy to a new array", run: (f) => {
+            const a = [1, 2, 3, 4, 5, 6, 7];
+            const o = Array(7).fill("");
+            f(row("in", cells(a)), row("out", cells(o)), "Index `i` goes to `(i + 3) % 7`.");
+            a.forEach((v, i) => {
+                const j = (i + 3) % 7;
+                o[j] = v;
+                f(row("in", cells(a, { [i]: "a" })), row("out", cells(o, { [j]: "d" })), `\`(${i} + 3) % 7 = ${j}\`, so ${v} goes to index ${j}.`);
+            });
+            f(row("in", cells(a)), row("out", cells(o, range(0, 6, "d"))), "!Simple and `O(N)`, but it uses a second array of size `N`.");
+        } },
+    ]);
+    widget("all-t02-subarrays", "All subarrays of [3, 1, 4]", (f) => {
+        const a = [3, 1, 4];
+        const out = [];
+        f(cells(a), row("found", chips([])), "Fix a start, then extend the end one step at a time.");
+        for (let s = 0; s < 3; s += 1) for (let e = s; e < 3; e += 1) {
+            out.push(`[${a.slice(s, e + 1)}]`);
+            f(cells(a, range(s, e, "w", { [e]: "a" }), { [s]: "start" }), row("found", chips(out, { [out.length - 1]: "a" })), `\`start = ${s}\`, \`end = ${e}\`: length \`${e} - ${s} + 1 = ${e - s + 1}\`.`);
+        }
+        f(cells(a), row("found", chips(out, range(0, 5, "d"))), "!3 + 2 + 1 = 6 subarrays, which matches `N(N + 1) / 2`.");
+    });
+
+    widget("all-t03-flat", "A 2 x 3 grid in one row of memory", (f) => {
+        const g = [["A", "B", "C"], ["D", "E", "F"]];
+        const flat = g.flat();
+        f(grid(g), cells(flat), "The grid is stored row by row.");
+        for (let i = 0; i < 6; i += 1) {
+            const r = Math.floor(i / 3), c = i % 3;
+            f(grid(g, { [`${r},${c}`]: "a" }), cells(flat, { [i]: "a" }), `Cell \`(${r}, ${c})\` is at \`${r} * 3 + ${c} = ${i}\`.`);
+        }
+        f(grid(g), cells(flat, range(0, 5, "d")), "!`r * C + c` turns any cell into one index, and `//` with `%` turns it back.");
+    });
+    widget("all-t03-sums", "One pass, three kinds of total", (f) => {
+        const g = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+        const R = [0, 0, 0], C = [0, 0, 0];
+        let d = 0;
+        g.forEach((l, r) => l.forEach((v, c) => {
+            R[r] += v;
+            C[c] += v;
+            if (r === c) d += v;
+            f(grid(g, { [`${r},${c}`]: "a" }), row("rows", chips(R, { [r]: "c" })), row("columns", chips(C, { [c]: "c" })), row("diagonal", chips([d], r === c ? { 0: "c" } : {})), `Cell \`(${r}, ${c}) = ${v}\` joins row ${r} and column ${c}${r === c ? ", and it is on the diagonal" : ""}.`);
+        }));
+        f(grid(g, { "0,0": "d", "1,1": "d", "2,2": "d" }), row("rows", chips(R, range(0, 2, "d"))), row("columns", chips(C, range(0, 2, "d"))), row("diagonal", chips([d], { 0: "d" })), "!Nine visits filled all the totals: `O(R * C)`.");
+    });
+    widget("all-t03-staircase", "Search from the top-right corner", [6, 13].map((t) => ({ value: String(t), label: `target ${t}`, run: (f) => {
+        const g = [[1, 4, 7, 11], [2, 5, 8, 12], [3, 6, 9, 16]];
+        const m = {};
+        let r = 0, c = 3;
+        f(grid(g, { "0,3": "a" }), `Look for ${t}. Start at the top-right corner.`);
+        while (r < 3 && c >= 0) {
+            const v = g[r][c];
+            if (v === t) {
+                f(grid(g, { ...m, [`${r},${c}`]: "d" }), `\`${v} == ${t}\`: found.`);
+                break;
+            }
+            const left = v > t;
+            f(grid(g, { ...m, [`${r},${c}`]: "a" }), `\`${v} ${left ? ">" : "<"} ${t}\`: ${left ? "discard this column and move left" : "discard this row and move down"}.`);
+            if (left) { for (let i = 0; i < 3; i += 1) m[`${i},${c}`] = "m"; c -= 1; } else { for (let j = 0; j < 4; j += 1) m[`${r},${j}`] = "m"; r += 1; }
+        }
+        f(grid(g, r < 3 && c >= 0 ? { ...m, [`${r},${c}`]: "d" } : m), `!${r < 3 && c >= 0 ? "Found" : "We left the grid, so the target is missing"}. Each comparison removed a row or a column, so at most \`R + C\` steps are needed.`);
+    } })));
+    widget("all-t03-sparse", "Adding entries into one map", (f) => {
+        const list = [[0, 0, 5], [2, 1, 3], [0, 0, -5], [1, 2, 4]];
+        const m = new Map();
+        f(row("entries", chips(list.map((x) => x.join(",")))), row("map", kv(m)), "Entries from A come first, then those from B.");
+        list.forEach(([r, c, v], i) => {
+            const k = `(${r},${c})`;
+            const had = m.has(k);
+            m.set(k, (m.get(k) || 0) + v);
+            f(row("entries", chips(list.map((x) => x.join(",")), { [i]: "a" })), row("map", kv(m, { [[...m.keys()].indexOf(k)]: "c" })), had ? `${k} exists: \`5 + (-5) = 0\`.` : `${k} is new, so store ${v}.`);
+        });
+        m.delete("(0,0)");
+        f(row("map", kv(m, { 0: "d", 1: "d" })), "Drop the entry whose value became zero.");
+        f(row("map", kv(m, { 0: "d", 1: "d" })), "!Four entries were read. The size of the grid never mattered.");
+    });
+
+    widget("all-t04-concat", "Building \"hello\" two ways", [
+        { value: "plus", label: "s = s + ch in a loop", run: (f) => {
+            let s = "", work = 0;
+            f(row("s", chips([])), row("characters copied", chips([0])), "Start with an empty string.");
+            for (const ch of "hello") {
+                s += ch;
+                work += s.length;
+                f(row("s", cells(s, range(0, s.length - 1, "o", { [s.length - 1]: "a" }))), row("characters copied", chips([work], { 0: "o" })), `A new string of length ${s.length} is created, and the old characters are copied again.`);
+            }
+            f(row("s", cells(s, range(0, 4, "d"))), row("characters copied", chips([work], { 0: "o" })), "!`1 + 2 + 3 + 4 + 5 = 15` copies for 5 letters. In general this is `O(N^2)`.");
+        } },
+        { value: "join", label: "Collect in a list, join once", run: (f) => {
+            const p = [];
+            f(row("parts", chips([])), "Start with an empty list.");
+            for (const ch of "hello") {
+                p.push(ch);
+                f(row("parts", chips(p, { [p.length - 1]: "a" })), `Append \`${ch}\`. Nothing is copied.`);
+            }
+            f(row("parts", chips(p)), row("result", chips(["hello"], { 0: "d" })), "!One join copies each letter once: 5 copies, `O(N)`.");
+        } },
+    ]);
+    widget("all-t04-palindrome", "Is \"No, on!\" a palindrome?", (f) => {
+        const s = "No, on!";
+        const m = {};
+        let l = 0, r = s.length - 1;
+        f(cells(s, {}, { 0: "L", 6: "R" }), "Compare from both ends and ignore punctuation and spaces.");
+        while (l < r) {
+            const ok = (c) => /[a-z]/i.test(c);
+            if (!ok(s[l])) { m[l] = "m"; f(cells(s, { ...m }, { [l]: "L", [r]: "R" }), "The left pointer is not on a letter, so skip it."); l += 1; } else if (!ok(s[r])) { m[r] = "m"; f(cells(s, { ...m }, { [l]: "L", [r]: "R" }), "The right pointer is not on a letter, so skip it."); r -= 1; } else { m[l] = m[r] = "d"; f(cells(s, { ...m }, { [l]: "L", [r]: "R" }), `\`${s[l].toLowerCase()} == ${s[r].toLowerCase()}\`: the pair matches.`); l += 1; r -= 1; }
+        }
+        f(cells(s, m), "!Every mirrored pair matched, so it is a palindrome. Each character was read once.");
+    });
+    widget("all-t04-anagram", "Balance counters for listen and silent", (f) => {
+        const a = "listen", b = "silent";
+        const bal = {};
+        f(row("a", cells(a)), row("b", cells(b)), row("balance", kv(bal)), "Add one for each letter of `a` and subtract one for each letter of `b`.");
+        for (let i = 0; i < 6; i += 1) {
+            bal[a[i]] = (bal[a[i]] || 0) + 1;
+            bal[b[i]] = (bal[b[i]] || 0) - 1;
+            f(row("a", cells(a, { [i]: "a" })), row("b", cells(b, { [i]: "c" })), row("balance", kv(bal)), `\`+1\` for ${a[i]} and \`-1\` for ${b[i]}.`);
+        }
+        f(row("balance", kv(bal, range(0, 5, "d"))), "!Every balance is back to zero, so the strings are anagrams. `O(N)` time with 26 counters.");
+    });
+    widget("all-t04-compress", "Compress aaabbc", (f) => {
+        const s = "aaabbc";
+        const out = [];
+        let st = 0;
+        f(cells(s, {}, { 0: "start" }), row("parts", chips(out)), "The first run starts at index 0.");
+        while (st < s.length) {
+            let e = st;
+            while (s[e] === s[st]) e += 1;
+            f(cells(s, range(st, e - 1, "a"), { [st]: "start" }), row("parts", chips(out)), `The run of \`${s[st]}\` has length \`${e} - ${st} = ${e - st}\`.`);
+            out.push(s[st] + (e - st > 1 ? e - st : ""));
+            f(cells(s, range(0, e - 1, "d")), row("parts", chips(out, { [out.length - 1]: "c" })), `Add \`${out[out.length - 1]}\` and start the next run at index ${e}.`);
+            st = e;
+        }
+        f(cells(s, range(0, 5, "d")), row("result", chips([out.join("")], { 0: "d" })), "!The answer is `a3b2c`. Both pointers only moved forward, so this is `O(N)`.");
+    });
 });

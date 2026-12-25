@@ -211,7 +211,7 @@
                 </ul>
                 <p>Time complexity describes how the number of steps grows as the input grows. Space complexity describes how the extra memory grows. Neither measures seconds: they measure the <strong>shape of growth</strong>, which stays the same on every machine.</p>
                 <ol class="theory-ordered-list">
-                    <li>**Count steps as a function of <code>N</code>.** One loop over the input is <code>N</code> steps; a loop inside a loop is <code>N * N</code>.</li>
+                    <li><strong>Count steps as a function of <code>N</code>.</strong> One loop over the input is <code>N</code> steps; a loop inside a loop is <code>N * N</code>.</li>
                     <li><strong>Keep the fastest-growing term.</strong> <code>3N^2 + 5N + 20</code> becomes <code>O(N^2)</code>, because the other terms stop mattering once <code>N</code> is large.</li>
                     <li><strong>Drop constant factors.</strong> <code>O(3N)</code> and <code>O(N)</code> have the same shape: doubling <code>N</code> doubles both.</li>
                     <li><strong>Name every independent input.</strong> Looping over <code>A</code> and then <code>B</code> is <code>O(N + M)</code>, not <code>O(N)</code>.</li>
@@ -472,6 +472,816 @@ console.log(countCopies(1000), countCopies(1000) &lt; 2 * 1000);  // 1023 true
                         <p class="unit-divider-desc">Contiguous storage: the structure behind most problems and most other structures.</p>
                     </div>
                 </div>
+
+<!-- ====== 2: Arrays &amp; Subarrays ====== -->
+<section class="topic-section is-collapsed" id="sec-2-arrays-subarrays" data-topic="2-arrays-subarrays">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-2-arrays-subarrays">
+        <div class="topic-header-main">
+            <span class="topic-badge">2</span>
+            <h2 id="2-arrays-subarrays" class="topic-title">Arrays &amp; Subarrays<a class="headerlink" href="#2-arrays-subarrays" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-2-arrays-subarrays">
+        <div class="part-section is-collapsed" id="2-arrays-subarrays-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-2-arrays-subarrays-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#2-arrays-subarrays-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-2-arrays-subarrays-theory">
+                <ul class="meta-strip">
+                    <li><b>Read by index</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Append</b> <code class="big-o o-great">O(1) amortized</code></li>
+                    <li><b>Insert or delete in the middle</b> <code class="big-o o-bad">O(N)</code></li>
+                    <li><b>Search unsorted</b> <code class="big-o o-bad">O(N)</code></li>
+                </ul>
+                <p>An array stores elements side by side in one block of memory. Because every slot has the same size, the machine finds element <code>i</code> with one calculation: <code>base + i * size</code>. That is why reading any index costs <code>O(1)</code>.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Indexes start at 0.</strong> The last valid index is <code>N - 1</code>.</li>
+                    <li><strong>Static arrays</strong> have a fixed length. <strong>Dynamic arrays</strong>, such as Python <code>list</code> and JavaScript <code>Array</code>, grow by copying into a larger block.</li>
+                    <li><strong>Inserting or deleting in the middle shifts</strong> every element after it, so it costs <code>O(N)</code>.</li>
+                    <li><strong>Working at the end is cheap.</strong> <code>append</code> and <code>pop</code> touch one slot.</li>
+                    <li><strong>Overwriting is cheap.</strong> If order does not matter, delete by copying the last element into the gap and popping the end.</li>
+                </ol>
+                <div class="viz" data-viz="all-t02-insert"></div>
+                <h4 id="2-arrays-subarrays-subarrays" class="theory-subheading">Subarrays<a class="headerlink" href="#2-arrays-subarrays-subarrays" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>A <strong>subarray</strong> is a contiguous slice <code>A[start..end]</code>. Its length is <code>end - start + 1</code>.</li>
+                    <li>An array of <code>N</code> elements has <code>N(N + 1) / 2</code> subarrays: <code>N</code> start at index 0, <code>N - 1</code> at index 1, and so on.</li>
+                    <li>A <strong>subsequence</strong> keeps the order but may skip elements. There are <code>2^N</code> of those, so do not mix the two words up.</li>
+                </ol>
+                <div class="ascii">A = [3, 1, 4]
+Subarrays      [3] [3,1] [3,1,4] [1] [1,4] [4]    -&gt; 3 * 4 / 2 = 6
+Subsequence    [3, 4] is a subsequence but not a subarray</div>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+nums = [10, 20, 30, 40]
+nums.append(50)       # O(1) amortized
+nums.insert(1, 15)    # O(N): shifts 20, 30, 40, 50
+print(nums)  # [10, 15, 20, 30, 40, 50]
+nums.pop()            # O(1)
+del nums[0]           # O(N): shifts everything left
+print(nums)  # [15, 20, 30, 40]
+print(nums[1:3])      # a slice copies its elements, O(k)  # [20, 30]
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+const nums = [10, 20, 30, 40];
+nums.push(50);              // O(1) amortized
+nums.splice(1, 0, 15);      // O(N): shifts 20, 30, 40, 50
+console.log(nums);  // [ 10, 15, 20, 30, 40, 50 ]
+nums.pop();                 // O(1)
+nums.shift();               // O(N): shifts everything left
+console.log(nums);  // [ 15, 20, 30, 40 ]
+console.log(nums.slice(1, 3));  // a slice copies its elements, O(k)  // [ 20, 30 ]
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🎟️</span>
+                    <div class="analogy-body"><b>Picture it &mdash; numbered cinema seats</b><p>Knowing your seat number takes you straight to it, which is indexing. Squeezing a friend into the middle of a full row makes everyone after them stand up and move one seat along, which is insertion.</p></div>
+                </div>
+                <h4 id="2-arrays-subarrays-how-to-approach-array-problems" class="theory-subheading">How to approach array problems<a class="headerlink" href="#2-arrays-subarrays-how-to-approach-array-problems" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Ask whether the array is <strong>sorted</strong>. If it is, think of two pointers or binary search.</li>
+                    <li>Ask whether the answer is a <strong>contiguous</strong> piece. If it is, think of prefix sums, a sliding window or Kadane's algorithm.</li>
+                    <li>Ask whether you may <strong>change the array</strong>. If you can, a read pointer and a write pointer often remove the need for extra memory.</li>
+                    <li>Draw the row of boxes and mark what is already finished. The boundary between finished and unfinished is your invariant.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Fast access and cache friendly.</b> Neighbouring elements load together, so a linear scan is very quick in practice.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Rigid layout.</b> Inserting, deleting at the front, or growing means moving data.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Do not remove items from an array while looping forward over it. The next element slides into the current index and gets skipped. Loop backward, or write the kept items with a second pointer.</p></div>
+                <div class="callout callout-interview"><p>Interviewers often follow up with "can you do it in place?" That is a hint to use a write pointer or swap from both ends.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="2-arrays-subarrays-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-2-arrays-subarrays-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#2-arrays-subarrays-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-2-arrays-subarrays-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Reverse an array in place</p>
+                    <p>Reverse the order of the elements without creating a second array.</p>
+                    <div class="ascii">[1, 2, 3, 4, 5]  -&gt;  [5, 4, 3, 2, 1]</div>
+                    <h4 id="2-arrays-subarrays-q1-swap-from-both-ends" class="theory-subheading">Swap from both ends <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#2-arrays-subarrays-q1-swap-from-both-ends" title="Permanent link">#</a></h4>
+                    <p>Put one finger on each end, swap, then move both inward. Everything outside the fingers is already final, so stop when they meet. <strong>Tip:</strong> <code>left &lt; right</code> handles odd lengths too, because the middle element stays put.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Swap from both ends
+def reverse(nums):
+    left, right = 0, len(nums) - 1
+    while left &lt; right:
+        nums[left], nums[right] = nums[right], nums[left]
+        left += 1
+        right -= 1
+    return nums
+
+print(reverse([1, 2, 3, 4, 5]))  # [5, 4, 3, 2, 1]
+print(reverse([7, 8]))  # [8, 7]
+
+# Time Complexity: O(N) - N / 2 swaps
+# Space Complexity: O(1) - two indexes
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Swap from both ends
+function reverse(nums) {
+    let left = 0, right = nums.length - 1;
+    while (left &lt; right) {
+        [nums[left], nums[right]] = [nums[right], nums[left]];
+        left++;
+        right--;
+    }
+    return nums;
+}
+
+console.log(reverse([1, 2, 3, 4, 5]));  // [ 5, 4, 3, 2, 1 ]
+console.log(reverse([7, 8]));  // [ 8, 7 ]
+
+// Time Complexity: O(N) - N / 2 swaps
+// Space Complexity: O(1) - two indexes
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t02-reverse"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Rotate an array to the right by K</p>
+                    <p>Move every element <code>k</code> places to the right. Elements that fall off the end come back at the front. <code>k</code> may be larger than the length.</p>
+                    <div class="ascii">[1, 2, 3, 4, 5, 6, 7], k = 3  -&gt;  [5, 6, 7, 1, 2, 3, 4]</div>
+                    <h4 id="2-arrays-subarrays-q2-copy-into-a-new-array" class="theory-subheading">1. Copy into a new array <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#2-arrays-subarrays-q2-copy-into-a-new-array" title="Permanent link">#</a></h4>
+                    <p>The element at index <code>i</code> lands at <code>(i + k) % N</code>. This is the direct reading of the problem and a good baseline, but it needs a second array.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Copy into a new array
+def rotate(nums, k):
+    n = len(nums)
+    out = [0] * n
+    for i, value in enumerate(nums):
+        out[(i + k) % n] = value
+    return out
+
+print(rotate([1, 2, 3, 4, 5, 6, 7], 3))  # [5, 6, 7, 1, 2, 3, 4]
+print(rotate([1, 2, 3], 4))  # [3, 1, 2]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - a second array
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Copy into a new array
+function rotate(nums, k) {
+    const n = nums.length;
+    const out = Array(n);
+    nums.forEach((value, i) =&gt; {
+        out[(i + k) % n] = value;
+    });
+    return out;
+}
+
+console.log(rotate([1, 2, 3, 4, 5, 6, 7], 3));
+// [
+//   5, 6, 7, 1,
+//   2, 3, 4
+// ]
+console.log(rotate([1, 2, 3], 4));  // [ 3, 1, 2 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - a second array
+</code></pre></div>
+                    </div>
+                    <h4 id="2-arrays-subarrays-q2-three-reversals" class="theory-subheading">2. Three reversals <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#2-arrays-subarrays-q2-three-reversals" title="Permanent link">#</a></h4>
+                    <p>Reversing everything brings the last <code>k</code> elements to the front, but each part is backwards. Reverse the first <code>k</code>, then the rest, and both parts read correctly again. <strong>Watch out:</strong> take <code>k % N</code> first, or a large <code>k</code> runs out of range.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Three reversals
+def rotate(nums, k):
+    def flip(left, right):
+        while left &lt; right:
+            nums[left], nums[right] = nums[right], nums[left]
+            left += 1
+            right -= 1
+
+    n = len(nums)
+    k %= n
+    flip(0, n - 1)     # last k elements are now in front
+    flip(0, k - 1)     # fix the order of the first part
+    flip(k, n - 1)     # fix the order of the second part
+    return nums
+
+print(rotate([1, 2, 3, 4, 5, 6, 7], 3))  # [5, 6, 7, 1, 2, 3, 4]
+print(rotate([1, 2, 3], 4))  # [3, 1, 2]
+
+# Time Complexity: O(N) - every element is swapped at most twice
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Three reversals
+function rotate(nums, k) {
+    const flip = (left, right) =&gt; {
+        while (left &lt; right) {
+            [nums[left], nums[right]] = [nums[right], nums[left]];
+            left++;
+            right--;
+        }
+    };
+    const n = nums.length;
+    k %= n;
+    flip(0, n - 1);     // last k elements are now in front
+    flip(0, k - 1);     // fix the order of the first part
+    flip(k, n - 1);     // fix the order of the second part
+    return nums;
+}
+
+console.log(rotate([1, 2, 3, 4, 5, 6, 7], 3));
+// [
+//   5, 6, 7, 1,
+//   2, 3, 4
+// ]
+console.log(rotate([1, 2, 3], 4));  // [ 3, 1, 2 ]
+
+// Time Complexity: O(N) - every element is swapped at most twice
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t02-rotate"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Print every subarray and count them</p>
+                    <p>Return all subarrays of the input and confirm the count formula.</p>
+                    <div class="ascii">[3, 1, 4]  -&gt;  [3] [3,1] [3,1,4] [1] [1,4] [4]   (6 subarrays)</div>
+                    <h4 id="2-arrays-subarrays-q3-fix-the-start-extend-the-end" class="theory-subheading">Fix the start, extend the end <span class="sol-complexity">T(N^3), S(N)</span><a class="headerlink" href="#2-arrays-subarrays-q3-fix-the-start-extend-the-end" title="Permanent link">#</a></h4>
+                    <p>The outer loop pins the left edge and the inner loop pushes the right edge outward. Picture a rubber band that grows, snaps back, and starts one step later. Every subarray brute force has these two loops, so later techniques are about removing one of them.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Fix the start, extend the end
+def all_subarrays(nums):
+    out = []
+    for start in range(len(nums)):
+        for end in range(start, len(nums)):
+            out.append(nums[start:end + 1])
+    return out
+
+print(all_subarrays([3, 1, 4]))  # [[3], [3, 1], [3, 1, 4], [1], [1, 4], [4]]
+print(len(all_subarrays([1, 2, 3, 4, 5])), 5 * 6 // 2)  # 15 15
+
+# Time Complexity: O(N^3) - N(N + 1) / 2 subarrays, each copied in up to N steps
+# Space Complexity: O(N) - one subarray at a time, not counting the output
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Fix the start, extend the end
+function allSubarrays(nums) {
+    const out = [];
+    for (let start = 0; start &lt; nums.length; start++) {
+        for (let end = start; end &lt; nums.length; end++) {
+            out.push(nums.slice(start, end + 1));
+        }
+    }
+    return out;
+}
+
+console.log(JSON.stringify(allSubarrays([3, 1, 4])));  // [[3],[3,1],[3,1,4],[1],[1,4],[4]]
+console.log(allSubarrays([1, 2, 3, 4, 5]).length, (5 * 6) / 2);  // 15 15
+
+// Time Complexity: O(N^3) - N(N + 1) / 2 subarrays, each copied in up to N steps
+// Space Complexity: O(N) - one subarray at a time, not counting the output
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t02-subarrays"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 3: Matrices &amp; Grids ====== -->
+<section class="topic-section is-collapsed" id="sec-3-matrices-grids" data-topic="3-matrices-grids">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-3-matrices-grids">
+        <div class="topic-header-main">
+            <span class="topic-badge">3</span>
+            <h2 id="3-matrices-grids" class="topic-title">Matrices &amp; Grids<a class="headerlink" href="#3-matrices-grids" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-3-matrices-grids">
+        <div class="part-section is-collapsed" id="3-matrices-grids-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-3-matrices-grids-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#3-matrices-grids-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-3-matrices-grids-theory">
+                <ul class="meta-strip">
+                    <li><b>Read a cell</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Scan all cells</b> <code class="big-o o-good">O(R * C)</code></li>
+                    <li><b>Search row and column sorted</b> <code class="big-o o-good">O(R + C)</code></li>
+                </ul>
+                <p>A matrix is a grid of <code>R</code> rows and <code>C</code> columns. In code it is an array of rows, so <code>grid[r][c]</code> first picks the row and then the column.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Row first, then column.</strong> <code>r</code> runs from <code>0</code> to <code>R - 1</code>, and <code>c</code> from <code>0</code> to <code>C - 1</code>.</li>
+                    <li><strong>Row-major order</strong> stores rows one after another. Cell <code>(r, c)</code> sits at flat index <code>r * C + c</code>; going back, <code>r = index // C</code> and <code>c = index % C</code>.</li>
+                    <li><strong>Loop rows on the outside.</strong> Neighbouring cells of a row sit together in memory, so this order is faster.</li>
+                    <li><strong>Diagonals</strong> have fixed keys: <code>r - c</code> is constant on every <code>\</code> diagonal, and <code>r + c</code> is constant on every <code>/</code> diagonal.</li>
+                    <li><strong>Neighbours</strong> of a cell come from a small list of offsets. Always check the bounds before reading.</li>
+                </ol>
+                <div class="viz" data-viz="all-t03-flat"></div>
+                <h4 id="3-matrices-grids-grids-are-graphs-in-disguise" class="theory-subheading">Grids are graphs in disguise<a class="headerlink" href="#3-matrices-grids-grids-are-graphs-in-disguise" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Treat each cell as a point and each shared side as a connection. Islands, mazes and flood fill all use this view.</li>
+                    <li>Keep the four offsets in a list, so you write the bounds check once.</li>
+                </ol>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+grid = [[1, 2, 3],
+        [4, 5, 6]]
+rows, cols = len(grid), len(grid[0])
+STEPS = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+def neighbours(r, c):
+    return [grid[r + dr][c + dc] for dr, dc in STEPS
+            if 0 &lt;= r + dr &lt; rows and 0 &lt;= c + dc &lt; cols]
+
+print(neighbours(0, 1))   # around 2  # [5, 1, 3]
+print(5 // cols, 5 % cols, grid[5 // cols][5 % cols])   # flat index 5  # 1 2 6
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+const grid = [[1, 2, 3],
+              [4, 5, 6]];
+const rows = grid.length, cols = grid[0].length;
+const STEPS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+function neighbours(r, c) {
+    return STEPS.map(([dr, dc]) =&gt; grid[r + dr]?.[c + dc]).filter((v) =&gt; v !== undefined);
+}
+
+console.log(neighbours(0, 1));   // around 2  // [ 5, 1, 3 ]
+console.log(Math.floor(5 / cols), 5 % cols, grid[Math.floor(5 / cols)][5 % cols]);   // flat index 5  // 1 2 6
+</code></pre></div>
+                </div>
+                <h4 id="3-matrices-grids-sparse-matrices" class="theory-subheading">Sparse matrices<a class="headerlink" href="#3-matrices-grids-sparse-matrices" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>If almost every cell is zero, storing all <code>R * C</code> cells wastes memory.</li>
+                    <li>Store only the non-zero cells in a map from <code>(row, col)</code> to value. Memory drops to <code>O(K)</code> for <code>K</code> non-zero cells.</li>
+                    <li>Reading a missing key returns zero.</li>
+                </ol>
+                <div class="ascii">Dense   1000 x 1000 with 3 values    -&gt; 1,000,000 cells stored
+Sparse  {(0,5): 7, (20,1): 2, (999,999): 4} -&gt; 3 entries stored</div>
+                <div class="analogy">
+                    <span class="analogy-icon">🗺️</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a street map</b><p>Rows are streets and columns are avenues. "Street 2, avenue 5" takes you straight to a corner, and from any corner you can walk to at most four others. A sparse matrix is a list of only the corners that have a shop.</p></div>
+                </div>
+                <div class="callout callout-tip"><p>Copy a grid with care. In Python <code>[[0] * C] * R</code> repeats the same row object <code>R</code> times, so changing one row changes all of them. Use <code>[[0] * C for _ in range(R)]</code>.</p></div>
+                <div class="callout callout-warn"><p>Do not assume the grid is square. Read <code>C</code> from <code>len(grid[0])</code>, and check for an empty grid before you do.</p></div>
+                <div class="callout callout-interview"><p>Say which cells you visit and in what order. Most matrix bugs come from a boundary that was never stated.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="3-matrices-grids-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-3-matrices-grids-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#3-matrices-grids-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-3-matrices-grids-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Row sums, column sums and diagonal sum</p>
+                    <p>Given a square matrix, return the sum of each row, the sum of each column, and the sum of the main diagonal.</p>
+                    <div class="ascii">1 2 3
+4 5 6    rows [6, 15, 24]   columns [12, 15, 18]   diagonal 1 + 5 + 9 = 15
+7 8 9</div>
+                    <h4 id="3-matrices-grids-q1-one-pass" class="theory-subheading">One pass <span class="sol-complexity">T(R * C), S(R + C)</span><a class="headerlink" href="#3-matrices-grids-q1-one-pass" title="Permanent link">#</a></h4>
+                    <p>Visit each cell once and let it add itself to every total it belongs to. The diagonal is simply the cells where <code>r == c</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: One pass
+def sums(grid):
+    rows = [0] * len(grid)
+    cols = [0] * len(grid[0])
+    diagonal = 0
+    for r, line in enumerate(grid):
+        for c, value in enumerate(line):
+            rows[r] += value
+            cols[c] += value
+            if r == c:
+                diagonal += value
+    return rows, cols, diagonal
+
+print(sums([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))  # ([6, 15, 24], [12, 15, 18], 15)
+
+# Time Complexity: O(R * C) - each cell once
+# Space Complexity: O(R + C) - the two lists of totals
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: One pass
+function sums(grid) {
+    const rows = Array(grid.length).fill(0);
+    const cols = Array(grid[0].length).fill(0);
+    let diagonal = 0;
+    grid.forEach((line, r) =&gt; line.forEach((value, c) =&gt; {
+        rows[r] += value;
+        cols[c] += value;
+        if (r === c) diagonal += value;
+    }));
+    return [rows, cols, diagonal];
+}
+
+console.log(sums([[1, 2, 3], [4, 5, 6], [7, 8, 9]]));  // [ [ 6, 15, 24 ], [ 12, 15, 18 ], 15 ]
+
+// Time Complexity: O(R * C) - each cell once
+// Space Complexity: O(R + C) - the two lists of totals
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t03-sums"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Search a matrix sorted by row and by column</p>
+                    <p>Every row increases from left to right and every column increases from top to bottom. Decide whether a target exists.</p>
+                    <div class="ascii">1  4  7 11
+2  5  8 12    target 6 -&gt; true
+3  6  9 16    target 13 -&gt; false</div>
+                    <h4 id="3-matrices-grids-q2-walk-from-the-top-right-corner" class="theory-subheading">Walk from the top-right corner <span class="sol-complexity">T(R + C), S(1)</span><a class="headerlink" href="#3-matrices-grids-q2-walk-from-the-top-right-corner" title="Permanent link">#</a></h4>
+                    <p>At the top-right corner everything to the left is smaller and everything below is larger. So one comparison always removes a whole column or a whole row. <strong>Tip:</strong> the bottom-left corner works the same way, but the other two corners do not, because both directions increase or both decrease.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Walk from the top-right corner
+def search(grid, target):
+    r, c = 0, len(grid[0]) - 1
+    while r &lt; len(grid) and c &gt;= 0:
+        if grid[r][c] == target:
+            return True
+        if grid[r][c] &gt; target:
+            c -= 1      # the rest of this column is even larger
+        else:
+            r += 1      # the rest of this row is even smaller
+    return False
+
+grid = [[1, 4, 7, 11], [2, 5, 8, 12], [3, 6, 9, 16]]
+print(search(grid, 6))  # True
+print(search(grid, 13))  # False
+
+# Time Complexity: O(R + C) - each step removes one row or one column
+# Space Complexity: O(1) - two indexes
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Walk from the top-right corner
+function search(grid, target) {
+    let r = 0, c = grid[0].length - 1;
+    while (r &lt; grid.length &amp;&amp; c &gt;= 0) {
+        if (grid[r][c] === target) return true;
+        if (grid[r][c] &gt; target) c--;    // the rest of this column is even larger
+        else r++;                        // the rest of this row is even smaller
+    }
+    return false;
+}
+
+const grid = [[1, 4, 7, 11], [2, 5, 8, 12], [3, 6, 9, 16]];
+console.log(search(grid, 6));  // true
+console.log(search(grid, 13));  // false
+
+// Time Complexity: O(R + C) - each step removes one row or one column
+// Space Complexity: O(1) - two indexes
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t03-staircase"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Add two sparse matrices</p>
+                    <p>Each matrix is a list of <code>[row, col, value]</code> entries. Return the sum in the same form, sorted by position, and leave out zeros.</p>
+                    <div class="ascii">A = [[0,0,5], [2,1,3]]
+B = [[0,0,-5], [1,2,4]]      -&gt;  [[1,2,4], [2,1,3]]</div>
+                    <h4 id="3-matrices-grids-q3-hash-map-of-coordinates" class="theory-subheading">Hash map of coordinates <span class="sol-complexity">T(K log K), S(K)</span><a class="headerlink" href="#3-matrices-grids-q3-hash-map-of-coordinates" title="Permanent link">#</a></h4>
+                    <p>Only touch cells that exist. Add both lists into one map keyed by position, then drop the entries that cancelled out. The cost depends on the number of entries, not on the size of the grid.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Hash map of coordinates
+def add_sparse(a, b):
+    total = {}
+    for r, c, value in a + b:
+        total[(r, c)] = total.get((r, c), 0) + value
+    return [[r, c, v] for (r, c), v in sorted(total.items()) if v != 0]
+
+print(add_sparse([[0, 0, 5], [2, 1, 3]], [[0, 0, -5], [1, 2, 4]]))  # [[1, 2, 4], [2, 1, 3]]
+
+# Time Complexity: O(K log K) - K entries, then a sort for tidy output
+# Space Complexity: O(K) - the map
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Hash map of coordinates
+function addSparse(a, b) {
+    const total = new Map();
+    for (const [r, c, value] of [...a, ...b]) {
+        const key = `${r},${c}`;          // arrays compare by identity, so build a string key
+        total.set(key, (total.get(key) ?? 0) + value);
+    }
+    return [...total]
+        .filter(([, v]) =&gt; v !== 0)
+        .map(([key, v]) =&gt; [...key.split(",").map(Number), v])
+        .sort((x, y) =&gt; x[0] - y[0] || x[1] - y[1]);
+}
+
+console.log(addSparse([[0, 0, 5], [2, 1, 3]], [[0, 0, -5], [1, 2, 4]]));  // [ [ 1, 2, 4 ], [ 2, 1, 3 ] ]
+
+// Time Complexity: O(K log K) - K entries, then a sort for tidy output
+// Space Complexity: O(K) - the map
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t03-sparse"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 4: Strings ====== -->
+<section class="topic-section is-collapsed" id="sec-4-strings" data-topic="4-strings">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-4-strings">
+        <div class="topic-header-main">
+            <span class="topic-badge">4</span>
+            <h2 id="4-strings" class="topic-title">Strings<a class="headerlink" href="#4-strings" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-4-strings">
+        <div class="part-section is-collapsed" id="4-strings-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-4-strings-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#4-strings-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-4-strings-theory">
+                <ul class="meta-strip">
+                    <li><b>Read a character</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Compare two strings</b> <code class="big-o o-good">O(N)</code></li>
+                    <li><b>Concatenate in a loop</b> <code class="big-o o-bad">O(N^2)</code></li>
+                    <li><b>Join a list</b> <code class="big-o o-good">O(N)</code></li>
+                </ul>
+                <p>A string is a sequence of characters. It behaves like an array for reading, but in Python and JavaScript it is <strong>immutable</strong>: you cannot change a character in place, only build a new string.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Every edit makes a copy.</strong> <code>s + "x"</code> copies all of <code>s</code>, so it costs <code>O(N)</code>.</li>
+                    <li><strong>Concatenating in a loop can cost <code>O(N^2)</code>.</strong> The copies have lengths <code>1 + 2 + ... + N</code>. Collect the parts in a list and join once.</li>
+                    <li><strong>Characters are numbers.</strong> <code>ord("c") - ord("a")</code> gives <code>2</code>, so 26 lowercase letters fit in an array of 26 counters.</li>
+                    <li><strong>A substring</strong> is contiguous, just like a subarray. There are <code>N(N + 1) / 2</code> non-empty ones.</li>
+                    <li><strong>Comparison is letter by letter</strong>, so <code>"10" &lt; "9"</code> is true for strings.</li>
+                </ol>
+                <div class="viz" data-viz="all-t04-concat"></div>
+                <h4 id="4-strings-frequency-counting" class="theory-subheading">Frequency counting<a class="headerlink" href="#4-strings-frequency-counting" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Many string questions only care about <strong>how many</strong> of each character there are, not where they are.</li>
+                    <li>Use an array of 26 when the alphabet is known and small. Use a map when it is not.</li>
+                    <li>Two strings are anagrams exactly when their counts match.</li>
+                </ol>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+def counts(s):
+    freq = [0] * 26
+    for ch in s:
+        freq[ord(ch) - ord("a")] += 1
+    return freq
+
+print(counts("banana")[:3])  # [3, 1, 0]
+print(counts("listen") == counts("silent"))  # True
+parts = ["join", "once"]
+print("-".join(parts))  # join-once
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+function counts(s) {
+    const freq = Array(26).fill(0);
+    for (const ch of s) freq[ch.charCodeAt(0) - 97]++;
+    return freq;
+}
+
+console.log(counts("banana").slice(0, 3));  // [ 3, 1, 0 ]
+console.log(String(counts("listen")) === String(counts("silent")));  // true
+const parts = ["join", "once"];
+console.log(parts.join("-"));  // join-once
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">📿</span>
+                    <div class="analogy-body"><b>Picture it &mdash; beads on a sealed string</b><p>You can look at any bead, but you cannot swap one. To change a colour you must thread a whole new string. If you plan many changes, lay the beads out in a tray (a list) and thread them once at the end.</p></div>
+                </div>
+                <h4 id="4-strings-how-to-approach-string-problems" class="theory-subheading">How to approach string problems<a class="headerlink" href="#4-strings-how-to-approach-string-problems" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Order does not matter</strong> (anagrams, permutations): count characters.</li>
+                    <li><strong>Mirror symmetry</strong> (palindromes): two pointers from both ends, or expand from a centre.</li>
+                    <li><strong>Contiguous part with a condition</strong> (longest substring without repeats): sliding window.</li>
+                    <li><strong>Find a pattern inside a text</strong>: start with the direct check, then learn KMP and Rabin-Karp in topic 49.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Easy to index and compare.</b> Reading and slicing work like arrays.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Hidden copies.</b> Slicing, <code>+</code>, <code>replace</code> and <code>split</code> all create new strings.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Clarify the character set. Uppercase, spaces, digits and emoji all break an array of 26 counters.</p></div>
+                <div class="callout callout-interview"><p>Mention immutability yourself, and explain why you collect parts in a list. It shows you know where the hidden cost is.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="4-strings-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-4-strings-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#4-strings-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-4-strings-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Check whether a string is a palindrome</p>
+                    <p>A palindrome reads the same in both directions. Ignore letter case and anything that is not a letter or digit.</p>
+                    <div class="ascii">"A man, a plan, a canal: Panama" -&gt; true
+"race a car"                     -&gt; false</div>
+                    <h4 id="4-strings-q1-two-pointers-from-both-ends" class="theory-subheading">Two pointers from both ends <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#4-strings-q1-two-pointers-from-both-ends" title="Permanent link">#</a></h4>
+                    <p>Mirror pairs must match, so compare the outermost pair and move inward. Skip characters that do not count. One mismatch is enough to stop.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Two pointers from both ends
+def is_palindrome(s):
+    left, right = 0, len(s) - 1
+    while left &lt; right:
+        if not s[left].isalnum():
+            left += 1
+        elif not s[right].isalnum():
+            right -= 1
+        elif s[left].lower() != s[right].lower():
+            return False
+        else:
+            left += 1
+            right -= 1
+    return True
+
+print(is_palindrome("A man, a plan, a canal: Panama"))  # True
+print(is_palindrome("race a car"))  # False
+
+# Time Complexity: O(N) - each character is read once
+# Space Complexity: O(1) - two indexes
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Two pointers from both ends
+function isPalindrome(s) {
+    const ok = (ch) =&gt; /[a-z0-9]/i.test(ch);
+    let left = 0, right = s.length - 1;
+    while (left &lt; right) {
+        if (!ok(s[left])) left++;
+        else if (!ok(s[right])) right--;
+        else if (s[left++].toLowerCase() !== s[right--].toLowerCase()) return false;
+    }
+    return true;
+}
+
+console.log(isPalindrome("A man, a plan, a canal: Panama"));  // true
+console.log(isPalindrome("race a car"));  // false
+
+// Time Complexity: O(N) - each character is read once
+// Space Complexity: O(1) - two indexes
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t04-palindrome"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Are two strings anagrams?</p>
+                    <p>Return true if one string is a rearrangement of the other. Both contain only lowercase letters.</p>
+                    <div class="ascii">"listen", "silent" -&gt; true
+"rat", "car"       -&gt; false</div>
+                    <h4 id="4-strings-q2-sort-both" class="theory-subheading">1. Sort both <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#4-strings-q2-sort-both" title="Permanent link">#</a></h4>
+                    <p>Two anagrams become identical once sorted. This is short to write and a fair baseline, but sorting does more work than we need.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Sort both
+def is_anagram(a, b):
+    return sorted(a) == sorted(b)
+
+print(is_anagram("listen", "silent"))  # True
+print(is_anagram("rat", "car"))  # False
+
+# Time Complexity: O(N log N) - two sorts
+# Space Complexity: O(N) - the sorted copies
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Sort both
+function isAnagram(a, b) {
+    const sorted = (s) =&gt; [...s].sort().join("");
+    return sorted(a) === sorted(b);
+}
+
+console.log(isAnagram("listen", "silent"));  // true
+console.log(isAnagram("rat", "car"));  // false
+
+// Time Complexity: O(N log N) - two sorts
+// Space Complexity: O(N) - the sorted copies
+</code></pre></div>
+                    </div>
+                    <h4 id="4-strings-q2-one-balance-counter" class="theory-subheading">2. One balance counter <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#4-strings-q2-one-balance-counter" title="Permanent link">#</a></h4>
+                    <p>Add one for each letter of the first string and subtract one for each letter of the second. Equal strings leave every balance at zero. <strong>Tip:</strong> compare lengths first, because different lengths can never match.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: One balance counter
+def is_anagram(a, b):
+    if len(a) != len(b):
+        return False
+    balance = [0] * 26
+    for x, y in zip(a, b):
+        balance[ord(x) - 97] += 1
+        balance[ord(y) - 97] -= 1
+    return not any(balance)
+
+print(is_anagram("listen", "silent"))  # True
+print(is_anagram("rat", "car"))  # False
+
+# Time Complexity: O(N) - one pass over both strings
+# Space Complexity: O(1) - always 26 counters
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: One balance counter
+function isAnagram(a, b) {
+    if (a.length !== b.length) return false;
+    const balance = Array(26).fill(0);
+    for (let i = 0; i &lt; a.length; i++) {
+        balance[a.charCodeAt(i) - 97]++;
+        balance[b.charCodeAt(i) - 97]--;
+    }
+    return balance.every((x) =&gt; x === 0);
+}
+
+console.log(isAnagram("listen", "silent"));  // true
+console.log(isAnagram("rat", "car"));  // false
+
+// Time Complexity: O(N) - one pass over both strings
+// Space Complexity: O(1) - always 26 counters
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t04-anagram"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Compress repeated characters</p>
+                    <p>Replace each run of a repeated character with the character and its count. Leave out a count of one.</p>
+                    <div class="ascii">"aaabbc" -&gt; "a3b2c"</div>
+                    <h4 id="4-strings-q3-scan-run-by-run" class="theory-subheading">Scan run by run <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#4-strings-q3-scan-run-by-run" title="Permanent link">#</a></h4>
+                    <p>Hold the start of the current run and move a second pointer to its end. The run length is <code>end - start</code>. Collect the pieces in a list, so that building the answer stays linear.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Scan run by run
+def compress(s):
+    parts, start = [], 0
+    while start &lt; len(s):
+        end = start
+        while end &lt; len(s) and s[end] == s[start]:
+            end += 1
+        run = end - start
+        parts.append(s[start] + (str(run) if run &gt; 1 else ""))
+        start = end          # the next run begins here
+    return "".join(parts)
+
+print(compress("aaabbc"))  # a3b2c
+print(compress("abc"))  # abc
+
+# Time Complexity: O(N) - both pointers only move forward
+# Space Complexity: O(N) - the output parts
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Scan run by run
+function compress(s) {
+    const parts = [];
+    let start = 0;
+    while (start &lt; s.length) {
+        let end = start;
+        while (end &lt; s.length &amp;&amp; s[end] === s[start]) end++;
+        const run = end - start;
+        parts.push(s[start] + (run &gt; 1 ? run : ""));
+        start = end;         // the next run begins here
+    }
+    return parts.join("");
+}
+
+console.log(compress("aaabbc"));  // a3b2c
+console.log(compress("abc"));  // abc
+
+// Time Complexity: O(N) - both pointers only move forward
+// Space Complexity: O(N) - the output parts
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t04-compress"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
                 <div class="unit-divider" id="unit-3">
                     <div class="unit-divider-badge">Unit 3</div>

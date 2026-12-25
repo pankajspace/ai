@@ -501,6 +501,849 @@ console.log(countCopies(1000), countCopies(1000) < 2 * 1000);  // 1023 true
 
 Contiguous storage: the structure behind most problems and most other structures.
 
+<a id="2-arrays-subarrays"></a>
+
+## 2. Arrays & Subarrays
+
+### Theory
+
+- **Read by index** `O(1)` <!-- great -->
+- **Append** `O(1) amortized` <!-- great -->
+- **Insert or delete in the middle** `O(N)` <!-- bad -->
+- **Search unsorted** `O(N)` <!-- bad -->
+
+An array stores elements side by side in one block of memory. Because every slot has the same size, the machine finds element `i` with one calculation: `base + i * size`. That is why reading any index costs `O(1)`.
+
+1. **Indexes start at 0.** The last valid index is `N - 1`.
+2. **Static arrays** have a fixed length. **Dynamic arrays**, such as Python `list` and JavaScript `Array`, grow by copying into a larger block.
+3. **Inserting or deleting in the middle shifts** every element after it, so it costs `O(N)`.
+4. **Working at the end is cheap.** `append` and `pop` touch one slot.
+5. **Overwriting is cheap.** If order does not matter, delete by copying the last element into the gap and popping the end.
+
+> **Interactive animation:** `all-t02-insert`
+
+<a id="2-arrays-subarrays-subarrays"></a>
+
+#### Subarrays
+
+1. A **subarray** is a contiguous slice `A[start..end]`. Its length is `end - start + 1`.
+2. An array of `N` elements has `N(N + 1) / 2` subarrays: `N` start at index 0, `N - 1` at index 1, and so on.
+3. A **subsequence** keeps the order but may skip elements. There are `2^N` of those, so do not mix the two words up.
+
+```text
+A = [3, 1, 4]
+Subarrays      [3] [3,1] [3,1,4] [1] [1,4] [4]    -> 3 * 4 / 2 = 6
+Subsequence    [3, 4] is a subsequence but not a subarray
+```
+
+```python
+nums = [10, 20, 30, 40]
+nums.append(50)       # O(1) amortized
+nums.insert(1, 15)    # O(N): shifts 20, 30, 40, 50
+print(nums)  # [10, 15, 20, 30, 40, 50]
+nums.pop()            # O(1)
+del nums[0]           # O(N): shifts everything left
+print(nums)  # [15, 20, 30, 40]
+print(nums[1:3])      # a slice copies its elements, O(k)  # [20, 30]
+```
+
+```javascript
+const nums = [10, 20, 30, 40];
+nums.push(50);              // O(1) amortized
+nums.splice(1, 0, 15);      // O(N): shifts 20, 30, 40, 50
+console.log(nums);  // [ 10, 15, 20, 30, 40, 50 ]
+nums.pop();                 // O(1)
+nums.shift();               // O(N): shifts everything left
+console.log(nums);  // [ 15, 20, 30, 40 ]
+console.log(nums.slice(1, 3));  // a slice copies its elements, O(k)  // [ 20, 30 ]
+```
+
+> **Analogy** 🎟️
+>
+> **Picture it — numbered cinema seats**
+>
+> Knowing your seat number takes you straight to it, which is indexing. Squeezing a friend into the middle of a full row makes everyone after them stand up and move one seat along, which is insertion.
+
+<a id="2-arrays-subarrays-how-to-approach-array-problems"></a>
+
+#### How to approach array problems
+
+1. Ask whether the array is **sorted**. If it is, think of two pointers or binary search.
+2. Ask whether the answer is a **contiguous** piece. If it is, think of prefix sums, a sliding window or Kadane's algorithm.
+3. Ask whether you may **change the array**. If you can, a read pointer and a write pointer often remove the need for extra memory.
+4. Draw the row of boxes and mark what is already finished. The boundary between finished and unfinished is your invariant.
+
+- **Strength — Fast access and cache friendly.** Neighbouring elements load together, so a linear scan is very quick in practice.
+- **Weakness — Rigid layout.** Inserting, deleting at the front, or growing means moving data.
+
+> **Warning**
+>
+> Do not remove items from an array while looping forward over it. The next element slides into the current index and gets skipped. Loop backward, or write the kept items with a second pointer.
+
+> **Interview**
+>
+> Interviewers often follow up with "can you do it in place?" That is a hint to use a write pointer or swap from both ends.
+
+### Questions
+
+1. Reverse an array in place
+
+Reverse the order of the elements without creating a second array.
+
+```text
+[1, 2, 3, 4, 5]  ->  [5, 4, 3, 2, 1]
+```
+
+<a id="2-arrays-subarrays-q1-swap-from-both-ends"></a>
+
+#### Swap from both ends **T(N), S(1)**
+
+Put one finger on each end, swap, then move both inward. Everything outside the fingers is already final, so stop when they meet. **Tip:** `left < right` handles odd lengths too, because the middle element stays put.
+
+```python
+# Approach: Swap from both ends
+def reverse(nums):
+    left, right = 0, len(nums) - 1
+    while left < right:
+        nums[left], nums[right] = nums[right], nums[left]
+        left += 1
+        right -= 1
+    return nums
+
+print(reverse([1, 2, 3, 4, 5]))  # [5, 4, 3, 2, 1]
+print(reverse([7, 8]))  # [8, 7]
+
+# Time Complexity: O(N) - N / 2 swaps
+# Space Complexity: O(1) - two indexes
+```
+
+```javascript
+// Approach: Swap from both ends
+function reverse(nums) {
+    let left = 0, right = nums.length - 1;
+    while (left < right) {
+        [nums[left], nums[right]] = [nums[right], nums[left]];
+        left++;
+        right--;
+    }
+    return nums;
+}
+
+console.log(reverse([1, 2, 3, 4, 5]));  // [ 5, 4, 3, 2, 1 ]
+console.log(reverse([7, 8]));  // [ 8, 7 ]
+
+// Time Complexity: O(N) - N / 2 swaps
+// Space Complexity: O(1) - two indexes
+```
+
+> **Interactive animation:** `all-t02-reverse`
+
+2. Rotate an array to the right by K
+
+Move every element `k` places to the right. Elements that fall off the end come back at the front. `k` may be larger than the length.
+
+```text
+[1, 2, 3, 4, 5, 6, 7], k = 3  ->  [5, 6, 7, 1, 2, 3, 4]
+```
+
+<a id="2-arrays-subarrays-q2-copy-into-a-new-array"></a>
+
+#### 1. Copy into a new array **T(N), S(N)**
+
+The element at index `i` lands at `(i + k) % N`. This is the direct reading of the problem and a good baseline, but it needs a second array.
+
+```python
+# Approach: Copy into a new array
+def rotate(nums, k):
+    n = len(nums)
+    out = [0] * n
+    for i, value in enumerate(nums):
+        out[(i + k) % n] = value
+    return out
+
+print(rotate([1, 2, 3, 4, 5, 6, 7], 3))  # [5, 6, 7, 1, 2, 3, 4]
+print(rotate([1, 2, 3], 4))  # [3, 1, 2]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - a second array
+```
+
+```javascript
+// Approach: Copy into a new array
+function rotate(nums, k) {
+    const n = nums.length;
+    const out = Array(n);
+    nums.forEach((value, i) => {
+        out[(i + k) % n] = value;
+    });
+    return out;
+}
+
+console.log(rotate([1, 2, 3, 4, 5, 6, 7], 3));
+// [
+//   5, 6, 7, 1,
+//   2, 3, 4
+// ]
+console.log(rotate([1, 2, 3], 4));  // [ 3, 1, 2 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - a second array
+```
+
+<a id="2-arrays-subarrays-q2-three-reversals"></a>
+
+#### 2. Three reversals **T(N), S(1)**
+
+Reversing everything brings the last `k` elements to the front, but each part is backwards. Reverse the first `k`, then the rest, and both parts read correctly again. **Watch out:** take `k % N` first, or a large `k` runs out of range.
+
+```python
+# Approach: Three reversals
+def rotate(nums, k):
+    def flip(left, right):
+        while left < right:
+            nums[left], nums[right] = nums[right], nums[left]
+            left += 1
+            right -= 1
+
+    n = len(nums)
+    k %= n
+    flip(0, n - 1)     # last k elements are now in front
+    flip(0, k - 1)     # fix the order of the first part
+    flip(k, n - 1)     # fix the order of the second part
+    return nums
+
+print(rotate([1, 2, 3, 4, 5, 6, 7], 3))  # [5, 6, 7, 1, 2, 3, 4]
+print(rotate([1, 2, 3], 4))  # [3, 1, 2]
+
+# Time Complexity: O(N) - every element is swapped at most twice
+# Space Complexity: O(1) - in place
+```
+
+```javascript
+// Approach: Three reversals
+function rotate(nums, k) {
+    const flip = (left, right) => {
+        while (left < right) {
+            [nums[left], nums[right]] = [nums[right], nums[left]];
+            left++;
+            right--;
+        }
+    };
+    const n = nums.length;
+    k %= n;
+    flip(0, n - 1);     // last k elements are now in front
+    flip(0, k - 1);     // fix the order of the first part
+    flip(k, n - 1);     // fix the order of the second part
+    return nums;
+}
+
+console.log(rotate([1, 2, 3, 4, 5, 6, 7], 3));
+// [
+//   5, 6, 7, 1,
+//   2, 3, 4
+// ]
+console.log(rotate([1, 2, 3], 4));  // [ 3, 1, 2 ]
+
+// Time Complexity: O(N) - every element is swapped at most twice
+// Space Complexity: O(1) - in place
+```
+
+> **Interactive animation:** `all-t02-rotate`
+
+3. Print every subarray and count them
+
+Return all subarrays of the input and confirm the count formula.
+
+```text
+[3, 1, 4]  ->  [3] [3,1] [3,1,4] [1] [1,4] [4]   (6 subarrays)
+```
+
+<a id="2-arrays-subarrays-q3-fix-the-start-extend-the-end"></a>
+
+#### Fix the start, extend the end **T(N^3), S(N)**
+
+The outer loop pins the left edge and the inner loop pushes the right edge outward. Picture a rubber band that grows, snaps back, and starts one step later. Every subarray brute force has these two loops, so later techniques are about removing one of them.
+
+```python
+# Approach: Fix the start, extend the end
+def all_subarrays(nums):
+    out = []
+    for start in range(len(nums)):
+        for end in range(start, len(nums)):
+            out.append(nums[start:end + 1])
+    return out
+
+print(all_subarrays([3, 1, 4]))  # [[3], [3, 1], [3, 1, 4], [1], [1, 4], [4]]
+print(len(all_subarrays([1, 2, 3, 4, 5])), 5 * 6 // 2)  # 15 15
+
+# Time Complexity: O(N^3) - N(N + 1) / 2 subarrays, each copied in up to N steps
+# Space Complexity: O(N) - one subarray at a time, not counting the output
+```
+
+```javascript
+// Approach: Fix the start, extend the end
+function allSubarrays(nums) {
+    const out = [];
+    for (let start = 0; start < nums.length; start++) {
+        for (let end = start; end < nums.length; end++) {
+            out.push(nums.slice(start, end + 1));
+        }
+    }
+    return out;
+}
+
+console.log(JSON.stringify(allSubarrays([3, 1, 4])));  // [[3],[3,1],[3,1,4],[1],[1,4],[4]]
+console.log(allSubarrays([1, 2, 3, 4, 5]).length, (5 * 6) / 2);  // 15 15
+
+// Time Complexity: O(N^3) - N(N + 1) / 2 subarrays, each copied in up to N steps
+// Space Complexity: O(N) - one subarray at a time, not counting the output
+```
+
+> **Interactive animation:** `all-t02-subarrays`
+
+<a id="3-matrices-grids"></a>
+
+## 3. Matrices & Grids
+
+### Theory
+
+- **Read a cell** `O(1)` <!-- great -->
+- **Scan all cells** `O(R * C)` <!-- good -->
+- **Search row and column sorted** `O(R + C)` <!-- good -->
+
+A matrix is a grid of `R` rows and `C` columns. In code it is an array of rows, so `grid[r][c]` first picks the row and then the column.
+
+1. **Row first, then column.** `r` runs from `0` to `R - 1`, and `c` from `0` to `C - 1`.
+2. **Row-major order** stores rows one after another. Cell `(r, c)` sits at flat index `r * C + c`; going back, `r = index // C` and `c = index % C`.
+3. **Loop rows on the outside.** Neighbouring cells of a row sit together in memory, so this order is faster.
+4. **Diagonals** have fixed keys: `r - c` is constant on every `\` diagonal, and `r + c` is constant on every `/` diagonal.
+5. **Neighbours** of a cell come from a small list of offsets. Always check the bounds before reading.
+
+> **Interactive animation:** `all-t03-flat`
+
+<a id="3-matrices-grids-grids-are-graphs-in-disguise"></a>
+
+#### Grids are graphs in disguise
+
+1. Treat each cell as a point and each shared side as a connection. Islands, mazes and flood fill all use this view.
+2. Keep the four offsets in a list, so you write the bounds check once.
+
+```python
+grid = [[1, 2, 3],
+        [4, 5, 6]]
+rows, cols = len(grid), len(grid[0])
+STEPS = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+def neighbours(r, c):
+    return [grid[r + dr][c + dc] for dr, dc in STEPS
+            if 0 <= r + dr < rows and 0 <= c + dc < cols]
+
+print(neighbours(0, 1))   # around 2  # [5, 1, 3]
+print(5 // cols, 5 % cols, grid[5 // cols][5 % cols])   # flat index 5  # 1 2 6
+```
+
+```javascript
+const grid = [[1, 2, 3],
+              [4, 5, 6]];
+const rows = grid.length, cols = grid[0].length;
+const STEPS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+function neighbours(r, c) {
+    return STEPS.map(([dr, dc]) => grid[r + dr]?.[c + dc]).filter((v) => v !== undefined);
+}
+
+console.log(neighbours(0, 1));   // around 2  // [ 5, 1, 3 ]
+console.log(Math.floor(5 / cols), 5 % cols, grid[Math.floor(5 / cols)][5 % cols]);   // flat index 5  // 1 2 6
+```
+
+<a id="3-matrices-grids-sparse-matrices"></a>
+
+#### Sparse matrices
+
+1. If almost every cell is zero, storing all `R * C` cells wastes memory.
+2. Store only the non-zero cells in a map from `(row, col)` to value. Memory drops to `O(K)` for `K` non-zero cells.
+3. Reading a missing key returns zero.
+
+```text
+Dense   1000 x 1000 with 3 values    -> 1,000,000 cells stored
+Sparse  {(0,5): 7, (20,1): 2, (999,999): 4} -> 3 entries stored
+```
+
+> **Analogy** 🗺️
+>
+> **Picture it — a street map**
+>
+> Rows are streets and columns are avenues. "Street 2, avenue 5" takes you straight to a corner, and from any corner you can walk to at most four others. A sparse matrix is a list of only the corners that have a shop.
+
+> **Tip**
+>
+> Copy a grid with care. In Python `[[0] * C] * R` repeats the same row object `R` times, so changing one row changes all of them. Use `[[0] * C for _ in range(R)]`.
+
+> **Warning**
+>
+> Do not assume the grid is square. Read `C` from `len(grid[0])`, and check for an empty grid before you do.
+
+> **Interview**
+>
+> Say which cells you visit and in what order. Most matrix bugs come from a boundary that was never stated.
+
+### Questions
+
+1. Row sums, column sums and diagonal sum
+
+Given a square matrix, return the sum of each row, the sum of each column, and the sum of the main diagonal.
+
+```text
+1 2 3
+4 5 6    rows [6, 15, 24]   columns [12, 15, 18]   diagonal 1 + 5 + 9 = 15
+7 8 9
+```
+
+<a id="3-matrices-grids-q1-one-pass"></a>
+
+#### One pass **T(R * C), S(R + C)**
+
+Visit each cell once and let it add itself to every total it belongs to. The diagonal is simply the cells where `r == c`.
+
+```python
+# Approach: One pass
+def sums(grid):
+    rows = [0] * len(grid)
+    cols = [0] * len(grid[0])
+    diagonal = 0
+    for r, line in enumerate(grid):
+        for c, value in enumerate(line):
+            rows[r] += value
+            cols[c] += value
+            if r == c:
+                diagonal += value
+    return rows, cols, diagonal
+
+print(sums([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))  # ([6, 15, 24], [12, 15, 18], 15)
+
+# Time Complexity: O(R * C) - each cell once
+# Space Complexity: O(R + C) - the two lists of totals
+```
+
+```javascript
+// Approach: One pass
+function sums(grid) {
+    const rows = Array(grid.length).fill(0);
+    const cols = Array(grid[0].length).fill(0);
+    let diagonal = 0;
+    grid.forEach((line, r) => line.forEach((value, c) => {
+        rows[r] += value;
+        cols[c] += value;
+        if (r === c) diagonal += value;
+    }));
+    return [rows, cols, diagonal];
+}
+
+console.log(sums([[1, 2, 3], [4, 5, 6], [7, 8, 9]]));  // [ [ 6, 15, 24 ], [ 12, 15, 18 ], 15 ]
+
+// Time Complexity: O(R * C) - each cell once
+// Space Complexity: O(R + C) - the two lists of totals
+```
+
+> **Interactive animation:** `all-t03-sums`
+
+2. Search a matrix sorted by row and by column
+
+Every row increases from left to right and every column increases from top to bottom. Decide whether a target exists.
+
+```text
+1  4  7 11
+2  5  8 12    target 6 -> true
+3  6  9 16    target 13 -> false
+```
+
+<a id="3-matrices-grids-q2-walk-from-the-top-right-corner"></a>
+
+#### Walk from the top-right corner **T(R + C), S(1)**
+
+At the top-right corner everything to the left is smaller and everything below is larger. So one comparison always removes a whole column or a whole row. **Tip:** the bottom-left corner works the same way, but the other two corners do not, because both directions increase or both decrease.
+
+```python
+# Approach: Walk from the top-right corner
+def search(grid, target):
+    r, c = 0, len(grid[0]) - 1
+    while r < len(grid) and c >= 0:
+        if grid[r][c] == target:
+            return True
+        if grid[r][c] > target:
+            c -= 1      # the rest of this column is even larger
+        else:
+            r += 1      # the rest of this row is even smaller
+    return False
+
+grid = [[1, 4, 7, 11], [2, 5, 8, 12], [3, 6, 9, 16]]
+print(search(grid, 6))  # True
+print(search(grid, 13))  # False
+
+# Time Complexity: O(R + C) - each step removes one row or one column
+# Space Complexity: O(1) - two indexes
+```
+
+```javascript
+// Approach: Walk from the top-right corner
+function search(grid, target) {
+    let r = 0, c = grid[0].length - 1;
+    while (r < grid.length && c >= 0) {
+        if (grid[r][c] === target) return true;
+        if (grid[r][c] > target) c--;    // the rest of this column is even larger
+        else r++;                        // the rest of this row is even smaller
+    }
+    return false;
+}
+
+const grid = [[1, 4, 7, 11], [2, 5, 8, 12], [3, 6, 9, 16]];
+console.log(search(grid, 6));  // true
+console.log(search(grid, 13));  // false
+
+// Time Complexity: O(R + C) - each step removes one row or one column
+// Space Complexity: O(1) - two indexes
+```
+
+> **Interactive animation:** `all-t03-staircase`
+
+3. Add two sparse matrices
+
+Each matrix is a list of `[row, col, value]` entries. Return the sum in the same form, sorted by position, and leave out zeros.
+
+```text
+A = [[0,0,5], [2,1,3]]
+B = [[0,0,-5], [1,2,4]]      ->  [[1,2,4], [2,1,3]]
+```
+
+<a id="3-matrices-grids-q3-hash-map-of-coordinates"></a>
+
+#### Hash map of coordinates **T(K log K), S(K)**
+
+Only touch cells that exist. Add both lists into one map keyed by position, then drop the entries that cancelled out. The cost depends on the number of entries, not on the size of the grid.
+
+```python
+# Approach: Hash map of coordinates
+def add_sparse(a, b):
+    total = {}
+    for r, c, value in a + b:
+        total[(r, c)] = total.get((r, c), 0) + value
+    return [[r, c, v] for (r, c), v in sorted(total.items()) if v != 0]
+
+print(add_sparse([[0, 0, 5], [2, 1, 3]], [[0, 0, -5], [1, 2, 4]]))  # [[1, 2, 4], [2, 1, 3]]
+
+# Time Complexity: O(K log K) - K entries, then a sort for tidy output
+# Space Complexity: O(K) - the map
+```
+
+```javascript
+// Approach: Hash map of coordinates
+function addSparse(a, b) {
+    const total = new Map();
+    for (const [r, c, value] of [...a, ...b]) {
+        const key = `${r},${c}`;          // arrays compare by identity, so build a string key
+        total.set(key, (total.get(key) ?? 0) + value);
+    }
+    return [...total]
+        .filter(([, v]) => v !== 0)
+        .map(([key, v]) => [...key.split(",").map(Number), v])
+        .sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+}
+
+console.log(addSparse([[0, 0, 5], [2, 1, 3]], [[0, 0, -5], [1, 2, 4]]));  // [ [ 1, 2, 4 ], [ 2, 1, 3 ] ]
+
+// Time Complexity: O(K log K) - K entries, then a sort for tidy output
+// Space Complexity: O(K) - the map
+```
+
+> **Interactive animation:** `all-t03-sparse`
+
+<a id="4-strings"></a>
+
+## 4. Strings
+
+### Theory
+
+- **Read a character** `O(1)` <!-- great -->
+- **Compare two strings** `O(N)` <!-- good -->
+- **Concatenate in a loop** `O(N^2)` <!-- bad -->
+- **Join a list** `O(N)` <!-- good -->
+
+A string is a sequence of characters. It behaves like an array for reading, but in Python and JavaScript it is **immutable**: you cannot change a character in place, only build a new string.
+
+1. **Every edit makes a copy.** `s + "x"` copies all of `s`, so it costs `O(N)`.
+2. **Concatenating in a loop can cost `O(N^2)`.** The copies have lengths `1 + 2 + ... + N`. Collect the parts in a list and join once.
+3. **Characters are numbers.** `ord("c") - ord("a")` gives `2`, so 26 lowercase letters fit in an array of 26 counters.
+4. **A substring** is contiguous, just like a subarray. There are `N(N + 1) / 2` non-empty ones.
+5. **Comparison is letter by letter**, so `"10" < "9"` is true for strings.
+
+> **Interactive animation:** `all-t04-concat`
+
+<a id="4-strings-frequency-counting"></a>
+
+#### Frequency counting
+
+1. Many string questions only care about **how many** of each character there are, not where they are.
+2. Use an array of 26 when the alphabet is known and small. Use a map when it is not.
+3. Two strings are anagrams exactly when their counts match.
+
+```python
+def counts(s):
+    freq = [0] * 26
+    for ch in s:
+        freq[ord(ch) - ord("a")] += 1
+    return freq
+
+print(counts("banana")[:3])  # [3, 1, 0]
+print(counts("listen") == counts("silent"))  # True
+parts = ["join", "once"]
+print("-".join(parts))  # join-once
+```
+
+```javascript
+function counts(s) {
+    const freq = Array(26).fill(0);
+    for (const ch of s) freq[ch.charCodeAt(0) - 97]++;
+    return freq;
+}
+
+console.log(counts("banana").slice(0, 3));  // [ 3, 1, 0 ]
+console.log(String(counts("listen")) === String(counts("silent")));  // true
+const parts = ["join", "once"];
+console.log(parts.join("-"));  // join-once
+```
+
+> **Analogy** 📿
+>
+> **Picture it — beads on a sealed string**
+>
+> You can look at any bead, but you cannot swap one. To change a colour you must thread a whole new string. If you plan many changes, lay the beads out in a tray (a list) and thread them once at the end.
+
+<a id="4-strings-how-to-approach-string-problems"></a>
+
+#### How to approach string problems
+
+1. **Order does not matter** (anagrams, permutations): count characters.
+2. **Mirror symmetry** (palindromes): two pointers from both ends, or expand from a centre.
+3. **Contiguous part with a condition** (longest substring without repeats): sliding window.
+4. **Find a pattern inside a text**: start with the direct check, then learn KMP and Rabin-Karp in topic 49.
+
+- **Strength — Easy to index and compare.** Reading and slicing work like arrays.
+- **Weakness — Hidden copies.** Slicing, `+`, `replace` and `split` all create new strings.
+
+> **Warning**
+>
+> Clarify the character set. Uppercase, spaces, digits and emoji all break an array of 26 counters.
+
+> **Interview**
+>
+> Mention immutability yourself, and explain why you collect parts in a list. It shows you know where the hidden cost is.
+
+### Questions
+
+1. Check whether a string is a palindrome
+
+A palindrome reads the same in both directions. Ignore letter case and anything that is not a letter or digit.
+
+```text
+"A man, a plan, a canal: Panama" -> true
+"race a car"                     -> false
+```
+
+<a id="4-strings-q1-two-pointers-from-both-ends"></a>
+
+#### Two pointers from both ends **T(N), S(1)**
+
+Mirror pairs must match, so compare the outermost pair and move inward. Skip characters that do not count. One mismatch is enough to stop.
+
+```python
+# Approach: Two pointers from both ends
+def is_palindrome(s):
+    left, right = 0, len(s) - 1
+    while left < right:
+        if not s[left].isalnum():
+            left += 1
+        elif not s[right].isalnum():
+            right -= 1
+        elif s[left].lower() != s[right].lower():
+            return False
+        else:
+            left += 1
+            right -= 1
+    return True
+
+print(is_palindrome("A man, a plan, a canal: Panama"))  # True
+print(is_palindrome("race a car"))  # False
+
+# Time Complexity: O(N) - each character is read once
+# Space Complexity: O(1) - two indexes
+```
+
+```javascript
+// Approach: Two pointers from both ends
+function isPalindrome(s) {
+    const ok = (ch) => /[a-z0-9]/i.test(ch);
+    let left = 0, right = s.length - 1;
+    while (left < right) {
+        if (!ok(s[left])) left++;
+        else if (!ok(s[right])) right--;
+        else if (s[left++].toLowerCase() !== s[right--].toLowerCase()) return false;
+    }
+    return true;
+}
+
+console.log(isPalindrome("A man, a plan, a canal: Panama"));  // true
+console.log(isPalindrome("race a car"));  // false
+
+// Time Complexity: O(N) - each character is read once
+// Space Complexity: O(1) - two indexes
+```
+
+> **Interactive animation:** `all-t04-palindrome`
+
+2. Are two strings anagrams?
+
+Return true if one string is a rearrangement of the other. Both contain only lowercase letters.
+
+```text
+"listen", "silent" -> true
+"rat", "car"       -> false
+```
+
+<a id="4-strings-q2-sort-both"></a>
+
+#### 1. Sort both **T(N log N), S(N)**
+
+Two anagrams become identical once sorted. This is short to write and a fair baseline, but sorting does more work than we need.
+
+```python
+# Approach: Sort both
+def is_anagram(a, b):
+    return sorted(a) == sorted(b)
+
+print(is_anagram("listen", "silent"))  # True
+print(is_anagram("rat", "car"))  # False
+
+# Time Complexity: O(N log N) - two sorts
+# Space Complexity: O(N) - the sorted copies
+```
+
+```javascript
+// Approach: Sort both
+function isAnagram(a, b) {
+    const sorted = (s) => [...s].sort().join("");
+    return sorted(a) === sorted(b);
+}
+
+console.log(isAnagram("listen", "silent"));  // true
+console.log(isAnagram("rat", "car"));  // false
+
+// Time Complexity: O(N log N) - two sorts
+// Space Complexity: O(N) - the sorted copies
+```
+
+<a id="4-strings-q2-one-balance-counter"></a>
+
+#### 2. One balance counter **T(N), S(1)**
+
+Add one for each letter of the first string and subtract one for each letter of the second. Equal strings leave every balance at zero. **Tip:** compare lengths first, because different lengths can never match.
+
+```python
+# Approach: One balance counter
+def is_anagram(a, b):
+    if len(a) != len(b):
+        return False
+    balance = [0] * 26
+    for x, y in zip(a, b):
+        balance[ord(x) - 97] += 1
+        balance[ord(y) - 97] -= 1
+    return not any(balance)
+
+print(is_anagram("listen", "silent"))  # True
+print(is_anagram("rat", "car"))  # False
+
+# Time Complexity: O(N) - one pass over both strings
+# Space Complexity: O(1) - always 26 counters
+```
+
+```javascript
+// Approach: One balance counter
+function isAnagram(a, b) {
+    if (a.length !== b.length) return false;
+    const balance = Array(26).fill(0);
+    for (let i = 0; i < a.length; i++) {
+        balance[a.charCodeAt(i) - 97]++;
+        balance[b.charCodeAt(i) - 97]--;
+    }
+    return balance.every((x) => x === 0);
+}
+
+console.log(isAnagram("listen", "silent"));  // true
+console.log(isAnagram("rat", "car"));  // false
+
+// Time Complexity: O(N) - one pass over both strings
+// Space Complexity: O(1) - always 26 counters
+```
+
+> **Interactive animation:** `all-t04-anagram`
+
+3. Compress repeated characters
+
+Replace each run of a repeated character with the character and its count. Leave out a count of one.
+
+```text
+"aaabbc" -> "a3b2c"
+```
+
+<a id="4-strings-q3-scan-run-by-run"></a>
+
+#### Scan run by run **T(N), S(N)**
+
+Hold the start of the current run and move a second pointer to its end. The run length is `end - start`. Collect the pieces in a list, so that building the answer stays linear.
+
+```python
+# Approach: Scan run by run
+def compress(s):
+    parts, start = [], 0
+    while start < len(s):
+        end = start
+        while end < len(s) and s[end] == s[start]:
+            end += 1
+        run = end - start
+        parts.append(s[start] + (str(run) if run > 1 else ""))
+        start = end          # the next run begins here
+    return "".join(parts)
+
+print(compress("aaabbc"))  # a3b2c
+print(compress("abc"))  # abc
+
+# Time Complexity: O(N) - both pointers only move forward
+# Space Complexity: O(N) - the output parts
+```
+
+```javascript
+// Approach: Scan run by run
+function compress(s) {
+    const parts = [];
+    let start = 0;
+    while (start < s.length) {
+        let end = start;
+        while (end < s.length && s[end] === s[start]) end++;
+        const run = end - start;
+        parts.push(s[start] + (run > 1 ? run : ""));
+        start = end;         // the next run begins here
+    }
+    return parts.join("");
+}
+
+console.log(compress("aaabbc"));  // a3b2c
+console.log(compress("abc"));  // abc
+
+// Time Complexity: O(N) - both pointers only move forward
+// Space Complexity: O(N) - the output parts
+```
+
+> **Interactive animation:** `all-t04-compress`
+
 <a id="unit-3"></a>
 
 ## Unit 3 — Data Structures · Linked Lists, Stacks & Queues
