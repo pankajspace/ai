@@ -1,6 +1,6 @@
 # Data Structures & Algorithms — Complete Topic Index
 
-This document catalogs all Data Structures, Algorithms, and Problem-Solving Techniques covered across the DSA courses in this repository and the provided topic/pattern lists.
+This document catalogs all Data Structures, Algorithms, and Problem-Solving Techniques covered across the DSA courses in this repository and the provided topic/pattern lists, followed by a concise **Extra** section of simpler, commonly asked interview topics not yet in the repo.
 
 **Repository DSA Courses Indexed:**
 1. [DSA Course](projects/techtoday/study/dsa/dsa-course.md) (Basic & Advanced)
@@ -262,3 +262,22 @@ This document catalogs all Data Structures, Algorithms, and Problem-Solving Tech
 4. **Find Minimum Possible Largest Element After B Operations**
    1. Min-Heap / Max-Heap + Greedy — `O(B log N)` time, `O(N)` space
    2. Binary Search on Answer + Greedy — `O(N log M)` time, `O(1)` space
+
+---
+
+# Part 3: Extra Simple & Common Topics
+
+## 1. Extra Data Structures
+1. **N-ary Tree (Generic Tree)** — Trees where each node can have any number of children (used for file systems and DOM trees).
+2. **Edge List** — Simple list of `(u, v, weight)` tuples for representing a graph.
+3. **Sparse Matrix** — Storing only non-zero entries of a 2D matrix as `(row, col) -> value`.
+4. **Ordered Hash Map (`LinkedHashMap`)** — Hash map that preserves insertion order.
+
+## 2. Extra Algorithms & Techniques
+1. **Jump Search & Interpolation Search** — Simple search variants on sorted arrays.
+2. **Shell Sort** — Simple gap-based improvement over Insertion Sort.
+3. **Timsort & Introsort** — Hybrid algorithms powering built-in `.sort()` in Python, Java, and C++.
+4. **In-Place Index Marking (Sign-Flipping)** — Tracking visited indices in `O(1)` extra space by negating array values.
+5. **Matrix Transformations** — Transpose, 90° Rotation, and Spiral Traversal.
+6. **0-1 BFS & Bidirectional BFS** — Simple BFS variants using a deque (for `0`/`1` edge weights) or searching from both ends.
+7. **Fisher-Yates Shuffle** — Simple `O(N)` algorithm to shuffle an array uniformly in place.
