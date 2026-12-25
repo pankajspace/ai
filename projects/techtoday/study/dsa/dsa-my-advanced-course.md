@@ -1,6 +1,6 @@
 <!--
 Source: dsa-my-advanced-course.html
-Title: DSA My Advanced Course | TechToday
+Title: DSA My All Course | TechToday
 Description: Complete Scaler DSA curriculum covering problem solving, time complexity, arrays, prefix sum, bit manipulation, recursion, hashing, sorting, trees, heaps, DP, and graphs.
 Theme-color: #0b0d10
 Stylesheets: dsa-study.css, ../../site-header.css
@@ -8,7 +8,7 @@ Scripts: dsa-study.js
 Body-class: is-advanced
 Back-href: dsa-courses.html
 Back-label: DSA Courses
-Footer: DSA My Advanced Course
+Footer: DSA My All Course
 -->
 
 Navigation: [TechToday](../../index.html) · [← DSA Courses](dsa-courses.html)

@@ -5,7 +5,7 @@ This document organizes all Data Structures and Algorithms from the repository's
 **Repository DSA Courses Indexed:**
 1. [DSA Course](projects/techtoday/study/dsa/dsa-course.md) (Basic & Advanced)
 2. [DSA My Course](projects/techtoday/study/dsa/dsa-my-course.md) (Units 1–5)
-3. [DSA My Advanced Course](projects/techtoday/study/dsa/dsa-my-advanced-course.md) (Units 1–5)
+3. [DSA My All Course](projects/techtoday/study/dsa/dsa-my-advanced-course.md) (Units 1–5)
 4. [Recursion Course](projects/techtoday/study/dsa/recursion/recursion-course.md) (Units 1–8)
 
 ---

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TechToday - DSA My Advanced Course Question Animations
+   TechToday - DSA My All Course Question Animations
    Interactive step-by-step visualisations for all 418 unique advanced course
    problems (paired with dsa-my-viz.js to cover all 702 worked solutions).
    ========================================================================== */

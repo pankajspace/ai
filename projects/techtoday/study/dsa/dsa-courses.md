@@ -23,7 +23,7 @@ Fast-track Scaler DSA curriculum covering 56 topics across 5 units: time complex
 
 [Start learning →](dsa-my-course.html)
 
-### DSA My Advanced Course
+### DSA My All Course
 
 63 topics across Basic & Advanced — covering theory, questions, and problems on sliding windows, binary search, recursion, trees, Morris traversal, backtracking, heaps, DP, and graphs.
 
