@@ -918,4 +918,319 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(cells(a, { 4: "d", 5: "d" }), row("best", chips([best], { 0: "d" })), "!The shortest is `4 + 3`, length 2. Both edges only moved right, so this is `O(N)`.");
     });
+
+    widget("all-t14-halve", "How fast a range shrinks", (f) => {
+        let n = 1000, k = 0;
+        const seen = [];
+        while (n >= 1) {
+            seen.push(n);
+            f(row("still possible", chips(seen, { [k]: "a" })), k ? `After ${k} check(s), at most ${n} candidate(s) remain.` : "1000 candidates before the first check.");
+            n = Math.floor(n / 2);
+            k += 1;
+        }
+        f(row("still possible", chips(seen, range(0, k - 1, "d"))), `!${k} checks settle 1000 elements. Linear search may need all 1000.`);
+    });
+    widget("all-t14-search", "Binary search", [23, 9].map((t) => ({ value: `${t}`, label: `target ${t}`, run: (f) => {
+        const a = [2, 5, 8, 12, 16, 23, 38];
+        let lo = 0, hi = 6;
+        const st = (m = {}) => cells(a, { ...range(0, lo - 1, "m"), ...range(hi + 1, 6, "m"), ...m }, lo > hi ? {} : lo === hi ? { [lo]: "lo=hi" } : { [lo]: "lo", [hi]: "hi" });
+        f(st(), `Look for ${t} in the whole array.`);
+        while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            f(st({ [mid]: "a" }), `\`mid = (${lo} + ${hi}) // 2 = ${mid}\`, value ${a[mid]}.`);
+            if (a[mid] === t) return f(st({ [mid]: "d" }), `!Found ${t} at index ${mid}. A linear scan would have needed ${mid + 1} checks.`);
+            const r = a[mid] < t;
+            if (r) lo = mid + 1; else hi = mid - 1;
+            f(st(), `${a[mid]} is too ${r ? "small, so the left part is gone" : "large, so the right part is gone"}.`);
+        }
+        return f(st(), "!`lo` passed `hi`. The range is empty, so the target is missing.");
+    } })));
+    widget("all-t14-bounds", "First and last 8", (f) => {
+        const a = [5, 7, 7, 8, 8, 10];
+        const res = [];
+        [8, 9].forEach((t) => {
+            let lo = 0, hi = 6;
+            f(cells(a, {}, { 0: "lo", 5: "hi →" }), row("found", chips(res)), `Search for the first value \`>= ${t}\`.`);
+            while (lo < hi) {
+                const m = (lo + hi) >> 1;
+                const s = a[m] < t;
+                f(cells(a, { ...range(0, lo - 1, "m"), ...range(hi, 5, "c"), [m]: "a" }, { [m]: "mid" }), row("found", chips(res)), `\`${a[m]} ${s ? "<" : ">="} ${t}\`: ${s ? "move past it" : "keep it as a candidate"}.`);
+                if (s) lo = m + 1; else hi = m;
+            }
+            res.push(`>=${t}: index ${lo}`);
+            f(cells(a, { [lo]: "d" }), row("found", chips(res, { [res.length - 1]: "d" })), `The first value \`>= ${t}\` is at index ${lo}.`);
+        });
+        f(cells(a, { 3: "d", 4: "d" }), "!The answer is `[3, 5 - 1] = [3, 4]`. Two searches of `O(log N)`, even if all values were equal.");
+    });
+    widget("all-t14-sqrt", "Square root of 40, rounded down", (f) => {
+        let lo = 0, hi = 40, best = 0;
+        f(row("lo / hi / best", chips([lo, hi, best])), "Ask \"is `x * x <= 40`?\" The answer is yes up to some `x`, then always no.");
+        while (lo <= hi) {
+            const m = (lo + hi) >> 1;
+            const ok = m * m <= 40;
+            if (ok) { best = m; lo = m + 1; } else hi = m - 1;
+            f(row("try", chips([`${m} * ${m} = ${m * m}`], { 0: ok ? "d" : "o" })), row("lo / hi / best", chips([lo, hi, best], { 2: ok ? "d" : "" })), ok ? `${m} fits. Save it and try larger.` : `${m} is too large. Try smaller.`);
+        }
+        f(row("best", chips([best], { 0: "d" })), "!The answer is 6, because `6 * 6 = 36` fits and `7 * 7 = 49` does not. Binary search needs a yes/no switch, not an array.");
+    });
+
+    widget("all-t15-three", "What is finished after each pass?", (f) => {
+        const A = [5, 2, 4, 1, 3];
+        const b = [...A], s = [...A], n = [...A];
+        f(row("bubble", cells(b)), row("selection", cells(s)), row("insertion", cells(n)), "The same input for all three. Green means the sort is sure about that part.");
+        for (let p = 1; p < 5; p += 1) {
+            for (let i = 0; i < 5 - p; i += 1) if (b[i] > b[i + 1]) [b[i], b[i + 1]] = [b[i + 1], b[i]];
+            const k = s.indexOf(Math.min(...s.slice(p - 1)), p - 1);
+            [s[p - 1], s[k]] = [s[k], s[p - 1]];
+            const v = n.splice(p, 1)[0];
+            let j = p;
+            while (j > 0 && n[j - 1] > v) j -= 1;
+            n.splice(j, 0, v);
+            f(row("bubble", cells(b, range(5 - p, 4, "d"))), row("selection", cells(s, range(0, p - 1, "d"))), row("insertion", cells(n, range(0, p, "c"))), `Pass ${p}: bubble fixed the largest ${p}, selection fixed the smallest ${p}, insertion has the first ${p + 1} in order.`);
+        }
+        f(row("bubble", cells(b, range(0, 4, "d"))), row("selection", cells(s, range(0, 4, "d"))), row("insertion", cells(n, range(0, 4, "d"))), "!Same result, three invariants: largest at the end, smallest at the front, or a sorted part on the left.");
+    });
+    widget("all-t15-bubble", "Bubble sort on [5, 1, 4, 2, 8]", (f) => {
+        const a = [5, 1, 4, 2, 8];
+        f(bars(a), "Compare neighbours and swap when the left one is larger.");
+        for (let e = 4; e > 0; e -= 1) {
+            let sw = false;
+            for (let i = 0; i < e; i += 1) {
+                const x = a[i] > a[i + 1];
+                f(bars(a, { ...range(e + 1, 4, "d"), [i]: x ? "a" : "c", [i + 1]: x ? "a" : "c" }), `\`${a[i]} ${x ? ">" : "<="} ${a[i + 1]}\`: ${x ? "swap" : "leave them"}.`);
+                if (x) { [a[i], a[i + 1]] = [a[i + 1], a[i]]; sw = true; }
+            }
+            if (!sw) { f(bars(a, range(0, 4, "d")), "A whole pass without swaps: the array is sorted, so stop."); break; }
+        }
+        f(bars(a, range(0, 4, "d")), "!Large values bubble to the end. The early exit saves the remaining passes.");
+    });
+    widget("all-t15-selection", "Selection sort on [64, 25, 12, 22, 11]", (f) => {
+        const a = [64, 25, 12, 22, 11];
+        f(bars(a), "Find the smallest remaining value and put it next.");
+        for (let i = 0; i < 4; i += 1) {
+            let k = i;
+            for (let j = i + 1; j < 5; j += 1) if (a[j] < a[k]) k = j;
+            f(bars(a, { ...range(0, i - 1, "d"), ...range(i, 4, "c"), [k]: "a" }), `Scan indexes ${i} to 4: the smallest is ${a[k]}.`);
+            [a[i], a[k]] = [a[k], a[i]];
+            f(bars(a, range(0, i, "d")), k === i ? "It is already in place." : `Swap it to index ${i}.`);
+        }
+        f(bars(a, range(0, 4, "d")), "!At most `N - 1` swaps, but always `N(N - 1) / 2 = 10` comparisons, even for sorted input.");
+    });
+    widget("all-t15-insertion", "Insertion sort on [7, 3, 5, 2]", (f) => {
+        const a = [7, 3, 5, 2];
+        f(cells(a, { 0: "d" }), "A single element is already sorted.");
+        for (let i = 1; i < 4; i += 1) {
+            const v = a[i];
+            let j = i - 1;
+            f(cells(a, { ...range(0, i - 1, "d"), [i]: "a" }), `Take ${v} out.`);
+            while (j >= 0 && a[j] > v) {
+                a[j + 1] = a[j];
+                f(cells(a.map((x, k) => (k === j ? "" : x)), { ...range(0, i, "d"), [j + 1]: "c", [j]: "w" }), row("held", chips([v], { 0: "a" })), `${a[j + 1]} is larger than ${v}, so shift it right.`);
+                j -= 1;
+            }
+            a[j + 1] = v;
+            f(cells(a, { ...range(0, i, "d"), [j + 1]: "a" }), `Drop ${v} into the gap at index ${j + 1}.`);
+        }
+        f(cells(a, range(0, 3, "d")), "!Each shift repaired one inversion. Nearly sorted input has few inversions, so it runs close to `O(N)`.");
+    });
+
+    widget("all-t16-stack", "Frames for sum(3)", (f) => {
+        const s = [];
+        const show = (m, n) => f(panes([["call stack", s, m, true]]), n);
+        show({}, "`sum(n)` returns `n + sum(n - 1)`, and `sum(0) = 0`.");
+        for (let n = 3; n >= 0; n -= 1) {
+            s.push(`sum(${n})${n ? ` = ${n} + ?` : " = 0"}`);
+            show({ [s.length - 1]: n ? "a" : "d" }, n ? `Call \`sum(${n})\`. It waits for \`sum(${n - 1})\`.` : "`sum(0)` is the base case and answers at once.");
+        }
+        let v = 0;
+        for (let n = 1; n <= 3; n += 1) {
+            s.pop();
+            s[s.length - 1] = `sum(${n}) = ${n} + ${v} = ${n + v}`;
+            v += n;
+            show({ [s.length - 1]: "d" }, `\`sum(${n})\` receives its answer and returns ${v}.`);
+        }
+        show({ 0: "d" }, "!Four frames were open at the deepest point. Depth decides the memory: `O(N)`.");
+    });
+    widget("all-t16-factorial", "factorial(4)", (f) => {
+        const c = (o) => row("frames", chips([4, 3, 2, 1, 0].map((n) => (n in o ? `${n}! = ${o[n]}` : `${n}! = ?`)), Object.fromEntries([4, 3, 2, 1, 0].map((n, i) => [i, n in o ? "d" : ""]))));
+        f(c({}), "Each call waits for the one on its right.");
+        const o = {};
+        let v = 1;
+        [0, 1, 2, 3, 4].forEach((n) => {
+            const w = v;
+            if (n) v *= n;
+            o[n] = v;
+            f(c(o), n ? `\`${n} * ${w} = ${v}\`.` : "The base case returns 1.");
+        });
+        f(c(o), "!The multiplications happen while the calls return, from the smallest to the largest.");
+    });
+    widget("all-t16-fib", "Calls made by fib(5)", [
+        { value: "plain", label: "Plain recursion", run: (f) => {
+            let calls = 0;
+            const cnt = {};
+            const mk = (n, p) => ({ t: n, p, c: n < 2 ? [] : [mk(n - 1, `${p}l`), mk(n - 2, `${p}r`)] });
+            const T = mk(5, "");
+            const on = {};
+            const paint = (n) => ({ t: n.t, s: on[n.p], c: n.c.map(paint) });
+            f(ntree(paint(T), 700, 52, 15), "The full call tree of `fib(5)`.");
+            const go = (n) => {
+                calls += 1;
+                cnt[n.t] = (cnt[n.t] || 0) + 1;
+                on[n.p] = cnt[n.t] > 1 && n.t > 1 ? "o" : "d";
+                f(ntree(paint(T), 700, 52, 15), row("calls", chips([calls])), `\`fib(${n.t})\`${cnt[n.t] > 1 ? `: call number ${cnt[n.t]} for the same input` : ": first time"}.`);
+                n.c.forEach(go);
+            };
+            go(T);
+            f(ntree(paint(T), 700, 52, 15), row("calls", chips([calls], { 0: "o" })), `!${calls} calls for \`fib(5)\`. Red nodes repeat work that was already done.`);
+        } },
+        { value: "memo", label: "With memoization", run: (f) => {
+            const m = {};
+            f(row("memo", kv(m)), "Store each answer once.");
+            [[2, 1, 0], [3, 2, 1], [4, 3, 2], [5, 4, 3]].forEach(([n, a, b]) => {
+                const g = (k) => (k < 2 ? k : m[k]);
+                m[n] = g(a) + g(b);
+                f(row("memo", kv(m, { [Object.keys(m).length - 1]: "a" })), `\`fib(${n}) = ${g(a)} + ${g(b)} = ${m[n]}\`. Both parts are known.`);
+            });
+            f(row("memo", kv(m, range(0, 3, "d"))), "!Four additions instead of 15 calls. The work is now `O(N)`.");
+        } },
+    ]);
+    widget("all-t16-hanoi", "Three disks", (f) => {
+        const p = { A: [3, 2, 1], B: [], C: [] };
+        const show = (t, n) => f(panes(["A", "B", "C"].map((k) => [`peg ${k}`, p[k].map((d) => "=".repeat(d * 2 + 1)), t === k ? { [p[k].length - 1]: "a" } : {}, true])), n);
+        show("", "Move all disks from A to C.");
+        let i = 0;
+        const go = (n, a, b, c) => {
+            if (!n) return;
+            go(n - 1, a, c, b);
+            p[c].push(p[a].pop());
+            i += 1;
+            show(c, `Move ${i}: disk ${n} goes ${a} -> ${c}.${n === 3 ? " The largest disk is home." : ""}`);
+            go(n - 1, b, a, c);
+        };
+        go(3, "A", "B", "C");
+        show("C", "!`2^3 - 1 = 7` moves. Every tower is the same plan applied to a smaller tower.");
+    });
+
+    widget("all-t17-orders", "Four orders on one tree", ["Preorder", "Inorder", "Postorder", "Level order"].map((k, q) => ({ value: `o${q}`, label: k, run: (f) => {
+        const t = [1, 2, 3, 4, 5];
+        const o = [];
+        const go = (i) => { if (i > 4) return; if (q === 0) o.push(i); go(2 * i + 1); if (q === 1) o.push(i); go(2 * i + 2); if (q === 2) o.push(i); };
+        if (q < 3) go(0); else o.push(0, 1, 2, 3, 4);
+        const m = {}, out = [];
+        f(tree(t), row("visited", chips(out)), ["Visit the node, then left, then right.", "Visit left, then the node, then right.", "Visit left, then right, then the node.", "Visit each level from left to right."][q]);
+        o.forEach((i, n) => { out.push(t[i]); f(tree(t, { ...m, [i]: "a" }), row("visited", chips(out, { [n]: "a" })), `Visit ${t[i]}.`); m[i] = "d"; });
+        f(tree(t, m), row("visited", chips(out, range(0, 4, "d"))), `!${k}: ${out.join(", ")}. ${["Parents always come before their children.", "On a search tree this order is sorted.", "Children always come before their parent.", "Order of distance from the root."][q]}`);
+    } })));
+    widget("all-t17-inorder", "Inorder with an explicit stack", (f) => {
+        const t = [1, 2, 3, 4, 5];
+        const st = [], out = [], m = {};
+        const show = (i, n) => f(tree(t, i === undefined ? m : { ...m, [i]: "a" }), panes([["stack", st.map((x) => t[x]), {}, true], ["output", out]]), n);
+        show(undefined, "Slide left while pushing, then pop, visit and turn right.");
+        let i = 0;
+        while (i < 5 || st.length) {
+            while (i < 5) { st.push(i); m[i] = "c"; show(i, `Push ${t[i]} and go left.`); i = 2 * i + 1; }
+            i = st.pop();
+            out.push(t[i]);
+            m[i] = "d";
+            show(undefined, `Pop ${t[i]}, visit it, then go to its right side.`);
+            i = 2 * i + 2;
+        }
+        f(tree(t, m), row("output", chips(out, range(0, 4, "d"))), "!The stack did the job of the call stack: `O(H)` memory and no recursion limit.");
+    });
+    widget("all-t17-levels", "Level by level", (f) => {
+        const t = [3, 9, 20, null, null, 15, 7];
+        let q = [0];
+        const out = [], m = {};
+        f(tree(t), row("queue", chips([3])), "The queue starts with the root.");
+        while (q.length) {
+            q.forEach((i) => { m[i] = "a"; });
+            f(tree(t, m), row("queue", chips(q.map((i) => t[i]))), `This round takes exactly ${q.length} node(s).`);
+            out.push(`[${q.map((i) => t[i]).join(", ")}]`);
+            const nx = [];
+            q.forEach((i) => { m[i] = "d"; [2 * i + 1, 2 * i + 2].forEach((c) => { if (t[c]) nx.push(c); }); });
+            f(tree(t, { ...m, ...Object.fromEntries(nx.map((i) => [i, "c"])) }), row("queue", chips(nx.map((i) => t[i]))), row("levels", chips(out)), nx.length ? "Their children now fill the queue." : "No children are left.");
+            q = nx;
+        }
+        f(tree(t, m), row("levels", chips(out, range(0, 2, "d"))), "!Three levels. The right side view is the last value of each: 3, 20, 7.");
+    });
+    widget("all-t17-graph", "Traversal from A", [["bfs", "BFS with a queue"], ["dfs", "DFS with recursion"]].map(([value, label]) => ({ value, label, run: (f) => {
+        const g = { at: { A: [60, 120], B: [180, 45], C: [180, 195], D: [310, 120], E: [440, 120] }, w: 500, h: 240, edges: [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["D", "E"]] };
+        const N = { A: "BC", B: "AD", C: "AD", D: "BCE", E: "D" };
+        const m = {}, e = {}, out = [];
+        if (value === "bfs") {
+            const q = ["A"], seen = new Set("A");
+            f(graph(g, { A: "c" }), row("queue", chips(q)), "Put A in the queue and mark it.");
+            while (q.length) {
+                const u = q.shift();
+                out.push(u);
+                for (const v of N[u]) if (!seen.has(v)) { seen.add(v); q.push(v); m[v] = "c"; e[`${u}-${v}`] = "d"; }
+                f(graph(g, { ...m, [u]: "a" }, e), row("queue", chips(q)), row("order", chips(out)), `Take ${u} and add its new neighbours.`);
+                m[u] = "d";
+            }
+        } else {
+            f(graph(g), row("order", chips(out)), "Go to the first unvisited neighbour, again and again.");
+            const go = (u, from) => {
+                out.push(u);
+                if (from) e[`${from}-${u}`] = "d";
+                f(graph(g, { ...m, [u]: "a" }, e), row("order", chips(out)), `Visit ${u}.`);
+                m[u] = "c";
+                for (const v of N[u]) if (!out.includes(v)) go(v, u);
+                m[u] = "d";
+                f(graph(g, m, e), row("order", chips(out)), `${u} has no unvisited neighbour left, so go back.`);
+            };
+            go("A");
+        }
+        f(graph(g, m, e), row("order", chips(out, range(0, 4, "d"))), value === "bfs" ? "!BFS visits by distance: A, then B and C, then D, then E." : "!DFS reached D through B before it looked at C.");
+    } })));
+
+    widget("all-t18-choose", "Which structure fits?", (f) => {
+        const t = ["array", "hash map", "stack", "queue", "tree", "graph"];
+        f(row("tools", chips(t)), "Read the need first, then pick the tool.");
+        [["Give me element 500.", 0, "An index is one calculation."], ["Have I seen this name before?", 1, "Look-up by key in `O(1)`."], ["Undo the last action.", 2, "The most recent item leaves first."], ["Serve customers in arrival order.", 3, "The oldest item leaves first."], ["Add up sizes of nested folders.", 4, "One parent each and no loops."], ["Fewest flights between two cities.", 5, "Many paths and possible loops."]].forEach(([q, i, w]) => f(row("tools", chips(t, { [i]: "d" })), `${q} Use a **${t[i]}**. ${w}`));
+        f(row("tools", chips(t, range(0, 5, "d"))), "!Name the operation that must be fast, and the structure follows from it.");
+    });
+    widget("all-t18-odd", "Unpaired letters in carerac", (f) => {
+        const s = "carerac", o = new Set();
+        f(cells(s), row("odd", chips(o)), "Keep the letters that have appeared an odd number of times.");
+        [...s].forEach((c, i) => {
+            const h = o.delete(c);
+            if (!h) o.add(c);
+            f(cells(s, { ...range(0, i - 1, "m"), [i]: "a" }), row("odd", chips(o)), h ? `\`${c}\` now has a partner, so remove it.` : `\`${c}\` has no partner yet, so add it.`);
+        });
+        f(cells(s), row("odd", chips(o, { 0: "d" })), "!Only one letter is unpaired. It can sit in the middle, so a palindrome is possible.");
+    });
+    widget("all-t18-three-sum", "Triplets that sum to zero", (f) => {
+        const a = [-4, -1, -1, 0, 1, 2];
+        const out = [];
+        f(cells(a), row("found", chips(out)), "The sorted array. Fix one number, then converge on the rest.");
+        for (let i = 0; i < 4; i += 1) {
+            if (i && a[i] === a[i - 1]) { f(cells(a, { [i]: "o" }), row("found", chips(out)), `${a[i]} was already used as the first number, so skip it.`); continue; }
+            let l = i + 1, r = 5;
+            while (l < r) {
+                const t = a[i] + a[l] + a[r];
+                if (!t) out.push(`${a[i]}, ${a[l]}, ${a[r]}`);
+                f(cells(a, { [i]: "a", [l]: t ? "c" : "d", [r]: t ? "c" : "d" }, { [i]: "fixed", [l]: "L", [r]: "R" }), row("found", chips(out)), `\`${a[i]} + ${a[l]} + ${a[r]} = ${t}\`: ${t ? (t < 0 ? "too small, move L" : "too large, move R") : "a triplet"}.`);
+                if (!t) while (l < r && a[l] === a[l + 1]) l += 1;
+                if (t <= 0) l += 1; else r -= 1;
+            }
+        }
+        f(cells(a), row("found", chips(out, { 0: "d", 1: "d" })), "!Two triplets in `O(N^2)`. Sorting made two pointers and duplicate skipping possible.");
+    });
+    widget("all-t18-maze", "BFS through a maze", (f) => {
+        const z = [[0, 0, 1], [1, 0, 0], [1, 1, 0]];
+        const d = z.map((r) => r.map((x) => (x ? "#" : "")));
+        const m = {};
+        let q = [[0, 0]], s = 0;
+        d[0][0] = 0;
+        f(grid(d, { "0,0": "a" }), "Numbers show the distance from the start. `#` is a wall.");
+        while (q.length) {
+            const nx = [];
+            q.forEach(([r, c]) => { m[`${r},${c}`] = "d"; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([x, y]) => { if (d[r + x]?.[c + y] === "") { d[r + x][c + y] = s + 1; nx.push([r + x, c + y]); } }); });
+            s += 1;
+            if (!nx.length) break;
+            f(grid(d, { ...m, ...Object.fromEntries(nx.map((p) => [p.join(","), "a"])) }), `All cells at distance ${s} are reached together.`);
+            q = nx;
+        }
+        f(grid(d, { ...m, "2,2": "a" }), "!The exit is reached at distance 4. BFS explores by distance, so the first arrival is the shortest.");
+    });
 });

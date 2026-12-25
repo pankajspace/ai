@@ -4096,11 +4096,1405 @@ console.log(shortest([1, 1], 5));  // 0
 
 Finding things quickly, and the three sorts that explain what sorting costs.
 
+<a id="14-linear-binary-search"></a>
+
+## 14. Linear & Binary Search
+
+### Theory
+
+- **Linear search** `O(N)` <!-- good -->
+- **Binary search** `O(log N)` <!-- great -->
+- **Extra space** `O(1)` <!-- great -->
+- **Binary search needs** `sorted data` <!-- ok -->
+
+Searching means finding where a value is, or proving that it is missing. **Linear search** checks one element after another and works on any data. **Binary search** checks the middle of a sorted range and throws away the half that cannot contain the answer.
+
+1. **Binary search halves the range**, so one million elements need about 20 checks.
+2. **The range is the invariant.** If the target exists, it is always inside `[lo, hi]`.
+3. **Every step must shrink the range**, or the loop never ends.
+4. **Sorting first costs `O(N log N)`.** For a single search in unsorted data, linear search is cheaper.
+
+> **Interactive animation:** `all-t14-halve`
+
+<a id="14-linear-binary-search-lower-bound-and-upper-bound"></a>
+
+#### Lower bound and upper bound
+
+1. **Lower bound**: the first index whose value is `>= target`. It is also the place where the target could be inserted.
+2. **Upper bound**: the first index whose value is `> target`.
+3. **Count of a value** is `upper - lower`. If they are equal, the value is missing.
+4. Think of the array as a row of `false, false, true, true`. Both bounds find the **first true**, for a different question.
+
+```text
+index            0  1  2  3  4  5
+A                1  3  3  3  5  8       target 3
+A[i] >= 3 ?      F  T  T  T  T  T       lower bound = 1
+A[i] >  3 ?      F  F  F  F  T  T       upper bound = 4      count = 3
+```
+
+```python
+from bisect import bisect_left, bisect_right
+
+nums = [1, 3, 3, 3, 5, 8]
+print(bisect_left(nums, 3), bisect_right(nums, 3))  # 1 4
+print(bisect_left(nums, 4))     # missing: where it would be inserted  # 4
+```
+
+```javascript
+function lowerBound(nums, target) {     // JavaScript has no built-in version
+    let lo = 0, hi = nums.length;
+    while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (nums[mid] < target) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}
+
+const nums = [1, 3, 3, 3, 5, 8];
+console.log(lowerBound(nums, 3), lowerBound(nums, 4));   // upper bound of 3 = lower bound of 4  // 1 4
+console.log(lowerBound(nums, 4));     // missing: where it would be inserted  // 4
+```
+
+> **Analogy** 📖
+>
+> **Picture it — guess the number**
+>
+> I think of a number from 1 to 100 and answer "higher" or "lower". Guessing 50 first removes half of the numbers. Guessing 1, 2, 3 in order is linear search.
+
+<a id="14-linear-binary-search-two-templates-to-remember"></a>
+
+#### Two templates to remember
+
+1. **Exact match**: `lo = 0`, `hi = N - 1`, loop while `lo <= hi`, then move to `mid + 1` or `mid - 1`.
+2. **First true**: `lo = 0`, `hi = N`, loop while `lo < hi`, then `hi = mid` or `lo = mid + 1`. The answer is `lo`.
+3. Do not mix them. `hi = mid` with `lo <= hi` can loop forever.
+
+- **Strength — Extremely fast on sorted data.** Doubling the data adds only one more step.
+- **Weakness — Needs order.** Keeping an array sorted while inserting costs `O(N)` per insert.
+
+> **Warning**
+>
+> In languages with fixed-size integers `lo + hi` can overflow. Write `lo + (hi - lo) // 2`. In JavaScript, `>> 1` works only below `2^31`.
+
+> **Interview**
+>
+> Say what `lo` and `hi` mean before you write the loop. Interviewers look for a clear invariant more than for speed.
+
+### Questions
+
+1. Find a value in a sorted array
+
+Return the index of the target, or `-1`.
+
+```text
+[2, 5, 8, 12, 16, 23, 38], target = 23  ->  5
+```
+
+<a id="14-linear-binary-search-q1-linear-scan"></a>
+
+#### 1. Linear scan **T(N), S(1)**
+
+Check each element in order. It needs no sorting and is perfectly fine for small or unsorted data.
+
+```python
+# Approach: Linear scan
+def search(nums, target):
+    for i, value in enumerate(nums):
+        if value == target:
+            return i
+    return -1
+
+print(search([2, 5, 8, 12, 16, 23, 38], 23))  # 5
+print(search([2, 5, 8], 7))  # -1
+
+# Time Complexity: O(N) - the target may be last or missing
+# Space Complexity: O(1) - one index
+```
+
+```javascript
+// Approach: Linear scan
+function search(nums, target) {
+    for (let i = 0; i < nums.length; i++) {
+        if (nums[i] === target) return i;
+    }
+    return -1;
+}
+
+console.log(search([2, 5, 8, 12, 16, 23, 38], 23));  // 5
+console.log(search([2, 5, 8], 7));  // -1
+
+// Time Complexity: O(N) - the target may be last or missing
+// Space Complexity: O(1) - one index
+```
+
+<a id="14-linear-binary-search-q1-binary-search"></a>
+
+#### 2. Binary search **T(log N), S(1)**
+
+Look at the middle. If it is too small, the target can only be to its right, so the left half and the middle are gone. When `lo` passes `hi`, the range is empty and the target does not exist.
+
+```python
+# Approach: Binary search
+def search(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+print(search([2, 5, 8, 12, 16, 23, 38], 23))  # 5
+print(search([2, 5, 8], 7))  # -1
+
+# Time Complexity: O(log N) - the range halves each step
+# Space Complexity: O(1) - two bounds
+```
+
+```javascript
+// Approach: Binary search
+function search(nums, target) {
+    let lo = 0, hi = nums.length - 1;
+    while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (nums[mid] === target) return mid;
+        if (nums[mid] < target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return -1;
+}
+
+console.log(search([2, 5, 8, 12, 16, 23, 38], 23));  // 5
+console.log(search([2, 5, 8], 7));  // -1
+
+// Time Complexity: O(log N) - the range halves each step
+// Space Complexity: O(1) - two bounds
+```
+
+> **Interactive animation:** `all-t14-search`
+
+2. First and last position of a value
+
+A sorted array may contain duplicates. Return the first and last index of the target, or `[-1, -1]`.
+
+```text
+[5, 7, 7, 8, 8, 10], target = 8  ->  [3, 4]
+[5, 7, 7, 8, 8, 10], target = 6  ->  [-1, -1]
+```
+
+<a id="14-linear-binary-search-q2-two-lower-bounds"></a>
+
+#### Two lower bounds **T(log N), S(1)**
+
+Finding any 8 and walking outward costs `O(N)` when all values are equal. Instead ask twice for a "first true": the first index `>= 8`, and the first index `>= 9`. The last 8 sits just before the second one.
+
+```python
+# Approach: Two lower bounds
+def lower_bound(nums, target):
+    lo, hi = 0, len(nums)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if nums[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid             # mid may be the answer, keep it
+    return lo
+
+def first_last(nums, target):
+    start = lower_bound(nums, target)
+    if start == len(nums) or nums[start] != target:
+        return [-1, -1]
+    return [start, lower_bound(nums, target + 1) - 1]
+
+print(first_last([5, 7, 7, 8, 8, 10], 8))  # [3, 4]
+print(first_last([5, 7, 7, 8, 8, 10], 6))  # [-1, -1]
+
+# Time Complexity: O(log N) - two binary searches
+# Space Complexity: O(1) - two bounds
+```
+
+```javascript
+// Approach: Two lower bounds
+function lowerBound(nums, target) {
+    let lo = 0, hi = nums.length;
+    while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (nums[mid] < target) lo = mid + 1;
+        else hi = mid;           // mid may be the answer, keep it
+    }
+    return lo;
+}
+
+function firstLast(nums, target) {
+    const start = lowerBound(nums, target);
+    if (nums[start] !== target) return [-1, -1];
+    return [start, lowerBound(nums, target + 1) - 1];
+}
+
+console.log(firstLast([5, 7, 7, 8, 8, 10], 8));  // [ 3, 4 ]
+console.log(firstLast([5, 7, 7, 8, 8, 10], 6));  // [ -1, -1 ]
+
+// Time Complexity: O(log N) - two binary searches
+// Space Complexity: O(1) - two bounds
+```
+
+> **Interactive animation:** `all-t14-bounds`
+
+3. Integer square root
+
+Return the square root of `n`, rounded down, without a built-in root function.
+
+```text
+n = 8 -> 2      n = 16 -> 4
+```
+
+<a id="14-linear-binary-search-q3-binary-search-over-the-numbers-0-n"></a>
+
+#### Binary search over the numbers 0..n **T(log N), S(1)**
+
+There is no array, but the question "is `x * x <= n`?" is true for small `x` and false for large `x`. That single switch from true to false is all binary search needs. Topic 43 builds a whole technique on this idea.
+
+```python
+# Approach: Binary search over the numbers 0..n
+def int_sqrt(n):
+    lo, hi, best = 0, n, 0
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if mid * mid <= n:
+            best = mid           # works, but a larger one may work too
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return best
+
+print(int_sqrt(8), int_sqrt(16), int_sqrt(0))  # 2 4 0
+
+# Time Complexity: O(log N) - the range of candidates halves
+# Space Complexity: O(1) - two bounds
+```
+
+```javascript
+// Approach: Binary search over the numbers 0..n
+function intSqrt(n) {
+    let lo = 0, hi = n, best = 0;
+    while (lo <= hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (mid * mid <= n) {
+            best = mid;          // works, but a larger one may work too
+            lo = mid + 1;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    return best;
+}
+
+console.log(intSqrt(8), intSqrt(16), intSqrt(0));  // 2 4 0
+
+// Time Complexity: O(log N) - the range of candidates halves
+// Space Complexity: O(1) - two bounds
+```
+
+> **Interactive animation:** `all-t14-sqrt`
+
+<a id="15-bubble-selection-insertion-sort"></a>
+
+## 15. Bubble, Selection & Insertion Sort
+
+### Theory
+
+- **Bubble sort** `O(N^2)` <!-- bad -->
+- **Selection sort** `O(N^2)` <!-- bad -->
+- **Insertion sort, nearly sorted** `O(N)` <!-- great -->
+- **Extra space** `O(1)` <!-- great -->
+
+These three sorts are simple, work in place and compare elements directly. They are too slow for large inputs, but they show what sorting costs and one of them, insertion sort, is still used inside real libraries.
+
+1. **Bubble sort** swaps neighbours that are in the wrong order. After pass `i`, the `i` largest elements are in place at the end.
+2. **Selection sort** finds the smallest remaining element and swaps it to the front. It makes at most `N - 1` swaps.
+3. **Insertion sort** grows a sorted part on the left by sliding each new element into its place.
+
+> **Interactive animation:** `all-t15-three`
+
+<a id="15-bubble-selection-insertion-sort-words-used-to-describe-sorts"></a>
+
+#### Words used to describe sorts
+
+1. **In place**: uses only `O(1)` extra memory.
+2. **Stable**: equal elements keep their original order. This matters when you sort by one field and then by another.
+3. **Adaptive**: runs faster when the input is almost sorted.
+4. **Inversion**: a pair in the wrong order. Bubble and insertion sort fix exactly one inversion per swap, so their swap count equals the number of inversions.
+
+```text
+              worst     best      stable   adaptive   swaps
+Bubble        O(N^2)    O(N)      yes      yes        many
+Selection     O(N^2)    O(N^2)    no       no         at most N - 1
+Insertion     O(N^2)    O(N)      yes      yes        many
+```
+
+```python
+people = [("ann", 30), ("bob", 25), ("cat", 30)]
+print(sorted(people, key=lambda p: p[1]))    # stable: ann stays before cat  # [('bob', 25), ('ann', 30), ('cat', 30)]
+```
+
+```javascript
+const people = [["ann", 30], ["bob", 25], ["cat", 30]];
+console.log([...people].sort((a, b) => a[1] - b[1]));    // stable: ann stays before cat  // [ [ 'bob', 25 ], [ 'ann', 30 ], [ 'cat', 30 ] ]
+```
+
+> **Analogy** 🃏
+>
+> **Picture it — sorting playing cards**
+>
+> Most people sort a hand of cards with insertion sort. The cards on the left are in order; you take the next one, slide it past the larger cards, and drop it in the gap.
+
+<a id="15-bubble-selection-insertion-sort-when-to-use-which"></a>
+
+#### When to use which
+
+1. **Small arrays (under about 20 elements)**: insertion sort. Timsort and Introsort switch to it for small parts.
+2. **Nearly sorted data**: insertion sort is close to `O(N)`.
+3. **Writing is expensive**: selection sort, because it swaps least.
+4. **Anything else**: use the built-in sort, which is `O(N log N)`.
+
+- **Strength — Easy to write and reason about.** No recursion and no extra memory.
+- **Weakness — Quadratic.** At 100,000 elements, `N^2` is 10 billion steps.
+
+> **Warning**
+>
+> JavaScript `sort()` without a comparator sorts as text, so `[10, 9, 1].sort()` gives `[1, 10, 9]`. Always pass `(a, b) => a - b` for numbers.
+
+> **Interview**
+>
+> Know which of the three are stable and why. Selection sort is not, because a long-distance swap can jump over an equal element.
+
+### Questions
+
+1. Bubble sort with early exit
+
+Sort the array in ascending order, and stop as soon as a pass makes no swaps.
+
+```text
+[5, 1, 4, 2, 8]  ->  [1, 2, 4, 5, 8]
+```
+
+<a id="15-bubble-selection-insertion-sort-q1-swap-neighbours"></a>
+
+#### Swap neighbours **T(N^2), S(1)**
+
+Each pass carries the largest unsorted element to the end, like a bubble rising. So the next pass can stop one position earlier. A pass without swaps proves that the array is sorted.
+
+```python
+# Approach: Swap neighbours
+def bubble_sort(nums):
+    for end in range(len(nums) - 1, 0, -1):
+        swapped = False
+        for i in range(end):
+            if nums[i] > nums[i + 1]:
+                nums[i], nums[i + 1] = nums[i + 1], nums[i]
+                swapped = True
+        if not swapped:
+            break                # nothing moved: already sorted
+    return nums
+
+print(bubble_sort([5, 1, 4, 2, 8]))  # [1, 2, 4, 5, 8]
+
+# Time Complexity: O(N^2) - O(N) when already sorted
+# Space Complexity: O(1) - in place
+```
+
+```javascript
+// Approach: Swap neighbours
+function bubbleSort(nums) {
+    for (let end = nums.length - 1; end > 0; end--) {
+        let swapped = false;
+        for (let i = 0; i < end; i++) {
+            if (nums[i] > nums[i + 1]) {
+                [nums[i], nums[i + 1]] = [nums[i + 1], nums[i]];
+                swapped = true;
+            }
+        }
+        if (!swapped) break;     // nothing moved: already sorted
+    }
+    return nums;
+}
+
+console.log(bubbleSort([5, 1, 4, 2, 8]));  // [ 1, 2, 4, 5, 8 ]
+
+// Time Complexity: O(N^2) - O(N) when already sorted
+// Space Complexity: O(1) - in place
+```
+
+> **Interactive animation:** `all-t15-bubble`
+
+2. Selection sort
+
+Sort the array using as few swaps as possible.
+
+```text
+[64, 25, 12, 22, 11]  ->  [11, 12, 22, 25, 64]
+```
+
+<a id="15-bubble-selection-insertion-sort-q2-pick-the-smallest"></a>
+
+#### Pick the smallest **T(N^2), S(1)**
+
+The left part is final. Scan the rest for its smallest element and swap that into the next position. The scan always runs in full, so even sorted input costs `O(N^2)`.
+
+```python
+# Approach: Pick the smallest
+def selection_sort(nums):
+    for i in range(len(nums) - 1):
+        smallest = i
+        for j in range(i + 1, len(nums)):
+            if nums[j] < nums[smallest]:
+                smallest = j
+        nums[i], nums[smallest] = nums[smallest], nums[i]
+    return nums
+
+print(selection_sort([64, 25, 12, 22, 11]))  # [11, 12, 22, 25, 64]
+
+# Time Complexity: O(N^2) - a full scan for each position
+# Space Complexity: O(1) - in place
+```
+
+```javascript
+// Approach: Pick the smallest
+function selectionSort(nums) {
+    for (let i = 0; i < nums.length - 1; i++) {
+        let smallest = i;
+        for (let j = i + 1; j < nums.length; j++) {
+            if (nums[j] < nums[smallest]) smallest = j;
+        }
+        [nums[i], nums[smallest]] = [nums[smallest], nums[i]];
+    }
+    return nums;
+}
+
+console.log(selectionSort([64, 25, 12, 22, 11]));  // [ 11, 12, 22, 25, 64 ]
+
+// Time Complexity: O(N^2) - a full scan for each position
+// Space Complexity: O(1) - in place
+```
+
+> **Interactive animation:** `all-t15-selection`
+
+3. Insertion sort
+
+Sort the array by growing a sorted part from the left.
+
+```text
+[7, 3, 5, 2]  ->  [2, 3, 5, 7]
+```
+
+<a id="15-bubble-selection-insertion-sort-q3-shift-and-drop"></a>
+
+#### Shift and drop **T(N^2), S(1)**
+
+Take the next element out, shift every larger element one step right, and drop it into the gap. Using shifts instead of swaps halves the writes. **Tip:** use `>` and not `>=` in the comparison, which keeps equal elements in order.
+
+```python
+# Approach: Shift and drop
+def insertion_sort(nums):
+    for i in range(1, len(nums)):
+        value, j = nums[i], i - 1
+        while j >= 0 and nums[j] > value:
+            nums[j + 1] = nums[j]        # shift right
+            j -= 1
+        nums[j + 1] = value              # drop into the gap
+    return nums
+
+print(insertion_sort([7, 3, 5, 2]))  # [2, 3, 5, 7]
+print(insertion_sort([1, 2, 3]))  # [1, 2, 3]
+
+# Time Complexity: O(N^2) - O(N) when nearly sorted
+# Space Complexity: O(1) - in place
+```
+
+```javascript
+// Approach: Shift and drop
+function insertionSort(nums) {
+    for (let i = 1; i < nums.length; i++) {
+        const value = nums[i];
+        let j = i - 1;
+        while (j >= 0 && nums[j] > value) {
+            nums[j + 1] = nums[j];       // shift right
+            j--;
+        }
+        nums[j + 1] = value;             // drop into the gap
+    }
+    return nums;
+}
+
+console.log(insertionSort([7, 3, 5, 2]));  // [ 2, 3, 5, 7 ]
+console.log(insertionSort([1, 2, 3]));  // [ 1, 2, 3 ]
+
+// Time Complexity: O(N^2) - O(N) when nearly sorted
+// Space Complexity: O(1) - in place
+```
+
+> **Interactive animation:** `all-t15-insertion`
+
 <a id="unit-8"></a>
 
 ## Unit 8 — Algorithms · Recursion & Traversal
 
 Solving a problem through smaller copies of itself, then visiting every node of a tree or graph.
+
+<a id="16-recursion-basics"></a>
+
+## 16. Recursion Basics
+
+### Theory
+
+- **Time** `calls * work per call` <!-- good -->
+- **Space** `O(maximum depth)` <!-- ok -->
+- **Python default limit** `about 1000 frames` <!-- bad -->
+
+A recursive function solves a problem by calling itself on a **smaller version** of the same problem. It stops at a case so small that the answer is known.
+
+1. **Base case.** The smallest input, answered directly. Without it the calls never end.
+2. **Recursive case.** Reduce the input and call the same function. Every call must move closer to the base case.
+3. **Trust the call.** Assume the function already works for the smaller input. Your only job is to use that result. This is called the **leap of faith**.
+4. **The call stack** keeps one frame per unfinished call, so memory grows with the depth, even if you create no variables.
+
+> **Interactive animation:** `all-t16-stack`
+
+<a id="16-recursion-basics-before-the-call-or-after-the-call"></a>
+
+#### Before the call or after the call
+
+1. Work written **before** the recursive call happens on the way down, in forward order.
+2. Work written **after** the call happens on the way back, in reverse order.
+3. Swapping two lines can therefore reverse the output.
+
+```python
+def down(n):
+    if n == 0:
+        return []
+    return [n] + down(n - 1)     # work before: 3, 2, 1
+
+def up(n):
+    if n == 0:
+        return []
+    return up(n - 1) + [n]       # work after: 1, 2, 3
+
+print(down(3), up(3))  # [3, 2, 1] [1, 2, 3]
+```
+
+```javascript
+function down(n) {
+    if (n === 0) return [];
+    return [n, ...down(n - 1)];  // work before: 3, 2, 1
+}
+
+function up(n) {
+    if (n === 0) return [];
+    return [...up(n - 1), n];    // work after: 1, 2, 3
+}
+
+console.log(down(3), up(3));  // [ 3, 2, 1 ] [ 1, 2, 3 ]
+```
+
+> **Analogy** 🪆
+>
+> **Picture it — Russian dolls**
+>
+> Open a doll and find a smaller one. Keep going until a doll does not open: that is the base case. Then you close them again in the opposite order, which is the returning phase.
+
+<a id="16-recursion-basics-a-recipe-for-writing-recursion"></a>
+
+#### A recipe for writing recursion
+
+1. **Say what the function returns**, in one sentence, for example "the sum of the first `n` numbers".
+2. **Find the smaller problem** hidden inside: `sum(n - 1)`.
+3. **Combine**: `n + sum(n - 1)`.
+4. **Add the base case**: `sum(0) = 0`.
+5. **Count the cost** by drawing the call tree: number of calls times the work in each.
+
+- **Strength — Matches recursive data.** Trees, nested lists and divide-and-conquer become short and clear.
+- **Weakness — Stack depth.** A chain of 100,000 calls overflows in most languages, where a loop would not.
+
+> **Warning**
+>
+> Two recursive calls on nearly the same input can explode. Plain `fib(50)` makes billions of calls. Store results (topic 63) when the same input appears again.
+
+> **Interview**
+>
+> State the base case first and the meaning of the return value second. Then the recursive line almost writes itself.
+
+### Questions
+
+1. Factorial
+
+Return `n! = n * (n - 1) * ... * 1`, with `0! = 1`.
+
+```text
+4! = 4 * 3 * 2 * 1 = 24
+```
+
+<a id="16-recursion-basics-q1-multiply-on-the-way-back"></a>
+
+#### Multiply on the way back **T(N), S(N)**
+
+If somebody hands you `(n - 1)!`, multiply it by `n`. The calls go down to 0, and the products are formed while returning.
+
+```python
+# Approach: Multiply on the way back
+def factorial(n):
+    if n == 0:
+        return 1                     # base case
+    return n * factorial(n - 1)      # trust the smaller answer
+
+print(factorial(4), factorial(0))  # 24 1
+
+# Time Complexity: O(N) - one call per number
+# Space Complexity: O(N) - N waiting frames
+```
+
+```javascript
+// Approach: Multiply on the way back
+function factorial(n) {
+    if (n === 0) return 1;           // base case
+    return n * factorial(n - 1);     // trust the smaller answer
+}
+
+console.log(factorial(4), factorial(0));  // 24 1
+
+// Time Complexity: O(N) - one call per number
+// Space Complexity: O(N) - N waiting frames
+```
+
+> **Interactive animation:** `all-t16-factorial`
+
+2. Fibonacci and the call tree
+
+Return the `n`-th Fibonacci number, where `fib(0) = 0`, `fib(1) = 1` and `fib(n) = fib(n - 1) + fib(n - 2)`.
+
+```text
+0, 1, 1, 2, 3, 5, 8      fib(6) = 8
+```
+
+<a id="16-recursion-basics-q2-two-calls-per-step"></a>
+
+#### 1. Two calls per step **T(2^N), S(N)**
+
+The code copies the definition. The call tree shows the problem: `fib(3)` is computed again and again on different branches, so the work grows exponentially.
+
+```python
+# Approach: Two calls per step
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print([fib(i) for i in range(7)])  # [0, 1, 1, 2, 3, 5, 8]
+
+# Time Complexity: O(2^N) - the call tree nearly doubles per level
+# Space Complexity: O(N) - the longest branch
+```
+
+```javascript
+// Approach: Two calls per step
+function fib(n) {
+    if (n < 2) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+
+console.log([0, 1, 2, 3, 4, 5, 6].map(fib));
+// [
+//   0, 1, 1, 2,
+//   3, 5, 8
+// ]
+
+// Time Complexity: O(2^N) - the call tree nearly doubles per level
+// Space Complexity: O(N) - the longest branch
+```
+
+<a id="16-recursion-basics-q2-remember-earlier-answers"></a>
+
+#### 2. Remember earlier answers **T(N), S(N)**
+
+There are only `n + 1` different inputs, so store each answer the first time. Every repeated branch becomes a single look-up. This is **memoization**, the first step of dynamic programming.
+
+```python
+# Approach: Remember earlier answers
+def fib(n, memo=None):
+    memo = {} if memo is None else memo
+    if n < 2:
+        return n
+    if n not in memo:
+        memo[n] = fib(n - 1, memo) + fib(n - 2, memo)
+    return memo[n]
+
+print([fib(i) for i in range(7)])  # [0, 1, 1, 2, 3, 5, 8]
+print(fib(50))  # 12586269025
+
+# Time Complexity: O(N) - each input is computed once
+# Space Complexity: O(N) - stored answers and the stack
+```
+
+```javascript
+// Approach: Remember earlier answers
+function fib(n, memo = new Map()) {
+    if (n < 2) return n;
+    if (!memo.has(n)) memo.set(n, fib(n - 1, memo) + fib(n - 2, memo));
+    return memo.get(n);
+}
+
+console.log([0, 1, 2, 3, 4, 5, 6].map((i) => fib(i)));
+// [
+//   0, 1, 1, 2,
+//   3, 5, 8
+// ]
+console.log(fib(50));  // 12586269025
+
+// Time Complexity: O(N) - each input is computed once
+// Space Complexity: O(N) - stored answers and the stack
+```
+
+> **Interactive animation:** `all-t16-fib`
+
+3. Tower of Hanoi
+
+Move `n` disks from peg A to peg C using peg B. Move one disk at a time and never put a larger disk on a smaller one. Return the moves.
+
+```text
+n = 2:  A->B, A->C, B->C      (2^n - 1 = 3 moves)
+```
+
+<a id="16-recursion-basics-q3-trust-the-smaller-tower"></a>
+
+#### Trust the smaller tower **T(2^N), S(N)**
+
+The largest disk can move only when everything above it is on the spare peg. So: move `n - 1` disks out of the way, move the big one, then move the `n - 1` disks on top. Do not try to follow every step in your head; trust the smaller call.
+
+```python
+# Approach: Trust the smaller tower
+def hanoi(n, source="A", spare="B", target="C"):
+    if n == 0:
+        return []
+    return (hanoi(n - 1, source, target, spare)     # clear the way
+            + [source + "->" + target]              # move the largest disk
+            + hanoi(n - 1, spare, source, target))  # put the rest on top
+
+print(hanoi(2))  # ['A->B', 'A->C', 'B->C']
+print(len(hanoi(3)), " ".join(hanoi(3)))  # 7 A->C A->B C->B A->C B->A B->C A->C
+
+# Time Complexity: O(2^N) - the number of moves is 2^n - 1
+# Space Complexity: O(N) - depth of the calls, not counting the output
+```
+
+```javascript
+// Approach: Trust the smaller tower
+function hanoi(n, source = "A", spare = "B", target = "C") {
+    if (n === 0) return [];
+    return [
+        ...hanoi(n - 1, source, target, spare),     // clear the way
+        `${source}->${target}`,                     // move the largest disk
+        ...hanoi(n - 1, spare, source, target),     // put the rest on top
+    ];
+}
+
+console.log(hanoi(2));  // [ 'A->B', 'A->C', 'B->C' ]
+console.log(hanoi(3).length, hanoi(3).join(" "));  // 7 A->C A->B C->B A->C B->A B->C A->C
+
+// Time Complexity: O(2^N) - the number of moves is 2^n - 1
+// Space Complexity: O(N) - depth of the calls, not counting the output
+```
+
+> **Interactive animation:** `all-t16-hanoi`
+
+<a id="17-tree-graph-traversals"></a>
+
+## 17. Tree & Graph Traversals
+
+### Theory
+
+- **DFS on a tree** `O(N)` <!-- good -->
+- **BFS on a tree** `O(N)` <!-- good -->
+- **DFS and BFS on a graph** `O(V + E)` <!-- good -->
+- **BFS memory** `O(width)` <!-- ok -->
+
+Traversal means visiting every node exactly once. There are two basic orders. **Depth-first search (DFS)** follows one path to its end before trying the next. **Breadth-first search (BFS)** visits everything near the start before anything further away.
+
+1. **DFS uses a stack**, either the call stack or your own.
+2. **BFS uses a queue**, so it visits in order of distance.
+3. **Trees need no visited set**, because there is only one way to reach each node. **Graphs do**, because cycles would loop forever.
+
+> **Interactive animation:** `all-t17-orders`
+
+<a id="17-tree-graph-traversals-three-depth-first-orders-on-a-binary-tree"></a>
+
+#### Three depth-first orders on a binary tree
+
+1. **Preorder**: node, left, right. Use it to copy or save a tree, because parents come first.
+2. **Inorder**: left, node, right. On a binary search tree it gives sorted order.
+3. **Postorder**: left, right, node. Use it when a node needs the answers of its children, such as heights or folder sizes.
+4. The name says when the **node itself** is visited: before, between or after its children.
+
+```text
+      1            Preorder    1 2 4 5 3
+     / \           Inorder     4 2 5 1 3
+    2   3          Postorder   4 5 2 3 1
+   / \             Level       1 | 2 3 | 4 5
+  4   5
+```
+
+> **Analogy** 🌊
+>
+> **Picture it — exploring a cave or dropping a stone**
+>
+> DFS is a person in a cave with a thread: go as deep as possible, then follow the thread back to the last junction. BFS is a stone dropped into water: the circle grows by the same distance in every direction.
+
+<a id="17-tree-graph-traversals-which-one-to-choose"></a>
+
+#### Which one to choose
+
+1. **Fewest steps in an unweighted graph**: BFS. The first time it reaches a node is along a shortest path.
+2. **Level by level**: BFS.
+3. **Paths, backtracking, cycle checks, subtree answers**: DFS.
+4. **Memory**: DFS stores the depth, BFS stores the width. A wide shallow tree suits DFS; a deep narrow one suits BFS.
+
+- **Strength — Linear and simple.** Both visit each node and edge once.
+- **Weakness — Deep recursion.** DFS on a chain of 100,000 nodes overflows the call stack. Use your own stack.
+
+> **Warning**
+>
+> In BFS mark a vertex as visited when you **add** it to the queue, not when you remove it. Otherwise it can be added many times.
+
+> **Interview**
+>
+> Most tree and graph questions are one of these two plus a small amount of work at each node. Say which one you chose and why.
+
+### Questions
+
+1. Preorder, inorder and postorder
+
+Return the three depth-first orders of a binary tree.
+
+<a id="17-tree-graph-traversals-q1-recursive"></a>
+
+#### 1. Recursive **T(N), S(H)**
+
+The three versions differ only in where the value is added. Trace one node: you pass it on the way down, between its children, and on the way up.
+
+```python
+# Approach: Recursive
+# Helpers from topic 9: build_tree
+def orders(root):
+    pre, inside, post = [], [], []
+
+    def visit(node):
+        if node is None:
+            return
+        pre.append(node.val)         # on the way down
+        visit(node.left)
+        inside.append(node.val)      # between the children
+        visit(node.right)
+        post.append(node.val)        # on the way up
+
+    visit(root)
+    return pre, inside, post
+
+print(orders(build_tree([1, 2, 3, 4, 5])))  # ([1, 2, 4, 5, 3], [4, 2, 5, 1, 3], [4, 5, 2, 3, 1])
+
+# Time Complexity: O(N) - each node once
+# Space Complexity: O(H) - the call stack
+```
+
+```javascript
+// Approach: Recursive
+// Helpers from topic 9: buildTree
+function orders(root) {
+    const pre = [], inside = [], post = [];
+    const visit = (node) => {
+        if (!node) return;
+        pre.push(node.val);          // on the way down
+        visit(node.left);
+        inside.push(node.val);       // between the children
+        visit(node.right);
+        post.push(node.val);         // on the way up
+    };
+    visit(root);
+    return [pre, inside, post];
+}
+
+console.log(orders(buildTree([1, 2, 3, 4, 5])));  // [ [ 1, 2, 4, 5, 3 ], [ 4, 2, 5, 1, 3 ], [ 4, 5, 2, 3, 1 ] ]
+
+// Time Complexity: O(N) - each node once
+// Space Complexity: O(H) - the call stack
+```
+
+<a id="17-tree-graph-traversals-q1-iterative-inorder-with-a-stack"></a>
+
+#### 2. Iterative inorder with a stack **T(N), S(H)**
+
+Do by hand what the call stack does: go left as far as possible while pushing nodes, then pop one, visit it, and turn right. The stack holds the nodes whose left side is finished or in progress.
+
+```python
+# Approach: Iterative inorder with a stack
+# Helpers from topic 9: build_tree
+def inorder(root):
+    out, stack, node = [], [], root
+    while node or stack:
+        while node:                  # slide down the left side
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        out.append(node.val)
+        node = node.right
+    return out
+
+print(inorder(build_tree([1, 2, 3, 4, 5])))  # [4, 2, 5, 1, 3]
+
+# Time Complexity: O(N) - each node is pushed and popped once
+# Space Complexity: O(H) - the explicit stack
+```
+
+```javascript
+// Approach: Iterative inorder with a stack
+// Helpers from topic 9: buildTree
+function inorder(root) {
+    const out = [], stack = [];
+    let node = root;
+    while (node || stack.length) {
+        while (node) {               // slide down the left side
+            stack.push(node);
+            node = node.left;
+        }
+        node = stack.pop();
+        out.push(node.val);
+        node = node.right;
+    }
+    return out;
+}
+
+console.log(inorder(buildTree([1, 2, 3, 4, 5])));  // [ 4, 2, 5, 1, 3 ]
+
+// Time Complexity: O(N) - each node is pushed and popped once
+// Space Complexity: O(H) - the explicit stack
+```
+
+> **Interactive animation:** `all-t17-inorder`
+
+2. Level order, right side view and zigzag
+
+Return the values level by level. Then derive two popular variants: the last value of each level, and levels that alternate direction.
+
+```text
+[3, 9, 20, null, null, 15, 7]
+levels  [[3], [9, 20], [15, 7]]    right side  [3, 20, 7]    zigzag  [[3], [20, 9], [15, 7]]
+```
+
+<a id="17-tree-graph-traversals-q2-queue-one-level-at-a-time"></a>
+
+#### Queue, one level at a time **T(N), S(W)**
+
+At the start of each round the queue holds exactly one level. Remember its size, take out that many nodes, and add their children. The variants need no new traversal, only a different reading of the levels.
+
+```python
+# Approach: Queue, one level at a time
+# Helpers from topic 9: build_tree
+def levels(root):
+    out, queue = [], deque([root] if root else [])
+    while queue:
+        level = []
+        for _ in range(len(queue)):      # exactly the nodes of this level
+            node = queue.popleft()
+            level.append(node.val)
+            queue.extend(child for child in (node.left, node.right) if child)
+        out.append(level)
+    return out
+
+result = levels(build_tree([3, 9, 20, None, None, 15, 7]))
+print(result)  # [[3], [9, 20], [15, 7]]
+print([level[-1] for level in result])                                        # right side  # [3, 20, 7]
+print([level[::-1] if i % 2 else level for i, level in enumerate(result)])    # zigzag  # [[3], [20, 9], [15, 7]]
+
+# Time Complexity: O(N) - each node enters and leaves the queue once
+# Space Complexity: O(W) - the widest level
+```
+
+```javascript
+// Approach: Queue, one level at a time
+// Helpers from topic 9: buildTree
+function levels(root) {
+    const out = [];
+    let level = root ? [root] : [];
+    while (level.length) {               // the array holds exactly one level
+        out.push(level.map((node) => node.val));
+        level = level.flatMap((node) => [node.left, node.right]).filter(Boolean);
+    }
+    return out;
+}
+
+const result = levels(buildTree([3, 9, 20, null, null, 15, 7]));
+console.log(result);  // [ [ 3 ], [ 9, 20 ], [ 15, 7 ] ]
+console.log(result.map((level) => level.at(-1)));                                   // right side  // [ 3, 20, 7 ]
+console.log(result.map((level, i) => (i % 2 ? [...level].reverse() : level)));      // zigzag  // [ [ 3 ], [ 20, 9 ], [ 15, 7 ] ]
+
+// Time Complexity: O(N) - each node enters and leaves the queue once
+// Space Complexity: O(W) - the widest level
+```
+
+> **Interactive animation:** `all-t17-levels`
+
+3. DFS and BFS on a graph
+
+Return the order in which DFS and BFS visit the vertices from a start vertex. The graph may contain cycles.
+
+```text
+A-B, A-C, B-D, C-D, D-E      from A
+DFS  A B D C E        BFS  A B C D E
+```
+
+<a id="17-tree-graph-traversals-q3-same-visited-set-different-container"></a>
+
+#### Same visited set, different container **T(V + E), S(V)**
+
+Both keep a visited set. DFS goes straight to the first unvisited neighbour, while BFS queues all neighbours and takes the oldest. Swap the queue for a stack and one becomes the other.
+
+```python
+# Approach: Same visited set, different container
+# Helpers from topic 10: make_graph
+def dfs(graph, start):
+    order, seen = [], set()
+
+    def visit(u):
+        seen.add(u)
+        order.append(u)
+        for v in graph[u]:
+            if v not in seen:
+                visit(v)
+
+    visit(start)
+    return order
+
+def bfs(graph, start):
+    order, seen, queue = [], {start}, deque([start])
+    while queue:
+        u = queue.popleft()
+        order.append(u)
+        for v in graph[u]:
+            if v not in seen:
+                seen.add(v)              # mark when adding, not when removing
+                queue.append(v)
+    return order
+
+graph = make_graph([("A", "B"), ("A", "C"), ("B", "D"), ("C", "D"), ("D", "E")])
+print(dfs(graph, "A"))  # ['A', 'B', 'D', 'C', 'E']
+print(bfs(graph, "A"))  # ['A', 'B', 'C', 'D', 'E']
+
+# Time Complexity: O(V + E) - each vertex and edge once
+# Space Complexity: O(V) - the visited set
+```
+
+```javascript
+// Approach: Same visited set, different container
+// Helpers from topic 10: makeGraph
+function dfs(graph, start) {
+    const seen = new Set();
+    const visit = (u) => {
+        seen.add(u);                     // a Set remembers insertion order
+        for (const v of graph[u]) if (!seen.has(v)) visit(v);
+    };
+    visit(start);
+    return [...seen];
+}
+
+function bfs(graph, start) {
+    const seen = new Set([start]);
+    const queue = [start];
+    for (const u of queue) {             // the array grows while we loop over it
+        for (const v of graph[u]) {
+            if (!seen.has(v)) {
+                seen.add(v);             // mark when adding, not when removing
+                queue.push(v);
+            }
+        }
+    }
+    return queue;
+}
+
+const graph = makeGraph([["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["D", "E"]]);
+console.log(dfs(graph, "A"));  // [ 'A', 'B', 'D', 'C', 'E' ]
+console.log(bfs(graph, "A"));  // [ 'A', 'B', 'C', 'D', 'E' ]
+
+// Time Complexity: O(V + E) - each vertex and edge once
+// Space Complexity: O(V) - the visited set
+```
+
+> **Interactive animation:** `all-t17-graph`
+
+<a id="18-basic-recap"></a>
+
+## 18. Basic Recap
+
+### Theory
+
+You have finished Basic. This page condenses it into the facts worth remembering, a way to choose a structure, and three short questions that mix the topics.
+
+<a id="18-basic-recap-structures-in-one-line-each"></a>
+
+#### Structures in one line each
+
+1. **Array**: instant access by index, `O(N)` to insert in the middle.
+2. **String**: an array of characters that you cannot change in place. Build with a list and join.
+3. **Matrix**: rows of arrays. Flat index is `r * C + c`.
+4. **Linked list**: `O(1)` to insert or delete at a known node, `O(N)` to reach one.
+5. **Stack**: last in, first out. Nesting, undo, "most recent".
+6. **Queue**: first in, first out. Fair order and breadth-first search.
+7. **Hash map and set**: `O(1)` average look-up by key, with no order.
+8. **Tree**: one root and one path to each node. Height decides the cost.
+9. **Graph**: any connections. Store it as an adjacency list and keep a visited set.
+
+<a id="18-basic-recap-algorithms-in-one-line-each"></a>
+
+#### Algorithms in one line each
+
+1. **Prefix sum**: `sum(l..r) = P[r + 1] - P[l]`.
+2. **Two pointers**: discard one end per step. Needs sorted or symmetric data.
+3. **Sliding window**: contiguous answer with a rule that breaks as the window grows.
+4. **Binary search**: find the switch from false to true in `O(log N)`.
+5. **Insertion sort**: good for small or nearly sorted data. Otherwise use the built-in sort.
+6. **Recursion**: base case, smaller problem, combine.
+7. **DFS and BFS**: go deep with a stack, or go by distance with a queue.
+
+> **Interactive animation:** `all-t18-choose`
+
+<a id="18-basic-recap-choosing-a-tool"></a>
+
+#### Choosing a tool
+
+```text
+Look up by key .................. hash map
+Need the latest item ............ stack
+Need the oldest item ............ queue
+Sorted array + pair or target ... two pointers / binary search
+Contiguous part, size or rule ... sliding window
+Contiguous part, exact sum ...... prefix sum + hash map
+Fewest steps .................... BFS
+Every path or nested data ....... DFS / recursion
+```
+
+<a id="18-basic-recap-you-can-now"></a>
+
+#### You can now
+
+1. State the time and space cost of code you read or write.
+2. Pick a structure by the operation that must be fast.
+3. Replace a nested loop with a map, a window or two pointers.
+4. Walk any tree or graph and say what the order means.
+
+> **Analogy** 🧰
+>
+> **Picture it — a toolbox**
+>
+> A beginner reaches for the same hammer every time. After Basic you have eight tools and know what each is for. Advanced shows how the tools are made and adds the special ones.
+
+> **Tip**
+>
+> Before you continue, solve one problem from each Basic topic without looking at the solution. If you are stuck for 20 minutes, read only the first sentence of the approach and try again.
+
+> **Interview**
+>
+> A good opening line for any problem: "The brute force is ..., it repeats ..., and I can avoid that with ...".
+
+### Questions
+
+1. Is this string a rearranged palindrome?
+
+Return true if the letters of a string can be reordered into a palindrome.
+
+```text
+"carerac" -> true      "abc" -> false
+```
+
+<a id="18-basic-recap-q1-set-of-unpaired-letters"></a>
+
+#### Set of unpaired letters **T(N), S(K)**
+
+In a palindrome, letters come in pairs, except possibly one in the middle. Keep a set of letters seen an odd number of times: add a letter when it is missing and remove it when it is present. This combines strings (topic 4) with hashing (topic 8).
+
+```python
+# Approach: Set of unpaired letters
+def can_form_palindrome(s):
+    odd = set()
+    for ch in s:
+        odd ^= {ch}              # add if missing, remove if present
+    return len(odd) <= 1
+
+print(can_form_palindrome("carerac"), can_form_palindrome("abc"))  # True False
+
+# Time Complexity: O(N) - one set operation per letter
+# Space Complexity: O(K) - K distinct letters
+```
+
+```javascript
+// Approach: Set of unpaired letters
+function canFormPalindrome(s) {
+    const odd = new Set();
+    for (const ch of s) {
+        if (!odd.delete(ch)) odd.add(ch);    // delete returns false if it was missing
+    }
+    return odd.size <= 1;
+}
+
+console.log(canFormPalindrome("carerac"), canFormPalindrome("abc"));  // true false
+
+// Time Complexity: O(N) - one set operation per letter
+// Space Complexity: O(K) - K distinct letters
+```
+
+> **Interactive animation:** `all-t18-odd`
+
+2. Three numbers that sum to zero
+
+Return all unique triplets that add up to zero.
+
+```text
+[-1, 0, 1, 2, -1, -4]  ->  [[-1, -1, 2], [-1, 0, 1]]
+```
+
+<a id="18-basic-recap-q2-sort-fix-one-converge-on-the-rest"></a>
+
+#### Sort, fix one, converge on the rest **T(N^2), S(1)**
+
+Checking all triplets costs `O(N^3)`. After sorting (topic 15), fix the first number; the other two form a pair-sum problem on sorted data (topic 12). **Watch out:** skip equal neighbours at both levels, or the same triplet appears twice.
+
+```python
+# Approach: Sort, fix one, converge on the rest
+def three_sum(nums):
+    nums, out = sorted(nums), []
+    for i, first in enumerate(nums):
+        if i and first == nums[i - 1]:
+            continue                            # same first number again
+        left, right = i + 1, len(nums) - 1
+        while left < right:
+            total = first + nums[left] + nums[right]
+            if total == 0:
+                out.append([first, nums[left], nums[right]])
+                while left < right and nums[left] == nums[left + 1]:
+                    left += 1                   # skip equal second numbers
+            if total <= 0:
+                left += 1
+            else:
+                right -= 1
+    return out
+
+print(three_sum([-1, 0, 1, 2, -1, -4]))  # [[-1, -1, 2], [-1, 0, 1]]
+print(three_sum([0, 0, 0, 0]))  # [[0, 0, 0]]
+
+# Time Complexity: O(N^2) - a linear scan for each first number
+# Space Complexity: O(1) - not counting the sort and the output
+```
+
+```javascript
+// Approach: Sort, fix one, converge on the rest
+function threeSum(input) {
+    const nums = [...input].sort((a, b) => a - b), out = [];
+    for (let i = 0; i < nums.length; i++) {
+        if (i && nums[i] === nums[i - 1]) continue;     // same first number again
+        let left = i + 1, right = nums.length - 1;
+        while (left < right) {
+            const total = nums[i] + nums[left] + nums[right];
+            if (total === 0) {
+                out.push([nums[i], nums[left], nums[right]]);
+                while (left < right && nums[left] === nums[left + 1]) left++;   // skip equals
+            }
+            if (total <= 0) left++;
+            else right--;
+        }
+    }
+    return out;
+}
+
+console.log(threeSum([-1, 0, 1, 2, -1, -4]));  // [ [ -1, -1, 2 ], [ -1, 0, 1 ] ]
+console.log(threeSum([0, 0, 0, 0]));  // [ [ 0, 0, 0 ] ]
+
+// Time Complexity: O(N^2) - a linear scan for each first number
+// Space Complexity: O(1) - not counting the sort and the output
+```
+
+> **Interactive animation:** `all-t18-three-sum`
+
+3. Fewest steps through a maze
+
+`0` is open and `1` is a wall. Return the fewest steps from the top-left to the bottom-right cell, moving in four directions, or `-1`.
+
+```text
+0 0 1
+1 0 0        ->  4
+1 1 0
+```
+
+<a id="18-basic-recap-q3-bfs-over-the-grid"></a>
+
+#### BFS over the grid **T(R * C), S(R * C)**
+
+The grid is an implicit graph (topics 3 and 10), and "fewest steps" means BFS (topic 17). Mark a cell as visited by turning it into a wall when it enters the queue.
+
+```python
+# Approach: BFS over the grid
+from collections import deque
+
+def fewest_steps(maze):
+    grid = [row[:] for row in maze]
+    rows, cols = len(grid), len(grid[0])
+    if grid[0][0]:
+        return -1
+    grid[0][0] = 1
+    queue = deque([(0, 0, 0)])
+    while queue:
+        r, c, steps = queue.popleft()
+        if (r, c) == (rows - 1, cols - 1):
+            return steps
+        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 0:
+                grid[nr][nc] = 1                # visited
+                queue.append((nr, nc, steps + 1))
+    return -1
+
+print(fewest_steps([[0, 0, 1], [1, 0, 0], [1, 1, 0]]))  # 4
+print(fewest_steps([[0, 1], [1, 0]]))  # -1
+
+# Time Complexity: O(R * C) - each cell enters the queue once
+# Space Complexity: O(R * C) - the queue and the copied grid
+```
+
+```javascript
+// Approach: BFS over the grid
+function fewestSteps(maze) {
+    const grid = maze.map((row) => [...row]);
+    const rows = grid.length, cols = grid[0].length;
+    if (grid[0][0]) return -1;
+    grid[0][0] = 1;
+    const queue = [[0, 0, 0]];
+    for (const [r, c, steps] of queue) {
+        if (r === rows - 1 && c === cols - 1) return steps;
+        for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+            if (grid[nr]?.[nc] === 0) {
+                grid[nr][nc] = 1;               // visited
+                queue.push([nr, nc, steps + 1]);
+            }
+        }
+    }
+    return -1;
+}
+
+console.log(fewestSteps([[0, 0, 1], [1, 0, 0], [1, 1, 0]]));  // 4
+console.log(fewestSteps([[0, 1], [1, 0]]));  // -1
+
+// Time Complexity: O(R * C) - each cell enters the queue once
+// Space Complexity: O(R * C) - the queue and the copied grid
+```
+
+> **Interactive animation:** `all-t18-maze`
 
 ---
 

@@ -3951,6 +3951,529 @@ console.log(shortest([1, 1], 5));  // 0
                     </div>
                 </div>
 
+<!-- ====== 14: Linear &amp; Binary Search ====== -->
+<section class="topic-section is-collapsed" id="sec-14-linear-binary-search" data-topic="14-linear-binary-search">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-14-linear-binary-search">
+        <div class="topic-header-main">
+            <span class="topic-badge">14</span>
+            <h2 id="14-linear-binary-search" class="topic-title">Linear &amp; Binary Search<a class="headerlink" href="#14-linear-binary-search" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-14-linear-binary-search">
+        <div class="part-section is-collapsed" id="14-linear-binary-search-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-14-linear-binary-search-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#14-linear-binary-search-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-14-linear-binary-search-theory">
+                <ul class="meta-strip">
+                    <li><b>Linear search</b> <code class="big-o o-good">O(N)</code></li>
+                    <li><b>Binary search</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Extra space</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Binary search needs</b> <code class="big-o o-ok">sorted data</code></li>
+                </ul>
+                <p>Searching means finding where a value is, or proving that it is missing. <strong>Linear search</strong> checks one element after another and works on any data. <strong>Binary search</strong> checks the middle of a sorted range and throws away the half that cannot contain the answer.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Binary search halves the range</strong>, so one million elements need about 20 checks.</li>
+                    <li><strong>The range is the invariant.</strong> If the target exists, it is always inside <code>[lo, hi]</code>.</li>
+                    <li><strong>Every step must shrink the range</strong>, or the loop never ends.</li>
+                    <li><strong>Sorting first costs <code>O(N log N)</code>.</strong> For a single search in unsorted data, linear search is cheaper.</li>
+                </ol>
+                <div class="viz" data-viz="all-t14-halve"></div>
+                <h4 id="14-linear-binary-search-lower-bound-and-upper-bound" class="theory-subheading">Lower bound and upper bound<a class="headerlink" href="#14-linear-binary-search-lower-bound-and-upper-bound" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Lower bound</strong>: the first index whose value is <code>&gt;= target</code>. It is also the place where the target could be inserted.</li>
+                    <li><strong>Upper bound</strong>: the first index whose value is <code>&gt; target</code>.</li>
+                    <li><strong>Count of a value</strong> is <code>upper - lower</code>. If they are equal, the value is missing.</li>
+                    <li>Think of the array as a row of <code>false, false, true, true</code>. Both bounds find the <strong>first true</strong>, for a different question.</li>
+                </ol>
+                <div class="ascii">index            0  1  2  3  4  5
+A                1  3  3  3  5  8       target 3
+A[i] &gt;= 3 ?      F  T  T  T  T  T       lower bound = 1
+A[i] &gt;  3 ?      F  F  F  F  T  T       upper bound = 4      count = 3</div>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+from bisect import bisect_left, bisect_right
+
+nums = [1, 3, 3, 3, 5, 8]
+print(bisect_left(nums, 3), bisect_right(nums, 3))  # 1 4
+print(bisect_left(nums, 4))     # missing: where it would be inserted  # 4
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+function lowerBound(nums, target) {     // JavaScript has no built-in version
+    let lo = 0, hi = nums.length;
+    while (lo &lt; hi) {
+        const mid = (lo + hi) &gt;&gt; 1;
+        if (nums[mid] &lt; target) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}
+
+const nums = [1, 3, 3, 3, 5, 8];
+console.log(lowerBound(nums, 3), lowerBound(nums, 4));   // upper bound of 3 = lower bound of 4  // 1 4
+console.log(lowerBound(nums, 4));     // missing: where it would be inserted  // 4
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">📖</span>
+                    <div class="analogy-body"><b>Picture it &mdash; guess the number</b><p>I think of a number from 1 to 100 and answer "higher" or "lower". Guessing 50 first removes half of the numbers. Guessing 1, 2, 3 in order is linear search.</p></div>
+                </div>
+                <h4 id="14-linear-binary-search-two-templates-to-remember" class="theory-subheading">Two templates to remember<a class="headerlink" href="#14-linear-binary-search-two-templates-to-remember" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Exact match</strong>: <code>lo = 0</code>, <code>hi = N - 1</code>, loop while <code>lo &lt;= hi</code>, then move to <code>mid + 1</code> or <code>mid - 1</code>.</li>
+                    <li><strong>First true</strong>: <code>lo = 0</code>, <code>hi = N</code>, loop while <code>lo &lt; hi</code>, then <code>hi = mid</code> or <code>lo = mid + 1</code>. The answer is <code>lo</code>.</li>
+                    <li>Do not mix them. <code>hi = mid</code> with <code>lo &lt;= hi</code> can loop forever.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Extremely fast on sorted data.</b> Doubling the data adds only one more step.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Needs order.</b> Keeping an array sorted while inserting costs <code>O(N)</code> per insert.</li>
+                </ul>
+                <div class="callout callout-warn"><p>In languages with fixed-size integers <code>lo + hi</code> can overflow. Write <code>lo + (hi - lo) // 2</code>. In JavaScript, <code>&gt;&gt; 1</code> works only below <code>2^31</code>.</p></div>
+                <div class="callout callout-interview"><p>Say what <code>lo</code> and <code>hi</code> mean before you write the loop. Interviewers look for a clear invariant more than for speed.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="14-linear-binary-search-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-14-linear-binary-search-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#14-linear-binary-search-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-14-linear-binary-search-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Find a value in a sorted array</p>
+                    <p>Return the index of the target, or <code>-1</code>.</p>
+                    <div class="ascii">[2, 5, 8, 12, 16, 23, 38], target = 23  -&gt;  5</div>
+                    <h4 id="14-linear-binary-search-q1-linear-scan" class="theory-subheading">1. Linear scan <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#14-linear-binary-search-q1-linear-scan" title="Permanent link">#</a></h4>
+                    <p>Check each element in order. It needs no sorting and is perfectly fine for small or unsorted data.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Linear scan
+def search(nums, target):
+    for i, value in enumerate(nums):
+        if value == target:
+            return i
+    return -1
+
+print(search([2, 5, 8, 12, 16, 23, 38], 23))  # 5
+print(search([2, 5, 8], 7))  # -1
+
+# Time Complexity: O(N) - the target may be last or missing
+# Space Complexity: O(1) - one index
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Linear scan
+function search(nums, target) {
+    for (let i = 0; i &lt; nums.length; i++) {
+        if (nums[i] === target) return i;
+    }
+    return -1;
+}
+
+console.log(search([2, 5, 8, 12, 16, 23, 38], 23));  // 5
+console.log(search([2, 5, 8], 7));  // -1
+
+// Time Complexity: O(N) - the target may be last or missing
+// Space Complexity: O(1) - one index
+</code></pre></div>
+                    </div>
+                    <h4 id="14-linear-binary-search-q1-binary-search" class="theory-subheading">2. Binary search <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#14-linear-binary-search-q1-binary-search" title="Permanent link">#</a></h4>
+                    <p>Look at the middle. If it is too small, the target can only be to its right, so the left half and the middle are gone. When <code>lo</code> passes <code>hi</code>, the range is empty and the target does not exist.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Binary search
+def search(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] &lt; target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+print(search([2, 5, 8, 12, 16, 23, 38], 23))  # 5
+print(search([2, 5, 8], 7))  # -1
+
+# Time Complexity: O(log N) - the range halves each step
+# Space Complexity: O(1) - two bounds
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Binary search
+function search(nums, target) {
+    let lo = 0, hi = nums.length - 1;
+    while (lo &lt;= hi) {
+        const mid = (lo + hi) &gt;&gt; 1;
+        if (nums[mid] === target) return mid;
+        if (nums[mid] &lt; target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return -1;
+}
+
+console.log(search([2, 5, 8, 12, 16, 23, 38], 23));  // 5
+console.log(search([2, 5, 8], 7));  // -1
+
+// Time Complexity: O(log N) - the range halves each step
+// Space Complexity: O(1) - two bounds
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t14-search"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">First and last position of a value</p>
+                    <p>A sorted array may contain duplicates. Return the first and last index of the target, or <code>[-1, -1]</code>.</p>
+                    <div class="ascii">[5, 7, 7, 8, 8, 10], target = 8  -&gt;  [3, 4]
+[5, 7, 7, 8, 8, 10], target = 6  -&gt;  [-1, -1]</div>
+                    <h4 id="14-linear-binary-search-q2-two-lower-bounds" class="theory-subheading">Two lower bounds <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#14-linear-binary-search-q2-two-lower-bounds" title="Permanent link">#</a></h4>
+                    <p>Finding any 8 and walking outward costs <code>O(N)</code> when all values are equal. Instead ask twice for a "first true": the first index <code>&gt;= 8</code>, and the first index <code>&gt;= 9</code>. The last 8 sits just before the second one.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Two lower bounds
+def lower_bound(nums, target):
+    lo, hi = 0, len(nums)
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if nums[mid] &lt; target:
+            lo = mid + 1
+        else:
+            hi = mid             # mid may be the answer, keep it
+    return lo
+
+def first_last(nums, target):
+    start = lower_bound(nums, target)
+    if start == len(nums) or nums[start] != target:
+        return [-1, -1]
+    return [start, lower_bound(nums, target + 1) - 1]
+
+print(first_last([5, 7, 7, 8, 8, 10], 8))  # [3, 4]
+print(first_last([5, 7, 7, 8, 8, 10], 6))  # [-1, -1]
+
+# Time Complexity: O(log N) - two binary searches
+# Space Complexity: O(1) - two bounds
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Two lower bounds
+function lowerBound(nums, target) {
+    let lo = 0, hi = nums.length;
+    while (lo &lt; hi) {
+        const mid = (lo + hi) &gt;&gt; 1;
+        if (nums[mid] &lt; target) lo = mid + 1;
+        else hi = mid;           // mid may be the answer, keep it
+    }
+    return lo;
+}
+
+function firstLast(nums, target) {
+    const start = lowerBound(nums, target);
+    if (nums[start] !== target) return [-1, -1];
+    return [start, lowerBound(nums, target + 1) - 1];
+}
+
+console.log(firstLast([5, 7, 7, 8, 8, 10], 8));  // [ 3, 4 ]
+console.log(firstLast([5, 7, 7, 8, 8, 10], 6));  // [ -1, -1 ]
+
+// Time Complexity: O(log N) - two binary searches
+// Space Complexity: O(1) - two bounds
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t14-bounds"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Integer square root</p>
+                    <p>Return the square root of <code>n</code>, rounded down, without a built-in root function.</p>
+                    <div class="ascii">n = 8 -&gt; 2      n = 16 -&gt; 4</div>
+                    <h4 id="14-linear-binary-search-q3-binary-search-over-the-numbers-0-n" class="theory-subheading">Binary search over the numbers 0..n <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#14-linear-binary-search-q3-binary-search-over-the-numbers-0-n" title="Permanent link">#</a></h4>
+                    <p>There is no array, but the question "is <code>x * x &lt;= n</code>?" is true for small <code>x</code> and false for large <code>x</code>. That single switch from true to false is all binary search needs. Topic 43 builds a whole technique on this idea.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Binary search over the numbers 0..n
+def int_sqrt(n):
+    lo, hi, best = 0, n, 0
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        if mid * mid &lt;= n:
+            best = mid           # works, but a larger one may work too
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return best
+
+print(int_sqrt(8), int_sqrt(16), int_sqrt(0))  # 2 4 0
+
+# Time Complexity: O(log N) - the range of candidates halves
+# Space Complexity: O(1) - two bounds
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Binary search over the numbers 0..n
+function intSqrt(n) {
+    let lo = 0, hi = n, best = 0;
+    while (lo &lt;= hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (mid * mid &lt;= n) {
+            best = mid;          // works, but a larger one may work too
+            lo = mid + 1;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    return best;
+}
+
+console.log(intSqrt(8), intSqrt(16), intSqrt(0));  // 2 4 0
+
+// Time Complexity: O(log N) - the range of candidates halves
+// Space Complexity: O(1) - two bounds
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t14-sqrt"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 15: Bubble, Selection &amp; Insertion Sort ====== -->
+<section class="topic-section is-collapsed" id="sec-15-bubble-selection-insertion-sort" data-topic="15-bubble-selection-insertion-sort">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-15-bubble-selection-insertion-sort">
+        <div class="topic-header-main">
+            <span class="topic-badge">15</span>
+            <h2 id="15-bubble-selection-insertion-sort" class="topic-title">Bubble, Selection &amp; Insertion Sort<a class="headerlink" href="#15-bubble-selection-insertion-sort" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-15-bubble-selection-insertion-sort">
+        <div class="part-section is-collapsed" id="15-bubble-selection-insertion-sort-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-15-bubble-selection-insertion-sort-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#15-bubble-selection-insertion-sort-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-15-bubble-selection-insertion-sort-theory">
+                <ul class="meta-strip">
+                    <li><b>Bubble sort</b> <code class="big-o o-bad">O(N^2)</code></li>
+                    <li><b>Selection sort</b> <code class="big-o o-bad">O(N^2)</code></li>
+                    <li><b>Insertion sort, nearly sorted</b> <code class="big-o o-great">O(N)</code></li>
+                    <li><b>Extra space</b> <code class="big-o o-great">O(1)</code></li>
+                </ul>
+                <p>These three sorts are simple, work in place and compare elements directly. They are too slow for large inputs, but they show what sorting costs and one of them, insertion sort, is still used inside real libraries.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Bubble sort</strong> swaps neighbours that are in the wrong order. After pass <code>i</code>, the <code>i</code> largest elements are in place at the end.</li>
+                    <li><strong>Selection sort</strong> finds the smallest remaining element and swaps it to the front. It makes at most <code>N - 1</code> swaps.</li>
+                    <li><strong>Insertion sort</strong> grows a sorted part on the left by sliding each new element into its place.</li>
+                </ol>
+                <div class="viz" data-viz="all-t15-three"></div>
+                <h4 id="15-bubble-selection-insertion-sort-words-used-to-describe-sorts" class="theory-subheading">Words used to describe sorts<a class="headerlink" href="#15-bubble-selection-insertion-sort-words-used-to-describe-sorts" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>In place</strong>: uses only <code>O(1)</code> extra memory.</li>
+                    <li><strong>Stable</strong>: equal elements keep their original order. This matters when you sort by one field and then by another.</li>
+                    <li><strong>Adaptive</strong>: runs faster when the input is almost sorted.</li>
+                    <li><strong>Inversion</strong>: a pair in the wrong order. Bubble and insertion sort fix exactly one inversion per swap, so their swap count equals the number of inversions.</li>
+                </ol>
+                <div class="ascii">              worst     best      stable   adaptive   swaps
+Bubble        O(N^2)    O(N)      yes      yes        many
+Selection     O(N^2)    O(N^2)    no       no         at most N - 1
+Insertion     O(N^2)    O(N)      yes      yes        many</div>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+people = [("ann", 30), ("bob", 25), ("cat", 30)]
+print(sorted(people, key=lambda p: p[1]))    # stable: ann stays before cat  # [('bob', 25), ('ann', 30), ('cat', 30)]
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+const people = [["ann", 30], ["bob", 25], ["cat", 30]];
+console.log([...people].sort((a, b) =&gt; a[1] - b[1]));    // stable: ann stays before cat  // [ [ 'bob', 25 ], [ 'ann', 30 ], [ 'cat', 30 ] ]
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🃏</span>
+                    <div class="analogy-body"><b>Picture it &mdash; sorting playing cards</b><p>Most people sort a hand of cards with insertion sort. The cards on the left are in order; you take the next one, slide it past the larger cards, and drop it in the gap.</p></div>
+                </div>
+                <h4 id="15-bubble-selection-insertion-sort-when-to-use-which" class="theory-subheading">When to use which<a class="headerlink" href="#15-bubble-selection-insertion-sort-when-to-use-which" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Small arrays (under about 20 elements)</strong>: insertion sort. Timsort and Introsort switch to it for small parts.</li>
+                    <li><strong>Nearly sorted data</strong>: insertion sort is close to <code>O(N)</code>.</li>
+                    <li><strong>Writing is expensive</strong>: selection sort, because it swaps least.</li>
+                    <li><strong>Anything else</strong>: use the built-in sort, which is <code>O(N log N)</code>.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Easy to write and reason about.</b> No recursion and no extra memory.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Quadratic.</b> At 100,000 elements, <code>N^2</code> is 10 billion steps.</li>
+                </ul>
+                <div class="callout callout-warn"><p>JavaScript <code>sort()</code> without a comparator sorts as text, so <code>[10, 9, 1].sort()</code> gives <code>[1, 10, 9]</code>. Always pass <code>(a, b) =&gt; a - b</code> for numbers.</p></div>
+                <div class="callout callout-interview"><p>Know which of the three are stable and why. Selection sort is not, because a long-distance swap can jump over an equal element.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="15-bubble-selection-insertion-sort-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-15-bubble-selection-insertion-sort-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#15-bubble-selection-insertion-sort-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-15-bubble-selection-insertion-sort-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Bubble sort with early exit</p>
+                    <p>Sort the array in ascending order, and stop as soon as a pass makes no swaps.</p>
+                    <div class="ascii">[5, 1, 4, 2, 8]  -&gt;  [1, 2, 4, 5, 8]</div>
+                    <h4 id="15-bubble-selection-insertion-sort-q1-swap-neighbours" class="theory-subheading">Swap neighbours <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#15-bubble-selection-insertion-sort-q1-swap-neighbours" title="Permanent link">#</a></h4>
+                    <p>Each pass carries the largest unsorted element to the end, like a bubble rising. So the next pass can stop one position earlier. A pass without swaps proves that the array is sorted.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Swap neighbours
+def bubble_sort(nums):
+    for end in range(len(nums) - 1, 0, -1):
+        swapped = False
+        for i in range(end):
+            if nums[i] &gt; nums[i + 1]:
+                nums[i], nums[i + 1] = nums[i + 1], nums[i]
+                swapped = True
+        if not swapped:
+            break                # nothing moved: already sorted
+    return nums
+
+print(bubble_sort([5, 1, 4, 2, 8]))  # [1, 2, 4, 5, 8]
+
+# Time Complexity: O(N^2) - O(N) when already sorted
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Swap neighbours
+function bubbleSort(nums) {
+    for (let end = nums.length - 1; end &gt; 0; end--) {
+        let swapped = false;
+        for (let i = 0; i &lt; end; i++) {
+            if (nums[i] &gt; nums[i + 1]) {
+                [nums[i], nums[i + 1]] = [nums[i + 1], nums[i]];
+                swapped = true;
+            }
+        }
+        if (!swapped) break;     // nothing moved: already sorted
+    }
+    return nums;
+}
+
+console.log(bubbleSort([5, 1, 4, 2, 8]));  // [ 1, 2, 4, 5, 8 ]
+
+// Time Complexity: O(N^2) - O(N) when already sorted
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t15-bubble"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Selection sort</p>
+                    <p>Sort the array using as few swaps as possible.</p>
+                    <div class="ascii">[64, 25, 12, 22, 11]  -&gt;  [11, 12, 22, 25, 64]</div>
+                    <h4 id="15-bubble-selection-insertion-sort-q2-pick-the-smallest" class="theory-subheading">Pick the smallest <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#15-bubble-selection-insertion-sort-q2-pick-the-smallest" title="Permanent link">#</a></h4>
+                    <p>The left part is final. Scan the rest for its smallest element and swap that into the next position. The scan always runs in full, so even sorted input costs <code>O(N^2)</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Pick the smallest
+def selection_sort(nums):
+    for i in range(len(nums) - 1):
+        smallest = i
+        for j in range(i + 1, len(nums)):
+            if nums[j] &lt; nums[smallest]:
+                smallest = j
+        nums[i], nums[smallest] = nums[smallest], nums[i]
+    return nums
+
+print(selection_sort([64, 25, 12, 22, 11]))  # [11, 12, 22, 25, 64]
+
+# Time Complexity: O(N^2) - a full scan for each position
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Pick the smallest
+function selectionSort(nums) {
+    for (let i = 0; i &lt; nums.length - 1; i++) {
+        let smallest = i;
+        for (let j = i + 1; j &lt; nums.length; j++) {
+            if (nums[j] &lt; nums[smallest]) smallest = j;
+        }
+        [nums[i], nums[smallest]] = [nums[smallest], nums[i]];
+    }
+    return nums;
+}
+
+console.log(selectionSort([64, 25, 12, 22, 11]));  // [ 11, 12, 22, 25, 64 ]
+
+// Time Complexity: O(N^2) - a full scan for each position
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t15-selection"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Insertion sort</p>
+                    <p>Sort the array by growing a sorted part from the left.</p>
+                    <div class="ascii">[7, 3, 5, 2]  -&gt;  [2, 3, 5, 7]</div>
+                    <h4 id="15-bubble-selection-insertion-sort-q3-shift-and-drop" class="theory-subheading">Shift and drop <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#15-bubble-selection-insertion-sort-q3-shift-and-drop" title="Permanent link">#</a></h4>
+                    <p>Take the next element out, shift every larger element one step right, and drop it into the gap. Using shifts instead of swaps halves the writes. <strong>Tip:</strong> use <code>&gt;</code> and not <code>&gt;=</code> in the comparison, which keeps equal elements in order.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Shift and drop
+def insertion_sort(nums):
+    for i in range(1, len(nums)):
+        value, j = nums[i], i - 1
+        while j &gt;= 0 and nums[j] &gt; value:
+            nums[j + 1] = nums[j]        # shift right
+            j -= 1
+        nums[j + 1] = value              # drop into the gap
+    return nums
+
+print(insertion_sort([7, 3, 5, 2]))  # [2, 3, 5, 7]
+print(insertion_sort([1, 2, 3]))  # [1, 2, 3]
+
+# Time Complexity: O(N^2) - O(N) when nearly sorted
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Shift and drop
+function insertionSort(nums) {
+    for (let i = 1; i &lt; nums.length; i++) {
+        const value = nums[i];
+        let j = i - 1;
+        while (j &gt;= 0 &amp;&amp; nums[j] &gt; value) {
+            nums[j + 1] = nums[j];       // shift right
+            j--;
+        }
+        nums[j + 1] = value;             // drop into the gap
+    }
+    return nums;
+}
+
+console.log(insertionSort([7, 3, 5, 2]));  // [ 2, 3, 5, 7 ]
+console.log(insertionSort([1, 2, 3]));  // [ 1, 2, 3 ]
+
+// Time Complexity: O(N^2) - O(N) when nearly sorted
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t15-insertion"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
                 <div class="unit-divider" id="unit-8">
                     <div class="unit-divider-badge">Unit 8</div>
                     <div class="unit-divider-text">
@@ -3958,6 +4481,823 @@ console.log(shortest([1, 1], 5));  // 0
                         <p class="unit-divider-desc">Solving a problem through smaller copies of itself, then visiting every node of a tree or graph.</p>
                     </div>
                 </div>
+
+<!-- ====== 16: Recursion Basics ====== -->
+<section class="topic-section is-collapsed" id="sec-16-recursion-basics" data-topic="16-recursion-basics">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-16-recursion-basics">
+        <div class="topic-header-main">
+            <span class="topic-badge">16</span>
+            <h2 id="16-recursion-basics" class="topic-title">Recursion Basics<a class="headerlink" href="#16-recursion-basics" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-16-recursion-basics">
+        <div class="part-section is-collapsed" id="16-recursion-basics-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-16-recursion-basics-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#16-recursion-basics-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-16-recursion-basics-theory">
+                <ul class="meta-strip">
+                    <li><b>Time</b> <code class="big-o o-good">calls * work per call</code></li>
+                    <li><b>Space</b> <code class="big-o o-ok">O(maximum depth)</code></li>
+                    <li><b>Python default limit</b> <code class="big-o o-bad">about 1000 frames</code></li>
+                </ul>
+                <p>A recursive function solves a problem by calling itself on a <strong>smaller version</strong> of the same problem. It stops at a case so small that the answer is known.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Base case.</strong> The smallest input, answered directly. Without it the calls never end.</li>
+                    <li><strong>Recursive case.</strong> Reduce the input and call the same function. Every call must move closer to the base case.</li>
+                    <li><strong>Trust the call.</strong> Assume the function already works for the smaller input. Your only job is to use that result. This is called the <strong>leap of faith</strong>.</li>
+                    <li><strong>The call stack</strong> keeps one frame per unfinished call, so memory grows with the depth, even if you create no variables.</li>
+                </ol>
+                <div class="viz" data-viz="all-t16-stack"></div>
+                <h4 id="16-recursion-basics-before-the-call-or-after-the-call" class="theory-subheading">Before the call or after the call<a class="headerlink" href="#16-recursion-basics-before-the-call-or-after-the-call" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Work written <strong>before</strong> the recursive call happens on the way down, in forward order.</li>
+                    <li>Work written <strong>after</strong> the call happens on the way back, in reverse order.</li>
+                    <li>Swapping two lines can therefore reverse the output.</li>
+                </ol>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+def down(n):
+    if n == 0:
+        return []
+    return [n] + down(n - 1)     # work before: 3, 2, 1
+
+def up(n):
+    if n == 0:
+        return []
+    return up(n - 1) + [n]       # work after: 1, 2, 3
+
+print(down(3), up(3))  # [3, 2, 1] [1, 2, 3]
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+function down(n) {
+    if (n === 0) return [];
+    return [n, ...down(n - 1)];  // work before: 3, 2, 1
+}
+
+function up(n) {
+    if (n === 0) return [];
+    return [...up(n - 1), n];    // work after: 1, 2, 3
+}
+
+console.log(down(3), up(3));  // [ 3, 2, 1 ] [ 1, 2, 3 ]
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🪆</span>
+                    <div class="analogy-body"><b>Picture it &mdash; Russian dolls</b><p>Open a doll and find a smaller one. Keep going until a doll does not open: that is the base case. Then you close them again in the opposite order, which is the returning phase.</p></div>
+                </div>
+                <h4 id="16-recursion-basics-a-recipe-for-writing-recursion" class="theory-subheading">A recipe for writing recursion<a class="headerlink" href="#16-recursion-basics-a-recipe-for-writing-recursion" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Say what the function returns</strong>, in one sentence, for example "the sum of the first <code>n</code> numbers".</li>
+                    <li><strong>Find the smaller problem</strong> hidden inside: <code>sum(n - 1)</code>.</li>
+                    <li><strong>Combine</strong>: <code>n + sum(n - 1)</code>.</li>
+                    <li><strong>Add the base case</strong>: <code>sum(0) = 0</code>.</li>
+                    <li><strong>Count the cost</strong> by drawing the call tree: number of calls times the work in each.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Matches recursive data.</b> Trees, nested lists and divide-and-conquer become short and clear.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Stack depth.</b> A chain of 100,000 calls overflows in most languages, where a loop would not.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Two recursive calls on nearly the same input can explode. Plain <code>fib(50)</code> makes billions of calls. Store results (topic 63) when the same input appears again.</p></div>
+                <div class="callout callout-interview"><p>State the base case first and the meaning of the return value second. Then the recursive line almost writes itself.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="16-recursion-basics-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-16-recursion-basics-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#16-recursion-basics-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-16-recursion-basics-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Factorial</p>
+                    <p>Return <code>n! = n * (n - 1) * ... * 1</code>, with <code>0! = 1</code>.</p>
+                    <div class="ascii">4! = 4 * 3 * 2 * 1 = 24</div>
+                    <h4 id="16-recursion-basics-q1-multiply-on-the-way-back" class="theory-subheading">Multiply on the way back <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#16-recursion-basics-q1-multiply-on-the-way-back" title="Permanent link">#</a></h4>
+                    <p>If somebody hands you <code>(n - 1)!</code>, multiply it by <code>n</code>. The calls go down to 0, and the products are formed while returning.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Multiply on the way back
+def factorial(n):
+    if n == 0:
+        return 1                     # base case
+    return n * factorial(n - 1)      # trust the smaller answer
+
+print(factorial(4), factorial(0))  # 24 1
+
+# Time Complexity: O(N) - one call per number
+# Space Complexity: O(N) - N waiting frames
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Multiply on the way back
+function factorial(n) {
+    if (n === 0) return 1;           // base case
+    return n * factorial(n - 1);     // trust the smaller answer
+}
+
+console.log(factorial(4), factorial(0));  // 24 1
+
+// Time Complexity: O(N) - one call per number
+// Space Complexity: O(N) - N waiting frames
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t16-factorial"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Fibonacci and the call tree</p>
+                    <p>Return the <code>n</code>-th Fibonacci number, where <code>fib(0) = 0</code>, <code>fib(1) = 1</code> and <code>fib(n) = fib(n - 1) + fib(n - 2)</code>.</p>
+                    <div class="ascii">0, 1, 1, 2, 3, 5, 8      fib(6) = 8</div>
+                    <h4 id="16-recursion-basics-q2-two-calls-per-step" class="theory-subheading">1. Two calls per step <span class="sol-complexity">T(2^N), S(N)</span><a class="headerlink" href="#16-recursion-basics-q2-two-calls-per-step" title="Permanent link">#</a></h4>
+                    <p>The code copies the definition. The call tree shows the problem: <code>fib(3)</code> is computed again and again on different branches, so the work grows exponentially.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Two calls per step
+def fib(n):
+    if n &lt; 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print([fib(i) for i in range(7)])  # [0, 1, 1, 2, 3, 5, 8]
+
+# Time Complexity: O(2^N) - the call tree nearly doubles per level
+# Space Complexity: O(N) - the longest branch
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Two calls per step
+function fib(n) {
+    if (n &lt; 2) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+
+console.log([0, 1, 2, 3, 4, 5, 6].map(fib));
+// [
+//   0, 1, 1, 2,
+//   3, 5, 8
+// ]
+
+// Time Complexity: O(2^N) - the call tree nearly doubles per level
+// Space Complexity: O(N) - the longest branch
+</code></pre></div>
+                    </div>
+                    <h4 id="16-recursion-basics-q2-remember-earlier-answers" class="theory-subheading">2. Remember earlier answers <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#16-recursion-basics-q2-remember-earlier-answers" title="Permanent link">#</a></h4>
+                    <p>There are only <code>n + 1</code> different inputs, so store each answer the first time. Every repeated branch becomes a single look-up. This is <strong>memoization</strong>, the first step of dynamic programming.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Remember earlier answers
+def fib(n, memo=None):
+    memo = {} if memo is None else memo
+    if n &lt; 2:
+        return n
+    if n not in memo:
+        memo[n] = fib(n - 1, memo) + fib(n - 2, memo)
+    return memo[n]
+
+print([fib(i) for i in range(7)])  # [0, 1, 1, 2, 3, 5, 8]
+print(fib(50))  # 12586269025
+
+# Time Complexity: O(N) - each input is computed once
+# Space Complexity: O(N) - stored answers and the stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Remember earlier answers
+function fib(n, memo = new Map()) {
+    if (n &lt; 2) return n;
+    if (!memo.has(n)) memo.set(n, fib(n - 1, memo) + fib(n - 2, memo));
+    return memo.get(n);
+}
+
+console.log([0, 1, 2, 3, 4, 5, 6].map((i) =&gt; fib(i)));
+// [
+//   0, 1, 1, 2,
+//   3, 5, 8
+// ]
+console.log(fib(50));  // 12586269025
+
+// Time Complexity: O(N) - each input is computed once
+// Space Complexity: O(N) - stored answers and the stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t16-fib"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Tower of Hanoi</p>
+                    <p>Move <code>n</code> disks from peg A to peg C using peg B. Move one disk at a time and never put a larger disk on a smaller one. Return the moves.</p>
+                    <div class="ascii">n = 2:  A-&gt;B, A-&gt;C, B-&gt;C      (2^n - 1 = 3 moves)</div>
+                    <h4 id="16-recursion-basics-q3-trust-the-smaller-tower" class="theory-subheading">Trust the smaller tower <span class="sol-complexity">T(2^N), S(N)</span><a class="headerlink" href="#16-recursion-basics-q3-trust-the-smaller-tower" title="Permanent link">#</a></h4>
+                    <p>The largest disk can move only when everything above it is on the spare peg. So: move <code>n - 1</code> disks out of the way, move the big one, then move the <code>n - 1</code> disks on top. Do not try to follow every step in your head; trust the smaller call.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Trust the smaller tower
+def hanoi(n, source="A", spare="B", target="C"):
+    if n == 0:
+        return []
+    return (hanoi(n - 1, source, target, spare)     # clear the way
+            + [source + "-&gt;" + target]              # move the largest disk
+            + hanoi(n - 1, spare, source, target))  # put the rest on top
+
+print(hanoi(2))  # ['A-&gt;B', 'A-&gt;C', 'B-&gt;C']
+print(len(hanoi(3)), " ".join(hanoi(3)))  # 7 A-&gt;C A-&gt;B C-&gt;B A-&gt;C B-&gt;A B-&gt;C A-&gt;C
+
+# Time Complexity: O(2^N) - the number of moves is 2^n - 1
+# Space Complexity: O(N) - depth of the calls, not counting the output
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Trust the smaller tower
+function hanoi(n, source = "A", spare = "B", target = "C") {
+    if (n === 0) return [];
+    return [
+        ...hanoi(n - 1, source, target, spare),     // clear the way
+        `${source}-&gt;${target}`,                     // move the largest disk
+        ...hanoi(n - 1, spare, source, target),     // put the rest on top
+    ];
+}
+
+console.log(hanoi(2));  // [ 'A-&gt;B', 'A-&gt;C', 'B-&gt;C' ]
+console.log(hanoi(3).length, hanoi(3).join(" "));  // 7 A-&gt;C A-&gt;B C-&gt;B A-&gt;C B-&gt;A B-&gt;C A-&gt;C
+
+// Time Complexity: O(2^N) - the number of moves is 2^n - 1
+// Space Complexity: O(N) - depth of the calls, not counting the output
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t16-hanoi"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 17: Tree &amp; Graph Traversals ====== -->
+<section class="topic-section is-collapsed" id="sec-17-tree-graph-traversals" data-topic="17-tree-graph-traversals">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-17-tree-graph-traversals">
+        <div class="topic-header-main">
+            <span class="topic-badge">17</span>
+            <h2 id="17-tree-graph-traversals" class="topic-title">Tree &amp; Graph Traversals<a class="headerlink" href="#17-tree-graph-traversals" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-17-tree-graph-traversals">
+        <div class="part-section is-collapsed" id="17-tree-graph-traversals-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-17-tree-graph-traversals-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#17-tree-graph-traversals-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-17-tree-graph-traversals-theory">
+                <ul class="meta-strip">
+                    <li><b>DFS on a tree</b> <code class="big-o o-good">O(N)</code></li>
+                    <li><b>BFS on a tree</b> <code class="big-o o-good">O(N)</code></li>
+                    <li><b>DFS and BFS on a graph</b> <code class="big-o o-good">O(V + E)</code></li>
+                    <li><b>BFS memory</b> <code class="big-o o-ok">O(width)</code></li>
+                </ul>
+                <p>Traversal means visiting every node exactly once. There are two basic orders. <strong>Depth-first search (DFS)</strong> follows one path to its end before trying the next. <strong>Breadth-first search (BFS)</strong> visits everything near the start before anything further away.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>DFS uses a stack</strong>, either the call stack or your own.</li>
+                    <li><strong>BFS uses a queue</strong>, so it visits in order of distance.</li>
+                    <li><strong>Trees need no visited set</strong>, because there is only one way to reach each node. <strong>Graphs do</strong>, because cycles would loop forever.</li>
+                </ol>
+                <div class="viz" data-viz="all-t17-orders"></div>
+                <h4 id="17-tree-graph-traversals-three-depth-first-orders-on-a-binary-tree" class="theory-subheading">Three depth-first orders on a binary tree<a class="headerlink" href="#17-tree-graph-traversals-three-depth-first-orders-on-a-binary-tree" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Preorder</strong>: node, left, right. Use it to copy or save a tree, because parents come first.</li>
+                    <li><strong>Inorder</strong>: left, node, right. On a binary search tree it gives sorted order.</li>
+                    <li><strong>Postorder</strong>: left, right, node. Use it when a node needs the answers of its children, such as heights or folder sizes.</li>
+                    <li>The name says when the <strong>node itself</strong> is visited: before, between or after its children.</li>
+                </ol>
+                <div class="ascii">      1            Preorder    1 2 4 5 3
+     / \           Inorder     4 2 5 1 3
+    2   3          Postorder   4 5 2 3 1
+   / \             Level       1 | 2 3 | 4 5
+  4   5</div>
+                <div class="analogy">
+                    <span class="analogy-icon">🌊</span>
+                    <div class="analogy-body"><b>Picture it &mdash; exploring a cave or dropping a stone</b><p>DFS is a person in a cave with a thread: go as deep as possible, then follow the thread back to the last junction. BFS is a stone dropped into water: the circle grows by the same distance in every direction.</p></div>
+                </div>
+                <h4 id="17-tree-graph-traversals-which-one-to-choose" class="theory-subheading">Which one to choose<a class="headerlink" href="#17-tree-graph-traversals-which-one-to-choose" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Fewest steps in an unweighted graph</strong>: BFS. The first time it reaches a node is along a shortest path.</li>
+                    <li><strong>Level by level</strong>: BFS.</li>
+                    <li><strong>Paths, backtracking, cycle checks, subtree answers</strong>: DFS.</li>
+                    <li><strong>Memory</strong>: DFS stores the depth, BFS stores the width. A wide shallow tree suits DFS; a deep narrow one suits BFS.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Linear and simple.</b> Both visit each node and edge once.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Deep recursion.</b> DFS on a chain of 100,000 nodes overflows the call stack. Use your own stack.</li>
+                </ul>
+                <div class="callout callout-warn"><p>In BFS mark a vertex as visited when you <strong>add</strong> it to the queue, not when you remove it. Otherwise it can be added many times.</p></div>
+                <div class="callout callout-interview"><p>Most tree and graph questions are one of these two plus a small amount of work at each node. Say which one you chose and why.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="17-tree-graph-traversals-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-17-tree-graph-traversals-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#17-tree-graph-traversals-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-17-tree-graph-traversals-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Preorder, inorder and postorder</p>
+                    <p>Return the three depth-first orders of a binary tree.</p>
+                    <h4 id="17-tree-graph-traversals-q1-recursive" class="theory-subheading">1. Recursive <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#17-tree-graph-traversals-q1-recursive" title="Permanent link">#</a></h4>
+                    <p>The three versions differ only in where the value is added. Trace one node: you pass it on the way down, between its children, and on the way up.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Recursive
+# Helpers from topic 9: build_tree
+def orders(root):
+    pre, inside, post = [], [], []
+
+    def visit(node):
+        if node is None:
+            return
+        pre.append(node.val)         # on the way down
+        visit(node.left)
+        inside.append(node.val)      # between the children
+        visit(node.right)
+        post.append(node.val)        # on the way up
+
+    visit(root)
+    return pre, inside, post
+
+print(orders(build_tree([1, 2, 3, 4, 5])))  # ([1, 2, 4, 5, 3], [4, 2, 5, 1, 3], [4, 5, 2, 3, 1])
+
+# Time Complexity: O(N) - each node once
+# Space Complexity: O(H) - the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Recursive
+// Helpers from topic 9: buildTree
+function orders(root) {
+    const pre = [], inside = [], post = [];
+    const visit = (node) =&gt; {
+        if (!node) return;
+        pre.push(node.val);          // on the way down
+        visit(node.left);
+        inside.push(node.val);       // between the children
+        visit(node.right);
+        post.push(node.val);         // on the way up
+    };
+    visit(root);
+    return [pre, inside, post];
+}
+
+console.log(orders(buildTree([1, 2, 3, 4, 5])));  // [ [ 1, 2, 4, 5, 3 ], [ 4, 2, 5, 1, 3 ], [ 4, 5, 2, 3, 1 ] ]
+
+// Time Complexity: O(N) - each node once
+// Space Complexity: O(H) - the call stack
+</code></pre></div>
+                    </div>
+                    <h4 id="17-tree-graph-traversals-q1-iterative-inorder-with-a-stack" class="theory-subheading">2. Iterative inorder with a stack <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#17-tree-graph-traversals-q1-iterative-inorder-with-a-stack" title="Permanent link">#</a></h4>
+                    <p>Do by hand what the call stack does: go left as far as possible while pushing nodes, then pop one, visit it, and turn right. The stack holds the nodes whose left side is finished or in progress.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Iterative inorder with a stack
+# Helpers from topic 9: build_tree
+def inorder(root):
+    out, stack, node = [], [], root
+    while node or stack:
+        while node:                  # slide down the left side
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        out.append(node.val)
+        node = node.right
+    return out
+
+print(inorder(build_tree([1, 2, 3, 4, 5])))  # [4, 2, 5, 1, 3]
+
+# Time Complexity: O(N) - each node is pushed and popped once
+# Space Complexity: O(H) - the explicit stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Iterative inorder with a stack
+// Helpers from topic 9: buildTree
+function inorder(root) {
+    const out = [], stack = [];
+    let node = root;
+    while (node || stack.length) {
+        while (node) {               // slide down the left side
+            stack.push(node);
+            node = node.left;
+        }
+        node = stack.pop();
+        out.push(node.val);
+        node = node.right;
+    }
+    return out;
+}
+
+console.log(inorder(buildTree([1, 2, 3, 4, 5])));  // [ 4, 2, 5, 1, 3 ]
+
+// Time Complexity: O(N) - each node is pushed and popped once
+// Space Complexity: O(H) - the explicit stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t17-inorder"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Level order, right side view and zigzag</p>
+                    <p>Return the values level by level. Then derive two popular variants: the last value of each level, and levels that alternate direction.</p>
+                    <div class="ascii">[3, 9, 20, null, null, 15, 7]
+levels  [[3], [9, 20], [15, 7]]    right side  [3, 20, 7]    zigzag  [[3], [20, 9], [15, 7]]</div>
+                    <h4 id="17-tree-graph-traversals-q2-queue-one-level-at-a-time" class="theory-subheading">Queue, one level at a time <span class="sol-complexity">T(N), S(W)</span><a class="headerlink" href="#17-tree-graph-traversals-q2-queue-one-level-at-a-time" title="Permanent link">#</a></h4>
+                    <p>At the start of each round the queue holds exactly one level. Remember its size, take out that many nodes, and add their children. The variants need no new traversal, only a different reading of the levels.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Queue, one level at a time
+# Helpers from topic 9: build_tree
+def levels(root):
+    out, queue = [], deque([root] if root else [])
+    while queue:
+        level = []
+        for _ in range(len(queue)):      # exactly the nodes of this level
+            node = queue.popleft()
+            level.append(node.val)
+            queue.extend(child for child in (node.left, node.right) if child)
+        out.append(level)
+    return out
+
+result = levels(build_tree([3, 9, 20, None, None, 15, 7]))
+print(result)  # [[3], [9, 20], [15, 7]]
+print([level[-1] for level in result])                                        # right side  # [3, 20, 7]
+print([level[::-1] if i % 2 else level for i, level in enumerate(result)])    # zigzag  # [[3], [20, 9], [15, 7]]
+
+# Time Complexity: O(N) - each node enters and leaves the queue once
+# Space Complexity: O(W) - the widest level
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Queue, one level at a time
+// Helpers from topic 9: buildTree
+function levels(root) {
+    const out = [];
+    let level = root ? [root] : [];
+    while (level.length) {               // the array holds exactly one level
+        out.push(level.map((node) =&gt; node.val));
+        level = level.flatMap((node) =&gt; [node.left, node.right]).filter(Boolean);
+    }
+    return out;
+}
+
+const result = levels(buildTree([3, 9, 20, null, null, 15, 7]));
+console.log(result);  // [ [ 3 ], [ 9, 20 ], [ 15, 7 ] ]
+console.log(result.map((level) =&gt; level.at(-1)));                                   // right side  // [ 3, 20, 7 ]
+console.log(result.map((level, i) =&gt; (i % 2 ? [...level].reverse() : level)));      // zigzag  // [ [ 3 ], [ 20, 9 ], [ 15, 7 ] ]
+
+// Time Complexity: O(N) - each node enters and leaves the queue once
+// Space Complexity: O(W) - the widest level
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t17-levels"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">DFS and BFS on a graph</p>
+                    <p>Return the order in which DFS and BFS visit the vertices from a start vertex. The graph may contain cycles.</p>
+                    <div class="ascii">A-B, A-C, B-D, C-D, D-E      from A
+DFS  A B D C E        BFS  A B C D E</div>
+                    <h4 id="17-tree-graph-traversals-q3-same-visited-set-different-container" class="theory-subheading">Same visited set, different container <span class="sol-complexity">T(V + E), S(V)</span><a class="headerlink" href="#17-tree-graph-traversals-q3-same-visited-set-different-container" title="Permanent link">#</a></h4>
+                    <p>Both keep a visited set. DFS goes straight to the first unvisited neighbour, while BFS queues all neighbours and takes the oldest. Swap the queue for a stack and one becomes the other.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Same visited set, different container
+# Helpers from topic 10: make_graph
+def dfs(graph, start):
+    order, seen = [], set()
+
+    def visit(u):
+        seen.add(u)
+        order.append(u)
+        for v in graph[u]:
+            if v not in seen:
+                visit(v)
+
+    visit(start)
+    return order
+
+def bfs(graph, start):
+    order, seen, queue = [], {start}, deque([start])
+    while queue:
+        u = queue.popleft()
+        order.append(u)
+        for v in graph[u]:
+            if v not in seen:
+                seen.add(v)              # mark when adding, not when removing
+                queue.append(v)
+    return order
+
+graph = make_graph([("A", "B"), ("A", "C"), ("B", "D"), ("C", "D"), ("D", "E")])
+print(dfs(graph, "A"))  # ['A', 'B', 'D', 'C', 'E']
+print(bfs(graph, "A"))  # ['A', 'B', 'C', 'D', 'E']
+
+# Time Complexity: O(V + E) - each vertex and edge once
+# Space Complexity: O(V) - the visited set
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Same visited set, different container
+// Helpers from topic 10: makeGraph
+function dfs(graph, start) {
+    const seen = new Set();
+    const visit = (u) =&gt; {
+        seen.add(u);                     // a Set remembers insertion order
+        for (const v of graph[u]) if (!seen.has(v)) visit(v);
+    };
+    visit(start);
+    return [...seen];
+}
+
+function bfs(graph, start) {
+    const seen = new Set([start]);
+    const queue = [start];
+    for (const u of queue) {             // the array grows while we loop over it
+        for (const v of graph[u]) {
+            if (!seen.has(v)) {
+                seen.add(v);             // mark when adding, not when removing
+                queue.push(v);
+            }
+        }
+    }
+    return queue;
+}
+
+const graph = makeGraph([["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["D", "E"]]);
+console.log(dfs(graph, "A"));  // [ 'A', 'B', 'D', 'C', 'E' ]
+console.log(bfs(graph, "A"));  // [ 'A', 'B', 'C', 'D', 'E' ]
+
+// Time Complexity: O(V + E) - each vertex and edge once
+// Space Complexity: O(V) - the visited set
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t17-graph"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 18: Basic Recap ====== -->
+<section class="topic-section is-collapsed" id="sec-18-basic-recap" data-topic="18-basic-recap">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-18-basic-recap">
+        <div class="topic-header-main">
+            <span class="topic-badge">18</span>
+            <h2 id="18-basic-recap" class="topic-title">Basic Recap<a class="headerlink" href="#18-basic-recap" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-18-basic-recap">
+        <div class="part-section is-collapsed" id="18-basic-recap-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-18-basic-recap-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#18-basic-recap-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-18-basic-recap-theory">
+                <p>You have finished Basic. This page condenses it into the facts worth remembering, a way to choose a structure, and three short questions that mix the topics.</p>
+                <h4 id="18-basic-recap-structures-in-one-line-each" class="theory-subheading">Structures in one line each<a class="headerlink" href="#18-basic-recap-structures-in-one-line-each" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Array</strong>: instant access by index, <code>O(N)</code> to insert in the middle.</li>
+                    <li><strong>String</strong>: an array of characters that you cannot change in place. Build with a list and join.</li>
+                    <li><strong>Matrix</strong>: rows of arrays. Flat index is <code>r * C + c</code>.</li>
+                    <li><strong>Linked list</strong>: <code>O(1)</code> to insert or delete at a known node, <code>O(N)</code> to reach one.</li>
+                    <li><strong>Stack</strong>: last in, first out. Nesting, undo, "most recent".</li>
+                    <li><strong>Queue</strong>: first in, first out. Fair order and breadth-first search.</li>
+                    <li><strong>Hash map and set</strong>: <code>O(1)</code> average look-up by key, with no order.</li>
+                    <li><strong>Tree</strong>: one root and one path to each node. Height decides the cost.</li>
+                    <li><strong>Graph</strong>: any connections. Store it as an adjacency list and keep a visited set.</li>
+                </ol>
+                <h4 id="18-basic-recap-algorithms-in-one-line-each" class="theory-subheading">Algorithms in one line each<a class="headerlink" href="#18-basic-recap-algorithms-in-one-line-each" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Prefix sum</strong>: <code>sum(l..r) = P[r + 1] - P[l]</code>.</li>
+                    <li><strong>Two pointers</strong>: discard one end per step. Needs sorted or symmetric data.</li>
+                    <li><strong>Sliding window</strong>: contiguous answer with a rule that breaks as the window grows.</li>
+                    <li><strong>Binary search</strong>: find the switch from false to true in <code>O(log N)</code>.</li>
+                    <li><strong>Insertion sort</strong>: good for small or nearly sorted data. Otherwise use the built-in sort.</li>
+                    <li><strong>Recursion</strong>: base case, smaller problem, combine.</li>
+                    <li><strong>DFS and BFS</strong>: go deep with a stack, or go by distance with a queue.</li>
+                </ol>
+                <div class="viz" data-viz="all-t18-choose"></div>
+                <h4 id="18-basic-recap-choosing-a-tool" class="theory-subheading">Choosing a tool<a class="headerlink" href="#18-basic-recap-choosing-a-tool" title="Permanent link">#</a></h4>
+                <div class="ascii">Look up by key .................. hash map
+Need the latest item ............ stack
+Need the oldest item ............ queue
+Sorted array + pair or target ... two pointers / binary search
+Contiguous part, size or rule ... sliding window
+Contiguous part, exact sum ...... prefix sum + hash map
+Fewest steps .................... BFS
+Every path or nested data ....... DFS / recursion</div>
+                <h4 id="18-basic-recap-you-can-now" class="theory-subheading">You can now<a class="headerlink" href="#18-basic-recap-you-can-now" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>State the time and space cost of code you read or write.</li>
+                    <li>Pick a structure by the operation that must be fast.</li>
+                    <li>Replace a nested loop with a map, a window or two pointers.</li>
+                    <li>Walk any tree or graph and say what the order means.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">🧰</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a toolbox</b><p>A beginner reaches for the same hammer every time. After Basic you have eight tools and know what each is for. Advanced shows how the tools are made and adds the special ones.</p></div>
+                </div>
+                <div class="callout callout-tip"><p>Before you continue, solve one problem from each Basic topic without looking at the solution. If you are stuck for 20 minutes, read only the first sentence of the approach and try again.</p></div>
+                <div class="callout callout-interview"><p>A good opening line for any problem: "The brute force is ..., it repeats ..., and I can avoid that with ...".</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="18-basic-recap-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-18-basic-recap-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#18-basic-recap-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-18-basic-recap-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Is this string a rearranged palindrome?</p>
+                    <p>Return true if the letters of a string can be reordered into a palindrome.</p>
+                    <div class="ascii">"carerac" -&gt; true      "abc" -&gt; false</div>
+                    <h4 id="18-basic-recap-q1-set-of-unpaired-letters" class="theory-subheading">Set of unpaired letters <span class="sol-complexity">T(N), S(K)</span><a class="headerlink" href="#18-basic-recap-q1-set-of-unpaired-letters" title="Permanent link">#</a></h4>
+                    <p>In a palindrome, letters come in pairs, except possibly one in the middle. Keep a set of letters seen an odd number of times: add a letter when it is missing and remove it when it is present. This combines strings (topic 4) with hashing (topic 8).</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Set of unpaired letters
+def can_form_palindrome(s):
+    odd = set()
+    for ch in s:
+        odd ^= {ch}              # add if missing, remove if present
+    return len(odd) &lt;= 1
+
+print(can_form_palindrome("carerac"), can_form_palindrome("abc"))  # True False
+
+# Time Complexity: O(N) - one set operation per letter
+# Space Complexity: O(K) - K distinct letters
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Set of unpaired letters
+function canFormPalindrome(s) {
+    const odd = new Set();
+    for (const ch of s) {
+        if (!odd.delete(ch)) odd.add(ch);    // delete returns false if it was missing
+    }
+    return odd.size &lt;= 1;
+}
+
+console.log(canFormPalindrome("carerac"), canFormPalindrome("abc"));  // true false
+
+// Time Complexity: O(N) - one set operation per letter
+// Space Complexity: O(K) - K distinct letters
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t18-odd"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Three numbers that sum to zero</p>
+                    <p>Return all unique triplets that add up to zero.</p>
+                    <div class="ascii">[-1, 0, 1, 2, -1, -4]  -&gt;  [[-1, -1, 2], [-1, 0, 1]]</div>
+                    <h4 id="18-basic-recap-q2-sort-fix-one-converge-on-the-rest" class="theory-subheading">Sort, fix one, converge on the rest <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#18-basic-recap-q2-sort-fix-one-converge-on-the-rest" title="Permanent link">#</a></h4>
+                    <p>Checking all triplets costs <code>O(N^3)</code>. After sorting (topic 15), fix the first number; the other two form a pair-sum problem on sorted data (topic 12). <strong>Watch out:</strong> skip equal neighbours at both levels, or the same triplet appears twice.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Sort, fix one, converge on the rest
+def three_sum(nums):
+    nums, out = sorted(nums), []
+    for i, first in enumerate(nums):
+        if i and first == nums[i - 1]:
+            continue                            # same first number again
+        left, right = i + 1, len(nums) - 1
+        while left &lt; right:
+            total = first + nums[left] + nums[right]
+            if total == 0:
+                out.append([first, nums[left], nums[right]])
+                while left &lt; right and nums[left] == nums[left + 1]:
+                    left += 1                   # skip equal second numbers
+            if total &lt;= 0:
+                left += 1
+            else:
+                right -= 1
+    return out
+
+print(three_sum([-1, 0, 1, 2, -1, -4]))  # [[-1, -1, 2], [-1, 0, 1]]
+print(three_sum([0, 0, 0, 0]))  # [[0, 0, 0]]
+
+# Time Complexity: O(N^2) - a linear scan for each first number
+# Space Complexity: O(1) - not counting the sort and the output
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Sort, fix one, converge on the rest
+function threeSum(input) {
+    const nums = [...input].sort((a, b) =&gt; a - b), out = [];
+    for (let i = 0; i &lt; nums.length; i++) {
+        if (i &amp;&amp; nums[i] === nums[i - 1]) continue;     // same first number again
+        let left = i + 1, right = nums.length - 1;
+        while (left &lt; right) {
+            const total = nums[i] + nums[left] + nums[right];
+            if (total === 0) {
+                out.push([nums[i], nums[left], nums[right]]);
+                while (left &lt; right &amp;&amp; nums[left] === nums[left + 1]) left++;   // skip equals
+            }
+            if (total &lt;= 0) left++;
+            else right--;
+        }
+    }
+    return out;
+}
+
+console.log(threeSum([-1, 0, 1, 2, -1, -4]));  // [ [ -1, -1, 2 ], [ -1, 0, 1 ] ]
+console.log(threeSum([0, 0, 0, 0]));  // [ [ 0, 0, 0 ] ]
+
+// Time Complexity: O(N^2) - a linear scan for each first number
+// Space Complexity: O(1) - not counting the sort and the output
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t18-three-sum"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Fewest steps through a maze</p>
+                    <p><code>0</code> is open and <code>1</code> is a wall. Return the fewest steps from the top-left to the bottom-right cell, moving in four directions, or <code>-1</code>.</p>
+                    <div class="ascii">0 0 1
+1 0 0        -&gt;  4
+1 1 0</div>
+                    <h4 id="18-basic-recap-q3-bfs-over-the-grid" class="theory-subheading">BFS over the grid <span class="sol-complexity">T(R * C), S(R * C)</span><a class="headerlink" href="#18-basic-recap-q3-bfs-over-the-grid" title="Permanent link">#</a></h4>
+                    <p>The grid is an implicit graph (topics 3 and 10), and "fewest steps" means BFS (topic 17). Mark a cell as visited by turning it into a wall when it enters the queue.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: BFS over the grid
+from collections import deque
+
+def fewest_steps(maze):
+    grid = [row[:] for row in maze]
+    rows, cols = len(grid), len(grid[0])
+    if grid[0][0]:
+        return -1
+    grid[0][0] = 1
+    queue = deque([(0, 0, 0)])
+    while queue:
+        r, c, steps = queue.popleft()
+        if (r, c) == (rows - 1, cols - 1):
+            return steps
+        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols and grid[nr][nc] == 0:
+                grid[nr][nc] = 1                # visited
+                queue.append((nr, nc, steps + 1))
+    return -1
+
+print(fewest_steps([[0, 0, 1], [1, 0, 0], [1, 1, 0]]))  # 4
+print(fewest_steps([[0, 1], [1, 0]]))  # -1
+
+# Time Complexity: O(R * C) - each cell enters the queue once
+# Space Complexity: O(R * C) - the queue and the copied grid
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: BFS over the grid
+function fewestSteps(maze) {
+    const grid = maze.map((row) =&gt; [...row]);
+    const rows = grid.length, cols = grid[0].length;
+    if (grid[0][0]) return -1;
+    grid[0][0] = 1;
+    const queue = [[0, 0, 0]];
+    for (const [r, c, steps] of queue) {
+        if (r === rows - 1 &amp;&amp; c === cols - 1) return steps;
+        for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+            if (grid[nr]?.[nc] === 0) {
+                grid[nr][nc] = 1;               // visited
+                queue.push([nr, nc, steps + 1]);
+            }
+        }
+    }
+    return -1;
+}
+
+console.log(fewestSteps([[0, 0, 1], [1, 0, 0], [1, 1, 0]]));  // 4
+console.log(fewestSteps([[0, 1], [1, 0]]));  // -1
+
+// Time Complexity: O(R * C) - each cell enters the queue once
+// Space Complexity: O(R * C) - the queue and the copied grid
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t18-maze"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
             </div>
 
