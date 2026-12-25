@@ -13438,17 +13438,2498 @@ console.log(intersect([[0, 2], [5, 10], [13, 23]], [[1, 5], [8, 12], [15, 24]]))
 
 Binary search beyond a plain sorted array.
 
+<a id="42-rotated-jump-interpolation-search"></a>
+
+## 42. Rotated, Jump & Interpolation Search
+
+### Theory
+
+- **Rotated array** `O(log N)` <!-- great -->
+- **Peak** `O(log N)` <!-- great -->
+- **Jump search** `O(sqrt N)` <!-- good -->
+- **Interpolation, even data** `O(log log N)` <!-- great -->
+
+Binary search needs less than a fully sorted array. It only needs a test that tells you **which half can be thrown away**. This topic covers arrays that are sorted in parts, and two other ways to skip through sorted data.
+
+1. **Rotated sorted array**: `[4, 5, 6, 7, 0, 1, 2]`. Cut it anywhere and at least **one half is sorted**. Check whether the target lies in that half.
+2. **Peak**: compare the middle with its right neighbour. The higher side must contain a peak.
+3. **Jump search**: jump ahead in blocks of `sqrt(N)`, then scan one block backward.
+4. **Interpolation search**: guess the position from the value, as you do in a dictionary.
+
+> **Interactive animation:** `all-t42-halves`
+
+<a id="42-rotated-jump-interpolation-search-jump-search"></a>
+
+#### Jump search
+
+1. Jumping costs `N / step` and scanning costs `step`. The sum is smallest at `step = sqrt(N)`.
+2. It moves backward only once. That helps when moving back is expensive, for example on tape or in a linked list with skip pointers.
+
+<a id="42-rotated-jump-interpolation-search-interpolation-search"></a>
+
+#### Interpolation search
+
+1. Estimate: `pos = lo + (target - A[lo]) * (hi - lo) / (A[hi] - A[lo])`.
+2. On evenly spread values it needs about `log log N` steps, which is 5 for a billion elements.
+3. On uneven data, such as `1, 2, 4, 8, 16, ...`, it can degrade to `O(N)`.
+
+```text
+Looking for 90 in [10, 20, ..., 100]
+Binary search checks the middle, 50
+Interpolation checks 0 + (90 - 10) * 9 / (100 - 10) = index 8, a direct hit
+```
+
+> **Analogy** 📚
+>
+> **Picture it — opening a dictionary**
+>
+> For "zebra" you do not open the middle; you open near the end. That is interpolation. If somebody tore the book in two and swapped the parts, you would first check which part is still in normal order. That is the rotated array.
+
+<a id="42-rotated-jump-interpolation-search-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Sorted, then rotated": find the sorted half.
+2. "Find any peak" or "bitonic array": follow the slope upward.
+3. "`O(log N)` required" while the array is not fully sorted: look for a property that differs between the two halves.
+
+- **Strength — Logarithmic without full order.** A clear yes/no test on the middle is enough.
+- **Weakness — Duplicates hurt.** In `[1, 1, 1, 0, 1]` both halves look the same, and the worst case becomes `O(N)`.
+
+> **Warning**
+>
+> In the rotated search use `nums[lo] <= nums[mid]` with the equal sign. With two elements left, `lo` equals `mid`.
+
+> **Interview**
+>
+> Say which half you can prove to be sorted. The rest is a simple range check.
+
+### Questions
+
+1. Search in a rotated sorted array
+
+All values are different. Return the index of the target, or `-1`.
+
+```text
+[4, 5, 6, 7, 0, 1, 2], target 0  ->  4
+```
+
+<a id="42-rotated-jump-interpolation-search-q1-find-the-sorted-half"></a>
+
+#### Find the sorted half **T(log N), S(1)**
+
+At each step one of the halves is sorted. If the target lies between its ends, search there; otherwise search the other half.
+
+```python
+# Approach: Find the sorted half
+def search(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[lo] <= nums[mid]:                    # left half is sorted
+            if nums[lo] <= target < nums[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        elif nums[mid] < target <= nums[hi]:         # right half is sorted
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+nums = [4, 5, 6, 7, 0, 1, 2]
+print(search(nums, 0), search(nums, 3), search([3, 1], 1))  # 4 -1 1
+
+# Time Complexity: O(log N) - half of the range is removed each time
+# Space Complexity: O(1) - two bounds
+```
+
+```javascript
+// Approach: Find the sorted half
+function search(nums, target) {
+    let lo = 0, hi = nums.length - 1;
+    while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (nums[mid] === target) return mid;
+        if (nums[lo] <= nums[mid]) {                 // left half is sorted
+            if (nums[lo] <= target && target < nums[mid]) hi = mid - 1;
+            else lo = mid + 1;
+        } else if (nums[mid] < target && target <= nums[hi]) {   // right half is sorted
+            lo = mid + 1;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    return -1;
+}
+
+const nums = [4, 5, 6, 7, 0, 1, 2];
+console.log(search(nums, 0), search(nums, 3), search([3, 1], 1));  // 4 -1 1
+
+// Time Complexity: O(log N) - half of the range is removed each time
+// Space Complexity: O(1) - two bounds
+```
+
+> **Interactive animation:** `all-t42-rotated`
+
+2. Smallest element and number of rotations
+
+Return the index of the smallest element. It equals the number of places the array was rotated.
+
+```text
+[4, 5, 6, 7, 0, 1, 2]  ->  4      [1, 2, 3]  ->  0
+```
+
+<a id="42-rotated-jump-interpolation-search-q2-compare-with-the-last-element"></a>
+
+#### Compare with the last element **T(log N), S(1)**
+
+Values larger than the last element belong to the front part, all others to the back part. The pattern is `true, true, true, false, false`, so this is a "first false" search. Comparing with the **last** element also handles an array that is not rotated.
+
+```python
+# Approach: Compare with the last element
+def rotation_index(nums):
+    lo, hi = 0, len(nums) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if nums[mid] > nums[hi]:
+            lo = mid + 1             # mid is in the larger front part
+        else:
+            hi = mid                 # mid may be the smallest itself
+    return lo
+
+print(rotation_index([4, 5, 6, 7, 0, 1, 2]), rotation_index([1, 2, 3]))  # 4 0
+
+# Time Complexity: O(log N) - one binary search
+# Space Complexity: O(1) - two bounds
+```
+
+```javascript
+// Approach: Compare with the last element
+function rotationIndex(nums) {
+    let lo = 0, hi = nums.length - 1;
+    while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (nums[mid] > nums[hi]) lo = mid + 1;   // mid is in the larger front part
+        else hi = mid;                            // mid may be the smallest itself
+    }
+    return lo;
+}
+
+console.log(rotationIndex([4, 5, 6, 7, 0, 1, 2]), rotationIndex([1, 2, 3]));  // 4 0
+
+// Time Complexity: O(log N) - one binary search
+// Space Complexity: O(1) - two bounds
+```
+
+> **Interactive animation:** `all-t42-minimum`
+
+3. Find a peak
+
+Return the index of any element that is larger than its neighbours. Outside the array everything counts as minus infinity.
+
+```text
+[1, 2, 1, 3, 5, 6, 4]  ->  5      (index 1 would also be correct)
+```
+
+<a id="42-rotated-jump-interpolation-search-q3-walk-uphill"></a>
+
+#### Walk uphill **T(log N), S(1)**
+
+Compare the middle with its right neighbour. If the right one is larger, the slope goes up to the right; it must stop rising somewhere, at the latest at the end. So a peak exists on that side, although the array is not sorted at all.
+
+```python
+# Approach: Walk uphill
+def find_peak(nums):
+    lo, hi = 0, len(nums) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if nums[mid] < nums[mid + 1]:
+            lo = mid + 1             # uphill to the right
+        else:
+            hi = mid                 # mid itself may be the peak
+    return lo
+
+print(find_peak([1, 2, 1, 3, 5, 6, 4]), find_peak([3, 2, 1]))  # 5 0
+
+# Time Complexity: O(log N) - half of the range is removed each time
+# Space Complexity: O(1) - two bounds
+```
+
+```javascript
+// Approach: Walk uphill
+function findPeak(nums) {
+    let lo = 0, hi = nums.length - 1;
+    while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (nums[mid] < nums[mid + 1]) lo = mid + 1;   // uphill to the right
+        else hi = mid;                                 // mid itself may be the peak
+    }
+    return lo;
+}
+
+console.log(findPeak([1, 2, 1, 3, 5, 6, 4]), findPeak([3, 2, 1]));  // 5 0
+
+// Time Complexity: O(log N) - half of the range is removed each time
+// Space Complexity: O(1) - two bounds
+```
+
+> **Interactive animation:** `all-t42-peak`
+
+4. Jump and interpolation search
+
+Implement both and count the checks on evenly spread data.
+
+<a id="42-rotated-jump-interpolation-search-q4-jump-search"></a>
+
+#### 1. Jump search **T(sqrt N), S(1)**
+
+Jump in blocks until the block's last value is large enough, then scan inside the block.
+
+```python
+# Approach: Jump search
+from math import isqrt
+
+def jump_search(nums, target):
+    step, lo, checks = isqrt(len(nums)), 0, 1
+    while nums[min(lo + step, len(nums)) - 1] < target:
+        lo += step
+        checks += 1
+        if lo >= len(nums):
+            return -1, checks
+    for i in range(lo, min(lo + step, len(nums))):
+        checks += 1
+        if nums[i] == target:
+            return i, checks
+    return -1, checks
+
+nums = list(range(0, 10_000, 10))        # 1000 evenly spread values
+print(jump_search(nums, 7770), jump_search(nums, 5))  # (777, 29) (-1, 32)
+
+# Time Complexity: O(sqrt N) - at most sqrt(N) jumps and sqrt(N) steps
+# Space Complexity: O(1) - two indexes
+```
+
+```javascript
+// Approach: Jump search
+function jumpSearch(nums, target) {
+    const step = Math.floor(Math.sqrt(nums.length));
+    let lo = 0, checks = 1;
+    while (nums[Math.min(lo + step, nums.length) - 1] < target) {
+        lo += step;
+        checks++;
+        if (lo >= nums.length) return [-1, checks];
+    }
+    for (let i = lo; i < Math.min(lo + step, nums.length); i++) {
+        checks++;
+        if (nums[i] === target) return [i, checks];
+    }
+    return [-1, checks];
+}
+
+const nums = Array.from({ length: 1000 }, (_, i) => i * 10);   // evenly spread values
+console.log(jumpSearch(nums, 7770), jumpSearch(nums, 5));  // [ 777, 29 ] [ -1, 32 ]
+
+// Time Complexity: O(sqrt N) - at most sqrt(N) jumps and sqrt(N) steps
+// Space Complexity: O(1) - two indexes
+```
+
+<a id="42-rotated-jump-interpolation-search-q4-interpolation-search"></a>
+
+#### 2. Interpolation search **T(log log N) average, S(1)**
+
+Assume the values rise in a straight line and compute where the target should be. **Watch out:** stop when the target is outside `[A[lo], A[hi]]`, and avoid a division by zero when both ends are equal.
+
+```python
+# Approach: Interpolation search
+def interpolation_search(nums, target):
+    lo, hi, checks = 0, len(nums) - 1, 0
+    while lo <= hi and nums[lo] <= target <= nums[hi]:
+        width = nums[hi] - nums[lo]
+        pos = lo + (target - nums[lo]) * (hi - lo) // width if width else lo
+        checks += 1
+        if nums[pos] == target:
+            return pos, checks
+        if nums[pos] < target:
+            lo = pos + 1
+        else:
+            hi = pos - 1
+    return -1, checks
+
+nums = list(range(0, 10_000, 10))
+print(interpolation_search(nums, 7770), interpolation_search(nums, 5))  # (777, 1) (-1, 1)
+powers = [2 ** i for i in range(20)]
+print(interpolation_search(powers, 2 ** 17))        # uneven data: many checks  # (17, 7)
+
+# Time Complexity: O(log log N) average - for evenly spread values; O(N) in the worst case
+# Space Complexity: O(1) - two bounds
+```
+
+```javascript
+// Approach: Interpolation search
+function interpolationSearch(nums, target) {
+    let lo = 0, hi = nums.length - 1, checks = 0;
+    while (lo <= hi && nums[lo] <= target && target <= nums[hi]) {
+        const width = nums[hi] - nums[lo];
+        const pos = width ? lo + Math.floor(((target - nums[lo]) * (hi - lo)) / width) : lo;
+        checks++;
+        if (nums[pos] === target) return [pos, checks];
+        if (nums[pos] < target) lo = pos + 1;
+        else hi = pos - 1;
+    }
+    return [-1, checks];
+}
+
+const nums = Array.from({ length: 1000 }, (_, i) => i * 10);
+console.log(interpolationSearch(nums, 7770), interpolationSearch(nums, 5));  // [ 777, 1 ] [ -1, 1 ]
+const powers = Array.from({ length: 20 }, (_, i) => 2 ** i);
+console.log(interpolationSearch(powers, 2 ** 17));   // uneven data: many checks  // [ 17, 7 ]
+
+// Time Complexity: O(log log N) average - for evenly spread values; O(N) in the worst case
+// Space Complexity: O(1) - two bounds
+```
+
+> **Interactive animation:** `all-t42-jump`
+
+<a id="43-binary-search-on-answer"></a>
+
+## 43. Binary Search on Answer
+
+### Theory
+
+- **Time** `O(N log R)` <!-- great -->
+- **Space** `O(1)` <!-- great -->
+- **Needs** `a monotonic yes/no test` <!-- ok -->
+
+Sometimes you do not search in an array but among all possible **answers**. If you can check a proposed answer quickly, and if the checks go `no, no, no, yes, yes, yes`, binary search finds the border. `R` is the size of the range of answers.
+
+1. **Range.** Find a value that is surely too small and one that is surely enough.
+2. **Check.** Write `works(x)`: is it possible with limit `x`? This is usually a simple greedy loop.
+3. **Monotonic.** If `x` works, every larger value must work too (or every smaller one).
+4. **Search.** Find the first `yes` for a minimum, or the last `yes` for a maximum.
+
+> **Interactive animation:** `all-t43-border`
+
+<a id="43-binary-search-on-answer-two-shapes"></a>
+
+#### Two shapes
+
+1. **Smallest value that works** ("minimise the maximum"): on yes `hi = mid`, on no `lo = mid + 1`.
+2. **Largest value that works** ("maximise the minimum"): on yes `lo = mid`, on no `hi = mid - 1`, with `mid = (lo + hi + 1) // 2`.
+3. The `+ 1` in the second shape is essential. Without it, `lo = mid` never ends when two values are left.
+
+```text
+Ship capacity   9   10   11 ... 14   15   16   17
+works?          no  no   no     no   yes  yes  yes
+                                     ^ smallest capacity that works
+```
+
+```python
+def smallest_that_works(lo, hi, works):
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if works(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+def largest_that_works(lo, hi, works):
+    while lo < hi:
+        mid = (lo + hi + 1) // 2        # round up, or lo = mid never ends
+        if works(mid):
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+print(smallest_that_works(0, 100, lambda x: x * x >= 50))  # 8
+print(largest_that_works(0, 100, lambda x: x * x <= 50))  # 7
+```
+
+```javascript
+function smallestThatWorks(lo, hi, works) {
+    while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (works(mid)) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}
+
+function largestThatWorks(lo, hi, works) {
+    while (lo < hi) {
+        const mid = Math.floor((lo + hi + 1) / 2);   // round up, or lo = mid never ends
+        if (works(mid)) lo = mid;
+        else hi = mid - 1;
+    }
+    return lo;
+}
+
+console.log(smallestThatWorks(0, 100, (x) => x * x >= 50));  // 8
+console.log(largestThatWorks(0, 100, (x) => x * x <= 50));  // 7
+```
+
+> **Analogy** 🌡️
+>
+> **Picture it — testing how strong a rope is**
+>
+> Hang 50 kg on it. If it holds, no lighter weight needs a test; if it breaks, no heavier one does. Each test halves the unknown range, although nobody ever wrote a list of all weights.
+
+<a id="43-binary-search-on-answer-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Minimise the largest ..." or "maximise the smallest ..." is almost always this technique.
+2. "Smallest speed, capacity or time such that ...".
+3. Finding the best answer directly is hard, but **checking** one answer is easy.
+4. The answer lies in a large numeric range, up to `10^9` or even `10^18`.
+
+- **Strength — Turns optimising into checking.** A yes/no question is much easier than finding the best plan.
+- **Weakness — Useless without monotonicity.** If the answers alternate between yes and no, the result is random.
+
+> **Warning**
+>
+> Choose the lower limit with care. A ship must carry the heaviest single parcel, so start at `max(weights)` and not at 1.
+
+> **Interview**
+>
+> Prove the monotonic property in one sentence: "a larger capacity can always use the same plan".
+
+### Questions
+
+1. Ship parcels within D days
+
+Parcels must be shipped in order. Return the smallest ship capacity that finishes in `days` days.
+
+```text
+[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], days = 5  ->  15
+```
+
+<a id="43-binary-search-on-answer-q1-binary-search-on-the-capacity"></a>
+
+#### Binary search on the capacity **T(N log R), S(1)**
+
+Check: load greedily and start a new day when the next parcel does not fit. The capacity lies between the heaviest parcel (one parcel per day) and the total weight (everything in one day).
+
+```python
+# Approach: Binary search on the capacity
+def ship_capacity(weights, days):
+    def works(capacity):
+        needed, load = 1, 0
+        for w in weights:
+            if load + w > capacity:
+                needed, load = needed + 1, 0     # start a new day
+            load += w
+        return needed <= days
+
+    lo, hi = max(weights), sum(weights)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if works(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+print(ship_capacity([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5), ship_capacity([3, 2, 2, 4, 1, 4], 3))  # 15 6
+
+# Time Complexity: O(N log R) - a linear check for each of log R capacities
+# Space Complexity: O(1) - a few numbers
+```
+
+```javascript
+// Approach: Binary search on the capacity
+function shipCapacity(weights, days) {
+    const works = (capacity) => {
+        let needed = 1, load = 0;
+        for (const w of weights) {
+            if (load + w > capacity) {
+                needed++;                        // start a new day
+                load = 0;
+            }
+            load += w;
+        }
+        return needed <= days;
+    };
+    let lo = Math.max(...weights), hi = weights.reduce((a, b) => a + b, 0);
+    while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (works(mid)) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}
+
+console.log(shipCapacity([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5), shipCapacity([3, 2, 2, 4, 1, 4], 3));  // 15 6
+
+// Time Complexity: O(N log R) - a linear check for each of log R capacities
+// Space Complexity: O(1) - a few numbers
+```
+
+> **Interactive animation:** `all-t43-ship`
+
+2. Aggressive cows
+
+Place `k` cows in stalls at the given positions so that the smallest distance between two cows is as large as possible. Return that distance.
+
+```text
+stalls [1, 2, 4, 8, 9], k = 3  ->  3      cows at 1, 4 and 8
+```
+
+<a id="43-binary-search-on-answer-q2-binary-search-on-the-distance"></a>
+
+#### Binary search on the distance **T(N log N + N log R), S(1)**
+
+Here a **smaller** distance is easier, so the pattern is `yes, yes, no, no` and we want the last yes. Check: put the first cow in the first stall and each following cow in the first stall that is far enough away.
+
+```python
+# Approach: Binary search on the distance
+def largest_distance(stalls, k):
+    stalls = sorted(stalls)
+
+    def works(gap):
+        placed, last = 1, stalls[0]
+        for s in stalls[1:]:
+            if s - last >= gap:
+                placed, last = placed + 1, s
+        return placed >= k
+
+    lo, hi = 1, stalls[-1] - stalls[0]
+    while lo < hi:
+        mid = (lo + hi + 1) // 2         # round up for "last yes"
+        if works(mid):
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+print(largest_distance([1, 2, 4, 8, 9], 3), largest_distance([5, 1], 2))  # 3 4
+
+# Time Complexity: O(N log N + N log R) - sorting plus the checks
+# Space Complexity: O(1) - a few numbers
+```
+
+```javascript
+// Approach: Binary search on the distance
+function largestDistance(input, k) {
+    const stalls = [...input].sort((a, b) => a - b);
+    const works = (gap) => {
+        let placed = 1, last = stalls[0];
+        for (const s of stalls) {
+            if (s - last >= gap) {
+                placed++;
+                last = s;
+            }
+        }
+        return placed >= k;
+    };
+    let lo = 1, hi = stalls.at(-1) - stalls[0];
+    while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;  // round up for "last yes"
+        if (works(mid)) lo = mid;
+        else hi = mid - 1;
+    }
+    return lo;
+}
+
+console.log(largestDistance([1, 2, 4, 8, 9], 3), largestDistance([5, 1], 2));  // 3 4
+
+// Time Complexity: O(N log N + N log R) - sorting plus the checks
+// Space Complexity: O(1) - a few numbers
+```
+
+> **Interactive animation:** `all-t43-cows`
+
+3. Eating bananas
+
+Koko eats `k` bananas per hour from one pile; if a pile has fewer left, she still needs the full hour. Return the smallest `k` that finishes all piles in `h` hours.
+
+```text
+piles [3, 6, 7, 11], h = 8  ->  4      hours 1 + 2 + 2 + 3 = 8
+```
+
+<a id="43-binary-search-on-answer-q3-binary-search-on-the-speed"></a>
+
+#### Binary search on the speed **T(N log M), S(1)**
+
+The hours for one pile are `pile / k`, rounded up. Faster eating never takes longer, so the test is monotonic. **Tip:** round up with integers: `(pile + k - 1) // k`.
+
+```python
+# Approach: Binary search on the speed
+def eating_speed(piles, h):
+    lo, hi = 1, max(piles)
+    while lo < hi:
+        k = (lo + hi) // 2
+        if sum((pile + k - 1) // k for pile in piles) <= h:
+            hi = k
+        else:
+            lo = k + 1
+    return lo
+
+print(eating_speed([3, 6, 7, 11], 8), eating_speed([30, 11, 23, 4, 20], 5))  # 4 30
+
+# Time Complexity: O(N log M) - M is the largest pile
+# Space Complexity: O(1) - a few numbers
+```
+
+```javascript
+// Approach: Binary search on the speed
+function eatingSpeed(piles, h) {
+    let lo = 1, hi = Math.max(...piles);
+    while (lo < hi) {
+        const k = (lo + hi) >> 1;
+        const hours = piles.reduce((sum, pile) => sum + Math.ceil(pile / k), 0);
+        if (hours <= h) hi = k;
+        else lo = k + 1;
+    }
+    return lo;
+}
+
+console.log(eatingSpeed([3, 6, 7, 11], 8), eatingSpeed([30, 11, 23, 4, 20], 5));  // 4 30
+
+// Time Complexity: O(N log M) - M is the largest pile
+// Space Complexity: O(1) - a few numbers
+```
+
+> **Interactive animation:** `all-t43-bananas`
+
+4. K-th smallest value in a sorted matrix
+
+Every row and every column is sorted. Return the k-th smallest value.
+
+```text
+1  5  9
+10 11 13      k = 8  ->  13
+12 13 15
+```
+
+<a id="43-binary-search-on-answer-q4-count-the-values-up-to-a-limit"></a>
+
+#### Count the values up to a limit **T(N log R), S(1)**
+
+Search among the values, not the positions. For a proposed value, count how many cells are smaller or equal; the count grows with the value. Counting is a staircase walk (topic 3) from the bottom-left corner. **Why the answer is in the matrix:** the count can only rise at a value that really exists.
+
+```python
+# Approach: Count the values up to a limit
+def kth_smallest(m, k):
+    n = len(m)
+
+    def count(limit):
+        r, c, total = n - 1, 0, 0
+        while r >= 0 and c < n:
+            if m[r][c] <= limit:
+                total += r + 1       # everything above is smaller too
+                c += 1
+            else:
+                r -= 1
+        return total
+
+    lo, hi = m[0][0], m[-1][-1]
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if count(mid) >= k:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+m = [[1, 5, 9], [10, 11, 13], [12, 13, 15]]
+print(kth_smallest(m, 8), kth_smallest(m, 1), kth_smallest(m, 5))  # 13 1 11
+
+# Time Complexity: O(N log R) - a staircase of 2N steps per check
+# Space Complexity: O(1) - a few numbers
+```
+
+```javascript
+// Approach: Count the values up to a limit
+function kthSmallest(m, k) {
+    const n = m.length;
+    const count = (limit) => {
+        let r = n - 1, c = 0, total = 0;
+        while (r >= 0 && c < n) {
+            if (m[r][c] <= limit) {
+                total += r + 1;      // everything above is smaller too
+                c++;
+            } else {
+                r--;
+            }
+        }
+        return total;
+    };
+    let lo = m[0][0], hi = m[n - 1][n - 1];
+    while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (count(mid) >= k) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}
+
+const m = [[1, 5, 9], [10, 11, 13], [12, 13, 15]];
+console.log(kthSmallest(m, 8), kthSmallest(m, 1), kthSmallest(m, 5));  // 13 1 11
+
+// Time Complexity: O(N log R) - a staircase of 2N steps per check
+// Space Complexity: O(1) - a few numbers
+```
+
+> **Interactive animation:** `all-t43-kth`
+
 <a id="unit-18"></a>
 
 ## Unit 18 — Algorithms · Advanced Sorting
 
 Divide-and-conquer sorts, production hybrids and sorts that never compare.
 
+<a id="44-merge-sort-inversions"></a>
+
+## 44. Merge Sort & Inversions
+
+### Theory
+
+- **Every case** `O(N log N)` <!-- good -->
+- **Extra space, arrays** `O(N)` <!-- ok -->
+- **Extra space, lists** `O(log N)` <!-- great -->
+- **Stable** `yes` <!-- great -->
+
+**Merge sort** splits the data in half, sorts each half recursively, and merges the two sorted halves. The hard work happens while merging, where the two front elements are compared again and again.
+
+1. **Divide**: cut in the middle until single elements are left. One element is always sorted.
+2. **Merge**: take the smaller of the two front elements, repeatedly. This costs one step per element.
+3. **Cost**: `log N` levels with `N` work on each level.
+4. **Stable** when equal elements are taken from the **left** half first (`<=`).
+
+> **Interactive animation:** `all-t44-sort`
+
+<a id="44-merge-sort-inversions-why-it-is-useful"></a>
+
+#### Why it is useful
+
+1. The running time is guaranteed. There is no bad input.
+2. Merging reads both halves from front to back. That suits **linked lists** and **external sorting**, where the data is on disk and does not fit in memory.
+3. During the merge we know a lot about pairs between the left and right half. This makes merge sort a tool for **counting pairs**, such as inversions.
+
+```text
+[5, 2, 4, 1]
+split   [5, 2]  [4, 1]
+split   [5] [2]  [4] [1]
+merge   [2, 5]  [1, 4]
+merge   [1, 2, 4, 5]
+```
+
+> **Analogy** 📑
+>
+> **Picture it — two sorted piles of exam papers**
+>
+> To combine them, compare only the two papers on top and take the smaller number. You never need to look deeper. Sorting a big pile means giving each half to a helper and merging what they bring back.
+
+<a id="44-merge-sort-inversions-counting-inversions"></a>
+
+#### Counting inversions
+
+1. An **inversion** is a pair `i < j` with `A[i] > A[j]`. The number of inversions measures how unsorted an array is.
+2. In the merge, when an element from the right is smaller than the front of the left half, it is smaller than **all remaining** left elements. Count them all at once.
+3. This gives `O(N log N)` instead of checking `N^2` pairs.
+
+- **Strength — Predictable and stable.** Always `O(N log N)`, and equal elements keep their order.
+- **Weakness — Extra memory.** Arrays need a second buffer of size `N`.
+
+> **Warning**
+>
+> Do not create new slices in performance-critical code. Pass indexes and reuse one buffer.
+
+> **Interview**
+>
+> Be ready for "how would you sort 100 GB with 1 GB of memory?": sort chunks of 1 GB, write them to disk, and merge them with a heap.
+
+### Questions
+
+1. Merge sort
+
+```text
+[5, 2, 4, 7, 1, 3]  ->  [1, 2, 3, 4, 5, 7]
+```
+
+<a id="44-merge-sort-inversions-q1-split-sort-merge"></a>
+
+#### Split, sort, merge **T(N log N), S(N)**
+
+Trust that both recursive calls return sorted halves. What remains is the merge from topic 5, here on arrays.
+
+```python
+# Approach: Split, sort, merge
+def merge_sort(nums):
+    if len(nums) <= 1:
+        return nums
+    mid = len(nums) // 2
+    left, right = merge_sort(nums[:mid]), merge_sort(nums[mid:])
+    out, i, j = [], 0, 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:              # <= keeps the sort stable
+            out.append(left[i])
+            i += 1
+        else:
+            out.append(right[j])
+            j += 1
+    return out + left[i:] + right[j:]
+
+print(merge_sort([5, 2, 4, 7, 1, 3]))  # [1, 2, 3, 4, 5, 7]
+
+# Time Complexity: O(N log N) - log N levels of N steps
+# Space Complexity: O(N) - the merged copies
+```
+
+```javascript
+// Approach: Split, sort, merge
+function mergeSort(nums) {
+    if (nums.length <= 1) return nums;
+    const mid = nums.length >> 1;
+    const left = mergeSort(nums.slice(0, mid)), right = mergeSort(nums.slice(mid));
+    const out = [];
+    let i = 0, j = 0;
+    while (i < left.length && j < right.length) {
+        out.push(left[i] <= right[j] ? left[i++] : right[j++]);    // <= keeps the sort stable
+    }
+    return [...out, ...left.slice(i), ...right.slice(j)];
+}
+
+console.log(mergeSort([5, 2, 4, 7, 1, 3]));  // [ 1, 2, 3, 4, 5, 7 ]
+
+// Time Complexity: O(N log N) - log N levels of N steps
+// Space Complexity: O(N) - the merged copies
+```
+
+> **Interactive animation:** `all-t44-merge`
+
+2. Count inversions
+
+```text
+[2, 4, 1, 3, 5]  ->  3      (2,1) (4,1) (4,3)
+```
+
+<a id="44-merge-sort-inversions-q2-count-while-merging"></a>
+
+#### Count while merging **T(N log N), S(N)**
+
+Return the sorted array and the count together. Inversions inside each half are counted by the recursion; those between the halves are counted in the merge. When a right element is taken first, all remaining left elements form an inversion with it.
+
+```python
+# Approach: Count while merging
+def count_inversions(nums):
+    if len(nums) <= 1:
+        return nums, 0
+    mid = len(nums) // 2
+    left, a = count_inversions(nums[:mid])
+    right, b = count_inversions(nums[mid:])
+    out, i, j, count = [], 0, 0, a + b
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            out.append(left[i])
+            i += 1
+        else:
+            out.append(right[j])
+            j += 1
+            count += len(left) - i           # all remaining left elements are larger
+    return out + left[i:] + right[j:], count
+
+print(count_inversions([2, 4, 1, 3, 5])[1], count_inversions([3, 2, 1])[1])  # 3 3
+
+# Time Complexity: O(N log N) - merge sort with one additional sum
+# Space Complexity: O(N) - the merged copies
+```
+
+```javascript
+// Approach: Count while merging
+function countInversions(nums) {
+    if (nums.length <= 1) return [nums, 0];
+    const mid = nums.length >> 1;
+    const [left, a] = countInversions(nums.slice(0, mid));
+    const [right, b] = countInversions(nums.slice(mid));
+    const out = [];
+    let i = 0, j = 0, count = a + b;
+    while (i < left.length && j < right.length) {
+        if (left[i] <= right[j]) {
+            out.push(left[i++]);
+        } else {
+            out.push(right[j++]);
+            count += left.length - i;        // all remaining left elements are larger
+        }
+    }
+    return [[...out, ...left.slice(i), ...right.slice(j)], count];
+}
+
+console.log(countInversions([2, 4, 1, 3, 5])[1], countInversions([3, 2, 1])[1]);  // 3 3
+
+// Time Complexity: O(N log N) - merge sort with one additional sum
+// Space Complexity: O(N) - the merged copies
+```
+
+> **Interactive animation:** `all-t44-inversions`
+
+3. Sort a linked list
+
+```text
+4 -> 2 -> 1 -> 3   ->   1 -> 2 -> 3 -> 4
+```
+
+<a id="44-merge-sort-inversions-q3-merge-sort-with-slow-and-fast-pointers"></a>
+
+#### Merge sort with slow and fast pointers **T(N log N), S(log N)**
+
+Merge sort never jumps to an index, so it is ideal for lists. Find the middle with two pointers (topic 12), **cut** the list there, sort both parts, and merge by relinking. No buffer is needed. **Watch out:** start `fast` one node ahead, or a list of two nodes is never split.
+
+```python
+# Approach: Merge sort with slow and fast pointers
+# Helpers from topic 5: ListNode, build, to_list
+def sort_list(head):
+    if head is None or head.next is None:
+        return head
+    slow, fast = head, head.next
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+    right, slow.next = slow.next, None           # cut in the middle
+    a, b = sort_list(head), sort_list(right)
+    dummy = tail = ListNode()
+    while a and b:
+        if a.val <= b.val:
+            tail.next, a = a, a.next
+        else:
+            tail.next, b = b, b.next
+        tail = tail.next
+    tail.next = a or b
+    return dummy.next
+
+print(to_list(sort_list(build([4, 2, 1, 3]))))  # [1, 2, 3, 4]
+print(to_list(sort_list(build([2, 1]))))  # [1, 2]
+
+# Time Complexity: O(N log N) - log N levels of N steps
+# Space Complexity: O(log N) - the call stack
+```
+
+```javascript
+// Approach: Merge sort with slow and fast pointers
+// Helpers from topic 5: ListNode, build, toList
+function sortList(head) {
+    if (!head || !head.next) return head;
+    let slow = head, fast = head.next;
+    while (fast && fast.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    const right = slow.next;
+    slow.next = null;                            // cut in the middle
+    let a = sortList(head), b = sortList(right);
+    const dummy = new ListNode();
+    let tail = dummy;
+    while (a && b) {
+        if (a.val <= b.val) {
+            tail = tail.next = a;
+            a = a.next;
+        } else {
+            tail = tail.next = b;
+            b = b.next;
+        }
+    }
+    tail.next = a ?? b;
+    return dummy.next;
+}
+
+console.log(toList(sortList(build([4, 2, 1, 3]))));  // [ 1, 2, 3, 4 ]
+console.log(toList(sortList(build([2, 1]))));  // [ 1, 2 ]
+
+// Time Complexity: O(N log N) - log N levels of N steps
+// Space Complexity: O(log N) - the call stack
+```
+
+> **Interactive animation:** `all-t44-list`
+
+<a id="45-quick-sort-3-way-partition-quickselect"></a>
+
+## 45. Quick Sort, 3-Way Partition & Quickselect
+
+### Theory
+
+- **Average** `O(N log N)` <!-- good -->
+- **Worst case** `O(N^2)` <!-- bad -->
+- **Extra space** `O(log N)` <!-- great -->
+- **Quickselect average** `O(N)` <!-- great -->
+- **Stable** `no` <!-- bad -->
+
+**Quick sort** picks one element, the **pivot**, and moves everything smaller to its left and everything larger to its right. The pivot is then in its final place, and both sides are sorted in the same way. The work happens **before** the recursive calls, and no merge is needed.
+
+1. **Partition** is one linear pass that works in place.
+2. **Good pivots** split the data roughly in half: `log N` levels, `O(N log N)`.
+3. **Bad pivots** cut off only one element per level: `O(N^2)`. With the last element as pivot, this happens on sorted input.
+4. **A random pivot** makes the bad case extremely unlikely for every input.
+
+> **Interactive animation:** `all-t45-partition`
+
+<a id="45-quick-sort-3-way-partition-quickselect-partition-schemes"></a>
+
+#### Partition schemes
+
+1. **Lomuto**: one pointer scans, another marks the end of the small part. Simple, but it makes more swaps, and it is slow with many equal values.
+2. **Hoare**: two pointers move inward from both ends and swap wrong pairs. About three times fewer swaps. The returned index is only a border, not the pivot's final position.
+3. **Three-way (Dutch national flag)**: smaller, equal, larger. Equal elements are finished at once, so many duplicates become an advantage.
+
+```text
+Three-way:   [ < pivot | = pivot | unknown | > pivot ]
+              0      low       mid       high      N
+```
+
+<a id="45-quick-sort-3-way-partition-quickselect-quickselect"></a>
+
+#### Quickselect
+
+1. To find the k-th smallest element you need only **one** side after each partition.
+2. The expected work is `N + N/2 + N/4 + ... < 2N`, so it is `O(N)` on average.
+
+> **Analogy** 🏫
+>
+> **Picture it — lining up a class by height**
+>
+> Pick one child. Everybody shorter goes to the left, everybody taller to the right. That child now stands in the correct place. Repeat in each group. If you always pick the tallest, only one child finds a place per round.
+
+<a id="45-quick-sort-3-way-partition-quickselect-quick-sort-or-merge-sort"></a>
+
+#### Quick sort or merge sort?
+
+1. **Arrays in memory**: quick sort is usually faster, because it works in place and uses the cache well.
+2. **Stability or a guaranteed time needed, or linked lists**: merge sort.
+3. Real libraries combine them: see topic 46.
+
+- **Strength — Fast in practice.** In place, with very little work per element.
+- **Weakness — No guarantee.** The worst case is quadratic, and equal elements may change their order.
+
+> **Warning**
+>
+> Sort the smaller side first and loop over the larger one. Then the stack never gets deeper than `log N`, even with bad pivots.
+
+> **Interview**
+>
+> When asked for the k-th largest, mention both options: a heap of size K for a stream, and quickselect for an array that is already in memory.
+
+### Questions
+
+1. Quick sort with Lomuto and Hoare partition
+
+```text
+[7, 2, 9, 4, 3]  ->  [2, 3, 4, 7, 9]
+```
+
+<a id="45-quick-sort-3-way-partition-quickselect-q1-lomuto-partition"></a>
+
+#### 1. Lomuto partition **T(N log N) average, S(log N) average**
+
+Use the last element as pivot (after swapping a random one there). `border` marks the end of the small part. At the end put the pivot on the border; it never moves again.
+
+```python
+# Approach: Lomuto partition
+import random
+
+def quick_sort(nums, lo=0, hi=None):
+    hi = len(nums) - 1 if hi is None else hi
+    if lo >= hi:
+        return nums
+    r = random.randint(lo, hi)
+    nums[r], nums[hi] = nums[hi], nums[r]        # random pivot to the end
+    border = lo
+    for i in range(lo, hi):
+        if nums[i] < nums[hi]:
+            nums[i], nums[border] = nums[border], nums[i]
+            border += 1
+    nums[border], nums[hi] = nums[hi], nums[border]
+    quick_sort(nums, lo, border - 1)
+    quick_sort(nums, border + 1, hi)
+    return nums
+
+print(quick_sort([7, 2, 9, 4, 3]), quick_sort([1, 1, 1]))  # [2, 3, 4, 7, 9] [1, 1, 1]
+
+# Time Complexity: O(N log N) average - O(N^2) in the unlikely worst case
+# Space Complexity: O(log N) average - the call stack
+```
+
+```javascript
+// Approach: Lomuto partition
+function quickSort(nums, lo = 0, hi = nums.length - 1) {
+    if (lo >= hi) return nums;
+    const r = lo + Math.floor(Math.random() * (hi - lo + 1));
+    [nums[r], nums[hi]] = [nums[hi], nums[r]];   // random pivot to the end
+    let border = lo;
+    for (let i = lo; i < hi; i++) {
+        if (nums[i] < nums[hi]) {
+            [nums[i], nums[border]] = [nums[border], nums[i]];
+            border++;
+        }
+    }
+    [nums[border], nums[hi]] = [nums[hi], nums[border]];
+    quickSort(nums, lo, border - 1);
+    quickSort(nums, border + 1, hi);
+    return nums;
+}
+
+console.log(quickSort([7, 2, 9, 4, 3]), quickSort([1, 1, 1]));  // [ 2, 3, 4, 7, 9 ] [ 1, 1, 1 ]
+
+// Time Complexity: O(N log N) average - O(N^2) in the unlikely worst case
+// Space Complexity: O(log N) average - the call stack
+```
+
+<a id="45-quick-sort-3-way-partition-quickselect-q1-hoare-partition"></a>
+
+#### 2. Hoare partition **T(N log N) average, S(log N) average**
+
+Two pointers search inward for a pair that stands on the wrong sides, and swap it. They stop on equal elements too, which keeps the split balanced when there are many duplicates. **Watch out:** recurse on `lo..j` and `j + 1..hi`, because the pivot may be anywhere.
+
+```python
+# Approach: Hoare partition
+def quick_sort(nums, lo=0, hi=None):
+    hi = len(nums) - 1 if hi is None else hi
+    if lo >= hi:
+        return nums
+    pivot, i, j = nums[(lo + hi) // 2], lo - 1, hi + 1
+    while True:
+        i += 1
+        while nums[i] < pivot:
+            i += 1
+        j -= 1
+        while nums[j] > pivot:
+            j -= 1
+        if i >= j:
+            break
+        nums[i], nums[j] = nums[j], nums[i]
+    quick_sort(nums, lo, j)
+    quick_sort(nums, j + 1, hi)
+    return nums
+
+print(quick_sort([7, 2, 9, 4, 3]), quick_sort([1, 1, 1]))  # [2, 3, 4, 7, 9] [1, 1, 1]
+
+# Time Complexity: O(N log N) average - with fewer swaps than Lomuto
+# Space Complexity: O(log N) average - the call stack
+```
+
+```javascript
+// Approach: Hoare partition
+function quickSort(nums, lo = 0, hi = nums.length - 1) {
+    if (lo >= hi) return nums;
+    const pivot = nums[(lo + hi) >> 1];
+    let i = lo - 1, j = hi + 1;
+    for (;;) {
+        do i++; while (nums[i] < pivot);
+        do j--; while (nums[j] > pivot);
+        if (i >= j) break;
+        [nums[i], nums[j]] = [nums[j], nums[i]];
+    }
+    quickSort(nums, lo, j);
+    quickSort(nums, j + 1, hi);
+    return nums;
+}
+
+console.log(quickSort([7, 2, 9, 4, 3]), quickSort([1, 1, 1]));  // [ 2, 3, 4, 7, 9 ] [ 1, 1, 1 ]
+
+// Time Complexity: O(N log N) average - with fewer swaps than Lomuto
+// Space Complexity: O(log N) average - the call stack
+```
+
+> **Interactive animation:** `all-t45-schemes`
+
+2. Sort colours: three-way partition
+
+An array contains only 0, 1 and 2. Sort it in one pass and in place.
+
+```text
+[2, 0, 2, 1, 1, 0]  ->  [0, 0, 1, 1, 2, 2]
+```
+
+<a id="45-quick-sort-3-way-partition-quickselect-q2-three-pointers"></a>
+
+#### Three pointers **T(N), S(1)**
+
+Keep four zones: zeros, ones, unknown and twos. Look at `mid`: a 0 goes to the front zone, a 2 to the back zone, and a 1 stays. **Watch out:** after a swap with the back, do not move `mid`, because the element that arrived is still unknown.
+
+```python
+# Approach: Three pointers
+def sort_colours(nums):
+    low, mid, high = 0, 0, len(nums) - 1
+    while mid <= high:
+        if nums[mid] == 0:
+            nums[low], nums[mid] = nums[mid], nums[low]
+            low += 1
+            mid += 1
+        elif nums[mid] == 1:
+            mid += 1
+        else:
+            nums[mid], nums[high] = nums[high], nums[mid]
+            high -= 1                # the new nums[mid] is still unknown
+    return nums
+
+print(sort_colours([2, 0, 2, 1, 1, 0]))  # [0, 0, 1, 1, 2, 2]
+
+# Time Complexity: O(N) - every step shrinks the unknown zone
+# Space Complexity: O(1) - three indexes
+```
+
+```javascript
+// Approach: Three pointers
+function sortColours(nums) {
+    let low = 0, mid = 0, high = nums.length - 1;
+    while (mid <= high) {
+        if (nums[mid] === 0) {
+            [nums[low], nums[mid]] = [nums[mid], nums[low]];
+            low++;
+            mid++;
+        } else if (nums[mid] === 1) {
+            mid++;
+        } else {
+            [nums[mid], nums[high]] = [nums[high], nums[mid]];
+            high--;                  // the new nums[mid] is still unknown
+        }
+    }
+    return nums;
+}
+
+console.log(sortColours([2, 0, 2, 1, 1, 0]));  // [ 0, 0, 1, 1, 2, 2 ]
+
+// Time Complexity: O(N) - every step shrinks the unknown zone
+// Space Complexity: O(1) - three indexes
+```
+
+> **Interactive animation:** `all-t45-colours`
+
+3. K-th largest element
+
+```text
+[3, 2, 1, 5, 6, 4], k = 2  ->  5
+```
+
+<a id="45-quick-sort-3-way-partition-quickselect-q3-quickselect"></a>
+
+#### Quickselect **T(N) average, S(1)**
+
+The k-th largest is at index `N - k` in sorted order. Partition, then compare the pivot's position with that index and continue on one side only. The three-way partition also handles many duplicates without slowing down.
+
+```python
+# Approach: Quickselect
+import random
+
+def kth_largest(nums, k):
+    want, lo, hi = len(nums) - k, 0, len(nums) - 1
+    while True:
+        pivot = nums[random.randint(lo, hi)]
+        low, mid, high = lo, lo, hi
+        while mid <= high:                       # three-way partition
+            if nums[mid] < pivot:
+                nums[low], nums[mid] = nums[mid], nums[low]
+                low += 1
+                mid += 1
+            elif nums[mid] == pivot:
+                mid += 1
+            else:
+                nums[mid], nums[high] = nums[high], nums[mid]
+                high -= 1
+        if want < low:
+            hi = low - 1
+        elif want > high:
+            lo = high + 1
+        else:
+            return pivot                         # inside the "equal" zone
+
+print(kth_largest([3, 2, 1, 5, 6, 4], 2), kth_largest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4))  # 5 4
+
+# Time Complexity: O(N) average - the range shrinks by a constant factor each round
+# Space Complexity: O(1) - in place, with a loop
+```
+
+```javascript
+// Approach: Quickselect
+function kthLargest(nums, k) {
+    const want = nums.length - k;
+    let lo = 0, hi = nums.length - 1;
+    for (;;) {
+        const pivot = nums[lo + Math.floor(Math.random() * (hi - lo + 1))];
+        let low = lo, mid = lo, high = hi;
+        while (mid <= high) {                    // three-way partition
+            if (nums[mid] < pivot) {
+                [nums[low], nums[mid]] = [nums[mid], nums[low]];
+                low++;
+                mid++;
+            } else if (nums[mid] === pivot) {
+                mid++;
+            } else {
+                [nums[mid], nums[high]] = [nums[high], nums[mid]];
+                high--;
+            }
+        }
+        if (want < low) hi = low - 1;
+        else if (want > high) lo = high + 1;
+        else return pivot;                       // inside the "equal" zone
+    }
+}
+
+console.log(kthLargest([3, 2, 1, 5, 6, 4], 2), kthLargest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4));  // 5 4
+
+// Time Complexity: O(N) average - the range shrinks by a constant factor each round
+// Space Complexity: O(1) - in place, with a loop
+```
+
+> **Interactive animation:** `all-t45-select`
+
+<a id="46-shell-heap-hybrid-custom-sorts"></a>
+
+## 46. Shell, Heap, Hybrid & Custom Sorts
+
+### Theory
+
+- **Heap sort** `O(N log N) time, O(1) space` <!-- great -->
+- **Shell sort** `about O(N^1.3)` <!-- ok -->
+- **Timsort, sorted input** `O(N)` <!-- great -->
+- **Built-in sorts** `O(N log N)` <!-- good -->
+
+This topic covers the sorts that you rarely write but use every day, and how to tell a built-in sort **what order you want**.
+
+1. **Heap sort**: build a max-heap, then swap the top to the end again and again. In place, with a guaranteed `O(N log N)`, but not stable and slower in practice than quick sort.
+2. **Shell sort**: insertion sort with gaps. Far-apart elements are compared first, so a value travels long distances in few steps. The last round has gap 1.
+3. **Timsort** (Python, Java objects, JavaScript engines): finds runs that are already sorted and merges them. Stable, and `O(N)` on sorted data.
+4. **Introsort** (C++): quick sort that switches to heap sort when the recursion gets too deep, and to insertion sort for small parts.
+
+> **Interactive animation:** `all-t46-shell`
+
+```text
+              worst         space      stable
+Heap sort     O(N log N)    O(1)       no
+Quick sort    O(N^2)        O(log N)   no
+Merge sort    O(N log N)    O(N)       yes
+Timsort       O(N log N)    O(N)       yes
+Introsort     O(N log N)    O(log N)   no
+```
+
+<a id="46-shell-heap-hybrid-custom-sorts-custom-order"></a>
+
+#### Custom order
+
+1. A **key function** maps each element to a sortable value: `key=len`. Several criteria become a tuple: `key=lambda p: (-p.score, p.name)`.
+2. A **comparator** compares two elements and returns a negative number, zero or a positive number: `(a, b) => a - b`.
+3. A comparator must be **consistent**: if `a < b` and `b < c`, then `a < c`. Otherwise the result is undefined.
+4. **Stability helps**: sort by the less important criterion first, then by the more important one.
+
+```python
+from functools import cmp_to_key
+
+people = [("Bob", 85), ("Ann", 90), ("Cid", 85)]
+print(sorted(people, key=lambda p: (-p[1], p[0])))              # score down, name up  # [('Ann', 90), ('Bob', 85), ('Cid', 85)]
+print(sorted([3, 1, 2], key=cmp_to_key(lambda a, b: b - a)))    # with a comparator  # [3, 2, 1]
+```
+
+```javascript
+const people = [["Bob", 85], ["Ann", 90], ["Cid", 85]];
+console.log([...people].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));   // score down, name up  // [ [ 'Ann', 90 ], [ 'Bob', 85 ], [ 'Cid', 85 ] ]
+console.log([3, 1, 2].sort((a, b) => b - a));                                       // with a comparator  // [ 3, 2, 1 ]
+```
+
+> **Analogy** 🧹
+>
+> **Picture it — cleaning a very messy room**
+>
+> First carry large things to the right corner of the house (big gap), then to the right side of the room, and finally straighten each shelf (gap 1). The last step is quick, because everything is already close to its place. That is Shell sort.
+
+<a id="46-shell-heap-hybrid-custom-sorts-which-one-should-i-use"></a>
+
+#### Which one should I use?
+
+1. **Almost always the built-in sort.** It is tested, fast and adaptive.
+2. **Little memory and a strict time limit**, for example in an embedded system: heap sort.
+3. **Only the first K elements**: a heap or quickselect, not a full sort.
+4. **Small integers or fixed-length keys**: counting or radix sort (topic 47).
+
+- **Strength — Combining beats purity.** Hybrids use each algorithm where it is strongest.
+- **Weakness — Comparison sorts have a floor.** No sort that only compares can beat `O(N log N)` in general, because `N!` orders must be told apart.
+
+> **Warning**
+>
+> In JavaScript a comparator that returns true or false, such as `(a, b) => a > b`, is wrong. It never returns a negative number.
+
+> **Interview**
+>
+> Knowing what your language uses, and that it is stable, is a cheap point. Python and modern JavaScript: Timsort, stable.
+
+### Questions
+
+1. Heap sort
+
+```text
+[4, 10, 3, 5, 1]  ->  [1, 3, 4, 5, 10]
+```
+
+<a id="46-shell-heap-hybrid-custom-sorts-q1-max-heap-in-place"></a>
+
+#### Max-heap in place **T(N log N), S(1)**
+
+The array holds two zones: a heap in front and the sorted part at the end. Swap the largest element (index 0) with the last heap element, shrink the heap by one, and repair it by sifting down. **Tip:** use a **max**-heap for ascending order, because the largest element must go to the end first.
+
+```python
+# Approach: Max-heap in place
+def heap_sort(a):
+    def sift_down(i, size):
+        while True:
+            best = i
+            for c in (2 * i + 1, 2 * i + 2):
+                if c < size and a[c] > a[best]:
+                    best = c
+            if best == i:
+                return
+            a[i], a[best] = a[best], a[i]
+            i = best
+
+    for i in range(len(a) // 2 - 1, -1, -1):     # build a max-heap
+        sift_down(i, len(a))
+    for end in range(len(a) - 1, 0, -1):
+        a[0], a[end] = a[end], a[0]              # the largest goes to the end
+        sift_down(0, end)
+    return a
+
+print(heap_sort([4, 10, 3, 5, 1]))  # [1, 3, 4, 5, 10]
+
+# Time Complexity: O(N log N) - N removals with log N steps each
+# Space Complexity: O(1) - in place
+```
+
+```javascript
+// Approach: Max-heap in place
+function heapSort(a) {
+    const siftDown = (i, size) => {
+        for (;;) {
+            let best = i;
+            for (const c of [2 * i + 1, 2 * i + 2]) if (c < size && a[c] > a[best]) best = c;
+            if (best === i) return;
+            [a[i], a[best]] = [a[best], a[i]];
+            i = best;
+        }
+    };
+    for (let i = (a.length >> 1) - 1; i >= 0; i--) siftDown(i, a.length);   // build a max-heap
+    for (let end = a.length - 1; end > 0; end--) {
+        [a[0], a[end]] = [a[end], a[0]];         // the largest goes to the end
+        siftDown(0, end);
+    }
+    return a;
+}
+
+console.log(heapSort([4, 10, 3, 5, 1]));  // [ 1, 3, 4, 5, 10 ]
+
+// Time Complexity: O(N log N) - N removals with log N steps each
+// Space Complexity: O(1) - in place
+```
+
+> **Interactive animation:** `all-t46-heap`
+
+2. Shell sort
+
+```text
+[9, 8, 3, 7, 5, 6, 4, 1]  ->  gaps 4, 2, 1  ->  [1, 3, 4, 5, 6, 7, 8, 9]
+```
+
+<a id="46-shell-heap-hybrid-custom-sorts-q2-insertion-sort-with-shrinking-gaps"></a>
+
+#### Insertion sort with shrinking gaps **T(N^2) worst case, S(1)**
+
+For gap `g`, elements `g` places apart form their own small list, and each is insertion sorted. Every round leaves the array closer to sorted, and insertion sort is fast on nearly sorted data. The code is insertion sort with `1` replaced by `gap`.
+
+```python
+# Approach: Insertion sort with shrinking gaps
+def shell_sort(nums):
+    gap = len(nums) // 2
+    while gap:
+        for i in range(gap, len(nums)):
+            value, j = nums[i], i
+            while j >= gap and nums[j - gap] > value:
+                nums[j] = nums[j - gap]          # shift by a whole gap
+                j -= gap
+            nums[j] = value
+        gap //= 2
+    return nums
+
+print(shell_sort([9, 8, 3, 7, 5, 6, 4, 1]))  # [1, 3, 4, 5, 6, 7, 8, 9]
+
+# Time Complexity: O(N^2) worst case - with halving gaps; better gap sequences reach about O(N^1.3)
+# Space Complexity: O(1) - in place
+```
+
+```javascript
+// Approach: Insertion sort with shrinking gaps
+function shellSort(nums) {
+    for (let gap = nums.length >> 1; gap; gap >>= 1) {
+        for (let i = gap; i < nums.length; i++) {
+            const value = nums[i];
+            let j = i;
+            for (; j >= gap && nums[j - gap] > value; j -= gap) nums[j] = nums[j - gap];
+            nums[j] = value;
+        }
+    }
+    return nums;
+}
+
+console.log(shellSort([9, 8, 3, 7, 5, 6, 4, 1]));
+// [
+//   1, 3, 4, 5,
+//   6, 7, 8, 9
+// ]
+
+// Time Complexity: O(N^2) worst case - with halving gaps; better gap sequences reach about O(N^1.3)
+// Space Complexity: O(1) - in place
+```
+
+> **Interactive animation:** `all-t46-shell-gaps`
+
+3. Largest number from concatenation
+
+Arrange the numbers so that joining them gives the largest possible number.
+
+```text
+[3, 30, 34, 5, 9]  ->  "9534330"
+```
+
+<a id="46-shell-heap-hybrid-custom-sorts-q3-comparator-on-joined-strings"></a>
+
+#### Comparator on joined strings **T(N log N * L), S(N * L)**
+
+Neither numeric nor alphabetical order works: 3 must come before 30. Ask the direct question instead: is `a + b` or `b + a` larger? That comparator is consistent, so any sort can use it. **Watch out:** `[0, 0]` must give `"0"`, not `"00"`.
+
+```python
+# Approach: Comparator on joined strings
+from functools import cmp_to_key
+
+def largest_number(nums):
+    words = sorted(map(str, nums), key=cmp_to_key(lambda a, b: int(b + a) - int(a + b)))
+    return "0" if words[0] == "0" else "".join(words)
+
+print(largest_number([3, 30, 34, 5, 9]), largest_number([0, 0]))  # 9534330 0
+
+# Time Complexity: O(N log N * L) - each comparison joins strings of length L
+# Space Complexity: O(N * L) - the strings
+```
+
+```javascript
+// Approach: Comparator on joined strings
+function largestNumber(nums) {
+    const words = nums.map(String).sort((a, b) => Number(b + a) - Number(a + b));
+    return words[0] === "0" ? "0" : words.join("");
+}
+
+console.log(largestNumber([3, 30, 34, 5, 9]), largestNumber([0, 0]));  // 9534330 0
+
+// Time Complexity: O(N log N * L) - each comparison joins strings of length L
+// Space Complexity: O(N * L) - the strings
+```
+
+> **Interactive animation:** `all-t46-largest`
+
+4. A tiny Timsort
+
+Sort by finding ascending runs and merging them. Show how few merges nearly sorted data needs.
+
+<a id="46-shell-heap-hybrid-custom-sorts-q4-natural-runs-and-merging"></a>
+
+#### Natural runs and merging **T(N log R), S(N)**
+
+Real data often contains sorted pieces, such as new entries added at the end of a sorted file. Find the runs in one pass, then merge neighbours until one is left. Real Timsort also reverses descending runs, extends short runs with insertion sort and copies long stretches at once.
+
+```python
+# Approach: Natural runs and merging
+from heapq import merge
+
+def tiny_timsort(nums):
+    runs = []
+    for value in nums:
+        if runs and runs[-1][-1] <= value:
+            runs[-1].append(value)               # the run continues
+        else:
+            runs.append([value])
+    found = len(runs)
+    while len(runs) > 1:
+        runs = [list(merge(*runs[i:i + 2])) for i in range(0, len(runs), 2)]
+    return runs[0] if runs else [], found
+
+print(tiny_timsort([1, 2, 5, 9, 3, 4, 8, 7]))  # ([1, 2, 3, 4, 5, 7, 8, 9], 3)
+print(tiny_timsort([1, 2, 3, 4]))  # ([1, 2, 3, 4], 1)
+
+# Time Complexity: O(N log R) - R is the number of runs; O(N) when already sorted
+# Space Complexity: O(N) - the merged copies
+```
+
+```javascript
+// Approach: Natural runs and merging
+function mergeTwo(a, b = []) {
+    const out = [];
+    let i = 0, j = 0;
+    while (i < a.length && j < b.length) out.push(a[i] <= b[j] ? a[i++] : b[j++]);
+    return [...out, ...a.slice(i), ...b.slice(j)];
+}
+
+function tinyTimsort(nums) {
+    let runs = [];
+    for (const value of nums) {
+        if (runs.length && runs.at(-1).at(-1) <= value) runs.at(-1).push(value);   // the run continues
+        else runs.push([value]);
+    }
+    const found = runs.length;
+    while (runs.length > 1) {
+        runs = runs.flatMap((run, i) => (i % 2 ? [] : [mergeTwo(run, runs[i + 1])]));
+    }
+    return [runs[0] ?? [], found];
+}
+
+console.log(JSON.stringify(tinyTimsort([1, 2, 5, 9, 3, 4, 8, 7])));  // [[1,2,3,4,5,7,8,9],3]
+console.log(JSON.stringify(tinyTimsort([1, 2, 3, 4])));  // [[1,2,3,4],1]
+
+// Time Complexity: O(N log R) - R is the number of runs; O(N) when already sorted
+// Space Complexity: O(N) - the merged copies
+```
+
+> **Interactive animation:** `all-t46-timsort`
+
+<a id="47-counting-radix-bucket-cyclic-sort"></a>
+
+## 47. Counting, Radix, Bucket & Cyclic Sort
+
+### Theory
+
+- **Counting sort** `O(N + K)` <!-- great -->
+- **Radix sort** `O(D * (N + B))` <!-- great -->
+- **Bucket sort** `O(N) average` <!-- great -->
+- **Cyclic sort** `O(N) time, O(1) space` <!-- great -->
+
+Sorts that compare elements cannot be faster than `O(N log N)` in general. These four do not compare at all: they use the **value itself** as an address. They need special input, and in return they are linear.
+
+1. **Counting sort**: count how often each value occurs, then write the values back in order. `K` is the range of the values.
+2. **Radix sort**: sort by the last digit, then by the next, up to the first. `D` is the number of digits and `B` the base.
+3. **Bucket sort**: spread the values over buckets by range, sort each small bucket, and join them.
+4. **Cyclic sort**: for values `1..N`, put each value `v` directly at index `v - 1`.
+
+> **Interactive animation:** `all-t47-counting`
+
+<a id="47-counting-radix-bucket-cyclic-sort-counting-sort-the-stable-version"></a>
+
+#### Counting sort, the stable version
+
+1. Prefix sums of the counts tell where each value's block **ends** in the output.
+2. Going through the input from right to left and placing each element at the end of its block keeps equal elements in order.
+3. Radix sort depends on this stability: sorting by the next digit must not destroy the order from the previous one.
+
+```text
+values [4, 2, 2, 8]     counts: 2 -> 2, 4 -> 1, 8 -> 1
+Radix: 170 45 75 90 802 24 2 66
+by ones      170 90 802 2 24 45 75 66
+by tens      802 2 24 45 66 170 75 90
+by hundreds  2 24 45 66 75 90 170 802
+```
+
+> **Analogy** 📮
+>
+> **Picture it — sorting letters by post code**
+>
+> Nobody compares two letters. Each letter goes straight into the slot for its last digit. Collect the slots, sort again by the digit before, and so on. After the first digit, the whole pile is in order.
+
+<a id="47-counting-radix-bucket-cyclic-sort-which-one-to-choose"></a>
+
+#### Which one to choose
+
+1. **Small range of integers** (ages, marks, letters): counting sort.
+2. **Large integers or fixed-length strings**: radix sort.
+3. **Decimal numbers spread evenly**: bucket sort.
+4. **Values are exactly `1..N` or `0..N`**, with questions about missing or duplicate numbers: cyclic sort.
+
+- **Strength — Linear time.** They break the `N log N` limit because they never compare.
+- **Weakness — Picky about input.** A range of a billion makes counting sort useless.
+
+> **Warning**
+>
+> Negative numbers need an offset in counting sort, and a separate step in radix sort.
+
+> **Interview**
+>
+> If you see "values between 0 and 100", say "counting sort is possible". It shows that you read the constraints.
+
+### Questions
+
+1. Counting sort
+
+Sort integers from a small range, including negative ones.
+
+```text
+[4, -2, 2, 8, 2, -1]  ->  [-2, -1, 2, 2, 4, 8]
+```
+
+<a id="47-counting-radix-bucket-cyclic-sort-q1-count-and-place"></a>
+
+#### Count and place **T(N + K), S(N + K)**
+
+Shift all values by the minimum so that they start at 0. Count, turn the counts into end positions, and place the elements from right to left. For plain numbers you could simply write each value `count` times, but the stable version also works for records.
+
+```python
+# Approach: Count and place
+def counting_sort(nums):
+    low = min(nums)
+    ends = [0] * (max(nums) - low + 1)
+    for value in nums:
+        ends[value - low] += 1
+    for i in range(1, len(ends)):
+        ends[i] += ends[i - 1]           # where each block ends
+    out = [0] * len(nums)
+    for value in reversed(nums):         # right to left keeps it stable
+        ends[value - low] -= 1
+        out[ends[value - low]] = value
+    return out
+
+print(counting_sort([4, -2, 2, 8, 2, -1]))  # [-2, -1, 2, 2, 4, 8]
+
+# Time Complexity: O(N + K) - K is max - min + 1
+# Space Complexity: O(N + K) - counts and output
+```
+
+```javascript
+// Approach: Count and place
+function countingSort(nums) {
+    const low = Math.min(...nums);
+    const ends = Array(Math.max(...nums) - low + 1).fill(0);
+    for (const value of nums) ends[value - low]++;
+    for (let i = 1; i < ends.length; i++) ends[i] += ends[i - 1];   // where each block ends
+    const out = Array(nums.length);
+    for (let i = nums.length - 1; i >= 0; i--) {                    // right to left keeps it stable
+        out[--ends[nums[i] - low]] = nums[i];
+    }
+    return out;
+}
+
+console.log(countingSort([4, -2, 2, 8, 2, -1]));  // [ -2, -1, 2, 2, 4, 8 ]
+
+// Time Complexity: O(N + K) - K is max - min + 1
+// Space Complexity: O(N + K) - counts and output
+```
+
+> **Interactive animation:** `all-t47-place`
+
+2. Radix sort
+
+```text
+[170, 45, 75, 90, 802, 24, 2, 66]  ->  [2, 24, 45, 66, 75, 90, 170, 802]
+```
+
+<a id="47-counting-radix-bucket-cyclic-sort-q2-last-digit-first-lsd"></a>
+
+#### Last digit first (LSD) **T(D * (N + 10)), S(N)**
+
+Put the numbers into ten buckets by the current digit and collect them in order. Appending to a bucket keeps the earlier order, so each round is stable. After round `d` the numbers are sorted by their last `d` digits.
+
+```python
+# Approach: Last digit first (LSD)
+def radix_sort(nums):
+    place = 1
+    while max(nums) // place > 0:
+        buckets = [[] for _ in range(10)]
+        for value in nums:
+            buckets[value // place % 10].append(value)
+        nums = [value for bucket in buckets for value in bucket]
+        place *= 10
+    return nums
+
+print(radix_sort([170, 45, 75, 90, 802, 24, 2, 66]))  # [2, 24, 45, 66, 75, 90, 170, 802]
+
+# Time Complexity: O(D * (N + 10)) - D rounds
+# Space Complexity: O(N) - the buckets
+```
+
+```javascript
+// Approach: Last digit first (LSD)
+function radixSort(nums) {
+    const max = Math.max(...nums);
+    for (let place = 1; Math.floor(max / place) > 0; place *= 10) {
+        const buckets = Array.from({ length: 10 }, () => []);
+        for (const value of nums) buckets[Math.floor(value / place) % 10].push(value);
+        nums = buckets.flat();
+    }
+    return nums;
+}
+
+console.log(JSON.stringify(radixSort([170, 45, 75, 90, 802, 24, 2, 66])));  // [2,24,45,66,75,90,170,802]
+
+// Time Complexity: O(D * (N + 10)) - D rounds
+// Space Complexity: O(N) - the buckets
+```
+
+> **Interactive animation:** `all-t47-radix`
+
+3. Bucket sort
+
+Sort decimal numbers from 0 up to, but not including, 1.
+
+```text
+[0.42, 0.32, 0.77, 0.52, 0.12]  ->  [0.12, 0.32, 0.42, 0.52, 0.77]
+```
+
+<a id="47-counting-radix-bucket-cyclic-sort-q3-one-bucket-per-element"></a>
+
+#### One bucket per element **T(N) average, S(N)**
+
+With `N` buckets, evenly spread values give about one element per bucket. Sorting such small buckets is almost free. If all values land in the same bucket, the cost is that of the inner sort.
+
+```python
+# Approach: One bucket per element
+def bucket_sort(nums):
+    buckets = [[] for _ in nums]
+    for value in nums:
+        buckets[int(value * len(nums))].append(value)
+    return [value for bucket in buckets for value in sorted(bucket)]
+
+print(bucket_sort([0.42, 0.32, 0.77, 0.52, 0.12]))  # [0.12, 0.32, 0.42, 0.52, 0.77]
+
+# Time Complexity: O(N) average - for evenly spread values
+# Space Complexity: O(N) - the buckets
+```
+
+```javascript
+// Approach: One bucket per element
+function bucketSort(nums) {
+    const buckets = nums.map(() => []);
+    for (const value of nums) buckets[Math.floor(value * nums.length)].push(value);
+    return buckets.flatMap((bucket) => bucket.sort((a, b) => a - b));
+}
+
+console.log(bucketSort([0.42, 0.32, 0.77, 0.52, 0.12]));  // [ 0.12, 0.32, 0.42, 0.52, 0.77 ]
+
+// Time Complexity: O(N) average - for evenly spread values
+// Space Complexity: O(N) - the buckets
+```
+
+> **Interactive animation:** `all-t47-bucket`
+
+4. Cyclic sort and the first missing positive
+
+**a)** Sort an array that contains each of `1..N` once. **b)** Return the smallest positive integer that is missing from any array.
+
+```text
+a) [3, 1, 5, 4, 2] -> [1, 2, 3, 4, 5]        b) [3, 4, -1, 1] -> 2
+```
+
+<a id="47-counting-radix-bucket-cyclic-sort-q4-send-every-value-home"></a>
+
+#### Send every value home **T(N), S(1)**
+
+Value `v` belongs at index `v - 1`. While the current value is not at home, swap it there. Every swap brings at least one value home, so there are at most `N` swaps in total, although there is a loop inside a loop. For **b)**, ignore values outside `1..N`; the first index with a wrong value gives the answer. **Watch out:** compare values, not indexes, or duplicates swap forever.
+
+```python
+# Approach: Send every value home
+def cyclic_sort(nums):
+    for i in range(len(nums)):
+        while 1 <= nums[i] <= len(nums) and nums[nums[i] - 1] != nums[i]:
+            home = nums[i] - 1
+            nums[i], nums[home] = nums[home], nums[i]
+    return nums
+
+def first_missing_positive(nums):
+    cyclic_sort(nums)
+    return next((i + 1 for i, v in enumerate(nums) if v != i + 1), len(nums) + 1)
+
+print(cyclic_sort([3, 1, 5, 4, 2]))  # [1, 2, 3, 4, 5]
+print(first_missing_positive([3, 4, -1, 1]), first_missing_positive([1, 1]), first_missing_positive([1, 2]))  # 2 2 3
+
+# Time Complexity: O(N) - at most N swaps
+# Space Complexity: O(1) - in place
+```
+
+```javascript
+// Approach: Send every value home
+function cyclicSort(nums) {
+    for (let i = 0; i < nums.length; i++) {
+        while (nums[i] >= 1 && nums[i] <= nums.length && nums[nums[i] - 1] !== nums[i]) {
+            const home = nums[i] - 1;
+            [nums[i], nums[home]] = [nums[home], nums[i]];
+        }
+    }
+    return nums;
+}
+
+function firstMissingPositive(nums) {
+    cyclicSort(nums);
+    const i = nums.findIndex((v, k) => v !== k + 1);
+    return i < 0 ? nums.length + 1 : i + 1;
+}
+
+console.log(cyclicSort([3, 1, 5, 4, 2]));  // [ 1, 2, 3, 4, 5 ]
+console.log(firstMissingPositive([3, 4, -1, 1]), firstMissingPositive([1, 1]), firstMissingPositive([1, 2]));  // 2 2 3
+
+// Time Complexity: O(N) - at most N swaps
+// Space Complexity: O(1) - in place
+```
+
+> **Interactive animation:** `all-t47-cyclic`
+
 <a id="unit-19"></a>
 
 ## Unit 19 — Algorithms · Strings
 
 Linear-time palindromes and pattern matching.
+
+<a id="48-palindromes-manachers-algorithm"></a>
+
+## 48. Palindromes & Manacher's Algorithm
+
+### Theory
+
+- **Expand around centres** `O(N^2) time, O(1) space` <!-- ok -->
+- **Manacher** `O(N)` <!-- great -->
+- **Check one string** `O(N)` <!-- good -->
+
+A palindrome is symmetric around its **centre**. So instead of testing substrings, choose a centre and grow outward as long as both sides match.
+
+1. **`2N - 1` centres.** Odd palindromes are centred on a letter, even ones between two letters.
+2. **Expanding** from one centre costs up to `N / 2` steps, so all centres together cost `O(N^2)`.
+3. **Manacher's algorithm** reuses the symmetry of a palindrome that was already found, and reaches `O(N)`.
+
+> **Interactive animation:** `all-t48-centres`
+
+<a id="48-palindromes-manachers-algorithm-manachers-idea"></a>
+
+#### Manacher's idea
+
+1. Put a separator between the letters: `abba` becomes `#a#b#b#a#`. Now every palindrome has odd length and one centre.
+2. `radius[i]` is how far the palindrome around position `i` reaches.
+3. Remember the palindrome that reaches **furthest right**, with its centre `C` and right border `R`.
+4. A position `i` inside it has a **mirror** `2C - i` on the left. The radius there is a safe starting value, limited by `R - i`.
+5. Then try to expand. Only comparisons beyond `R` can succeed, and each one moves `R` to the right. That is why the total is linear.
+
+```text
+position   0 1 2 3 4 5 6 7 8
+text       # a # b # b # a #
+radius     0 1 0 1 4 1 0 1 0        largest radius 4 = length of "abba"
+```
+
+> **Analogy** 🪞
+>
+> **Picture it — a mirror in the middle**
+>
+> If you stand inside a large mirrored hall, what you see on the right is a copy of what is on the left. You only need to look with your own eyes beyond the edge of the mirror.
+
+<a id="48-palindromes-manachers-algorithm-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Longest palindromic **substring**" or "count palindromic substrings": centres.
+2. "Longest palindromic **subsequence**": dynamic programming (topic 67), because letters may be skipped.
+3. "Fewest cuts into palindromes": interval DP (topic 68).
+4. Very long strings, around `10^6`: Manacher.
+
+- **Strength — Small and direct.** Expanding around centres needs a few lines and no table.
+- **Weakness — Manacher is easy to get wrong.** Write it only when `N^2` is too slow.
+
+> **Warning**
+>
+> Do not forget the even centres. `"abba"` has no letter in its middle.
+
+> **Interview**
+>
+> Expanding around centres is almost always accepted. Mention that Manacher does it in linear time and explain the mirror idea in one sentence.
+
+### Questions
+
+1. Longest palindromic substring
+
+```text
+"babad" -> "bab"      "cbbd" -> "bb"
+```
+
+<a id="48-palindromes-manachers-algorithm-q1-expand-around-every-centre"></a>
+
+#### 1. Expand around every centre **T(N^2), S(1)**
+
+For each index start twice: at `(i, i)` for odd and at `(i, i + 1)` for even lengths. Move both ends outward while the letters match. **Tip:** when the loop ends, the ends stand one step too far out, so the palindrome is `left + 1 .. right - 1`.
+
+```python
+# Approach: Expand around every centre
+def longest_palindrome(s):
+    best = ""
+    for i in range(len(s)):
+        for left, right in ((i, i), (i, i + 1)):
+            while left >= 0 and right < len(s) and s[left] == s[right]:
+                left -= 1
+                right += 1
+            if right - left - 1 > len(best):
+                best = s[left + 1:right]
+    return best
+
+print(longest_palindrome("babad"), longest_palindrome("cbbd"))  # bab bb
+
+# Time Complexity: O(N^2) - 2N centres with up to N / 2 steps
+# Space Complexity: O(1) - two indexes
+```
+
+```javascript
+// Approach: Expand around every centre
+function longestPalindrome(s) {
+    let best = "";
+    for (let i = 0; i < s.length; i++) {
+        for (let [left, right] of [[i, i], [i, i + 1]]) {
+            while (left >= 0 && right < s.length && s[left] === s[right]) {
+                left--;
+                right++;
+            }
+            if (right - left - 1 > best.length) best = s.slice(left + 1, right);
+        }
+    }
+    return best;
+}
+
+console.log(longestPalindrome("babad"), longestPalindrome("cbbd"));  // bab bb
+
+// Time Complexity: O(N^2) - 2N centres with up to N / 2 steps
+// Space Complexity: O(1) - two indexes
+```
+
+<a id="48-palindromes-manachers-algorithm-q1-manachers-algorithm"></a>
+
+#### 2. Manacher's algorithm **T(N), S(N)**
+
+Start each radius with the value of its mirror, then expand. In the text with separators, the radius equals the length of the palindrome in the original string, and it begins at `(centre - radius) / 2`.
+
+```python
+# Approach: Manacher's algorithm
+def longest_palindrome(s):
+    t = "#" + "#".join(s) + "#"
+    radius = [0] * len(t)
+    centre = right = 0
+    for i in range(len(t)):
+        if i < right:
+            radius[i] = min(right - i, radius[2 * centre - i])      # copy the mirror
+        r = radius[i] + 1
+        while i - r >= 0 and i + r < len(t) and t[i - r] == t[i + r]:
+            r += 1
+        radius[i] = r - 1
+        if i + radius[i] > right:
+            centre, right = i, i + radius[i]
+    length = max(radius)
+    start = (radius.index(length) - length) // 2
+    return s[start:start + length]
+
+print(longest_palindrome("babad"), longest_palindrome("cbbd"))  # bab bb
+
+# Time Complexity: O(N) - the right border only moves forward
+# Space Complexity: O(N) - the radii
+```
+
+```javascript
+// Approach: Manacher's algorithm
+function longestPalindrome(s) {
+    const t = "#" + [...s].join("#") + "#";
+    const radius = Array(t.length).fill(0);
+    let centre = 0, right = 0;
+    for (let i = 0; i < t.length; i++) {
+        if (i < right) radius[i] = Math.min(right - i, radius[2 * centre - i]);   // copy the mirror
+        let r = radius[i] + 1;
+        while (i - r >= 0 && i + r < t.length && t[i - r] === t[i + r]) r++;
+        radius[i] = r - 1;
+        if (i + radius[i] > right) {
+            centre = i;
+            right = i + radius[i];
+        }
+    }
+    const length = Math.max(...radius);
+    const start = (radius.indexOf(length) - length) / 2;
+    return s.slice(start, start + length);
+}
+
+console.log(longestPalindrome("babad"), longestPalindrome("cbbd"));  // bab bb
+
+// Time Complexity: O(N) - the right border only moves forward
+// Space Complexity: O(N) - the radii
+```
+
+> **Interactive animation:** `all-t48-longest`
+
+2. Count palindromic substrings
+
+```text
+"aaa"  ->  6      a, a, a, aa, aa, aaa
+```
+
+<a id="48-palindromes-manachers-algorithm-q2-every-successful-expansion-is-one-palindrome"></a>
+
+#### Every successful expansion is one palindrome **T(N^2), S(1)**
+
+From each centre, each step outward that still matches is a new palindrome. So count the steps instead of remembering the longest.
+
+```python
+# Approach: Every successful expansion is one palindrome
+def count_palindromes(s):
+    count = 0
+    for centre in range(2 * len(s) - 1):
+        left, right = centre // 2, (centre + 1) // 2      # odd and even in one formula
+        while left >= 0 and right < len(s) and s[left] == s[right]:
+            count += 1
+            left -= 1
+            right += 1
+    return count
+
+print(count_palindromes("aaa"), count_palindromes("abc"), count_palindromes("abba"))  # 6 3 6
+
+# Time Complexity: O(N^2) - all centres
+# Space Complexity: O(1) - one counter
+```
+
+```javascript
+// Approach: Every successful expansion is one palindrome
+function countPalindromes(s) {
+    let count = 0;
+    for (let centre = 0; centre < 2 * s.length - 1; centre++) {
+        let left = centre >> 1, right = (centre + 1) >> 1;   // odd and even in one formula
+        while (left >= 0 && right < s.length && s[left] === s[right]) {
+            count++;
+            left--;
+            right++;
+        }
+    }
+    return count;
+}
+
+console.log(countPalindromes("aaa"), countPalindromes("abc"), countPalindromes("abba"));  // 6 3 6
+
+// Time Complexity: O(N^2) - all centres
+// Space Complexity: O(1) - one counter
+```
+
+> **Interactive animation:** `all-t48-count`
+
+3. Palindrome after deleting one letter
+
+Return true if the string is a palindrome after removing at most one letter.
+
+```text
+"abca" -> true      "abc" -> false
+```
+
+<a id="48-palindromes-manachers-algorithm-q3-two-pointers-with-one-second-chance"></a>
+
+#### Two pointers with one second chance **T(N), S(1)**
+
+Move inward while the letters match. At the first mismatch one of the two letters must go: test the inner part without the left letter and without the right letter. Everything outside already matches, so two simple checks are enough.
+
+```python
+# Approach: Two pointers with one second chance
+def almost_palindrome(s):
+    def check(left, right):
+        while left < right and s[left] == s[right]:
+            left += 1
+            right -= 1
+        return left, right
+
+    left, right = check(0, len(s) - 1)
+    if left >= right:
+        return True
+    a, b = check(left + 1, right)        # drop the left letter
+    c, d = check(left, right - 1)        # drop the right letter
+    return a >= b or c >= d
+
+print(almost_palindrome("abca"), almost_palindrome("abc"), almost_palindrome("deeee"))  # True False True
+
+# Time Complexity: O(N) - one scan and at most two checks
+# Space Complexity: O(1) - two indexes
+```
+
+```javascript
+// Approach: Two pointers with one second chance
+function almostPalindrome(s) {
+    const check = (left, right) => {
+        while (left < right && s[left] === s[right]) {
+            left++;
+            right--;
+        }
+        return [left, right];
+    };
+    const [left, right] = check(0, s.length - 1);
+    if (left >= right) return true;
+    const [a, b] = check(left + 1, right);       // drop the left letter
+    const [c, d] = check(left, right - 1);       // drop the right letter
+    return a >= b || c >= d;
+}
+
+console.log(almostPalindrome("abca"), almostPalindrome("abc"), almostPalindrome("deeee"));  // true false true
+
+// Time Complexity: O(N) - one scan and at most two checks
+// Space Complexity: O(1) - two indexes
+```
+
+> **Interactive animation:** `all-t48-almost`
+
+<a id="49-rabin-karp-kmp"></a>
+
+## 49. Rabin-Karp & KMP
+
+### Theory
+
+- **Naive search** `O(N * M)` <!-- bad -->
+- **Rabin-Karp** `O(N + M) average` <!-- great -->
+- **KMP** `O(N + M) always` <!-- great -->
+- **KMP space** `O(M)` <!-- good -->
+
+Pattern matching finds a pattern of length `M` inside a text of length `N`. The simple way compares the pattern at every position. Both algorithms here avoid comparing the same letters again, in two different ways.
+
+1. **Rabin-Karp** turns each window of the text into a number, a **rolling hash**. It compares letters only when the numbers are equal.
+2. **KMP** (Knuth-Morris-Pratt) never moves backward in the text. After a mismatch, a table says how much of the pattern still fits.
+
+> **Interactive animation:** `all-t49-naive`
+
+<a id="49-rabin-karp-kmp-rolling-hash"></a>
+
+#### Rolling hash
+
+1. Read a string as a number in base `B`: `"abc" -> a * B^2 + b * B + c`, modulo a large prime.
+2. **Slide** by one: subtract the letter that leaves, multiply by `B`, and add the new one. This is constant work.
+3. Different strings can have the same hash, a **collision**. So check the letters when the hashes match.
+
+<a id="49-rabin-karp-kmp-the-lps-table"></a>
+
+#### The LPS table
+
+1. `lps[i]` is the length of the **longest proper prefix** of the pattern that is also a **suffix** of `pattern[0..i]`.
+2. After `j` matched letters and a mismatch, the last `lps[j - 1]` letters of the text are already known to match the beginning of the pattern. Continue from there.
+3. The table is built by matching the pattern against itself.
+
+```text
+pattern   a b a b c
+lps       0 0 1 2 0
+
+text      a b a b a b c
+pattern   a b a b c              mismatch after 4 letters, lps = 2
+              a b a b c          shift by 2 and keep "ab"
+```
+
+> **Analogy** 🧩
+>
+> **Picture it — sliding a stencil**
+>
+> With the simple method you move the stencil one step and check every hole again. KMP looks at the stencil itself: "my last two holes look like my first two, so I can slide further and skip those." Rabin-Karp weighs the window on a scale and looks closely only when the weight is right.
+
+<a id="49-rabin-karp-kmp-how-to-choose"></a>
+
+#### How to choose
+
+1. **One pattern, guaranteed time**: KMP.
+2. **Many patterns of the same length, or finding repeated substrings**: Rabin-Karp with a set of hashes.
+3. **Periods, rotations, "shortest string to add"**: the LPS table.
+4. **Everyday code**: the built-in `in`, `find` or `indexOf`.
+
+- **Strength — Linear time.** Each letter of the text is handled a constant number of times.
+- **Weakness — Hidden traps.** Hash collisions in one case, and off-by-one errors in the table in the other.
+
+> **Warning**
+>
+> In JavaScript the product inside a hash can exceed `2^53`. Keep `modulus * base` below that limit, as in the code below, or use `BigInt`.
+
+> **Interview**
+>
+> Explain KMP with the sentence "the text pointer never moves back". Then derive the table; do not recite it.
+
+### Questions
+
+1. Find a pattern with Rabin-Karp
+
+Return the start indexes of all matches.
+
+```text
+text "abcabcab", pattern "cab"  ->  [2, 5]
+```
+
+<a id="49-rabin-karp-kmp-q1-rolling-hash"></a>
+
+#### Rolling hash **T(N + M) average, S(1)**
+
+Compute the hash of the pattern and of the first window. Slide the window with constant work. When the hashes are equal, compare the letters to rule out a collision.
+
+```python
+# Approach: Rolling hash
+BASE, MOD = 257, 1_000_003
+
+def find_all(text, pattern):
+    m, high = len(pattern), pow(BASE, len(pattern) - 1, MOD)
+    want = window = 0
+    for i in range(m):
+        want = (want * BASE + ord(pattern[i])) % MOD
+        window = (window * BASE + ord(text[i])) % MOD
+    out = []
+    for i in range(len(text) - m + 1):
+        if window == want and text[i:i + m] == pattern:     # rule out a collision
+            out.append(i)
+        if i + m < len(text):
+            window = (window - ord(text[i]) * high) % MOD           # drop the first letter
+            window = (window * BASE + ord(text[i + m])) % MOD       # add the next one
+    return out
+
+print(find_all("abcabcab", "cab"), find_all("aaaa", "aa"))  # [2, 5] [0, 1, 2]
+
+# Time Complexity: O(N + M) average - O(N * M) if almost every window collides
+# Space Complexity: O(1) - not counting the output
+```
+
+```javascript
+// Approach: Rolling hash
+const BASE = 257, MOD = 1_000_003;       // products stay far below 2^53
+
+function findAll(text, pattern) {
+    const m = pattern.length, out = [];
+    let high = 1, want = 0, window = 0;
+    for (let i = 1; i < m; i++) high = (high * BASE) % MOD;
+    for (let i = 0; i < m; i++) {
+        want = (want * BASE + pattern.charCodeAt(i)) % MOD;
+        window = (window * BASE + text.charCodeAt(i)) % MOD;
+    }
+    for (let i = 0; i + m <= text.length; i++) {
+        if (window === want && text.slice(i, i + m) === pattern) out.push(i);  // rule out a collision
+        if (i + m < text.length) {
+            const dropped = (text.charCodeAt(i) * high) % MOD;                 // drop the first letter
+            window = ((window - dropped + MOD) * BASE + text.charCodeAt(i + m)) % MOD;
+        }
+    }
+    return out;
+}
+
+console.log(findAll("abcabcab", "cab"), findAll("aaaa", "aa"));  // [ 2, 5 ] [ 0, 1, 2 ]
+
+// Time Complexity: O(N + M) average - O(N * M) if almost every window collides
+// Space Complexity: O(1) - not counting the output
+```
+
+> **Interactive animation:** `all-t49-rolling`
+
+2. Find a pattern with KMP
+
+Return the start indexes of all matches, with a guaranteed linear time.
+
+```text
+text "ababcabababcab", pattern "ababc"  ->  [0, 7]
+```
+
+<a id="49-rabin-karp-kmp-q2-lps-table"></a>
+
+#### LPS table **T(N + M), S(M)**
+
+`j` is the number of pattern letters that currently match. On a mismatch fall back to `lps[j - 1]` instead of moving back in the text. After a full match, also fall back, so that overlapping matches are found.
+
+```python
+# Approach: LPS table
+def build_lps(pattern):
+    lps, j = [0] * len(pattern), 0
+    for i in range(1, len(pattern)):
+        while j and pattern[i] != pattern[j]:
+            j = lps[j - 1]               # try the next shorter prefix
+        if pattern[i] == pattern[j]:
+            j += 1
+        lps[i] = j
+    return lps
+
+def find_all(text, pattern):
+    lps, j, out = build_lps(pattern), 0, []
+    for i, ch in enumerate(text):
+        while j and ch != pattern[j]:
+            j = lps[j - 1]
+        if ch == pattern[j]:
+            j += 1
+        if j == len(pattern):
+            out.append(i - j + 1)
+            j = lps[j - 1]               # allow overlapping matches
+    return out
+
+print(build_lps("ababc"), find_all("ababcabababcab", "ababc"))  # [0, 0, 1, 2, 0] [0, 7]
+print(find_all("aaaa", "aa"))  # [0, 1, 2]
+
+# Time Complexity: O(N + M) - j rises at most N times, so it can fall at most N times
+# Space Complexity: O(M) - the table
+```
+
+```javascript
+// Approach: LPS table
+function buildLps(pattern) {
+    const lps = Array(pattern.length).fill(0);
+    for (let i = 1, j = 0; i < pattern.length; i++) {
+        while (j && pattern[i] !== pattern[j]) j = lps[j - 1];    // try the next shorter prefix
+        if (pattern[i] === pattern[j]) j++;
+        lps[i] = j;
+    }
+    return lps;
+}
+
+function findAll(text, pattern) {
+    const lps = buildLps(pattern), out = [];
+    let j = 0;
+    [...text].forEach((ch, i) => {
+        while (j && ch !== pattern[j]) j = lps[j - 1];
+        if (ch === pattern[j]) j++;
+        if (j === pattern.length) {
+            out.push(i - j + 1);
+            j = lps[j - 1];              // allow overlapping matches
+        }
+    });
+    return out;
+}
+
+console.log(buildLps("ababc"), findAll("ababcabababcab", "ababc"));  // [ 0, 0, 1, 2, 0 ] [ 0, 7 ]
+console.log(findAll("aaaa", "aa"));  // [ 0, 1, 2 ]
+
+// Time Complexity: O(N + M) - j rises at most N times, so it can fall at most N times
+// Space Complexity: O(M) - the table
+```
+
+> **Interactive animation:** `all-t49-kmp`
+
+3. Is the string a repeated pattern?
+
+Return the smallest string whose repetition gives `s`, and `s` itself if there is none.
+
+```text
+"abcabcabc" -> "abc"      "abab" -> "ab"      "aba" -> "aba"
+```
+
+<a id="49-rabin-karp-kmp-q3-period-from-the-lps-table"></a>
+
+#### Period from the LPS table **T(N), S(N)**
+
+The last entry of the table is the longest border: a prefix that is also a suffix. Shifting the string by `N - border` makes it match itself, so this is the smallest period. It is a true repetition only if it divides `N`.
+
+```python
+# Approach: Period from the LPS table
+def smallest_unit(s):
+    lps, j = [0] * len(s), 0
+    for i in range(1, len(s)):
+        while j and s[i] != s[j]:
+            j = lps[j - 1]
+        j += s[i] == s[j]
+        lps[i] = j
+    period = len(s) - lps[-1]
+    return s[:period] if len(s) % period == 0 else s
+
+print(smallest_unit("abcabcabc"), smallest_unit("abab"), smallest_unit("aba"))  # abc ab aba
+
+# Time Complexity: O(N) - one table
+# Space Complexity: O(N) - the table
+```
+
+```javascript
+// Approach: Period from the LPS table
+function smallestUnit(s) {
+    const lps = Array(s.length).fill(0);
+    for (let i = 1, j = 0; i < s.length; i++) {
+        while (j && s[i] !== s[j]) j = lps[j - 1];
+        if (s[i] === s[j]) j++;
+        lps[i] = j;
+    }
+    const period = s.length - lps.at(-1);
+    return s.length % period === 0 ? s.slice(0, period) : s;
+}
+
+console.log(smallestUnit("abcabcabc"), smallestUnit("abab"), smallestUnit("aba"));  // abc ab aba
+
+// Time Complexity: O(N) - one table
+// Space Complexity: O(N) - the table
+```
+
+> **Interactive animation:** `all-t49-period`
 
 <a id="unit-20"></a>
 

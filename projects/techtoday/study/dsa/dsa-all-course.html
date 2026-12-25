@@ -12999,6 +12999,712 @@ console.log(intersect([[0, 2], [5, 10], [13, 23]], [[1, 5], [8, 12], [15, 24]]))
                     </div>
                 </div>
 
+<!-- ====== 42: Rotated, Jump &amp; Interpolation Search ====== -->
+<section class="topic-section is-collapsed" id="sec-42-rotated-jump-interpolation-search" data-topic="42-rotated-jump-interpolation-search">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-42-rotated-jump-interpolation-search">
+        <div class="topic-header-main">
+            <span class="topic-badge">42</span>
+            <h2 id="42-rotated-jump-interpolation-search" class="topic-title">Rotated, Jump &amp; Interpolation Search<a class="headerlink" href="#42-rotated-jump-interpolation-search" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-42-rotated-jump-interpolation-search">
+        <div class="part-section is-collapsed" id="42-rotated-jump-interpolation-search-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-42-rotated-jump-interpolation-search-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#42-rotated-jump-interpolation-search-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-42-rotated-jump-interpolation-search-theory">
+                <ul class="meta-strip">
+                    <li><b>Rotated array</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Peak</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Jump search</b> <code class="big-o o-good">O(sqrt N)</code></li>
+                    <li><b>Interpolation, even data</b> <code class="big-o o-great">O(log log N)</code></li>
+                </ul>
+                <p>Binary search needs less than a fully sorted array. It only needs a test that tells you <strong>which half can be thrown away</strong>. This topic covers arrays that are sorted in parts, and two other ways to skip through sorted data.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Rotated sorted array</strong>: <code>[4, 5, 6, 7, 0, 1, 2]</code>. Cut it anywhere and at least <strong>one half is sorted</strong>. Check whether the target lies in that half.</li>
+                    <li><strong>Peak</strong>: compare the middle with its right neighbour. The higher side must contain a peak.</li>
+                    <li><strong>Jump search</strong>: jump ahead in blocks of <code>sqrt(N)</code>, then scan one block backward.</li>
+                    <li><strong>Interpolation search</strong>: guess the position from the value, as you do in a dictionary.</li>
+                </ol>
+                <div class="viz" data-viz="all-t42-halves"></div>
+                <h4 id="42-rotated-jump-interpolation-search-jump-search" class="theory-subheading">Jump search<a class="headerlink" href="#42-rotated-jump-interpolation-search-jump-search" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Jumping costs <code>N / step</code> and scanning costs <code>step</code>. The sum is smallest at <code>step = sqrt(N)</code>.</li>
+                    <li>It moves backward only once. That helps when moving back is expensive, for example on tape or in a linked list with skip pointers.</li>
+                </ol>
+                <h4 id="42-rotated-jump-interpolation-search-interpolation-search" class="theory-subheading">Interpolation search<a class="headerlink" href="#42-rotated-jump-interpolation-search-interpolation-search" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Estimate: <code>pos = lo + (target - A[lo]) * (hi - lo) / (A[hi] - A[lo])</code>.</li>
+                    <li>On evenly spread values it needs about <code>log log N</code> steps, which is 5 for a billion elements.</li>
+                    <li>On uneven data, such as <code>1, 2, 4, 8, 16, ...</code>, it can degrade to <code>O(N)</code>.</li>
+                </ol>
+                <div class="ascii">Looking for 90 in [10, 20, ..., 100]
+Binary search checks the middle, 50
+Interpolation checks 0 + (90 - 10) * 9 / (100 - 10) = index 8, a direct hit</div>
+                <div class="analogy">
+                    <span class="analogy-icon">📚</span>
+                    <div class="analogy-body"><b>Picture it &mdash; opening a dictionary</b><p>For "zebra" you do not open the middle; you open near the end. That is interpolation. If somebody tore the book in two and swapped the parts, you would first check which part is still in normal order. That is the rotated array.</p></div>
+                </div>
+                <h4 id="42-rotated-jump-interpolation-search-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#42-rotated-jump-interpolation-search-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Sorted, then rotated": find the sorted half.</li>
+                    <li>"Find any peak" or "bitonic array": follow the slope upward.</li>
+                    <li>"<code>O(log N)</code> required" while the array is not fully sorted: look for a property that differs between the two halves.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Logarithmic without full order.</b> A clear yes/no test on the middle is enough.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Duplicates hurt.</b> In <code>[1, 1, 1, 0, 1]</code> both halves look the same, and the worst case becomes <code>O(N)</code>.</li>
+                </ul>
+                <div class="callout callout-warn"><p>In the rotated search use <code>nums[lo] &lt;= nums[mid]</code> with the equal sign. With two elements left, <code>lo</code> equals <code>mid</code>.</p></div>
+                <div class="callout callout-interview"><p>Say which half you can prove to be sorted. The rest is a simple range check.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="42-rotated-jump-interpolation-search-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-42-rotated-jump-interpolation-search-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#42-rotated-jump-interpolation-search-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-42-rotated-jump-interpolation-search-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Search in a rotated sorted array</p>
+                    <p>All values are different. Return the index of the target, or <code>-1</code>.</p>
+                    <div class="ascii">[4, 5, 6, 7, 0, 1, 2], target 0  -&gt;  4</div>
+                    <h4 id="42-rotated-jump-interpolation-search-q1-find-the-sorted-half" class="theory-subheading">Find the sorted half <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#42-rotated-jump-interpolation-search-q1-find-the-sorted-half" title="Permanent link">#</a></h4>
+                    <p>At each step one of the halves is sorted. If the target lies between its ends, search there; otherwise search the other half.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Find the sorted half
+def search(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[lo] &lt;= nums[mid]:                    # left half is sorted
+            if nums[lo] &lt;= target &lt; nums[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        elif nums[mid] &lt; target &lt;= nums[hi]:         # right half is sorted
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+nums = [4, 5, 6, 7, 0, 1, 2]
+print(search(nums, 0), search(nums, 3), search([3, 1], 1))  # 4 -1 1
+
+# Time Complexity: O(log N) - half of the range is removed each time
+# Space Complexity: O(1) - two bounds
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Find the sorted half
+function search(nums, target) {
+    let lo = 0, hi = nums.length - 1;
+    while (lo &lt;= hi) {
+        const mid = (lo + hi) &gt;&gt; 1;
+        if (nums[mid] === target) return mid;
+        if (nums[lo] &lt;= nums[mid]) {                 // left half is sorted
+            if (nums[lo] &lt;= target &amp;&amp; target &lt; nums[mid]) hi = mid - 1;
+            else lo = mid + 1;
+        } else if (nums[mid] &lt; target &amp;&amp; target &lt;= nums[hi]) {   // right half is sorted
+            lo = mid + 1;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    return -1;
+}
+
+const nums = [4, 5, 6, 7, 0, 1, 2];
+console.log(search(nums, 0), search(nums, 3), search([3, 1], 1));  // 4 -1 1
+
+// Time Complexity: O(log N) - half of the range is removed each time
+// Space Complexity: O(1) - two bounds
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t42-rotated"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Smallest element and number of rotations</p>
+                    <p>Return the index of the smallest element. It equals the number of places the array was rotated.</p>
+                    <div class="ascii">[4, 5, 6, 7, 0, 1, 2]  -&gt;  4      [1, 2, 3]  -&gt;  0</div>
+                    <h4 id="42-rotated-jump-interpolation-search-q2-compare-with-the-last-element" class="theory-subheading">Compare with the last element <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#42-rotated-jump-interpolation-search-q2-compare-with-the-last-element" title="Permanent link">#</a></h4>
+                    <p>Values larger than the last element belong to the front part, all others to the back part. The pattern is <code>true, true, true, false, false</code>, so this is a "first false" search. Comparing with the <strong>last</strong> element also handles an array that is not rotated.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Compare with the last element
+def rotation_index(nums):
+    lo, hi = 0, len(nums) - 1
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if nums[mid] &gt; nums[hi]:
+            lo = mid + 1             # mid is in the larger front part
+        else:
+            hi = mid                 # mid may be the smallest itself
+    return lo
+
+print(rotation_index([4, 5, 6, 7, 0, 1, 2]), rotation_index([1, 2, 3]))  # 4 0
+
+# Time Complexity: O(log N) - one binary search
+# Space Complexity: O(1) - two bounds
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Compare with the last element
+function rotationIndex(nums) {
+    let lo = 0, hi = nums.length - 1;
+    while (lo &lt; hi) {
+        const mid = (lo + hi) &gt;&gt; 1;
+        if (nums[mid] &gt; nums[hi]) lo = mid + 1;   // mid is in the larger front part
+        else hi = mid;                            // mid may be the smallest itself
+    }
+    return lo;
+}
+
+console.log(rotationIndex([4, 5, 6, 7, 0, 1, 2]), rotationIndex([1, 2, 3]));  // 4 0
+
+// Time Complexity: O(log N) - one binary search
+// Space Complexity: O(1) - two bounds
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t42-minimum"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Find a peak</p>
+                    <p>Return the index of any element that is larger than its neighbours. Outside the array everything counts as minus infinity.</p>
+                    <div class="ascii">[1, 2, 1, 3, 5, 6, 4]  -&gt;  5      (index 1 would also be correct)</div>
+                    <h4 id="42-rotated-jump-interpolation-search-q3-walk-uphill" class="theory-subheading">Walk uphill <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#42-rotated-jump-interpolation-search-q3-walk-uphill" title="Permanent link">#</a></h4>
+                    <p>Compare the middle with its right neighbour. If the right one is larger, the slope goes up to the right; it must stop rising somewhere, at the latest at the end. So a peak exists on that side, although the array is not sorted at all.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Walk uphill
+def find_peak(nums):
+    lo, hi = 0, len(nums) - 1
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if nums[mid] &lt; nums[mid + 1]:
+            lo = mid + 1             # uphill to the right
+        else:
+            hi = mid                 # mid itself may be the peak
+    return lo
+
+print(find_peak([1, 2, 1, 3, 5, 6, 4]), find_peak([3, 2, 1]))  # 5 0
+
+# Time Complexity: O(log N) - half of the range is removed each time
+# Space Complexity: O(1) - two bounds
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Walk uphill
+function findPeak(nums) {
+    let lo = 0, hi = nums.length - 1;
+    while (lo &lt; hi) {
+        const mid = (lo + hi) &gt;&gt; 1;
+        if (nums[mid] &lt; nums[mid + 1]) lo = mid + 1;   // uphill to the right
+        else hi = mid;                                 // mid itself may be the peak
+    }
+    return lo;
+}
+
+console.log(findPeak([1, 2, 1, 3, 5, 6, 4]), findPeak([3, 2, 1]));  // 5 0
+
+// Time Complexity: O(log N) - half of the range is removed each time
+// Space Complexity: O(1) - two bounds
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t42-peak"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Jump and interpolation search</p>
+                    <p>Implement both and count the checks on evenly spread data.</p>
+                    <h4 id="42-rotated-jump-interpolation-search-q4-jump-search" class="theory-subheading">1. Jump search <span class="sol-complexity">T(sqrt N), S(1)</span><a class="headerlink" href="#42-rotated-jump-interpolation-search-q4-jump-search" title="Permanent link">#</a></h4>
+                    <p>Jump in blocks until the block's last value is large enough, then scan inside the block.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Jump search
+from math import isqrt
+
+def jump_search(nums, target):
+    step, lo, checks = isqrt(len(nums)), 0, 1
+    while nums[min(lo + step, len(nums)) - 1] &lt; target:
+        lo += step
+        checks += 1
+        if lo &gt;= len(nums):
+            return -1, checks
+    for i in range(lo, min(lo + step, len(nums))):
+        checks += 1
+        if nums[i] == target:
+            return i, checks
+    return -1, checks
+
+nums = list(range(0, 10_000, 10))        # 1000 evenly spread values
+print(jump_search(nums, 7770), jump_search(nums, 5))  # (777, 29) (-1, 32)
+
+# Time Complexity: O(sqrt N) - at most sqrt(N) jumps and sqrt(N) steps
+# Space Complexity: O(1) - two indexes
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Jump search
+function jumpSearch(nums, target) {
+    const step = Math.floor(Math.sqrt(nums.length));
+    let lo = 0, checks = 1;
+    while (nums[Math.min(lo + step, nums.length) - 1] &lt; target) {
+        lo += step;
+        checks++;
+        if (lo &gt;= nums.length) return [-1, checks];
+    }
+    for (let i = lo; i &lt; Math.min(lo + step, nums.length); i++) {
+        checks++;
+        if (nums[i] === target) return [i, checks];
+    }
+    return [-1, checks];
+}
+
+const nums = Array.from({ length: 1000 }, (_, i) =&gt; i * 10);   // evenly spread values
+console.log(jumpSearch(nums, 7770), jumpSearch(nums, 5));  // [ 777, 29 ] [ -1, 32 ]
+
+// Time Complexity: O(sqrt N) - at most sqrt(N) jumps and sqrt(N) steps
+// Space Complexity: O(1) - two indexes
+</code></pre></div>
+                    </div>
+                    <h4 id="42-rotated-jump-interpolation-search-q4-interpolation-search" class="theory-subheading">2. Interpolation search <span class="sol-complexity">T(log log N) average, S(1)</span><a class="headerlink" href="#42-rotated-jump-interpolation-search-q4-interpolation-search" title="Permanent link">#</a></h4>
+                    <p>Assume the values rise in a straight line and compute where the target should be. <strong>Watch out:</strong> stop when the target is outside <code>[A[lo], A[hi]]</code>, and avoid a division by zero when both ends are equal.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Interpolation search
+def interpolation_search(nums, target):
+    lo, hi, checks = 0, len(nums) - 1, 0
+    while lo &lt;= hi and nums[lo] &lt;= target &lt;= nums[hi]:
+        width = nums[hi] - nums[lo]
+        pos = lo + (target - nums[lo]) * (hi - lo) // width if width else lo
+        checks += 1
+        if nums[pos] == target:
+            return pos, checks
+        if nums[pos] &lt; target:
+            lo = pos + 1
+        else:
+            hi = pos - 1
+    return -1, checks
+
+nums = list(range(0, 10_000, 10))
+print(interpolation_search(nums, 7770), interpolation_search(nums, 5))  # (777, 1) (-1, 1)
+powers = [2 ** i for i in range(20)]
+print(interpolation_search(powers, 2 ** 17))        # uneven data: many checks  # (17, 7)
+
+# Time Complexity: O(log log N) average - for evenly spread values; O(N) in the worst case
+# Space Complexity: O(1) - two bounds
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Interpolation search
+function interpolationSearch(nums, target) {
+    let lo = 0, hi = nums.length - 1, checks = 0;
+    while (lo &lt;= hi &amp;&amp; nums[lo] &lt;= target &amp;&amp; target &lt;= nums[hi]) {
+        const width = nums[hi] - nums[lo];
+        const pos = width ? lo + Math.floor(((target - nums[lo]) * (hi - lo)) / width) : lo;
+        checks++;
+        if (nums[pos] === target) return [pos, checks];
+        if (nums[pos] &lt; target) lo = pos + 1;
+        else hi = pos - 1;
+    }
+    return [-1, checks];
+}
+
+const nums = Array.from({ length: 1000 }, (_, i) =&gt; i * 10);
+console.log(interpolationSearch(nums, 7770), interpolationSearch(nums, 5));  // [ 777, 1 ] [ -1, 1 ]
+const powers = Array.from({ length: 20 }, (_, i) =&gt; 2 ** i);
+console.log(interpolationSearch(powers, 2 ** 17));   // uneven data: many checks  // [ 17, 7 ]
+
+// Time Complexity: O(log log N) average - for evenly spread values; O(N) in the worst case
+// Space Complexity: O(1) - two bounds
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t42-jump"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 43: Binary Search on Answer ====== -->
+<section class="topic-section is-collapsed" id="sec-43-binary-search-on-answer" data-topic="43-binary-search-on-answer">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-43-binary-search-on-answer">
+        <div class="topic-header-main">
+            <span class="topic-badge">43</span>
+            <h2 id="43-binary-search-on-answer" class="topic-title">Binary Search on Answer<a class="headerlink" href="#43-binary-search-on-answer" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-43-binary-search-on-answer">
+        <div class="part-section is-collapsed" id="43-binary-search-on-answer-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-43-binary-search-on-answer-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#43-binary-search-on-answer-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-43-binary-search-on-answer-theory">
+                <ul class="meta-strip">
+                    <li><b>Time</b> <code class="big-o o-great">O(N log R)</code></li>
+                    <li><b>Space</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Needs</b> <code class="big-o o-ok">a monotonic yes/no test</code></li>
+                </ul>
+                <p>Sometimes you do not search in an array but among all possible <strong>answers</strong>. If you can check a proposed answer quickly, and if the checks go <code>no, no, no, yes, yes, yes</code>, binary search finds the border. <code>R</code> is the size of the range of answers.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Range.</strong> Find a value that is surely too small and one that is surely enough.</li>
+                    <li><strong>Check.</strong> Write <code>works(x)</code>: is it possible with limit <code>x</code>? This is usually a simple greedy loop.</li>
+                    <li><strong>Monotonic.</strong> If <code>x</code> works, every larger value must work too (or every smaller one).</li>
+                    <li><strong>Search.</strong> Find the first <code>yes</code> for a minimum, or the last <code>yes</code> for a maximum.</li>
+                </ol>
+                <div class="viz" data-viz="all-t43-border"></div>
+                <h4 id="43-binary-search-on-answer-two-shapes" class="theory-subheading">Two shapes<a class="headerlink" href="#43-binary-search-on-answer-two-shapes" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Smallest value that works</strong> ("minimise the maximum"): on yes <code>hi = mid</code>, on no <code>lo = mid + 1</code>.</li>
+                    <li><strong>Largest value that works</strong> ("maximise the minimum"): on yes <code>lo = mid</code>, on no <code>hi = mid - 1</code>, with <code>mid = (lo + hi + 1) // 2</code>.</li>
+                    <li>The <code>+ 1</code> in the second shape is essential. Without it, <code>lo = mid</code> never ends when two values are left.</li>
+                </ol>
+                <div class="ascii">Ship capacity   9   10   11 ... 14   15   16   17
+works?          no  no   no     no   yes  yes  yes
+                                     ^ smallest capacity that works</div>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+def smallest_that_works(lo, hi, works):
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if works(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+def largest_that_works(lo, hi, works):
+    while lo &lt; hi:
+        mid = (lo + hi + 1) // 2        # round up, or lo = mid never ends
+        if works(mid):
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+print(smallest_that_works(0, 100, lambda x: x * x &gt;= 50))  # 8
+print(largest_that_works(0, 100, lambda x: x * x &lt;= 50))  # 7
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+function smallestThatWorks(lo, hi, works) {
+    while (lo &lt; hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (works(mid)) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}
+
+function largestThatWorks(lo, hi, works) {
+    while (lo &lt; hi) {
+        const mid = Math.floor((lo + hi + 1) / 2);   // round up, or lo = mid never ends
+        if (works(mid)) lo = mid;
+        else hi = mid - 1;
+    }
+    return lo;
+}
+
+console.log(smallestThatWorks(0, 100, (x) =&gt; x * x &gt;= 50));  // 8
+console.log(largestThatWorks(0, 100, (x) =&gt; x * x &lt;= 50));  // 7
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🌡️</span>
+                    <div class="analogy-body"><b>Picture it &mdash; testing how strong a rope is</b><p>Hang 50 kg on it. If it holds, no lighter weight needs a test; if it breaks, no heavier one does. Each test halves the unknown range, although nobody ever wrote a list of all weights.</p></div>
+                </div>
+                <h4 id="43-binary-search-on-answer-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#43-binary-search-on-answer-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Minimise the largest ..." or "maximise the smallest ..." is almost always this technique.</li>
+                    <li>"Smallest speed, capacity or time such that ...".</li>
+                    <li>Finding the best answer directly is hard, but <strong>checking</strong> one answer is easy.</li>
+                    <li>The answer lies in a large numeric range, up to <code>10^9</code> or even <code>10^18</code>.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Turns optimising into checking.</b> A yes/no question is much easier than finding the best plan.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Useless without monotonicity.</b> If the answers alternate between yes and no, the result is random.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Choose the lower limit with care. A ship must carry the heaviest single parcel, so start at <code>max(weights)</code> and not at 1.</p></div>
+                <div class="callout callout-interview"><p>Prove the monotonic property in one sentence: "a larger capacity can always use the same plan".</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="43-binary-search-on-answer-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-43-binary-search-on-answer-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#43-binary-search-on-answer-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-43-binary-search-on-answer-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Ship parcels within D days</p>
+                    <p>Parcels must be shipped in order. Return the smallest ship capacity that finishes in <code>days</code> days.</p>
+                    <div class="ascii">[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], days = 5  -&gt;  15</div>
+                    <h4 id="43-binary-search-on-answer-q1-binary-search-on-the-capacity" class="theory-subheading">Binary search on the capacity <span class="sol-complexity">T(N log R), S(1)</span><a class="headerlink" href="#43-binary-search-on-answer-q1-binary-search-on-the-capacity" title="Permanent link">#</a></h4>
+                    <p>Check: load greedily and start a new day when the next parcel does not fit. The capacity lies between the heaviest parcel (one parcel per day) and the total weight (everything in one day).</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Binary search on the capacity
+def ship_capacity(weights, days):
+    def works(capacity):
+        needed, load = 1, 0
+        for w in weights:
+            if load + w &gt; capacity:
+                needed, load = needed + 1, 0     # start a new day
+            load += w
+        return needed &lt;= days
+
+    lo, hi = max(weights), sum(weights)
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if works(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+print(ship_capacity([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5), ship_capacity([3, 2, 2, 4, 1, 4], 3))  # 15 6
+
+# Time Complexity: O(N log R) - a linear check for each of log R capacities
+# Space Complexity: O(1) - a few numbers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Binary search on the capacity
+function shipCapacity(weights, days) {
+    const works = (capacity) =&gt; {
+        let needed = 1, load = 0;
+        for (const w of weights) {
+            if (load + w &gt; capacity) {
+                needed++;                        // start a new day
+                load = 0;
+            }
+            load += w;
+        }
+        return needed &lt;= days;
+    };
+    let lo = Math.max(...weights), hi = weights.reduce((a, b) =&gt; a + b, 0);
+    while (lo &lt; hi) {
+        const mid = (lo + hi) &gt;&gt; 1;
+        if (works(mid)) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}
+
+console.log(shipCapacity([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5), shipCapacity([3, 2, 2, 4, 1, 4], 3));  // 15 6
+
+// Time Complexity: O(N log R) - a linear check for each of log R capacities
+// Space Complexity: O(1) - a few numbers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t43-ship"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Aggressive cows</p>
+                    <p>Place <code>k</code> cows in stalls at the given positions so that the smallest distance between two cows is as large as possible. Return that distance.</p>
+                    <div class="ascii">stalls [1, 2, 4, 8, 9], k = 3  -&gt;  3      cows at 1, 4 and 8</div>
+                    <h4 id="43-binary-search-on-answer-q2-binary-search-on-the-distance" class="theory-subheading">Binary search on the distance <span class="sol-complexity">T(N log N + N log R), S(1)</span><a class="headerlink" href="#43-binary-search-on-answer-q2-binary-search-on-the-distance" title="Permanent link">#</a></h4>
+                    <p>Here a <strong>smaller</strong> distance is easier, so the pattern is <code>yes, yes, no, no</code> and we want the last yes. Check: put the first cow in the first stall and each following cow in the first stall that is far enough away.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Binary search on the distance
+def largest_distance(stalls, k):
+    stalls = sorted(stalls)
+
+    def works(gap):
+        placed, last = 1, stalls[0]
+        for s in stalls[1:]:
+            if s - last &gt;= gap:
+                placed, last = placed + 1, s
+        return placed &gt;= k
+
+    lo, hi = 1, stalls[-1] - stalls[0]
+    while lo &lt; hi:
+        mid = (lo + hi + 1) // 2         # round up for "last yes"
+        if works(mid):
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+print(largest_distance([1, 2, 4, 8, 9], 3), largest_distance([5, 1], 2))  # 3 4
+
+# Time Complexity: O(N log N + N log R) - sorting plus the checks
+# Space Complexity: O(1) - a few numbers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Binary search on the distance
+function largestDistance(input, k) {
+    const stalls = [...input].sort((a, b) =&gt; a - b);
+    const works = (gap) =&gt; {
+        let placed = 1, last = stalls[0];
+        for (const s of stalls) {
+            if (s - last &gt;= gap) {
+                placed++;
+                last = s;
+            }
+        }
+        return placed &gt;= k;
+    };
+    let lo = 1, hi = stalls.at(-1) - stalls[0];
+    while (lo &lt; hi) {
+        const mid = (lo + hi + 1) &gt;&gt; 1;  // round up for "last yes"
+        if (works(mid)) lo = mid;
+        else hi = mid - 1;
+    }
+    return lo;
+}
+
+console.log(largestDistance([1, 2, 4, 8, 9], 3), largestDistance([5, 1], 2));  // 3 4
+
+// Time Complexity: O(N log N + N log R) - sorting plus the checks
+// Space Complexity: O(1) - a few numbers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t43-cows"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Eating bananas</p>
+                    <p>Koko eats <code>k</code> bananas per hour from one pile; if a pile has fewer left, she still needs the full hour. Return the smallest <code>k</code> that finishes all piles in <code>h</code> hours.</p>
+                    <div class="ascii">piles [3, 6, 7, 11], h = 8  -&gt;  4      hours 1 + 2 + 2 + 3 = 8</div>
+                    <h4 id="43-binary-search-on-answer-q3-binary-search-on-the-speed" class="theory-subheading">Binary search on the speed <span class="sol-complexity">T(N log M), S(1)</span><a class="headerlink" href="#43-binary-search-on-answer-q3-binary-search-on-the-speed" title="Permanent link">#</a></h4>
+                    <p>The hours for one pile are <code>pile / k</code>, rounded up. Faster eating never takes longer, so the test is monotonic. <strong>Tip:</strong> round up with integers: <code>(pile + k - 1) // k</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Binary search on the speed
+def eating_speed(piles, h):
+    lo, hi = 1, max(piles)
+    while lo &lt; hi:
+        k = (lo + hi) // 2
+        if sum((pile + k - 1) // k for pile in piles) &lt;= h:
+            hi = k
+        else:
+            lo = k + 1
+    return lo
+
+print(eating_speed([3, 6, 7, 11], 8), eating_speed([30, 11, 23, 4, 20], 5))  # 4 30
+
+# Time Complexity: O(N log M) - M is the largest pile
+# Space Complexity: O(1) - a few numbers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Binary search on the speed
+function eatingSpeed(piles, h) {
+    let lo = 1, hi = Math.max(...piles);
+    while (lo &lt; hi) {
+        const k = (lo + hi) &gt;&gt; 1;
+        const hours = piles.reduce((sum, pile) =&gt; sum + Math.ceil(pile / k), 0);
+        if (hours &lt;= h) hi = k;
+        else lo = k + 1;
+    }
+    return lo;
+}
+
+console.log(eatingSpeed([3, 6, 7, 11], 8), eatingSpeed([30, 11, 23, 4, 20], 5));  // 4 30
+
+// Time Complexity: O(N log M) - M is the largest pile
+// Space Complexity: O(1) - a few numbers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t43-bananas"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">K-th smallest value in a sorted matrix</p>
+                    <p>Every row and every column is sorted. Return the k-th smallest value.</p>
+                    <div class="ascii">1  5  9
+10 11 13      k = 8  -&gt;  13
+12 13 15</div>
+                    <h4 id="43-binary-search-on-answer-q4-count-the-values-up-to-a-limit" class="theory-subheading">Count the values up to a limit <span class="sol-complexity">T(N log R), S(1)</span><a class="headerlink" href="#43-binary-search-on-answer-q4-count-the-values-up-to-a-limit" title="Permanent link">#</a></h4>
+                    <p>Search among the values, not the positions. For a proposed value, count how many cells are smaller or equal; the count grows with the value. Counting is a staircase walk (topic 3) from the bottom-left corner. <strong>Why the answer is in the matrix:</strong> the count can only rise at a value that really exists.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Count the values up to a limit
+def kth_smallest(m, k):
+    n = len(m)
+
+    def count(limit):
+        r, c, total = n - 1, 0, 0
+        while r &gt;= 0 and c &lt; n:
+            if m[r][c] &lt;= limit:
+                total += r + 1       # everything above is smaller too
+                c += 1
+            else:
+                r -= 1
+        return total
+
+    lo, hi = m[0][0], m[-1][-1]
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if count(mid) &gt;= k:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+m = [[1, 5, 9], [10, 11, 13], [12, 13, 15]]
+print(kth_smallest(m, 8), kth_smallest(m, 1), kth_smallest(m, 5))  # 13 1 11
+
+# Time Complexity: O(N log R) - a staircase of 2N steps per check
+# Space Complexity: O(1) - a few numbers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Count the values up to a limit
+function kthSmallest(m, k) {
+    const n = m.length;
+    const count = (limit) =&gt; {
+        let r = n - 1, c = 0, total = 0;
+        while (r &gt;= 0 &amp;&amp; c &lt; n) {
+            if (m[r][c] &lt;= limit) {
+                total += r + 1;      // everything above is smaller too
+                c++;
+            } else {
+                r--;
+            }
+        }
+        return total;
+    };
+    let lo = m[0][0], hi = m[n - 1][n - 1];
+    while (lo &lt; hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (count(mid) &gt;= k) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}
+
+const m = [[1, 5, 9], [10, 11, 13], [12, 13, 15]];
+console.log(kthSmallest(m, 8), kthSmallest(m, 1), kthSmallest(m, 5));  // 13 1 11
+
+// Time Complexity: O(N log R) - a staircase of 2N steps per check
+// Space Complexity: O(1) - a few numbers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t43-kth"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
                 <div class="unit-divider" id="unit-18">
                     <div class="unit-divider-badge">Unit 18</div>
                     <div class="unit-divider-text">
@@ -13007,6 +13713,1145 @@ console.log(intersect([[0, 2], [5, 10], [13, 23]], [[1, 5], [8, 12], [15, 24]]))
                     </div>
                 </div>
 
+<!-- ====== 44: Merge Sort &amp; Inversions ====== -->
+<section class="topic-section is-collapsed" id="sec-44-merge-sort-inversions" data-topic="44-merge-sort-inversions">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-44-merge-sort-inversions">
+        <div class="topic-header-main">
+            <span class="topic-badge">44</span>
+            <h2 id="44-merge-sort-inversions" class="topic-title">Merge Sort &amp; Inversions<a class="headerlink" href="#44-merge-sort-inversions" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-44-merge-sort-inversions">
+        <div class="part-section is-collapsed" id="44-merge-sort-inversions-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-44-merge-sort-inversions-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#44-merge-sort-inversions-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-44-merge-sort-inversions-theory">
+                <ul class="meta-strip">
+                    <li><b>Every case</b> <code class="big-o o-good">O(N log N)</code></li>
+                    <li><b>Extra space, arrays</b> <code class="big-o o-ok">O(N)</code></li>
+                    <li><b>Extra space, lists</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Stable</b> <code class="big-o o-great">yes</code></li>
+                </ul>
+                <p><strong>Merge sort</strong> splits the data in half, sorts each half recursively, and merges the two sorted halves. The hard work happens while merging, where the two front elements are compared again and again.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Divide</strong>: cut in the middle until single elements are left. One element is always sorted.</li>
+                    <li><strong>Merge</strong>: take the smaller of the two front elements, repeatedly. This costs one step per element.</li>
+                    <li><strong>Cost</strong>: <code>log N</code> levels with <code>N</code> work on each level.</li>
+                    <li><strong>Stable</strong> when equal elements are taken from the <strong>left</strong> half first (<code>&lt;=</code>).</li>
+                </ol>
+                <div class="viz" data-viz="all-t44-sort"></div>
+                <h4 id="44-merge-sort-inversions-why-it-is-useful" class="theory-subheading">Why it is useful<a class="headerlink" href="#44-merge-sort-inversions-why-it-is-useful" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>The running time is guaranteed. There is no bad input.</li>
+                    <li>Merging reads both halves from front to back. That suits <strong>linked lists</strong> and <strong>external sorting</strong>, where the data is on disk and does not fit in memory.</li>
+                    <li>During the merge we know a lot about pairs between the left and right half. This makes merge sort a tool for <strong>counting pairs</strong>, such as inversions.</li>
+                </ol>
+                <div class="ascii">[5, 2, 4, 1]
+split   [5, 2]  [4, 1]
+split   [5] [2]  [4] [1]
+merge   [2, 5]  [1, 4]
+merge   [1, 2, 4, 5]</div>
+                <div class="analogy">
+                    <span class="analogy-icon">📑</span>
+                    <div class="analogy-body"><b>Picture it &mdash; two sorted piles of exam papers</b><p>To combine them, compare only the two papers on top and take the smaller number. You never need to look deeper. Sorting a big pile means giving each half to a helper and merging what they bring back.</p></div>
+                </div>
+                <h4 id="44-merge-sort-inversions-counting-inversions" class="theory-subheading">Counting inversions<a class="headerlink" href="#44-merge-sort-inversions-counting-inversions" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>An <strong>inversion</strong> is a pair <code>i &lt; j</code> with <code>A[i] &gt; A[j]</code>. The number of inversions measures how unsorted an array is.</li>
+                    <li>In the merge, when an element from the right is smaller than the front of the left half, it is smaller than <strong>all remaining</strong> left elements. Count them all at once.</li>
+                    <li>This gives <code>O(N log N)</code> instead of checking <code>N^2</code> pairs.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Predictable and stable.</b> Always <code>O(N log N)</code>, and equal elements keep their order.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Extra memory.</b> Arrays need a second buffer of size <code>N</code>.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Do not create new slices in performance-critical code. Pass indexes and reuse one buffer.</p></div>
+                <div class="callout callout-interview"><p>Be ready for "how would you sort 100 GB with 1 GB of memory?": sort chunks of 1 GB, write them to disk, and merge them with a heap.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="44-merge-sort-inversions-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-44-merge-sort-inversions-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#44-merge-sort-inversions-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-44-merge-sort-inversions-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Merge sort</p>
+                    <div class="ascii">[5, 2, 4, 7, 1, 3]  -&gt;  [1, 2, 3, 4, 5, 7]</div>
+                    <h4 id="44-merge-sort-inversions-q1-split-sort-merge" class="theory-subheading">Split, sort, merge <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#44-merge-sort-inversions-q1-split-sort-merge" title="Permanent link">#</a></h4>
+                    <p>Trust that both recursive calls return sorted halves. What remains is the merge from topic 5, here on arrays.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Split, sort, merge
+def merge_sort(nums):
+    if len(nums) &lt;= 1:
+        return nums
+    mid = len(nums) // 2
+    left, right = merge_sort(nums[:mid]), merge_sort(nums[mid:])
+    out, i, j = [], 0, 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:              # &lt;= keeps the sort stable
+            out.append(left[i])
+            i += 1
+        else:
+            out.append(right[j])
+            j += 1
+    return out + left[i:] + right[j:]
+
+print(merge_sort([5, 2, 4, 7, 1, 3]))  # [1, 2, 3, 4, 5, 7]
+
+# Time Complexity: O(N log N) - log N levels of N steps
+# Space Complexity: O(N) - the merged copies
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Split, sort, merge
+function mergeSort(nums) {
+    if (nums.length &lt;= 1) return nums;
+    const mid = nums.length &gt;&gt; 1;
+    const left = mergeSort(nums.slice(0, mid)), right = mergeSort(nums.slice(mid));
+    const out = [];
+    let i = 0, j = 0;
+    while (i &lt; left.length &amp;&amp; j &lt; right.length) {
+        out.push(left[i] &lt;= right[j] ? left[i++] : right[j++]);    // &lt;= keeps the sort stable
+    }
+    return [...out, ...left.slice(i), ...right.slice(j)];
+}
+
+console.log(mergeSort([5, 2, 4, 7, 1, 3]));  // [ 1, 2, 3, 4, 5, 7 ]
+
+// Time Complexity: O(N log N) - log N levels of N steps
+// Space Complexity: O(N) - the merged copies
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t44-merge"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Count inversions</p>
+                    <div class="ascii">[2, 4, 1, 3, 5]  -&gt;  3      (2,1) (4,1) (4,3)</div>
+                    <h4 id="44-merge-sort-inversions-q2-count-while-merging" class="theory-subheading">Count while merging <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#44-merge-sort-inversions-q2-count-while-merging" title="Permanent link">#</a></h4>
+                    <p>Return the sorted array and the count together. Inversions inside each half are counted by the recursion; those between the halves are counted in the merge. When a right element is taken first, all remaining left elements form an inversion with it.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Count while merging
+def count_inversions(nums):
+    if len(nums) &lt;= 1:
+        return nums, 0
+    mid = len(nums) // 2
+    left, a = count_inversions(nums[:mid])
+    right, b = count_inversions(nums[mid:])
+    out, i, j, count = [], 0, 0, a + b
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            out.append(left[i])
+            i += 1
+        else:
+            out.append(right[j])
+            j += 1
+            count += len(left) - i           # all remaining left elements are larger
+    return out + left[i:] + right[j:], count
+
+print(count_inversions([2, 4, 1, 3, 5])[1], count_inversions([3, 2, 1])[1])  # 3 3
+
+# Time Complexity: O(N log N) - merge sort with one additional sum
+# Space Complexity: O(N) - the merged copies
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Count while merging
+function countInversions(nums) {
+    if (nums.length &lt;= 1) return [nums, 0];
+    const mid = nums.length &gt;&gt; 1;
+    const [left, a] = countInversions(nums.slice(0, mid));
+    const [right, b] = countInversions(nums.slice(mid));
+    const out = [];
+    let i = 0, j = 0, count = a + b;
+    while (i &lt; left.length &amp;&amp; j &lt; right.length) {
+        if (left[i] &lt;= right[j]) {
+            out.push(left[i++]);
+        } else {
+            out.push(right[j++]);
+            count += left.length - i;        // all remaining left elements are larger
+        }
+    }
+    return [[...out, ...left.slice(i), ...right.slice(j)], count];
+}
+
+console.log(countInversions([2, 4, 1, 3, 5])[1], countInversions([3, 2, 1])[1]);  // 3 3
+
+// Time Complexity: O(N log N) - merge sort with one additional sum
+// Space Complexity: O(N) - the merged copies
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t44-inversions"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Sort a linked list</p>
+                    <div class="ascii">4 -&gt; 2 -&gt; 1 -&gt; 3   -&gt;   1 -&gt; 2 -&gt; 3 -&gt; 4</div>
+                    <h4 id="44-merge-sort-inversions-q3-merge-sort-with-slow-and-fast-pointers" class="theory-subheading">Merge sort with slow and fast pointers <span class="sol-complexity">T(N log N), S(log N)</span><a class="headerlink" href="#44-merge-sort-inversions-q3-merge-sort-with-slow-and-fast-pointers" title="Permanent link">#</a></h4>
+                    <p>Merge sort never jumps to an index, so it is ideal for lists. Find the middle with two pointers (topic 12), <strong>cut</strong> the list there, sort both parts, and merge by relinking. No buffer is needed. <strong>Watch out:</strong> start <code>fast</code> one node ahead, or a list of two nodes is never split.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Merge sort with slow and fast pointers
+# Helpers from topic 5: ListNode, build, to_list
+def sort_list(head):
+    if head is None or head.next is None:
+        return head
+    slow, fast = head, head.next
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+    right, slow.next = slow.next, None           # cut in the middle
+    a, b = sort_list(head), sort_list(right)
+    dummy = tail = ListNode()
+    while a and b:
+        if a.val &lt;= b.val:
+            tail.next, a = a, a.next
+        else:
+            tail.next, b = b, b.next
+        tail = tail.next
+    tail.next = a or b
+    return dummy.next
+
+print(to_list(sort_list(build([4, 2, 1, 3]))))  # [1, 2, 3, 4]
+print(to_list(sort_list(build([2, 1]))))  # [1, 2]
+
+# Time Complexity: O(N log N) - log N levels of N steps
+# Space Complexity: O(log N) - the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Merge sort with slow and fast pointers
+// Helpers from topic 5: ListNode, build, toList
+function sortList(head) {
+    if (!head || !head.next) return head;
+    let slow = head, fast = head.next;
+    while (fast &amp;&amp; fast.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    const right = slow.next;
+    slow.next = null;                            // cut in the middle
+    let a = sortList(head), b = sortList(right);
+    const dummy = new ListNode();
+    let tail = dummy;
+    while (a &amp;&amp; b) {
+        if (a.val &lt;= b.val) {
+            tail = tail.next = a;
+            a = a.next;
+        } else {
+            tail = tail.next = b;
+            b = b.next;
+        }
+    }
+    tail.next = a ?? b;
+    return dummy.next;
+}
+
+console.log(toList(sortList(build([4, 2, 1, 3]))));  // [ 1, 2, 3, 4 ]
+console.log(toList(sortList(build([2, 1]))));  // [ 1, 2 ]
+
+// Time Complexity: O(N log N) - log N levels of N steps
+// Space Complexity: O(log N) - the call stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t44-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 45: Quick Sort, 3-Way Partition &amp; Quickselect ====== -->
+<section class="topic-section is-collapsed" id="sec-45-quick-sort-3-way-partition-quickselect" data-topic="45-quick-sort-3-way-partition-quickselect">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-45-quick-sort-3-way-partition-quickselect">
+        <div class="topic-header-main">
+            <span class="topic-badge">45</span>
+            <h2 id="45-quick-sort-3-way-partition-quickselect" class="topic-title">Quick Sort, 3-Way Partition &amp; Quickselect<a class="headerlink" href="#45-quick-sort-3-way-partition-quickselect" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-45-quick-sort-3-way-partition-quickselect">
+        <div class="part-section is-collapsed" id="45-quick-sort-3-way-partition-quickselect-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-45-quick-sort-3-way-partition-quickselect-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#45-quick-sort-3-way-partition-quickselect-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-45-quick-sort-3-way-partition-quickselect-theory">
+                <ul class="meta-strip">
+                    <li><b>Average</b> <code class="big-o o-good">O(N log N)</code></li>
+                    <li><b>Worst case</b> <code class="big-o o-bad">O(N^2)</code></li>
+                    <li><b>Extra space</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Quickselect average</b> <code class="big-o o-great">O(N)</code></li>
+                    <li><b>Stable</b> <code class="big-o o-bad">no</code></li>
+                </ul>
+                <p><strong>Quick sort</strong> picks one element, the <strong>pivot</strong>, and moves everything smaller to its left and everything larger to its right. The pivot is then in its final place, and both sides are sorted in the same way. The work happens <strong>before</strong> the recursive calls, and no merge is needed.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Partition</strong> is one linear pass that works in place.</li>
+                    <li><strong>Good pivots</strong> split the data roughly in half: <code>log N</code> levels, <code>O(N log N)</code>.</li>
+                    <li><strong>Bad pivots</strong> cut off only one element per level: <code>O(N^2)</code>. With the last element as pivot, this happens on sorted input.</li>
+                    <li><strong>A random pivot</strong> makes the bad case extremely unlikely for every input.</li>
+                </ol>
+                <div class="viz" data-viz="all-t45-partition"></div>
+                <h4 id="45-quick-sort-3-way-partition-quickselect-partition-schemes" class="theory-subheading">Partition schemes<a class="headerlink" href="#45-quick-sort-3-way-partition-quickselect-partition-schemes" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Lomuto</strong>: one pointer scans, another marks the end of the small part. Simple, but it makes more swaps, and it is slow with many equal values.</li>
+                    <li><strong>Hoare</strong>: two pointers move inward from both ends and swap wrong pairs. About three times fewer swaps. The returned index is only a border, not the pivot's final position.</li>
+                    <li><strong>Three-way (Dutch national flag)</strong>: smaller, equal, larger. Equal elements are finished at once, so many duplicates become an advantage.</li>
+                </ol>
+                <div class="ascii">Three-way:   [ &lt; pivot | = pivot | unknown | &gt; pivot ]
+              0      low       mid       high      N</div>
+                <h4 id="45-quick-sort-3-way-partition-quickselect-quickselect" class="theory-subheading">Quickselect<a class="headerlink" href="#45-quick-sort-3-way-partition-quickselect-quickselect" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>To find the k-th smallest element you need only <strong>one</strong> side after each partition.</li>
+                    <li>The expected work is <code>N + N/2 + N/4 + ... &lt; 2N</code>, so it is <code>O(N)</code> on average.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">🏫</span>
+                    <div class="analogy-body"><b>Picture it &mdash; lining up a class by height</b><p>Pick one child. Everybody shorter goes to the left, everybody taller to the right. That child now stands in the correct place. Repeat in each group. If you always pick the tallest, only one child finds a place per round.</p></div>
+                </div>
+                <h4 id="45-quick-sort-3-way-partition-quickselect-quick-sort-or-merge-sort" class="theory-subheading">Quick sort or merge sort?<a class="headerlink" href="#45-quick-sort-3-way-partition-quickselect-quick-sort-or-merge-sort" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Arrays in memory</strong>: quick sort is usually faster, because it works in place and uses the cache well.</li>
+                    <li><strong>Stability or a guaranteed time needed, or linked lists</strong>: merge sort.</li>
+                    <li>Real libraries combine them: see topic 46.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Fast in practice.</b> In place, with very little work per element.</li>
+                    <li class="is-bad"><b>Weakness &mdash; No guarantee.</b> The worst case is quadratic, and equal elements may change their order.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Sort the smaller side first and loop over the larger one. Then the stack never gets deeper than <code>log N</code>, even with bad pivots.</p></div>
+                <div class="callout callout-interview"><p>When asked for the k-th largest, mention both options: a heap of size K for a stream, and quickselect for an array that is already in memory.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="45-quick-sort-3-way-partition-quickselect-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-45-quick-sort-3-way-partition-quickselect-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#45-quick-sort-3-way-partition-quickselect-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-45-quick-sort-3-way-partition-quickselect-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Quick sort with Lomuto and Hoare partition</p>
+                    <div class="ascii">[7, 2, 9, 4, 3]  -&gt;  [2, 3, 4, 7, 9]</div>
+                    <h4 id="45-quick-sort-3-way-partition-quickselect-q1-lomuto-partition" class="theory-subheading">1. Lomuto partition <span class="sol-complexity">T(N log N) average, S(log N) average</span><a class="headerlink" href="#45-quick-sort-3-way-partition-quickselect-q1-lomuto-partition" title="Permanent link">#</a></h4>
+                    <p>Use the last element as pivot (after swapping a random one there). <code>border</code> marks the end of the small part. At the end put the pivot on the border; it never moves again.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Lomuto partition
+import random
+
+def quick_sort(nums, lo=0, hi=None):
+    hi = len(nums) - 1 if hi is None else hi
+    if lo &gt;= hi:
+        return nums
+    r = random.randint(lo, hi)
+    nums[r], nums[hi] = nums[hi], nums[r]        # random pivot to the end
+    border = lo
+    for i in range(lo, hi):
+        if nums[i] &lt; nums[hi]:
+            nums[i], nums[border] = nums[border], nums[i]
+            border += 1
+    nums[border], nums[hi] = nums[hi], nums[border]
+    quick_sort(nums, lo, border - 1)
+    quick_sort(nums, border + 1, hi)
+    return nums
+
+print(quick_sort([7, 2, 9, 4, 3]), quick_sort([1, 1, 1]))  # [2, 3, 4, 7, 9] [1, 1, 1]
+
+# Time Complexity: O(N log N) average - O(N^2) in the unlikely worst case
+# Space Complexity: O(log N) average - the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Lomuto partition
+function quickSort(nums, lo = 0, hi = nums.length - 1) {
+    if (lo &gt;= hi) return nums;
+    const r = lo + Math.floor(Math.random() * (hi - lo + 1));
+    [nums[r], nums[hi]] = [nums[hi], nums[r]];   // random pivot to the end
+    let border = lo;
+    for (let i = lo; i &lt; hi; i++) {
+        if (nums[i] &lt; nums[hi]) {
+            [nums[i], nums[border]] = [nums[border], nums[i]];
+            border++;
+        }
+    }
+    [nums[border], nums[hi]] = [nums[hi], nums[border]];
+    quickSort(nums, lo, border - 1);
+    quickSort(nums, border + 1, hi);
+    return nums;
+}
+
+console.log(quickSort([7, 2, 9, 4, 3]), quickSort([1, 1, 1]));  // [ 2, 3, 4, 7, 9 ] [ 1, 1, 1 ]
+
+// Time Complexity: O(N log N) average - O(N^2) in the unlikely worst case
+// Space Complexity: O(log N) average - the call stack
+</code></pre></div>
+                    </div>
+                    <h4 id="45-quick-sort-3-way-partition-quickselect-q1-hoare-partition" class="theory-subheading">2. Hoare partition <span class="sol-complexity">T(N log N) average, S(log N) average</span><a class="headerlink" href="#45-quick-sort-3-way-partition-quickselect-q1-hoare-partition" title="Permanent link">#</a></h4>
+                    <p>Two pointers search inward for a pair that stands on the wrong sides, and swap it. They stop on equal elements too, which keeps the split balanced when there are many duplicates. <strong>Watch out:</strong> recurse on <code>lo..j</code> and <code>j + 1..hi</code>, because the pivot may be anywhere.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Hoare partition
+def quick_sort(nums, lo=0, hi=None):
+    hi = len(nums) - 1 if hi is None else hi
+    if lo &gt;= hi:
+        return nums
+    pivot, i, j = nums[(lo + hi) // 2], lo - 1, hi + 1
+    while True:
+        i += 1
+        while nums[i] &lt; pivot:
+            i += 1
+        j -= 1
+        while nums[j] &gt; pivot:
+            j -= 1
+        if i &gt;= j:
+            break
+        nums[i], nums[j] = nums[j], nums[i]
+    quick_sort(nums, lo, j)
+    quick_sort(nums, j + 1, hi)
+    return nums
+
+print(quick_sort([7, 2, 9, 4, 3]), quick_sort([1, 1, 1]))  # [2, 3, 4, 7, 9] [1, 1, 1]
+
+# Time Complexity: O(N log N) average - with fewer swaps than Lomuto
+# Space Complexity: O(log N) average - the call stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Hoare partition
+function quickSort(nums, lo = 0, hi = nums.length - 1) {
+    if (lo &gt;= hi) return nums;
+    const pivot = nums[(lo + hi) &gt;&gt; 1];
+    let i = lo - 1, j = hi + 1;
+    for (;;) {
+        do i++; while (nums[i] &lt; pivot);
+        do j--; while (nums[j] &gt; pivot);
+        if (i &gt;= j) break;
+        [nums[i], nums[j]] = [nums[j], nums[i]];
+    }
+    quickSort(nums, lo, j);
+    quickSort(nums, j + 1, hi);
+    return nums;
+}
+
+console.log(quickSort([7, 2, 9, 4, 3]), quickSort([1, 1, 1]));  // [ 2, 3, 4, 7, 9 ] [ 1, 1, 1 ]
+
+// Time Complexity: O(N log N) average - with fewer swaps than Lomuto
+// Space Complexity: O(log N) average - the call stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t45-schemes"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Sort colours: three-way partition</p>
+                    <p>An array contains only 0, 1 and 2. Sort it in one pass and in place.</p>
+                    <div class="ascii">[2, 0, 2, 1, 1, 0]  -&gt;  [0, 0, 1, 1, 2, 2]</div>
+                    <h4 id="45-quick-sort-3-way-partition-quickselect-q2-three-pointers" class="theory-subheading">Three pointers <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#45-quick-sort-3-way-partition-quickselect-q2-three-pointers" title="Permanent link">#</a></h4>
+                    <p>Keep four zones: zeros, ones, unknown and twos. Look at <code>mid</code>: a 0 goes to the front zone, a 2 to the back zone, and a 1 stays. <strong>Watch out:</strong> after a swap with the back, do not move <code>mid</code>, because the element that arrived is still unknown.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Three pointers
+def sort_colours(nums):
+    low, mid, high = 0, 0, len(nums) - 1
+    while mid &lt;= high:
+        if nums[mid] == 0:
+            nums[low], nums[mid] = nums[mid], nums[low]
+            low += 1
+            mid += 1
+        elif nums[mid] == 1:
+            mid += 1
+        else:
+            nums[mid], nums[high] = nums[high], nums[mid]
+            high -= 1                # the new nums[mid] is still unknown
+    return nums
+
+print(sort_colours([2, 0, 2, 1, 1, 0]))  # [0, 0, 1, 1, 2, 2]
+
+# Time Complexity: O(N) - every step shrinks the unknown zone
+# Space Complexity: O(1) - three indexes
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Three pointers
+function sortColours(nums) {
+    let low = 0, mid = 0, high = nums.length - 1;
+    while (mid &lt;= high) {
+        if (nums[mid] === 0) {
+            [nums[low], nums[mid]] = [nums[mid], nums[low]];
+            low++;
+            mid++;
+        } else if (nums[mid] === 1) {
+            mid++;
+        } else {
+            [nums[mid], nums[high]] = [nums[high], nums[mid]];
+            high--;                  // the new nums[mid] is still unknown
+        }
+    }
+    return nums;
+}
+
+console.log(sortColours([2, 0, 2, 1, 1, 0]));  // [ 0, 0, 1, 1, 2, 2 ]
+
+// Time Complexity: O(N) - every step shrinks the unknown zone
+// Space Complexity: O(1) - three indexes
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t45-colours"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">K-th largest element</p>
+                    <div class="ascii">[3, 2, 1, 5, 6, 4], k = 2  -&gt;  5</div>
+                    <h4 id="45-quick-sort-3-way-partition-quickselect-q3-quickselect" class="theory-subheading">Quickselect <span class="sol-complexity">T(N) average, S(1)</span><a class="headerlink" href="#45-quick-sort-3-way-partition-quickselect-q3-quickselect" title="Permanent link">#</a></h4>
+                    <p>The k-th largest is at index <code>N - k</code> in sorted order. Partition, then compare the pivot's position with that index and continue on one side only. The three-way partition also handles many duplicates without slowing down.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Quickselect
+import random
+
+def kth_largest(nums, k):
+    want, lo, hi = len(nums) - k, 0, len(nums) - 1
+    while True:
+        pivot = nums[random.randint(lo, hi)]
+        low, mid, high = lo, lo, hi
+        while mid &lt;= high:                       # three-way partition
+            if nums[mid] &lt; pivot:
+                nums[low], nums[mid] = nums[mid], nums[low]
+                low += 1
+                mid += 1
+            elif nums[mid] == pivot:
+                mid += 1
+            else:
+                nums[mid], nums[high] = nums[high], nums[mid]
+                high -= 1
+        if want &lt; low:
+            hi = low - 1
+        elif want &gt; high:
+            lo = high + 1
+        else:
+            return pivot                         # inside the "equal" zone
+
+print(kth_largest([3, 2, 1, 5, 6, 4], 2), kth_largest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4))  # 5 4
+
+# Time Complexity: O(N) average - the range shrinks by a constant factor each round
+# Space Complexity: O(1) - in place, with a loop
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Quickselect
+function kthLargest(nums, k) {
+    const want = nums.length - k;
+    let lo = 0, hi = nums.length - 1;
+    for (;;) {
+        const pivot = nums[lo + Math.floor(Math.random() * (hi - lo + 1))];
+        let low = lo, mid = lo, high = hi;
+        while (mid &lt;= high) {                    // three-way partition
+            if (nums[mid] &lt; pivot) {
+                [nums[low], nums[mid]] = [nums[mid], nums[low]];
+                low++;
+                mid++;
+            } else if (nums[mid] === pivot) {
+                mid++;
+            } else {
+                [nums[mid], nums[high]] = [nums[high], nums[mid]];
+                high--;
+            }
+        }
+        if (want &lt; low) hi = low - 1;
+        else if (want &gt; high) lo = high + 1;
+        else return pivot;                       // inside the "equal" zone
+    }
+}
+
+console.log(kthLargest([3, 2, 1, 5, 6, 4], 2), kthLargest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4));  // 5 4
+
+// Time Complexity: O(N) average - the range shrinks by a constant factor each round
+// Space Complexity: O(1) - in place, with a loop
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t45-select"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 46: Shell, Heap, Hybrid &amp; Custom Sorts ====== -->
+<section class="topic-section is-collapsed" id="sec-46-shell-heap-hybrid-custom-sorts" data-topic="46-shell-heap-hybrid-custom-sorts">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-46-shell-heap-hybrid-custom-sorts">
+        <div class="topic-header-main">
+            <span class="topic-badge">46</span>
+            <h2 id="46-shell-heap-hybrid-custom-sorts" class="topic-title">Shell, Heap, Hybrid &amp; Custom Sorts<a class="headerlink" href="#46-shell-heap-hybrid-custom-sorts" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-46-shell-heap-hybrid-custom-sorts">
+        <div class="part-section is-collapsed" id="46-shell-heap-hybrid-custom-sorts-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-46-shell-heap-hybrid-custom-sorts-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#46-shell-heap-hybrid-custom-sorts-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-46-shell-heap-hybrid-custom-sorts-theory">
+                <ul class="meta-strip">
+                    <li><b>Heap sort</b> <code class="big-o o-great">O(N log N) time, O(1) space</code></li>
+                    <li><b>Shell sort</b> <code class="big-o o-ok">about O(N^1.3)</code></li>
+                    <li><b>Timsort, sorted input</b> <code class="big-o o-great">O(N)</code></li>
+                    <li><b>Built-in sorts</b> <code class="big-o o-good">O(N log N)</code></li>
+                </ul>
+                <p>This topic covers the sorts that you rarely write but use every day, and how to tell a built-in sort <strong>what order you want</strong>.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Heap sort</strong>: build a max-heap, then swap the top to the end again and again. In place, with a guaranteed <code>O(N log N)</code>, but not stable and slower in practice than quick sort.</li>
+                    <li><strong>Shell sort</strong>: insertion sort with gaps. Far-apart elements are compared first, so a value travels long distances in few steps. The last round has gap 1.</li>
+                    <li><strong>Timsort</strong> (Python, Java objects, JavaScript engines): finds runs that are already sorted and merges them. Stable, and <code>O(N)</code> on sorted data.</li>
+                    <li><strong>Introsort</strong> (C++): quick sort that switches to heap sort when the recursion gets too deep, and to insertion sort for small parts.</li>
+                </ol>
+                <div class="viz" data-viz="all-t46-shell"></div>
+                <div class="ascii">              worst         space      stable
+Heap sort     O(N log N)    O(1)       no
+Quick sort    O(N^2)        O(log N)   no
+Merge sort    O(N log N)    O(N)       yes
+Timsort       O(N log N)    O(N)       yes
+Introsort     O(N log N)    O(log N)   no</div>
+                <h4 id="46-shell-heap-hybrid-custom-sorts-custom-order" class="theory-subheading">Custom order<a class="headerlink" href="#46-shell-heap-hybrid-custom-sorts-custom-order" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>A <strong>key function</strong> maps each element to a sortable value: <code>key=len</code>. Several criteria become a tuple: <code>key=lambda p: (-p.score, p.name)</code>.</li>
+                    <li>A <strong>comparator</strong> compares two elements and returns a negative number, zero or a positive number: <code>(a, b) =&gt; a - b</code>.</li>
+                    <li>A comparator must be <strong>consistent</strong>: if <code>a &lt; b</code> and <code>b &lt; c</code>, then <code>a &lt; c</code>. Otherwise the result is undefined.</li>
+                    <li><strong>Stability helps</strong>: sort by the less important criterion first, then by the more important one.</li>
+                </ol>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+from functools import cmp_to_key
+
+people = [("Bob", 85), ("Ann", 90), ("Cid", 85)]
+print(sorted(people, key=lambda p: (-p[1], p[0])))              # score down, name up  # [('Ann', 90), ('Bob', 85), ('Cid', 85)]
+print(sorted([3, 1, 2], key=cmp_to_key(lambda a, b: b - a)))    # with a comparator  # [3, 2, 1]
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+const people = [["Bob", 85], ["Ann", 90], ["Cid", 85]];
+console.log([...people].sort((a, b) =&gt; b[1] - a[1] || a[0].localeCompare(b[0])));   // score down, name up  // [ [ 'Ann', 90 ], [ 'Bob', 85 ], [ 'Cid', 85 ] ]
+console.log([3, 1, 2].sort((a, b) =&gt; b - a));                                       // with a comparator  // [ 3, 2, 1 ]
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🧹</span>
+                    <div class="analogy-body"><b>Picture it &mdash; cleaning a very messy room</b><p>First carry large things to the right corner of the house (big gap), then to the right side of the room, and finally straighten each shelf (gap 1). The last step is quick, because everything is already close to its place. That is Shell sort.</p></div>
+                </div>
+                <h4 id="46-shell-heap-hybrid-custom-sorts-which-one-should-i-use" class="theory-subheading">Which one should I use?<a class="headerlink" href="#46-shell-heap-hybrid-custom-sorts-which-one-should-i-use" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Almost always the built-in sort.</strong> It is tested, fast and adaptive.</li>
+                    <li><strong>Little memory and a strict time limit</strong>, for example in an embedded system: heap sort.</li>
+                    <li><strong>Only the first K elements</strong>: a heap or quickselect, not a full sort.</li>
+                    <li><strong>Small integers or fixed-length keys</strong>: counting or radix sort (topic 47).</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Combining beats purity.</b> Hybrids use each algorithm where it is strongest.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Comparison sorts have a floor.</b> No sort that only compares can beat <code>O(N log N)</code> in general, because <code>N!</code> orders must be told apart.</li>
+                </ul>
+                <div class="callout callout-warn"><p>In JavaScript a comparator that returns true or false, such as <code>(a, b) =&gt; a &gt; b</code>, is wrong. It never returns a negative number.</p></div>
+                <div class="callout callout-interview"><p>Knowing what your language uses, and that it is stable, is a cheap point. Python and modern JavaScript: Timsort, stable.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="46-shell-heap-hybrid-custom-sorts-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-46-shell-heap-hybrid-custom-sorts-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#46-shell-heap-hybrid-custom-sorts-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-46-shell-heap-hybrid-custom-sorts-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Heap sort</p>
+                    <div class="ascii">[4, 10, 3, 5, 1]  -&gt;  [1, 3, 4, 5, 10]</div>
+                    <h4 id="46-shell-heap-hybrid-custom-sorts-q1-max-heap-in-place" class="theory-subheading">Max-heap in place <span class="sol-complexity">T(N log N), S(1)</span><a class="headerlink" href="#46-shell-heap-hybrid-custom-sorts-q1-max-heap-in-place" title="Permanent link">#</a></h4>
+                    <p>The array holds two zones: a heap in front and the sorted part at the end. Swap the largest element (index 0) with the last heap element, shrink the heap by one, and repair it by sifting down. <strong>Tip:</strong> use a <strong>max</strong>-heap for ascending order, because the largest element must go to the end first.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Max-heap in place
+def heap_sort(a):
+    def sift_down(i, size):
+        while True:
+            best = i
+            for c in (2 * i + 1, 2 * i + 2):
+                if c &lt; size and a[c] &gt; a[best]:
+                    best = c
+            if best == i:
+                return
+            a[i], a[best] = a[best], a[i]
+            i = best
+
+    for i in range(len(a) // 2 - 1, -1, -1):     # build a max-heap
+        sift_down(i, len(a))
+    for end in range(len(a) - 1, 0, -1):
+        a[0], a[end] = a[end], a[0]              # the largest goes to the end
+        sift_down(0, end)
+    return a
+
+print(heap_sort([4, 10, 3, 5, 1]))  # [1, 3, 4, 5, 10]
+
+# Time Complexity: O(N log N) - N removals with log N steps each
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Max-heap in place
+function heapSort(a) {
+    const siftDown = (i, size) =&gt; {
+        for (;;) {
+            let best = i;
+            for (const c of [2 * i + 1, 2 * i + 2]) if (c &lt; size &amp;&amp; a[c] &gt; a[best]) best = c;
+            if (best === i) return;
+            [a[i], a[best]] = [a[best], a[i]];
+            i = best;
+        }
+    };
+    for (let i = (a.length &gt;&gt; 1) - 1; i &gt;= 0; i--) siftDown(i, a.length);   // build a max-heap
+    for (let end = a.length - 1; end &gt; 0; end--) {
+        [a[0], a[end]] = [a[end], a[0]];         // the largest goes to the end
+        siftDown(0, end);
+    }
+    return a;
+}
+
+console.log(heapSort([4, 10, 3, 5, 1]));  // [ 1, 3, 4, 5, 10 ]
+
+// Time Complexity: O(N log N) - N removals with log N steps each
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t46-heap"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Shell sort</p>
+                    <div class="ascii">[9, 8, 3, 7, 5, 6, 4, 1]  -&gt;  gaps 4, 2, 1  -&gt;  [1, 3, 4, 5, 6, 7, 8, 9]</div>
+                    <h4 id="46-shell-heap-hybrid-custom-sorts-q2-insertion-sort-with-shrinking-gaps" class="theory-subheading">Insertion sort with shrinking gaps <span class="sol-complexity">T(N^2) worst case, S(1)</span><a class="headerlink" href="#46-shell-heap-hybrid-custom-sorts-q2-insertion-sort-with-shrinking-gaps" title="Permanent link">#</a></h4>
+                    <p>For gap <code>g</code>, elements <code>g</code> places apart form their own small list, and each is insertion sorted. Every round leaves the array closer to sorted, and insertion sort is fast on nearly sorted data. The code is insertion sort with <code>1</code> replaced by <code>gap</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Insertion sort with shrinking gaps
+def shell_sort(nums):
+    gap = len(nums) // 2
+    while gap:
+        for i in range(gap, len(nums)):
+            value, j = nums[i], i
+            while j &gt;= gap and nums[j - gap] &gt; value:
+                nums[j] = nums[j - gap]          # shift by a whole gap
+                j -= gap
+            nums[j] = value
+        gap //= 2
+    return nums
+
+print(shell_sort([9, 8, 3, 7, 5, 6, 4, 1]))  # [1, 3, 4, 5, 6, 7, 8, 9]
+
+# Time Complexity: O(N^2) worst case - with halving gaps; better gap sequences reach about O(N^1.3)
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Insertion sort with shrinking gaps
+function shellSort(nums) {
+    for (let gap = nums.length &gt;&gt; 1; gap; gap &gt;&gt;= 1) {
+        for (let i = gap; i &lt; nums.length; i++) {
+            const value = nums[i];
+            let j = i;
+            for (; j &gt;= gap &amp;&amp; nums[j - gap] &gt; value; j -= gap) nums[j] = nums[j - gap];
+            nums[j] = value;
+        }
+    }
+    return nums;
+}
+
+console.log(shellSort([9, 8, 3, 7, 5, 6, 4, 1]));
+// [
+//   1, 3, 4, 5,
+//   6, 7, 8, 9
+// ]
+
+// Time Complexity: O(N^2) worst case - with halving gaps; better gap sequences reach about O(N^1.3)
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t46-shell-gaps"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Largest number from concatenation</p>
+                    <p>Arrange the numbers so that joining them gives the largest possible number.</p>
+                    <div class="ascii">[3, 30, 34, 5, 9]  -&gt;  "9534330"</div>
+                    <h4 id="46-shell-heap-hybrid-custom-sorts-q3-comparator-on-joined-strings" class="theory-subheading">Comparator on joined strings <span class="sol-complexity">T(N log N * L), S(N * L)</span><a class="headerlink" href="#46-shell-heap-hybrid-custom-sorts-q3-comparator-on-joined-strings" title="Permanent link">#</a></h4>
+                    <p>Neither numeric nor alphabetical order works: 3 must come before 30. Ask the direct question instead: is <code>a + b</code> or <code>b + a</code> larger? That comparator is consistent, so any sort can use it. <strong>Watch out:</strong> <code>[0, 0]</code> must give <code>"0"</code>, not <code>"00"</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Comparator on joined strings
+from functools import cmp_to_key
+
+def largest_number(nums):
+    words = sorted(map(str, nums), key=cmp_to_key(lambda a, b: int(b + a) - int(a + b)))
+    return "0" if words[0] == "0" else "".join(words)
+
+print(largest_number([3, 30, 34, 5, 9]), largest_number([0, 0]))  # 9534330 0
+
+# Time Complexity: O(N log N * L) - each comparison joins strings of length L
+# Space Complexity: O(N * L) - the strings
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Comparator on joined strings
+function largestNumber(nums) {
+    const words = nums.map(String).sort((a, b) =&gt; Number(b + a) - Number(a + b));
+    return words[0] === "0" ? "0" : words.join("");
+}
+
+console.log(largestNumber([3, 30, 34, 5, 9]), largestNumber([0, 0]));  // 9534330 0
+
+// Time Complexity: O(N log N * L) - each comparison joins strings of length L
+// Space Complexity: O(N * L) - the strings
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t46-largest"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">A tiny Timsort</p>
+                    <p>Sort by finding ascending runs and merging them. Show how few merges nearly sorted data needs.</p>
+                    <h4 id="46-shell-heap-hybrid-custom-sorts-q4-natural-runs-and-merging" class="theory-subheading">Natural runs and merging <span class="sol-complexity">T(N log R), S(N)</span><a class="headerlink" href="#46-shell-heap-hybrid-custom-sorts-q4-natural-runs-and-merging" title="Permanent link">#</a></h4>
+                    <p>Real data often contains sorted pieces, such as new entries added at the end of a sorted file. Find the runs in one pass, then merge neighbours until one is left. Real Timsort also reverses descending runs, extends short runs with insertion sort and copies long stretches at once.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Natural runs and merging
+from heapq import merge
+
+def tiny_timsort(nums):
+    runs = []
+    for value in nums:
+        if runs and runs[-1][-1] &lt;= value:
+            runs[-1].append(value)               # the run continues
+        else:
+            runs.append([value])
+    found = len(runs)
+    while len(runs) &gt; 1:
+        runs = [list(merge(*runs[i:i + 2])) for i in range(0, len(runs), 2)]
+    return runs[0] if runs else [], found
+
+print(tiny_timsort([1, 2, 5, 9, 3, 4, 8, 7]))  # ([1, 2, 3, 4, 5, 7, 8, 9], 3)
+print(tiny_timsort([1, 2, 3, 4]))  # ([1, 2, 3, 4], 1)
+
+# Time Complexity: O(N log R) - R is the number of runs; O(N) when already sorted
+# Space Complexity: O(N) - the merged copies
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Natural runs and merging
+function mergeTwo(a, b = []) {
+    const out = [];
+    let i = 0, j = 0;
+    while (i &lt; a.length &amp;&amp; j &lt; b.length) out.push(a[i] &lt;= b[j] ? a[i++] : b[j++]);
+    return [...out, ...a.slice(i), ...b.slice(j)];
+}
+
+function tinyTimsort(nums) {
+    let runs = [];
+    for (const value of nums) {
+        if (runs.length &amp;&amp; runs.at(-1).at(-1) &lt;= value) runs.at(-1).push(value);   // the run continues
+        else runs.push([value]);
+    }
+    const found = runs.length;
+    while (runs.length &gt; 1) {
+        runs = runs.flatMap((run, i) =&gt; (i % 2 ? [] : [mergeTwo(run, runs[i + 1])]));
+    }
+    return [runs[0] ?? [], found];
+}
+
+console.log(JSON.stringify(tinyTimsort([1, 2, 5, 9, 3, 4, 8, 7])));  // [[1,2,3,4,5,7,8,9],3]
+console.log(JSON.stringify(tinyTimsort([1, 2, 3, 4])));  // [[1,2,3,4],1]
+
+// Time Complexity: O(N log R) - R is the number of runs; O(N) when already sorted
+// Space Complexity: O(N) - the merged copies
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t46-timsort"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 47: Counting, Radix, Bucket &amp; Cyclic Sort ====== -->
+<section class="topic-section is-collapsed" id="sec-47-counting-radix-bucket-cyclic-sort" data-topic="47-counting-radix-bucket-cyclic-sort">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-47-counting-radix-bucket-cyclic-sort">
+        <div class="topic-header-main">
+            <span class="topic-badge">47</span>
+            <h2 id="47-counting-radix-bucket-cyclic-sort" class="topic-title">Counting, Radix, Bucket &amp; Cyclic Sort<a class="headerlink" href="#47-counting-radix-bucket-cyclic-sort" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-47-counting-radix-bucket-cyclic-sort">
+        <div class="part-section is-collapsed" id="47-counting-radix-bucket-cyclic-sort-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-47-counting-radix-bucket-cyclic-sort-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#47-counting-radix-bucket-cyclic-sort-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-47-counting-radix-bucket-cyclic-sort-theory">
+                <ul class="meta-strip">
+                    <li><b>Counting sort</b> <code class="big-o o-great">O(N + K)</code></li>
+                    <li><b>Radix sort</b> <code class="big-o o-great">O(D * (N + B))</code></li>
+                    <li><b>Bucket sort</b> <code class="big-o o-great">O(N) average</code></li>
+                    <li><b>Cyclic sort</b> <code class="big-o o-great">O(N) time, O(1) space</code></li>
+                </ul>
+                <p>Sorts that compare elements cannot be faster than <code>O(N log N)</code> in general. These four do not compare at all: they use the <strong>value itself</strong> as an address. They need special input, and in return they are linear.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Counting sort</strong>: count how often each value occurs, then write the values back in order. <code>K</code> is the range of the values.</li>
+                    <li><strong>Radix sort</strong>: sort by the last digit, then by the next, up to the first. <code>D</code> is the number of digits and <code>B</code> the base.</li>
+                    <li><strong>Bucket sort</strong>: spread the values over buckets by range, sort each small bucket, and join them.</li>
+                    <li><strong>Cyclic sort</strong>: for values <code>1..N</code>, put each value <code>v</code> directly at index <code>v - 1</code>.</li>
+                </ol>
+                <div class="viz" data-viz="all-t47-counting"></div>
+                <h4 id="47-counting-radix-bucket-cyclic-sort-counting-sort-the-stable-version" class="theory-subheading">Counting sort, the stable version<a class="headerlink" href="#47-counting-radix-bucket-cyclic-sort-counting-sort-the-stable-version" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Prefix sums of the counts tell where each value's block <strong>ends</strong> in the output.</li>
+                    <li>Going through the input from right to left and placing each element at the end of its block keeps equal elements in order.</li>
+                    <li>Radix sort depends on this stability: sorting by the next digit must not destroy the order from the previous one.</li>
+                </ol>
+                <div class="ascii">values [4, 2, 2, 8]     counts: 2 -&gt; 2, 4 -&gt; 1, 8 -&gt; 1
+Radix: 170 45 75 90 802 24 2 66
+by ones      170 90 802 2 24 45 75 66
+by tens      802 2 24 45 66 170 75 90
+by hundreds  2 24 45 66 75 90 170 802</div>
+                <div class="analogy">
+                    <span class="analogy-icon">📮</span>
+                    <div class="analogy-body"><b>Picture it &mdash; sorting letters by post code</b><p>Nobody compares two letters. Each letter goes straight into the slot for its last digit. Collect the slots, sort again by the digit before, and so on. After the first digit, the whole pile is in order.</p></div>
+                </div>
+                <h4 id="47-counting-radix-bucket-cyclic-sort-which-one-to-choose" class="theory-subheading">Which one to choose<a class="headerlink" href="#47-counting-radix-bucket-cyclic-sort-which-one-to-choose" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Small range of integers</strong> (ages, marks, letters): counting sort.</li>
+                    <li><strong>Large integers or fixed-length strings</strong>: radix sort.</li>
+                    <li><strong>Decimal numbers spread evenly</strong>: bucket sort.</li>
+                    <li><strong>Values are exactly <code>1..N</code> or <code>0..N</code></strong>, with questions about missing or duplicate numbers: cyclic sort.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Linear time.</b> They break the <code>N log N</code> limit because they never compare.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Picky about input.</b> A range of a billion makes counting sort useless.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Negative numbers need an offset in counting sort, and a separate step in radix sort.</p></div>
+                <div class="callout callout-interview"><p>If you see "values between 0 and 100", say "counting sort is possible". It shows that you read the constraints.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="47-counting-radix-bucket-cyclic-sort-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-47-counting-radix-bucket-cyclic-sort-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#47-counting-radix-bucket-cyclic-sort-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-47-counting-radix-bucket-cyclic-sort-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Counting sort</p>
+                    <p>Sort integers from a small range, including negative ones.</p>
+                    <div class="ascii">[4, -2, 2, 8, 2, -1]  -&gt;  [-2, -1, 2, 2, 4, 8]</div>
+                    <h4 id="47-counting-radix-bucket-cyclic-sort-q1-count-and-place" class="theory-subheading">Count and place <span class="sol-complexity">T(N + K), S(N + K)</span><a class="headerlink" href="#47-counting-radix-bucket-cyclic-sort-q1-count-and-place" title="Permanent link">#</a></h4>
+                    <p>Shift all values by the minimum so that they start at 0. Count, turn the counts into end positions, and place the elements from right to left. For plain numbers you could simply write each value <code>count</code> times, but the stable version also works for records.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Count and place
+def counting_sort(nums):
+    low = min(nums)
+    ends = [0] * (max(nums) - low + 1)
+    for value in nums:
+        ends[value - low] += 1
+    for i in range(1, len(ends)):
+        ends[i] += ends[i - 1]           # where each block ends
+    out = [0] * len(nums)
+    for value in reversed(nums):         # right to left keeps it stable
+        ends[value - low] -= 1
+        out[ends[value - low]] = value
+    return out
+
+print(counting_sort([4, -2, 2, 8, 2, -1]))  # [-2, -1, 2, 2, 4, 8]
+
+# Time Complexity: O(N + K) - K is max - min + 1
+# Space Complexity: O(N + K) - counts and output
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Count and place
+function countingSort(nums) {
+    const low = Math.min(...nums);
+    const ends = Array(Math.max(...nums) - low + 1).fill(0);
+    for (const value of nums) ends[value - low]++;
+    for (let i = 1; i &lt; ends.length; i++) ends[i] += ends[i - 1];   // where each block ends
+    const out = Array(nums.length);
+    for (let i = nums.length - 1; i &gt;= 0; i--) {                    // right to left keeps it stable
+        out[--ends[nums[i] - low]] = nums[i];
+    }
+    return out;
+}
+
+console.log(countingSort([4, -2, 2, 8, 2, -1]));  // [ -2, -1, 2, 2, 4, 8 ]
+
+// Time Complexity: O(N + K) - K is max - min + 1
+// Space Complexity: O(N + K) - counts and output
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t47-place"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Radix sort</p>
+                    <div class="ascii">[170, 45, 75, 90, 802, 24, 2, 66]  -&gt;  [2, 24, 45, 66, 75, 90, 170, 802]</div>
+                    <h4 id="47-counting-radix-bucket-cyclic-sort-q2-last-digit-first-lsd" class="theory-subheading">Last digit first (LSD) <span class="sol-complexity">T(D * (N + 10)), S(N)</span><a class="headerlink" href="#47-counting-radix-bucket-cyclic-sort-q2-last-digit-first-lsd" title="Permanent link">#</a></h4>
+                    <p>Put the numbers into ten buckets by the current digit and collect them in order. Appending to a bucket keeps the earlier order, so each round is stable. After round <code>d</code> the numbers are sorted by their last <code>d</code> digits.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Last digit first (LSD)
+def radix_sort(nums):
+    place = 1
+    while max(nums) // place &gt; 0:
+        buckets = [[] for _ in range(10)]
+        for value in nums:
+            buckets[value // place % 10].append(value)
+        nums = [value for bucket in buckets for value in bucket]
+        place *= 10
+    return nums
+
+print(radix_sort([170, 45, 75, 90, 802, 24, 2, 66]))  # [2, 24, 45, 66, 75, 90, 170, 802]
+
+# Time Complexity: O(D * (N + 10)) - D rounds
+# Space Complexity: O(N) - the buckets
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Last digit first (LSD)
+function radixSort(nums) {
+    const max = Math.max(...nums);
+    for (let place = 1; Math.floor(max / place) &gt; 0; place *= 10) {
+        const buckets = Array.from({ length: 10 }, () =&gt; []);
+        for (const value of nums) buckets[Math.floor(value / place) % 10].push(value);
+        nums = buckets.flat();
+    }
+    return nums;
+}
+
+console.log(JSON.stringify(radixSort([170, 45, 75, 90, 802, 24, 2, 66])));  // [2,24,45,66,75,90,170,802]
+
+// Time Complexity: O(D * (N + 10)) - D rounds
+// Space Complexity: O(N) - the buckets
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t47-radix"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Bucket sort</p>
+                    <p>Sort decimal numbers from 0 up to, but not including, 1.</p>
+                    <div class="ascii">[0.42, 0.32, 0.77, 0.52, 0.12]  -&gt;  [0.12, 0.32, 0.42, 0.52, 0.77]</div>
+                    <h4 id="47-counting-radix-bucket-cyclic-sort-q3-one-bucket-per-element" class="theory-subheading">One bucket per element <span class="sol-complexity">T(N) average, S(N)</span><a class="headerlink" href="#47-counting-radix-bucket-cyclic-sort-q3-one-bucket-per-element" title="Permanent link">#</a></h4>
+                    <p>With <code>N</code> buckets, evenly spread values give about one element per bucket. Sorting such small buckets is almost free. If all values land in the same bucket, the cost is that of the inner sort.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: One bucket per element
+def bucket_sort(nums):
+    buckets = [[] for _ in nums]
+    for value in nums:
+        buckets[int(value * len(nums))].append(value)
+    return [value for bucket in buckets for value in sorted(bucket)]
+
+print(bucket_sort([0.42, 0.32, 0.77, 0.52, 0.12]))  # [0.12, 0.32, 0.42, 0.52, 0.77]
+
+# Time Complexity: O(N) average - for evenly spread values
+# Space Complexity: O(N) - the buckets
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: One bucket per element
+function bucketSort(nums) {
+    const buckets = nums.map(() =&gt; []);
+    for (const value of nums) buckets[Math.floor(value * nums.length)].push(value);
+    return buckets.flatMap((bucket) =&gt; bucket.sort((a, b) =&gt; a - b));
+}
+
+console.log(bucketSort([0.42, 0.32, 0.77, 0.52, 0.12]));  // [ 0.12, 0.32, 0.42, 0.52, 0.77 ]
+
+// Time Complexity: O(N) average - for evenly spread values
+// Space Complexity: O(N) - the buckets
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t47-bucket"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Cyclic sort and the first missing positive</p>
+                    <p><strong>a)</strong> Sort an array that contains each of <code>1..N</code> once. <strong>b)</strong> Return the smallest positive integer that is missing from any array.</p>
+                    <div class="ascii">a) [3, 1, 5, 4, 2] -&gt; [1, 2, 3, 4, 5]        b) [3, 4, -1, 1] -&gt; 2</div>
+                    <h4 id="47-counting-radix-bucket-cyclic-sort-q4-send-every-value-home" class="theory-subheading">Send every value home <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#47-counting-radix-bucket-cyclic-sort-q4-send-every-value-home" title="Permanent link">#</a></h4>
+                    <p>Value <code>v</code> belongs at index <code>v - 1</code>. While the current value is not at home, swap it there. Every swap brings at least one value home, so there are at most <code>N</code> swaps in total, although there is a loop inside a loop. For <strong>b)</strong>, ignore values outside <code>1..N</code>; the first index with a wrong value gives the answer. <strong>Watch out:</strong> compare values, not indexes, or duplicates swap forever.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Send every value home
+def cyclic_sort(nums):
+    for i in range(len(nums)):
+        while 1 &lt;= nums[i] &lt;= len(nums) and nums[nums[i] - 1] != nums[i]:
+            home = nums[i] - 1
+            nums[i], nums[home] = nums[home], nums[i]
+    return nums
+
+def first_missing_positive(nums):
+    cyclic_sort(nums)
+    return next((i + 1 for i, v in enumerate(nums) if v != i + 1), len(nums) + 1)
+
+print(cyclic_sort([3, 1, 5, 4, 2]))  # [1, 2, 3, 4, 5]
+print(first_missing_positive([3, 4, -1, 1]), first_missing_positive([1, 1]), first_missing_positive([1, 2]))  # 2 2 3
+
+# Time Complexity: O(N) - at most N swaps
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Send every value home
+function cyclicSort(nums) {
+    for (let i = 0; i &lt; nums.length; i++) {
+        while (nums[i] &gt;= 1 &amp;&amp; nums[i] &lt;= nums.length &amp;&amp; nums[nums[i] - 1] !== nums[i]) {
+            const home = nums[i] - 1;
+            [nums[i], nums[home]] = [nums[home], nums[i]];
+        }
+    }
+    return nums;
+}
+
+function firstMissingPositive(nums) {
+    cyclicSort(nums);
+    const i = nums.findIndex((v, k) =&gt; v !== k + 1);
+    return i &lt; 0 ? nums.length + 1 : i + 1;
+}
+
+console.log(cyclicSort([3, 1, 5, 4, 2]));  // [ 1, 2, 3, 4, 5 ]
+console.log(firstMissingPositive([3, 4, -1, 1]), firstMissingPositive([1, 1]), firstMissingPositive([1, 2]));  // 2 2 3
+
+// Time Complexity: O(N) - at most N swaps
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t47-cyclic"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
                 <div class="unit-divider" id="unit-19">
                     <div class="unit-divider-badge">Unit 19</div>
                     <div class="unit-divider-text">
@@ -13014,6 +14859,548 @@ console.log(intersect([[0, 2], [5, 10], [13, 23]], [[1, 5], [8, 12], [15, 24]]))
                         <p class="unit-divider-desc">Linear-time palindromes and pattern matching.</p>
                     </div>
                 </div>
+
+<!-- ====== 48: Palindromes &amp; Manacher's Algorithm ====== -->
+<section class="topic-section is-collapsed" id="sec-48-palindromes-manachers-algorithm" data-topic="48-palindromes-manachers-algorithm">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-48-palindromes-manachers-algorithm">
+        <div class="topic-header-main">
+            <span class="topic-badge">48</span>
+            <h2 id="48-palindromes-manachers-algorithm" class="topic-title">Palindromes &amp; Manacher's Algorithm<a class="headerlink" href="#48-palindromes-manachers-algorithm" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-48-palindromes-manachers-algorithm">
+        <div class="part-section is-collapsed" id="48-palindromes-manachers-algorithm-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-48-palindromes-manachers-algorithm-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#48-palindromes-manachers-algorithm-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-48-palindromes-manachers-algorithm-theory">
+                <ul class="meta-strip">
+                    <li><b>Expand around centres</b> <code class="big-o o-ok">O(N^2) time, O(1) space</code></li>
+                    <li><b>Manacher</b> <code class="big-o o-great">O(N)</code></li>
+                    <li><b>Check one string</b> <code class="big-o o-good">O(N)</code></li>
+                </ul>
+                <p>A palindrome is symmetric around its <strong>centre</strong>. So instead of testing substrings, choose a centre and grow outward as long as both sides match.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong><code>2N - 1</code> centres.</strong> Odd palindromes are centred on a letter, even ones between two letters.</li>
+                    <li><strong>Expanding</strong> from one centre costs up to <code>N / 2</code> steps, so all centres together cost <code>O(N^2)</code>.</li>
+                    <li><strong>Manacher's algorithm</strong> reuses the symmetry of a palindrome that was already found, and reaches <code>O(N)</code>.</li>
+                </ol>
+                <div class="viz" data-viz="all-t48-centres"></div>
+                <h4 id="48-palindromes-manachers-algorithm-manachers-idea" class="theory-subheading">Manacher's idea<a class="headerlink" href="#48-palindromes-manachers-algorithm-manachers-idea" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Put a separator between the letters: <code>abba</code> becomes <code>#a#b#b#a#</code>. Now every palindrome has odd length and one centre.</li>
+                    <li><code>radius[i]</code> is how far the palindrome around position <code>i</code> reaches.</li>
+                    <li>Remember the palindrome that reaches <strong>furthest right</strong>, with its centre <code>C</code> and right border <code>R</code>.</li>
+                    <li>A position <code>i</code> inside it has a <strong>mirror</strong> <code>2C - i</code> on the left. The radius there is a safe starting value, limited by <code>R - i</code>.</li>
+                    <li>Then try to expand. Only comparisons beyond <code>R</code> can succeed, and each one moves <code>R</code> to the right. That is why the total is linear.</li>
+                </ol>
+                <div class="ascii">position   0 1 2 3 4 5 6 7 8
+text       # a # b # b # a #
+radius     0 1 0 1 4 1 0 1 0        largest radius 4 = length of "abba"</div>
+                <div class="analogy">
+                    <span class="analogy-icon">🪞</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a mirror in the middle</b><p>If you stand inside a large mirrored hall, what you see on the right is a copy of what is on the left. You only need to look with your own eyes beyond the edge of the mirror.</p></div>
+                </div>
+                <h4 id="48-palindromes-manachers-algorithm-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#48-palindromes-manachers-algorithm-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Longest palindromic <strong>substring</strong>" or "count palindromic substrings": centres.</li>
+                    <li>"Longest palindromic <strong>subsequence</strong>": dynamic programming (topic 67), because letters may be skipped.</li>
+                    <li>"Fewest cuts into palindromes": interval DP (topic 68).</li>
+                    <li>Very long strings, around <code>10^6</code>: Manacher.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Small and direct.</b> Expanding around centres needs a few lines and no table.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Manacher is easy to get wrong.</b> Write it only when <code>N^2</code> is too slow.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Do not forget the even centres. <code>"abba"</code> has no letter in its middle.</p></div>
+                <div class="callout callout-interview"><p>Expanding around centres is almost always accepted. Mention that Manacher does it in linear time and explain the mirror idea in one sentence.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="48-palindromes-manachers-algorithm-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-48-palindromes-manachers-algorithm-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#48-palindromes-manachers-algorithm-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-48-palindromes-manachers-algorithm-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Longest palindromic substring</p>
+                    <div class="ascii">"babad" -&gt; "bab"      "cbbd" -&gt; "bb"</div>
+                    <h4 id="48-palindromes-manachers-algorithm-q1-expand-around-every-centre" class="theory-subheading">1. Expand around every centre <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#48-palindromes-manachers-algorithm-q1-expand-around-every-centre" title="Permanent link">#</a></h4>
+                    <p>For each index start twice: at <code>(i, i)</code> for odd and at <code>(i, i + 1)</code> for even lengths. Move both ends outward while the letters match. <strong>Tip:</strong> when the loop ends, the ends stand one step too far out, so the palindrome is <code>left + 1 .. right - 1</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Expand around every centre
+def longest_palindrome(s):
+    best = ""
+    for i in range(len(s)):
+        for left, right in ((i, i), (i, i + 1)):
+            while left &gt;= 0 and right &lt; len(s) and s[left] == s[right]:
+                left -= 1
+                right += 1
+            if right - left - 1 &gt; len(best):
+                best = s[left + 1:right]
+    return best
+
+print(longest_palindrome("babad"), longest_palindrome("cbbd"))  # bab bb
+
+# Time Complexity: O(N^2) - 2N centres with up to N / 2 steps
+# Space Complexity: O(1) - two indexes
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Expand around every centre
+function longestPalindrome(s) {
+    let best = "";
+    for (let i = 0; i &lt; s.length; i++) {
+        for (let [left, right] of [[i, i], [i, i + 1]]) {
+            while (left &gt;= 0 &amp;&amp; right &lt; s.length &amp;&amp; s[left] === s[right]) {
+                left--;
+                right++;
+            }
+            if (right - left - 1 &gt; best.length) best = s.slice(left + 1, right);
+        }
+    }
+    return best;
+}
+
+console.log(longestPalindrome("babad"), longestPalindrome("cbbd"));  // bab bb
+
+// Time Complexity: O(N^2) - 2N centres with up to N / 2 steps
+// Space Complexity: O(1) - two indexes
+</code></pre></div>
+                    </div>
+                    <h4 id="48-palindromes-manachers-algorithm-q1-manachers-algorithm" class="theory-subheading">2. Manacher's algorithm <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#48-palindromes-manachers-algorithm-q1-manachers-algorithm" title="Permanent link">#</a></h4>
+                    <p>Start each radius with the value of its mirror, then expand. In the text with separators, the radius equals the length of the palindrome in the original string, and it begins at <code>(centre - radius) / 2</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Manacher's algorithm
+def longest_palindrome(s):
+    t = "#" + "#".join(s) + "#"
+    radius = [0] * len(t)
+    centre = right = 0
+    for i in range(len(t)):
+        if i &lt; right:
+            radius[i] = min(right - i, radius[2 * centre - i])      # copy the mirror
+        r = radius[i] + 1
+        while i - r &gt;= 0 and i + r &lt; len(t) and t[i - r] == t[i + r]:
+            r += 1
+        radius[i] = r - 1
+        if i + radius[i] &gt; right:
+            centre, right = i, i + radius[i]
+    length = max(radius)
+    start = (radius.index(length) - length) // 2
+    return s[start:start + length]
+
+print(longest_palindrome("babad"), longest_palindrome("cbbd"))  # bab bb
+
+# Time Complexity: O(N) - the right border only moves forward
+# Space Complexity: O(N) - the radii
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Manacher's algorithm
+function longestPalindrome(s) {
+    const t = "#" + [...s].join("#") + "#";
+    const radius = Array(t.length).fill(0);
+    let centre = 0, right = 0;
+    for (let i = 0; i &lt; t.length; i++) {
+        if (i &lt; right) radius[i] = Math.min(right - i, radius[2 * centre - i]);   // copy the mirror
+        let r = radius[i] + 1;
+        while (i - r &gt;= 0 &amp;&amp; i + r &lt; t.length &amp;&amp; t[i - r] === t[i + r]) r++;
+        radius[i] = r - 1;
+        if (i + radius[i] &gt; right) {
+            centre = i;
+            right = i + radius[i];
+        }
+    }
+    const length = Math.max(...radius);
+    const start = (radius.indexOf(length) - length) / 2;
+    return s.slice(start, start + length);
+}
+
+console.log(longestPalindrome("babad"), longestPalindrome("cbbd"));  // bab bb
+
+// Time Complexity: O(N) - the right border only moves forward
+// Space Complexity: O(N) - the radii
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t48-longest"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Count palindromic substrings</p>
+                    <div class="ascii">"aaa"  -&gt;  6      a, a, a, aa, aa, aaa</div>
+                    <h4 id="48-palindromes-manachers-algorithm-q2-every-successful-expansion-is-one-palindrome" class="theory-subheading">Every successful expansion is one palindrome <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#48-palindromes-manachers-algorithm-q2-every-successful-expansion-is-one-palindrome" title="Permanent link">#</a></h4>
+                    <p>From each centre, each step outward that still matches is a new palindrome. So count the steps instead of remembering the longest.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Every successful expansion is one palindrome
+def count_palindromes(s):
+    count = 0
+    for centre in range(2 * len(s) - 1):
+        left, right = centre // 2, (centre + 1) // 2      # odd and even in one formula
+        while left &gt;= 0 and right &lt; len(s) and s[left] == s[right]:
+            count += 1
+            left -= 1
+            right += 1
+    return count
+
+print(count_palindromes("aaa"), count_palindromes("abc"), count_palindromes("abba"))  # 6 3 6
+
+# Time Complexity: O(N^2) - all centres
+# Space Complexity: O(1) - one counter
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Every successful expansion is one palindrome
+function countPalindromes(s) {
+    let count = 0;
+    for (let centre = 0; centre &lt; 2 * s.length - 1; centre++) {
+        let left = centre &gt;&gt; 1, right = (centre + 1) &gt;&gt; 1;   // odd and even in one formula
+        while (left &gt;= 0 &amp;&amp; right &lt; s.length &amp;&amp; s[left] === s[right]) {
+            count++;
+            left--;
+            right++;
+        }
+    }
+    return count;
+}
+
+console.log(countPalindromes("aaa"), countPalindromes("abc"), countPalindromes("abba"));  // 6 3 6
+
+// Time Complexity: O(N^2) - all centres
+// Space Complexity: O(1) - one counter
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t48-count"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Palindrome after deleting one letter</p>
+                    <p>Return true if the string is a palindrome after removing at most one letter.</p>
+                    <div class="ascii">"abca" -&gt; true      "abc" -&gt; false</div>
+                    <h4 id="48-palindromes-manachers-algorithm-q3-two-pointers-with-one-second-chance" class="theory-subheading">Two pointers with one second chance <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#48-palindromes-manachers-algorithm-q3-two-pointers-with-one-second-chance" title="Permanent link">#</a></h4>
+                    <p>Move inward while the letters match. At the first mismatch one of the two letters must go: test the inner part without the left letter and without the right letter. Everything outside already matches, so two simple checks are enough.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Two pointers with one second chance
+def almost_palindrome(s):
+    def check(left, right):
+        while left &lt; right and s[left] == s[right]:
+            left += 1
+            right -= 1
+        return left, right
+
+    left, right = check(0, len(s) - 1)
+    if left &gt;= right:
+        return True
+    a, b = check(left + 1, right)        # drop the left letter
+    c, d = check(left, right - 1)        # drop the right letter
+    return a &gt;= b or c &gt;= d
+
+print(almost_palindrome("abca"), almost_palindrome("abc"), almost_palindrome("deeee"))  # True False True
+
+# Time Complexity: O(N) - one scan and at most two checks
+# Space Complexity: O(1) - two indexes
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Two pointers with one second chance
+function almostPalindrome(s) {
+    const check = (left, right) =&gt; {
+        while (left &lt; right &amp;&amp; s[left] === s[right]) {
+            left++;
+            right--;
+        }
+        return [left, right];
+    };
+    const [left, right] = check(0, s.length - 1);
+    if (left &gt;= right) return true;
+    const [a, b] = check(left + 1, right);       // drop the left letter
+    const [c, d] = check(left, right - 1);       // drop the right letter
+    return a &gt;= b || c &gt;= d;
+}
+
+console.log(almostPalindrome("abca"), almostPalindrome("abc"), almostPalindrome("deeee"));  // true false true
+
+// Time Complexity: O(N) - one scan and at most two checks
+// Space Complexity: O(1) - two indexes
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t48-almost"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 49: Rabin-Karp &amp; KMP ====== -->
+<section class="topic-section is-collapsed" id="sec-49-rabin-karp-kmp" data-topic="49-rabin-karp-kmp">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-49-rabin-karp-kmp">
+        <div class="topic-header-main">
+            <span class="topic-badge">49</span>
+            <h2 id="49-rabin-karp-kmp" class="topic-title">Rabin-Karp &amp; KMP<a class="headerlink" href="#49-rabin-karp-kmp" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-49-rabin-karp-kmp">
+        <div class="part-section is-collapsed" id="49-rabin-karp-kmp-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-49-rabin-karp-kmp-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#49-rabin-karp-kmp-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-49-rabin-karp-kmp-theory">
+                <ul class="meta-strip">
+                    <li><b>Naive search</b> <code class="big-o o-bad">O(N * M)</code></li>
+                    <li><b>Rabin-Karp</b> <code class="big-o o-great">O(N + M) average</code></li>
+                    <li><b>KMP</b> <code class="big-o o-great">O(N + M) always</code></li>
+                    <li><b>KMP space</b> <code class="big-o o-good">O(M)</code></li>
+                </ul>
+                <p>Pattern matching finds a pattern of length <code>M</code> inside a text of length <code>N</code>. The simple way compares the pattern at every position. Both algorithms here avoid comparing the same letters again, in two different ways.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Rabin-Karp</strong> turns each window of the text into a number, a <strong>rolling hash</strong>. It compares letters only when the numbers are equal.</li>
+                    <li><strong>KMP</strong> (Knuth-Morris-Pratt) never moves backward in the text. After a mismatch, a table says how much of the pattern still fits.</li>
+                </ol>
+                <div class="viz" data-viz="all-t49-naive"></div>
+                <h4 id="49-rabin-karp-kmp-rolling-hash" class="theory-subheading">Rolling hash<a class="headerlink" href="#49-rabin-karp-kmp-rolling-hash" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Read a string as a number in base <code>B</code>: <code>"abc" -&gt; a * B^2 + b * B + c</code>, modulo a large prime.</li>
+                    <li><strong>Slide</strong> by one: subtract the letter that leaves, multiply by <code>B</code>, and add the new one. This is constant work.</li>
+                    <li>Different strings can have the same hash, a <strong>collision</strong>. So check the letters when the hashes match.</li>
+                </ol>
+                <h4 id="49-rabin-karp-kmp-the-lps-table" class="theory-subheading">The LPS table<a class="headerlink" href="#49-rabin-karp-kmp-the-lps-table" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><code>lps[i]</code> is the length of the <strong>longest proper prefix</strong> of the pattern that is also a <strong>suffix</strong> of <code>pattern[0..i]</code>.</li>
+                    <li>After <code>j</code> matched letters and a mismatch, the last <code>lps[j - 1]</code> letters of the text are already known to match the beginning of the pattern. Continue from there.</li>
+                    <li>The table is built by matching the pattern against itself.</li>
+                </ol>
+                <div class="ascii">pattern   a b a b c
+lps       0 0 1 2 0
+
+text      a b a b a b c
+pattern   a b a b c              mismatch after 4 letters, lps = 2
+              a b a b c          shift by 2 and keep "ab"</div>
+                <div class="analogy">
+                    <span class="analogy-icon">🧩</span>
+                    <div class="analogy-body"><b>Picture it &mdash; sliding a stencil</b><p>With the simple method you move the stencil one step and check every hole again. KMP looks at the stencil itself: "my last two holes look like my first two, so I can slide further and skip those." Rabin-Karp weighs the window on a scale and looks closely only when the weight is right.</p></div>
+                </div>
+                <h4 id="49-rabin-karp-kmp-how-to-choose" class="theory-subheading">How to choose<a class="headerlink" href="#49-rabin-karp-kmp-how-to-choose" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>One pattern, guaranteed time</strong>: KMP.</li>
+                    <li><strong>Many patterns of the same length, or finding repeated substrings</strong>: Rabin-Karp with a set of hashes.</li>
+                    <li><strong>Periods, rotations, "shortest string to add"</strong>: the LPS table.</li>
+                    <li><strong>Everyday code</strong>: the built-in <code>in</code>, <code>find</code> or <code>indexOf</code>.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Linear time.</b> Each letter of the text is handled a constant number of times.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Hidden traps.</b> Hash collisions in one case, and off-by-one errors in the table in the other.</li>
+                </ul>
+                <div class="callout callout-warn"><p>In JavaScript the product inside a hash can exceed <code>2^53</code>. Keep <code>modulus * base</code> below that limit, as in the code below, or use <code>BigInt</code>.</p></div>
+                <div class="callout callout-interview"><p>Explain KMP with the sentence "the text pointer never moves back". Then derive the table; do not recite it.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="49-rabin-karp-kmp-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-49-rabin-karp-kmp-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#49-rabin-karp-kmp-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-49-rabin-karp-kmp-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Find a pattern with Rabin-Karp</p>
+                    <p>Return the start indexes of all matches.</p>
+                    <div class="ascii">text "abcabcab", pattern "cab"  -&gt;  [2, 5]</div>
+                    <h4 id="49-rabin-karp-kmp-q1-rolling-hash" class="theory-subheading">Rolling hash <span class="sol-complexity">T(N + M) average, S(1)</span><a class="headerlink" href="#49-rabin-karp-kmp-q1-rolling-hash" title="Permanent link">#</a></h4>
+                    <p>Compute the hash of the pattern and of the first window. Slide the window with constant work. When the hashes are equal, compare the letters to rule out a collision.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Rolling hash
+BASE, MOD = 257, 1_000_003
+
+def find_all(text, pattern):
+    m, high = len(pattern), pow(BASE, len(pattern) - 1, MOD)
+    want = window = 0
+    for i in range(m):
+        want = (want * BASE + ord(pattern[i])) % MOD
+        window = (window * BASE + ord(text[i])) % MOD
+    out = []
+    for i in range(len(text) - m + 1):
+        if window == want and text[i:i + m] == pattern:     # rule out a collision
+            out.append(i)
+        if i + m &lt; len(text):
+            window = (window - ord(text[i]) * high) % MOD           # drop the first letter
+            window = (window * BASE + ord(text[i + m])) % MOD       # add the next one
+    return out
+
+print(find_all("abcabcab", "cab"), find_all("aaaa", "aa"))  # [2, 5] [0, 1, 2]
+
+# Time Complexity: O(N + M) average - O(N * M) if almost every window collides
+# Space Complexity: O(1) - not counting the output
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Rolling hash
+const BASE = 257, MOD = 1_000_003;       // products stay far below 2^53
+
+function findAll(text, pattern) {
+    const m = pattern.length, out = [];
+    let high = 1, want = 0, window = 0;
+    for (let i = 1; i &lt; m; i++) high = (high * BASE) % MOD;
+    for (let i = 0; i &lt; m; i++) {
+        want = (want * BASE + pattern.charCodeAt(i)) % MOD;
+        window = (window * BASE + text.charCodeAt(i)) % MOD;
+    }
+    for (let i = 0; i + m &lt;= text.length; i++) {
+        if (window === want &amp;&amp; text.slice(i, i + m) === pattern) out.push(i);  // rule out a collision
+        if (i + m &lt; text.length) {
+            const dropped = (text.charCodeAt(i) * high) % MOD;                 // drop the first letter
+            window = ((window - dropped + MOD) * BASE + text.charCodeAt(i + m)) % MOD;
+        }
+    }
+    return out;
+}
+
+console.log(findAll("abcabcab", "cab"), findAll("aaaa", "aa"));  // [ 2, 5 ] [ 0, 1, 2 ]
+
+// Time Complexity: O(N + M) average - O(N * M) if almost every window collides
+// Space Complexity: O(1) - not counting the output
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t49-rolling"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Find a pattern with KMP</p>
+                    <p>Return the start indexes of all matches, with a guaranteed linear time.</p>
+                    <div class="ascii">text "ababcabababcab", pattern "ababc"  -&gt;  [0, 7]</div>
+                    <h4 id="49-rabin-karp-kmp-q2-lps-table" class="theory-subheading">LPS table <span class="sol-complexity">T(N + M), S(M)</span><a class="headerlink" href="#49-rabin-karp-kmp-q2-lps-table" title="Permanent link">#</a></h4>
+                    <p><code>j</code> is the number of pattern letters that currently match. On a mismatch fall back to <code>lps[j - 1]</code> instead of moving back in the text. After a full match, also fall back, so that overlapping matches are found.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: LPS table
+def build_lps(pattern):
+    lps, j = [0] * len(pattern), 0
+    for i in range(1, len(pattern)):
+        while j and pattern[i] != pattern[j]:
+            j = lps[j - 1]               # try the next shorter prefix
+        if pattern[i] == pattern[j]:
+            j += 1
+        lps[i] = j
+    return lps
+
+def find_all(text, pattern):
+    lps, j, out = build_lps(pattern), 0, []
+    for i, ch in enumerate(text):
+        while j and ch != pattern[j]:
+            j = lps[j - 1]
+        if ch == pattern[j]:
+            j += 1
+        if j == len(pattern):
+            out.append(i - j + 1)
+            j = lps[j - 1]               # allow overlapping matches
+    return out
+
+print(build_lps("ababc"), find_all("ababcabababcab", "ababc"))  # [0, 0, 1, 2, 0] [0, 7]
+print(find_all("aaaa", "aa"))  # [0, 1, 2]
+
+# Time Complexity: O(N + M) - j rises at most N times, so it can fall at most N times
+# Space Complexity: O(M) - the table
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: LPS table
+function buildLps(pattern) {
+    const lps = Array(pattern.length).fill(0);
+    for (let i = 1, j = 0; i &lt; pattern.length; i++) {
+        while (j &amp;&amp; pattern[i] !== pattern[j]) j = lps[j - 1];    // try the next shorter prefix
+        if (pattern[i] === pattern[j]) j++;
+        lps[i] = j;
+    }
+    return lps;
+}
+
+function findAll(text, pattern) {
+    const lps = buildLps(pattern), out = [];
+    let j = 0;
+    [...text].forEach((ch, i) =&gt; {
+        while (j &amp;&amp; ch !== pattern[j]) j = lps[j - 1];
+        if (ch === pattern[j]) j++;
+        if (j === pattern.length) {
+            out.push(i - j + 1);
+            j = lps[j - 1];              // allow overlapping matches
+        }
+    });
+    return out;
+}
+
+console.log(buildLps("ababc"), findAll("ababcabababcab", "ababc"));  // [ 0, 0, 1, 2, 0 ] [ 0, 7 ]
+console.log(findAll("aaaa", "aa"));  // [ 0, 1, 2 ]
+
+// Time Complexity: O(N + M) - j rises at most N times, so it can fall at most N times
+// Space Complexity: O(M) - the table
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t49-kmp"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Is the string a repeated pattern?</p>
+                    <p>Return the smallest string whose repetition gives <code>s</code>, and <code>s</code> itself if there is none.</p>
+                    <div class="ascii">"abcabcabc" -&gt; "abc"      "abab" -&gt; "ab"      "aba" -&gt; "aba"</div>
+                    <h4 id="49-rabin-karp-kmp-q3-period-from-the-lps-table" class="theory-subheading">Period from the LPS table <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#49-rabin-karp-kmp-q3-period-from-the-lps-table" title="Permanent link">#</a></h4>
+                    <p>The last entry of the table is the longest border: a prefix that is also a suffix. Shifting the string by <code>N - border</code> makes it match itself, so this is the smallest period. It is a true repetition only if it divides <code>N</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Period from the LPS table
+def smallest_unit(s):
+    lps, j = [0] * len(s), 0
+    for i in range(1, len(s)):
+        while j and s[i] != s[j]:
+            j = lps[j - 1]
+        j += s[i] == s[j]
+        lps[i] = j
+    period = len(s) - lps[-1]
+    return s[:period] if len(s) % period == 0 else s
+
+print(smallest_unit("abcabcabc"), smallest_unit("abab"), smallest_unit("aba"))  # abc ab aba
+
+# Time Complexity: O(N) - one table
+# Space Complexity: O(N) - the table
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Period from the LPS table
+function smallestUnit(s) {
+    const lps = Array(s.length).fill(0);
+    for (let i = 1, j = 0; i &lt; s.length; i++) {
+        while (j &amp;&amp; s[i] !== s[j]) j = lps[j - 1];
+        if (s[i] === s[j]) j++;
+        lps[i] = j;
+    }
+    const period = s.length - lps.at(-1);
+    return s.length % period === 0 ? s.slice(0, period) : s;
+}
+
+console.log(smallestUnit("abcabcabc"), smallestUnit("abab"), smallestUnit("aba"));  // abc ab aba
+
+// Time Complexity: O(N) - one table
+// Space Complexity: O(N) - the table
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t49-period"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
                 <div class="unit-divider" id="unit-20">
                     <div class="unit-divider-badge">Unit 20</div>

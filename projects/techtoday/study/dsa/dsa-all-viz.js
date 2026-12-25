@@ -2497,4 +2497,459 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(row("both free", chips(o, range(0, 3, "d"))), "!Each step finished one interval for good, so the time is `O(N + M)`.");
     });
+
+    widget("all-t42-halves", "One half is always sorted", (f) => {
+        const A = [1, 2, 3, 4, 5, 6, 7];
+        f(bars(A), "A sorted array. Now rotate it and cut it in the middle each time.");
+        [2, 3, 5, 6].forEach((k) => {
+            const a = [...A.slice(k), ...A.slice(0, k)];
+            const l = a[0] <= a[3];
+            f(bars(a, { ...range(0, 3, l ? "d" : "o"), ...range(l ? 4 : 3, 6, l ? "o" : "d") }), `Rotated by ${k}: \`${a[0]} ${l ? "<=" : ">"} ${a[3]}\`, so the ${l ? "left" : "right"} half is sorted.`);
+        });
+        f(bars([4, 5, 6, 7, 1, 2, 3], range(0, 3, "d")), "!The break can only be in one half. The other half is sorted, and there a range check decides everything.");
+    });
+    widget("all-t42-rotated", "Search in [4, 5, 6, 7, 0, 1, 2]", [0, 5].map((t) => ({ value: `${t}`, label: `target ${t}`, run: (f) => {
+        const a = [4, 5, 6, 7, 0, 1, 2];
+        let lo = 0, hi = 6;
+        const st = (m = {}) => cells(a, { ...range(0, lo - 1, "m"), ...range(hi + 1, 6, "m"), ...m }, lo === hi ? { [lo]: "lo=hi" } : { [lo]: "lo", [hi]: "hi" });
+        f(st(), `Look for ${t}.`);
+        while (lo <= hi) {
+            const m = (lo + hi) >> 1;
+            if (a[m] === t) { f(st({ [m]: "d" }), `\`mid = ${m}\` holds ${t}.`); return f(st({ [m]: "d" }), `!Found at index ${m}. Every step kept the only half that could contain the target.`); }
+            const L = a[lo] <= a[m];
+            const [x, y] = L ? [lo, m] : [m, hi];
+            const inn = L ? a[lo] <= t && t < a[m] : a[m] < t && t <= a[hi];
+            f(st({ ...range(x, y, "c"), [m]: "a" }), `\`mid = ${m}\`, value ${a[m]}. The ${L ? "left" : "right"} half \`${a[x]}..${a[y]}\` is sorted, and ${t} is ${inn ? "inside" : "not inside"}.`);
+            if (L === inn) hi = m - 1; else lo = m + 1;
+            f(st(), `Continue in the ${L === inn ? "left" : "right"} half.`);
+        }
+        return undefined;
+    } })));
+    widget("all-t42-minimum", "Finding the smallest element", (f) => {
+        const a = [4, 5, 6, 7, 0, 1, 2];
+        let lo = 0, hi = 6;
+        f(bars(a, { 6: "c" }), "Compare the middle with the last element of the range.");
+        while (lo < hi) {
+            const m = (lo + hi) >> 1, g = a[m] > a[hi];
+            f(bars(a, { ...range(0, lo - 1, "o"), ...range(hi + 1, 6, "o"), [m]: "a", [hi]: "c" }), `\`${a[m]} ${g ? ">" : "<="} ${a[hi]}\`: ${g ? "the middle belongs to the front part, so the smallest is to the right" : "the smallest is here or to the left"}.`);
+            if (g) lo = m + 1; else hi = m;
+        }
+        f(bars(a, { [lo]: "d" }), `\`lo\` and \`hi\` meet at index ${lo}.`);
+        f(bars(a, { [lo]: "d" }), `!The smallest element is at index ${lo}, so the array was rotated ${lo} places.`);
+    });
+    widget("all-t42-peak", "Walking uphill", (f) => {
+        const a = [1, 2, 1, 3, 5, 6, 4];
+        let lo = 0, hi = 6;
+        f(bars(a), "The array is not sorted, but its slope still guides us.");
+        while (lo < hi) {
+            const m = (lo + hi) >> 1, u = a[m] < a[m + 1];
+            f(bars(a, { ...range(0, lo - 1, "o"), ...range(hi + 1, 6, "o"), [m]: "a", [m + 1]: "c" }), `\`${a[m]} ${u ? "<" : ">"} ${a[m + 1]}\`: ${u ? "uphill to the right, so a peak must be there" : "downhill, so a peak is here or to the left"}.`);
+            if (u) lo = m + 1; else hi = m;
+        }
+        f(bars(a, { [lo]: "d" }), "One element is left.");
+        f(bars(a, { [lo]: "d" }), `!Index ${lo} is a peak. We did not need the highest one, and no other half had to be checked.`);
+    });
+    widget("all-t42-jump", "Looking for 55 in 5, 10, ..., 80", [
+        { value: "jump", label: "Jump search", run: (f) => {
+            const a = Array.from({ length: 16 }, (_, i) => (i + 1) * 5);
+            f(row("A", chips(a)), "16 elements, so jump in blocks of 4.");
+            let lo = 0;
+            while (a[lo + 3] < 55) { f(row("A", chips(a, { [lo + 3]: "a" })), `The block ends with ${a[lo + 3]}, which is too small. Jump on.`); lo += 4; }
+            f(row("A", chips(a, { ...range(lo, lo + 3, "c"), [lo + 3]: "a" })), `This block ends with ${a[lo + 3]}. The target can only be here.`);
+            for (let i = lo; a[i - 1] !== 55; i += 1) f(row("A", chips(a, { ...range(lo, lo + 3, "c"), [i]: a[i] === 55 ? "d" : "a" })), a[i] === 55 ? "Found." : `${a[i]} is not the target.`);
+            f(row("A", chips(a, { 10: "d" })), "!Three block checks and three single steps. The cost is `O(sqrt N)`, with only one move backward.");
+        } },
+        { value: "inter", label: "Interpolation search", run: (f) => {
+            const a = Array.from({ length: 16 }, (_, i) => (i + 1) * 5);
+            f(row("A", chips(a)), "The values rise evenly from 5 to 80.");
+            f(row("A", chips(a, { 0: "c", 15: "c" })), "55 lies `(55 - 5) / (80 - 5) = 2/3` of the way from the first to the last value.");
+            f(row("A", chips(a, { 10: "a" })), "So look 2/3 of the way along the indexes: `0 + 15 * 2/3 = 10`.");
+            f(row("A", chips(a, { 10: "d" })), "!Found with the first check. On uneven data the guess can be bad, and the worst case is `O(N)`.");
+        } },
+    ]);
+
+    const answerSearch = (f, lo, hi, works, say, first, end) => {
+        const A = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i), L0 = lo;
+        const m = {};
+        f(row("answers", chips(A)), first);
+        while (lo < hi) {
+            const x = (lo + hi) >> 1, w = works(x);
+            A.forEach((v, i) => { if (w ? v >= x : v <= x) m[i] = w ? "d" : "o"; });
+            f(row("answers", chips(A, { ...m, [x - L0]: "a" })), ...(say(x).stage || []), `Try ${x}: ${say(x).text} ${w ? "It works, so every larger answer works too." : "It fails, so every smaller answer fails too."}`);
+            if (w) hi = x; else lo = x + 1;
+        }
+        f(row("answers", chips(A, { ...m, [lo - L0]: "d" })), `!${end}`);
+    };
+    widget("all-t43-border", "Finding the first yes", (f) => {
+        const n = 15, b = 10;
+        let lo = 1, hi = n;
+        const m = {};
+        const g = (k = {}) => row("works?", chips(Array.from({ length: n }, (_, i) => i + 1), { ...m, ...k }));
+        f(g(), "Hidden rule: some limit works, and everything above it works as well.");
+        while (lo < hi) { const x = (lo + hi) >> 1, w = x >= b; for (let i = 1; i <= n; i += 1) if (w ? i >= x : i <= x) m[i - 1] = w ? "d" : "o"; f(g({ [x - 1]: "a" }), `Check ${x}: ${w ? "yes. All larger values are yes" : "no. All smaller values are no"}.`); if (w) hi = x; else lo = x + 1; }
+        f(g({ [lo - 1]: "d" }), `!The first yes is ${lo}. Four checks were enough for 15 possible answers.`);
+    });
+    widget("all-t43-ship", "Parcels 3, 2, 2, 4, 1, 4 in 3 days", (f) => {
+        const w = [3, 2, 2, 4, 1, 4];
+        const plan = (c) => { const d = [[]]; let l = 0; w.forEach((x) => { if (l + x > c) { d.push([]); l = 0; } d.at(-1).push(x); l += x; }); return d; };
+        answerSearch(f, 4, 16, (c) => plan(c).length <= 3, (c) => ({ stage: [panes(plan(c).map((d, i) => [`day ${i + 1}`, d]))], text: `${plan(c).length} day(s) needed.` }), "The capacity is between 4 (heaviest parcel) and 16 (all at once).", "The smallest capacity is 6. Four greedy checks replaced trying all 13 capacities.");
+    });
+    widget("all-t43-cows", "Three cows in stalls 1, 2, 4, 8, 9", (f) => {
+        const s = [1, 2, 4, 8, 9];
+        let lo = 1, hi = 8;
+        f(cells(s), row("lo / hi", chips([lo, hi])), "A small distance is easy and a large one is hard. Find the largest that works.");
+        while (lo < hi) {
+            const g = (lo + hi + 1) >> 1;
+            const p = [0];
+            s.forEach((x, i) => { if (x - s[p.at(-1)] >= g) p.push(i); });
+            const w = p.length >= 3;
+            if (w) lo = g; else hi = g - 1;
+            f(cells(s, Object.fromEntries(p.map((i) => [i, w ? "d" : "o"])), Object.fromEntries(p.map((i) => [i, "cow"]))), row("lo / hi", chips([lo, hi])), `Distance ${g}: ${p.length} cow(s) fit. ${w ? "It works, so try a larger one." : "Too few, so try a smaller one."}`);
+        }
+        f(cells(s, { 0: "d", 2: "d", 3: "d" }, { 0: "cow", 2: "cow", 3: "cow" }), "!The largest smallest distance is 3, with cows at 1, 4 and 8.");
+    });
+    widget("all-t43-bananas", "Piles 3, 6, 7, 11 in 8 hours", (f) => {
+        const p = [3, 6, 7, 11];
+        answerSearch(f, 1, 11, (k) => p.reduce((s, x) => s + Math.ceil(x / k), 0) <= 8, (k) => { const h = p.map((x) => Math.ceil(x / k)); return { stage: [row("hours per pile", chips(h))], text: `${h.join(" + ")} = ${h.reduce((a, b) => a + b)} hours.` }; }, "The speed is between 1 and the largest pile, 11.", "The smallest speed is 4. With speed 3 she would need 10 hours.");
+    });
+    widget("all-t43-kth", "Eighth smallest value", (f) => {
+        const m = [[1, 5, 9], [10, 11, 13], [12, 13, 15]];
+        let lo = 1, hi = 15;
+        f(grid(m), row("lo / hi", chips([lo, hi])), "Guess a value and count how many cells are not larger.");
+        while (lo < hi) {
+            const x = (lo + hi) >> 1, k = {};
+            let c = 0;
+            m.forEach((r, i) => r.forEach((v, j) => { if (v <= x) { k[`${i},${j}`] = "c"; c += 1; } }));
+            if (c >= 8) hi = x; else lo = x + 1;
+            f(grid(m, k), row("lo / hi", chips([lo, hi])), `Guess ${x}: ${c} cells. ${c >= 8 ? "At least 8, so the answer is this or smaller." : "Fewer than 8, so the answer is larger."}`);
+        }
+        f(grid(m, { "1,2": "d", "2,1": "d" }), "!The answer is 13. The count only rises at values that exist, so the search ends on a real cell value.");
+    });
+
+    widget("all-t44-sort", "Splitting and merging [5, 2, 4, 1]", (f) => {
+        const mk = (a) => ({ a, t: a.join(" "), c: a.length > 1 ? [mk(a.slice(0, a.length / 2)), mk(a.slice(a.length / 2))] : [] });
+        const T = mk([5, 2, 4, 1]);
+        const lv = (d, n = T, k = 0) => (k === d ? [n] : n.c.flatMap((x) => lv(d, x, k + 1)));
+        const s = (D, m) => { const cut = (n, k) => ({ t: n.t, s: n.s, c: k < D ? n.c.map((x) => cut(x, k + 1)) : [] }); f(ntree(cut(T, 0), 460, 70, 25), m); };
+        s(0, "Four unsorted elements.");
+        s(1, "Split in half.");
+        s(2, "Split again. Single elements are already sorted.");
+        lv(2).forEach((n) => { n.s = "d"; });
+        lv(1).forEach((n) => { n.t = [...n.a].sort().join(" "); n.s = "a"; });
+        s(2, "Merge the pairs: `2 5` and `1 4`.");
+        lv(1).forEach((n) => { n.s = "d"; });
+        T.t = "1 2 4 5";
+        T.s = "a";
+        s(2, "Merge both halves: compare 2 with 1, 2 with 4, 5 with 4.");
+        T.s = "d";
+        s(2, "!Two levels of merging with four steps each: `N log N = 8`.");
+    });
+    widget("all-t44-merge", "Merging [2, 4, 5] and [1, 3, 7]", (f) => {
+        const a = [2, 4, 5], b = [1, 3, 7], o = [];
+        let i = 0, j = 0;
+        const s = (n, x) => f(row("left", cells(a, { ...range(0, i - 1, "m"), ...(i < 3 ? { [i]: "a" } : {}) })), row("right", cells(b, { ...range(0, j - 1, "m"), ...(j < 3 ? { [j]: "a" } : {}) })), row("merged", chips(o, x)), n);
+        s("Both halves are sorted. Compare only the two front elements.");
+        while (i < 3 && j < 3) { const l = a[i] <= b[j], p = a[i], q = b[j]; o.push(l ? a[i++] : b[j++]); s(`\`${p} ${l ? "<=" : ">"} ${q}\`: take ${o.at(-1)} from the ${l ? "left" : "right"}.`, { [o.length - 1]: "d" }); }
+        o.push(...a.slice(i), ...b.slice(j));
+        i = j = 3;
+        s("One half is empty, so append the rest of the other.");
+        f(row("merged", chips(o, range(0, 5, "d"))), "!Six elements were placed with five comparisons. A merge is always linear.");
+    });
+    widget("all-t44-inversions", "Counting while merging [2, 4, 8] and [1, 3, 5]", (f) => {
+        const a = [2, 4, 8], b = [1, 3, 5], o = [];
+        let i = 0, j = 0, c = 0;
+        const s = (n, m = {}) => f(row("left", cells(a, { ...range(0, i - 1, "m"), ...m })), row("right", cells(b, range(0, j - 1, "m"))), row("inversions", chips([c], Object.keys(m).length ? { 0: "c" } : {})), n);
+        s("Every left element stands before every right element in the original array.");
+        while (i < 3 && j < 3) {
+            if (a[i] <= b[j]) { o.push(a[i]); i += 1; s(`Take ${o.at(-1)} from the left. No new inversion.`); } else { o.push(b[j]); j += 1; c += 3 - i; s(`Take ${o.at(-1)} from the right. All ${3 - i} remaining left elements are larger: add ${3 - i}.`, range(i, 2, "o")); }
+        }
+        s("The rest of the left half causes no further inversions.");
+        f(row("inversions", chips([c], { 0: "d" })), `!${c} inversions between the halves, counted in blocks instead of one pair at a time.`);
+    });
+    widget("all-t44-list", "Sorting 4 -> 2 -> 1 -> 3", (f) => {
+        f(list([4, 2, 1, 3], { 0: "a", 1: "c" }, { 0: "slow", 1: "fast" }), "`fast` starts one node ahead of `slow`.");
+        f(list([4, 2, 1, 3], { 1: "a", 3: "c" }, { 1: "slow", 3: "fast" }), "`slow` moved one step and `fast` two. `fast` is at the end.");
+        f(list([4, 2, 1, 3], {}, {}, { 1: "x" }), "Cut the list after `slow`.");
+        f(list([4, 2, 1, 3], {}, {}, { 0: "x", 1: "x", 2: "x" }), "Cut both parts again: four single nodes.");
+        f(list([2, 4, 1, 3], range(0, 3, "c"), {}, { 1: "x" }), "Merge the pairs by relinking: `2 -> 4` and `1 -> 3`.");
+        f(list([1, 2, 3, 4], range(0, 3, "a")), "Merge the two halves.");
+        f(list([1, 2, 3, 4], range(0, 3, "d")), "!No index and no buffer were needed. For linked lists merge sort is the natural choice.");
+    });
+
+    const lomuto = (f, a, lo, hi, done, more = "") => {
+        let b = lo;
+        f(bars(a, { ...done, [hi]: "w" }), `The pivot is ${a[hi]} (violet). Collect smaller values on the left.${more}`);
+        for (let i = lo; i < hi; i += 1) {
+            const s = a[i] < a[hi];
+            if (s) { [a[i], a[b]] = [a[b], a[i]]; b += 1; }
+            f(bars(a, { ...done, ...range(lo, b - 1, "c"), [hi]: "w", [s ? b - 1 : i]: "a" }), s ? `${a[b - 1]} is smaller, so it joins the small part.` : `${a[i]} is not smaller, so it stays.`);
+        }
+        [a[b], a[hi]] = [a[hi], a[b]];
+        done[b] = "d";
+        f(bars(a, done), `Put the pivot ${a[b]} on the border. It is in its final place.`);
+        return b;
+    };
+    widget("all-t45-partition", "One partition step", (f) => {
+        const a = [7, 2, 9, 4, 3, 5];
+        lomuto(f, a, 0, 5, {});
+        f(bars(a, { 0: "c", 1: "c", 2: "c", 3: "d", 4: "o", 5: "o" }), "!Everything on the left is smaller and everything on the right is larger. Both sides can now be sorted separately.");
+    });
+    widget("all-t45-schemes", "Lomuto and Hoare on [7, 2, 9, 4, 3]", [
+        { value: "lomuto", label: "Lomuto, full sort", run: (f) => {
+            const a = [7, 2, 9, 4, 3], d = {};
+            const go = (l, h) => { if (l > h) return; if (l === h) { d[l] = "d"; f(bars(a, d), `${a[l]} is alone, so it is in place.`); return; } const p = lomuto(f, a, l, h, d); go(l, p - 1); go(p + 1, h); };
+            go(0, 4);
+            f(bars(a, range(0, 4, "d")), "!Every partition fixed one pivot for good. Nothing had to be merged.");
+        } },
+        { value: "hoare", label: "Hoare, one partition", run: (f) => {
+            const a = [7, 2, 5, 4, 3];
+            const v = 5;
+            let i = 0, j = 4;
+            f(cells(a, { 2: "w" }, { 2: "pivot" }), "Take the middle element 5 as pivot (the example uses 5 instead of 9).");
+            for (;;) {
+                while (a[i] < v) i += 1;
+                while (a[j] > v) j -= 1;
+                f(cells(a, { [i]: "a", [j]: "c" }, i === j ? { [i]: "i=j" } : { [i]: "i", [j]: "j" }), i < j ? `\`i\` stops at ${a[i]} (not smaller) and \`j\` at ${a[j]} (not larger). Swap them.` : "The pointers met or crossed, so stop.");
+                if (i >= j) break;
+                [a[i], a[j]] = [a[j], a[i]];
+                i += 1;
+                j -= 1;
+            }
+            f(cells(a, { ...range(0, j, "d"), ...range(j + 1, 4, "o") }), `!Left part up to index ${j}: values \`<= ${v}\`. Right part: values \`>= ${v}\`. Few swaps, but the pivot need not be on the border.`);
+        } },
+    ]);
+    widget("all-t45-colours", "Three-way partition", (f) => {
+        const a = [2, 0, 2, 1, 1, 0];
+        let l = 0, m = 0, h = 5;
+        const s = (n) => { const t = {}; [[l, "low"], [m, "mid"], [h, "high"]].forEach(([i, x]) => { t[i] = t[i] ? `${t[i]},${x}` : x; }); f(cells(a, { ...range(0, l - 1, "d"), ...range(l, m - 1, "c"), ...range(h + 1, 5, "o"), ...(m <= h ? { [m]: "a" } : {}) }, t), n); };
+        s("Green: zeros. Blue: ones. Red: twos. The rest is unknown.");
+        while (m <= h) {
+            if (a[m] === 0) { [a[l], a[m]] = [a[m], a[l]]; l += 1; m += 1; s("A 0: swap it to the front, and move `low` and `mid`."); } else if (a[m] === 1) { m += 1; s("A 1 is already in the right zone. Move `mid`."); } else { [a[m], a[h]] = [a[h], a[m]]; h -= 1; s("A 2: swap it to the back. `mid` stays, because the new element is unknown."); }
+        }
+        f(cells(a, { 0: "d", 1: "d", 2: "c", 3: "c", 4: "o", 5: "o" }), "!One pass sorted three values. The unknown zone shrank with every step.");
+    });
+    widget("all-t45-select", "Second largest of [3, 2, 1, 5, 6, 4]", (f) => {
+        const a = [3, 2, 1, 5, 6, 4], out = {};
+        let lo = 0, hi = 5;
+        f(bars(a), "In sorted order the second largest is at index `6 - 2 = 4`.");
+        for (;;) {
+            const v = a[hi];
+            let b = lo;
+            f(bars(a, { ...out, ...range(lo, hi, "c"), [hi]: "w" }), `Search indexes ${lo} to ${hi} with pivot ${v}.`);
+            for (let i = lo; i < hi; i += 1) if (a[i] < v) { [a[i], a[b]] = [a[b], a[i]]; b += 1; }
+            [a[b], a[hi]] = [a[hi], a[b]];
+            f(bars(a, { ...out, [b]: "a" }), `After the partition ${v} is at index ${b}. ${b === 4 ? "That is the index we want." : b < 4 ? "Too far left, so ignore everything up to here." : "Too far right, so ignore everything from here on."}`);
+            if (b === 4) { f(bars(a, { ...out, 4: "d" }), `!The answer is ${a[4]}. Only one side was followed each time, so the expected cost is \`O(N)\`.`); break; }
+            if (b < 4) { for (let i = lo; i <= b; i += 1) out[i] = "o"; lo = b + 1; } else { for (let i = b; i <= hi; i += 1) out[i] = "o"; hi = b - 1; }
+        }
+    });
+
+    const shell = (f, a, end) => {
+        f(bars(a), "Large values at the front would take many small steps to reach the end.");
+        for (let g = a.length >> 1; g; g >>= 1) {
+            const p = [...a];
+            for (let i = g; i < a.length; i += 1) for (let j = i; j >= g && a[j - g] > a[j]; j -= g) [a[j], a[j - g]] = [a[j - g], a[j]];
+            const c = ["a", "c", "w", "o"];
+            f(bars(p, g > 1 ? Object.fromEntries(p.map((_, i) => [i, c[i % g]])) : range(0, a.length - 1, "c")), g > 1 ? `Gap ${g}: bars of the same colour form one list, and each list is sorted separately.` : "Gap 1: a normal insertion sort, but the array is almost sorted by now.");
+            f(bars(a), `After the round with gap ${g}: ${p.filter((x, i) => x !== a[i]).length} value(s) moved.`);
+        }
+        f(bars(a, range(0, a.length - 1, "d")), `!${end}`);
+    };
+    widget("all-t46-shell", "Gaps 4, 2 and 1", (f) => shell(f, [8, 7, 6, 5, 4, 3, 2, 1], "Even reversed input is sorted in three rounds, because the first round moved every value by four places at once."));
+    widget("all-t46-shell-gaps", "Shell sort on [9, 8, 3, 7, 5, 6, 4, 1]", (f) => shell(f, [9, 8, 3, 7, 5, 6, 4, 1], "Each round leaves less work for the next. The last round needs only a few short shifts."));
+    widget("all-t46-heap", "Heap sort on [4, 10, 3, 5, 1]", (f) => {
+        const a = [4, 10, 3, 5, 1], d = {};
+        const sd = (i, n) => { for (;;) { let b = i; [2 * i + 1, 2 * i + 2].forEach((c) => { if (c < n && a[c] > a[b]) b = c; }); if (b === i) return; [a[i], a[b]] = [a[b], a[i]]; i = b; } };
+        f(tree(a), cells(a), "The array read as a tree.");
+        sd(1, 5);
+        sd(0, 5);
+        f(tree(a, { 0: "a" }), cells(a, { 0: "a" }), "Build a max-heap. The largest value 10 is at the top.");
+        for (let e = 4; e > 0; e -= 1) {
+            [a[0], a[e]] = [a[e], a[0]];
+            d[e] = "d";
+            f(tree(a, { ...d, 0: "c" }), cells(a, { ...d, 0: "c" }), `Swap the top with index ${e}: ${a[e]} is in its final place.`);
+            sd(0, e);
+            if (e > 1) f(tree(a, { ...d, 0: "a" }), cells(a, { ...d, 0: "a" }), `Sift down. The largest remaining value is ${a[0]}.`);
+        }
+        f(cells(a, range(0, 4, "d")), "!Sorted in place. Heap and sorted part shared one array, so no extra memory was needed.");
+    });
+    widget("all-t46-largest", "Ordering 3, 30, 34, 5, 9", (f) => {
+        const a = ["3", "30", "34", "5", "9"];
+        f(row("numbers", chips(a)), "Compare two numbers by joining them both ways.");
+        [["3", "30"], ["3", "34"], ["30", "34"], ["34", "5"], ["5", "9"]].forEach(([x, y]) => { const k = +(x + y) > +(y + x); f(row("compare", chips([x + y, y + x], { [k ? 0 : 1]: "d" })), `\`${x + y}\` or \`${y + x}\`? ${k ? x : y} goes first.`); });
+        const s = [...a].sort((x, y) => +(y + x) - +(x + y));
+        f(row("order", chips(s)), "Any sorting algorithm can use this comparison.");
+        f(row("result", chips([s.join("")], { 0: "d" })), "!The result is 9534330. The comparator states the goal directly, which is safer than inventing a rule.");
+    });
+    widget("all-t46-timsort", "Runs in [1, 2, 5, 9, 3, 4, 8, 7]", (f) => {
+        const a = [1, 2, 5, 9, 3, 4, 8, 7];
+        f(cells(a), "Look for pieces that are already ascending.");
+        f(cells(a, { ...range(0, 3, "a"), ...range(4, 6, "c"), 7: "d" }), "Three runs: `1 2 5 9`, `3 4 8` and `7`.");
+        f(row("runs", chips(["1 2 5 9", "3 4 8", "7"], { 0: "a", 1: "a" })), "Merge the first two runs.");
+        f(row("runs", chips(["1 2 3 4 5 8 9", "7"], { 0: "a", 1: "a" })), "Merge the result with the last run.");
+        f(cells([1, 2, 3, 4, 5, 7, 8, 9], range(0, 7, "d")), "!Two merges instead of the seven that plain merge sort makes. Sorted input would need none.");
+    });
+
+    widget("all-t47-counting", "Counting values from 0 to 4", (f) => {
+        const a = [3, 1, 0, 3, 4, 1], c = [0, 0, 0, 0, 0];
+        f(row("input", cells(a)), row("count", cells(c)), "One counter per possible value. The index is the value.");
+        a.forEach((v, i) => { c[v] += 1; f(row("input", cells(a, { [i]: "a" })), row("count", cells(c, { [v]: "a" })), `Value ${v}: raise counter ${v} to ${c[v]}.`); });
+        const o = [];
+        c.forEach((n, v) => { for (let k = 0; k < n; k += 1) o.push(v); });
+        f(row("count", cells(c)), row("output", cells(o, range(0, 5, "d"))), "Write each value as often as it was counted.");
+        f(row("output", cells(o, range(0, 5, "d"))), "!Sorted without comparing two elements: `O(N + K)`.");
+    });
+    widget("all-t47-place", "Stable placement", (f) => {
+        const a = ["2a", "0", "2b", "1", "0'"], v = [2, 0, 2, 1, 0], e = [2, 3, 5], o = ["", "", "", "", ""];
+        f(row("input", cells(a)), row("block ends", cells(e)), "Two zeros, one 1 and two 2s: the blocks end at 2, 3 and 5.");
+        for (let i = 4; i >= 0; i -= 1) { e[v[i]] -= 1; o[e[v[i]]] = a[i]; f(row("input", cells(a, { [i]: "a" })), row("block ends", cells(e, { [v[i]]: "c" })), row("output", cells(o, { [e[v[i]]]: "d" })), `\`${a[i]}\` goes to index ${e[v[i]]}, the last free place in its block.`); }
+        f(row("output", cells(o, range(0, 4, "d"))), "!`2a` still stands before `2b`. Going from right to left kept equal values in order.");
+    });
+    widget("all-t47-radix", "Three rounds of radix sort", (f) => {
+        let a = [170, 45, 75, 90, 802, 24, 2, 66];
+        f(row("start", chips(a)), "Sort by the last digit first.");
+        ["ones", "tens", "hundreds"].forEach((n, k) => {
+            const p = 10 ** k, b = {};
+            a.forEach((x) => { (b[Math.floor(x / p) % 10] ??= []).push(x); });
+            f(row("numbers", chips(a)), panes(Object.entries(b).map(([d, l]) => [`digit ${d}`, l])), `Drop each number into the bucket of its ${n} digit.`);
+            a = Object.values(b).flat();
+            f(row("collected", chips(a, range(0, 7, "c"))), `Collect the buckets in order. The numbers are now sorted by their last ${k + 1} digit(s).`);
+        });
+        f(row("sorted", chips(a, range(0, 7, "d"))), "!Three rounds for three digits. Each round kept the order of the previous one, because buckets are stable.");
+    });
+    widget("all-t47-bucket", "Five values, five buckets", (f) => {
+        const a = [0.42, 0.32, 0.77, 0.52, 0.12, 0.48], b = [[], [], [], [], []];
+        const s = (i, n) => f(panes(b.map((l, k) => [`${k * 20}-${k * 20 + 19}%`, l, k === i ? { [l.length - 1]: "a" } : {}])), n);
+        s(-1, "Each bucket covers one fifth of the range from 0 to 1.");
+        a.forEach((x) => { const k = Math.floor(x * 5); b[k].push(x); s(k, `\`${x} * 5\`, rounded down, is ${k}.`); });
+        b.forEach((l) => l.sort((x, y) => x - y));
+        s(-1, "Sort inside the buckets. They are tiny, so this is almost free.");
+        f(row("sorted", chips(b.flat(), range(0, 5, "d"))), "!Join the buckets. With evenly spread values the total cost is `O(N)`.");
+    });
+    widget("all-t47-cyclic", "Cyclic sort", [
+        { value: "sort", label: "Sort 1..N", run: (f) => {
+            const a = [3, 1, 5, 4, 2], d = {};
+            f(cells(a), "Value `v` belongs at index `v - 1`.");
+            for (let i = 0; i < 5; i += 1) { while (a[i] !== i + 1) { const h = a[i] - 1, v = a[i]; f(cells(a, { ...d, [i]: "a", [h]: "c" }), `${v} belongs at index ${h}, so swap it there.`); [a[i], a[h]] = [a[h], a[i]]; d[h] = "d"; } d[i] = "d"; f(cells(a, d), `Index ${i} holds ${i + 1}. Move on.`); }
+            f(cells(a, range(0, 4, "d")), "!Every swap brought one value home, so there are at most N swaps.");
+        } },
+        { value: "missing", label: "First missing positive", run: (f) => {
+            const a = [3, 4, -1, 1];
+            f(cells(a), "Only values from 1 to 4 have a home.");
+            for (let i = 0; i < 4; i += 1) { while (a[i] >= 1 && a[i] <= 4 && a[a[i] - 1] !== a[i]) { const h = a[i] - 1; f(cells(a, { [i]: "a", [h]: "c" }), `${a[i]} belongs at index ${h}: swap.`); [a[i], a[h]] = [a[h], a[i]]; } f(cells(a, { [i]: a[i] === i + 1 ? "d" : "o" }), a[i] === i + 1 ? `Index ${i} is correct.` : `${a[i]} has no home here, so move on.`); }
+            f(cells(a, { 0: "d", 1: "o", 2: "d", 3: "d" }), "!Index 1 does not hold 2, so the first missing positive is 2.");
+        } },
+    ]);
+
+    const grow = (f, s, l, r, onHit) => {
+        const m = {};
+        while (l >= 0 && r < s.length && s[l] === s[r]) { m[l] = m[r] = "d"; onHit(l, r, { ...m }); l -= 1; r += 1; }
+        return [l, r, m];
+    };
+    widget("all-t48-centres", "Odd and even centres", (f) => {
+        [["racecar", 3, 3], ["abba", 1, 2]].forEach(([s, l, r]) => {
+            f(cells(s, { [l]: "a", [r]: "a" }), l === r ? "`racecar`: the centre is a letter." : "`abba`: the centre lies between two letters.");
+            grow(f, s, l, r, (a, b, m) => { if (b > a) f(cells(s, m), `\`${s[a]} == ${s[b]}\`: a palindrome from index ${a} to ${b}.`); });
+        });
+        f(cells("abba", range(0, 3, "d")), "!A string of length N has N letter centres and `N - 1` gaps: `2N - 1` in total.");
+    });
+    widget("all-t48-longest", "Longest palindrome in abaab", [
+        { value: "expand", label: "Expand around centres", run: (f) => {
+            const s = "abaab";
+            let B = [0, 0];
+            f(cells(s), "Try every centre, odd and even.");
+            for (let c = 1; c < 8; c += 1) {
+                const l = c >> 1, r = (c + 1) >> 1;
+                let hit = null, mm = {};
+                const [L, R] = grow(f, s, l, r, (a, b, m) => { hit = [a, b]; mm = m; });
+                if (hit && hit[1] - hit[0] > B[1] - B[0]) B = hit;
+                const o = L >= 0 && R < 5 ? { [L]: "o", [R]: "o" } : {};
+                f(cells(s, { ...mm, ...o }), row("best", chips([s.slice(B[0], B[1] + 1)], { 0: "c" })), hit ? `Centre ${l === r ? `on index ${l}` : `between ${l} and ${r}`}: it grows to \`${s.slice(hit[0], hit[1] + 1)}\`.` : `Centre between ${l} and ${r}: the letters differ at once.`);
+            }
+            f(cells(s, range(B[0], B[1], "d")), `!The longest is \`${s.slice(B[0], B[1] + 1)}\`. Every centre started from zero again.`);
+        } },
+        { value: "manacher", label: "Manacher", run: (f) => {
+            const t = "#a#b#a#a#b#", P = [];
+            let C = 0, R = 0;
+            f(cells(t), "Separators give every palindrome one centre.");
+            for (let i = 0; i < t.length; i += 1) {
+                const mir = i < R ? Math.min(R - i, P[2 * C - i]) : 0;
+                let r = mir + 1;
+                while (i - r >= 0 && i + r < t.length && t[i - r] === t[i + r]) r += 1;
+                P[i] = r - 1;
+                const j = 2 * C - i, ins = i < R;
+                if (i) f(cells(t, { ...range(i - P[i], i + P[i], "w"), [i]: "a", ...(ins && mir ? { [j]: "c" } : {}) }), row("radius", cells(P, { [i]: "a" })), ins ? `Position ${i}: the mirror ${j} offers ${mir}${P[i] > mir ? `, then it grows to ${P[i]}` : " and it cannot grow"}.` : `Position ${i} is outside the known palindrome. Expand to radius ${P[i]}.`);
+                if (i + P[i] > R) { C = i; R = i + P[i]; }
+            }
+            const k = P.indexOf(Math.max(...P));
+            f(cells(t, range(k - P[k], k + P[k], "d")), `!The largest radius is ${P[k]}, so the longest palindrome has length ${P[k]}: \`baab\`. Mirrors saved most comparisons.`);
+        } },
+    ]);
+    widget("all-t48-count", "Palindromes in aaa", (f) => {
+        let c = 0;
+        f(cells("aaa"), row("count", chips([0])), "Five centres. Every successful step outward is one more palindrome.");
+        for (let k = 0; k < 5; k += 1) grow(f, "aaa", k >> 1, (k + 1) >> 1, (a, b, m) => { c += 1; f(cells("aaa", m), row("count", chips([c], { 0: "c" })), `Centre ${k + 1} of 5: \`${"aaa".slice(a, b + 1)}\` from ${a} to ${b}.`); });
+        f(row("count", chips([c], { 0: "d" })), "!Six palindromes. Counting the steps is enough, and no substring was ever copied.");
+    });
+    widget("all-t48-almost", "One deletion allowed", ["abxcba", "abcda"].map((s) => ({ value: s, label: s, run: (f) => {
+        let l = 0, r = s.length - 1;
+        const m = {};
+        f(cells(s, {}, { [l]: "L", [r]: "R" }), "Compare from both ends.");
+        while (l < r && s[l] === s[r]) { m[l] = m[r] = "d"; f(cells(s, m, { [l]: "L", [r]: "R" }), `\`${s[l]} == ${s[r]}\`: move inward.`); l += 1; r -= 1; }
+        f(cells(s, { ...m, [l]: "o", [r]: "o" }, { [l]: "L", [r]: "R" }), `\`${s[l]}\` and \`${s[r]}\` differ. One of them must go.`);
+        const t = (a, b) => s.slice(a, b + 1), ok = (x) => x === [...x].reverse().join("");
+        const A = t(l + 1, r), B = t(l, r - 1);
+        f(cells(s, { ...m, [l]: "m", ...range(l + 1, r, ok(A) ? "d" : "c") }), `Without the left letter \`${A}\` remains: ${ok(A) ? "a palindrome" : "not a palindrome"}.`);
+        f(cells(s, { ...m, [r]: "m", ...range(l, r - 1, ok(B) ? "d" : "c") }), `Without the right letter \`${B}\` remains: ${ok(B) ? "a palindrome" : "not a palindrome"}.`);
+        f(cells(s, ok(A) || ok(B) ? range(0, s.length - 1, "d") : {}), ok(A) || ok(B) ? "!Yes. After the first mismatch only two checks are needed." : "!No. Neither removal helps, so one deletion is not enough.");
+    } })));
+
+    const under = (t, p, at, m, pm) => grid([[...t], Array.from(t, (_, i) => p[i - at] ?? "")], { ...Object.fromEntries(Object.entries(m).map(([k, v]) => [`0,${k}`, v])), ...Object.fromEntries(Object.entries(pm).map(([k, v]) => [`1,${+k + at}`, v])) });
+    widget("all-t49-naive", "The simple search repeats itself", (f) => {
+        const t = "aaaaab", p = "aab";
+        let c = 0;
+        f(under(t, p, 0, {}, {}), row("comparisons", chips([0])), "Text above, pattern below. Compare at every position.");
+        for (let s = 0; s <= 3; s += 1) {
+            const m = {}, q = {};
+            let j = 0;
+            for (; j < 3; j += 1) { c += 1; const ok = t[s + j] === p[j]; m[s + j] = q[j] = ok ? "d" : "a"; if (!ok) break; }
+            f(under(t, p, s, m, q), row("comparisons", chips([c])), j === 3 ? `Position ${s}: all letters match.` : `Position ${s}: two letters match, then a mismatch. Move by one and forget everything.`);
+        }
+        f(row("comparisons", chips([c], { 0: "c" })), "!12 comparisons for 6 letters. Most of them checked an `a` that had been read before.");
+    });
+    widget("all-t49-rolling", "Rolling hash with letter values", (f) => {
+        const t = "abcabcab", v = (x) => x.charCodeAt(0) - 96, h = (s) => [...s].reduce((a, x) => a * 10 + v(x), 0);
+        let w = h(t.slice(0, 3));
+        const o = [];
+        f(cells(t, range(0, 2, "w")), row("window / pattern", chips([w, 312])), "To keep the numbers readable: a = 1, b = 2, c = 3 and base 10. The pattern `cab` is 312.");
+        for (let i = 0; i <= 5; i += 1) {
+            const k = w === 312;
+            if (k) o.push(i);
+            f(cells(t, range(i, i + 2, k ? "d" : "w")), row("window / pattern", chips([w, 312], k ? { 0: "d", 1: "d" } : {})), row("matches", chips(o)), k ? `${w} equals 312. Compare the letters to be sure: a match at index ${i}.` : `${w} differs from 312, so no letter has to be compared.`);
+            if (i < 5) w = (w - v(t[i]) * 100) * 10 + v(t[i + 3]);
+        }
+        f(row("matches", chips(o, { 0: "d", 1: "d" })), "!Each slide was one subtraction, one multiplication and one addition, for any pattern length.");
+    });
+    widget("all-t49-kmp", "KMP: ababc in abababc", (f) => {
+        const t = "abababc", p = "ababc", L = [0, 0, 1, 2, 0];
+        f(row("pattern", chips([...p])), row("lps", chips(L)), "`abab` ends with `ab`, which is also its beginning. That is why its entry is 2.");
+        let j = 0;
+        for (let i = 0; i < t.length; i += 1) {
+            while (j && t[i] !== p[j]) {
+                f(under(t, p, i - j, { ...range(i - j, i - 1, "d"), [i]: "a" }, { ...range(0, j - 1, "d"), [j]: "a" }), row("lps", chips(L, { [j - 1]: "a" })), `\`${t[i]}\` does not match \`${p[j]}\`. Fall back from ${j} to \`lps[${j - 1}] = ${L[j - 1]}\` matched letters.`);
+                j = L[j - 1];
+            }
+            if (t[i] === p[j]) j += 1;
+            f(under(t, p, i - j + 1, range(i - j + 1, i, "d"), range(0, j - 1, "d")), `Text index ${i}: ${j} letter(s) match.`);
+        }
+        f(under(t, p, 2, range(2, 6, "d"), range(0, 4, "d")), "!A match at index 2. The text pointer never moved back, so every text letter was read once.");
+    });
+    widget("all-t49-period", "The border of abcabcabc", (f) => {
+        const s = "abcabcabc", L = [0, 0, 0, 1, 2, 3, 4, 5, 6];
+        f(cells(s), row("lps", chips(L)), "The last entry is 6: the first six letters equal the last six.");
+        f(row("prefix", cells(s, range(0, 5, "c"))), row("suffix", cells(s, range(3, 8, "c"))), "Prefix and suffix overlap. Shifted by 3, the string matches itself.");
+        f(cells(s, { ...range(0, 2, "a") }), "The period is `9 - 6 = 3`, so the unit is `abc`.");
+        f(cells(s, { ...range(0, 2, "a"), ...range(3, 5, "c"), ...range(6, 8, "d") }), "3 divides 9, so the unit repeats exactly.");
+        f(cells(s, range(0, 8, "d")), "!`abc` three times. For `aba` the period is 2, but 2 does not divide 3, so there is no repetition.");
+    });
 });
