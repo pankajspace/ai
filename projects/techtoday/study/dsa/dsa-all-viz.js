@@ -1081,7 +1081,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 n.c.forEach(go);
             };
             go(T);
-            f(ntree(paint(T), 700, 52, 15), row("calls", chips([calls], { 0: "o" })), `!${calls} calls for \`fib(5)\`. Red nodes repeat work that was already done.`);
+            f(ntree(paint(T), 700, 52, 15), row("calls", chips([calls], { 0: "c" })), `!${calls} calls for \`fib(5)\`. Red nodes repeat work that was already done.`);
         } },
         { value: "memo", label: "With memoization", run: (f) => {
             const m = {};
@@ -3060,7 +3060,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         const cp = (n) => { const o = { t: n.t, s: n.s, sub: n.sub, c: n.c.map(cp) }; return o; };
         const vis = (n) => ({ ...n, c: n.c.filter((x) => x.on).map(vis) });
         const show = (t, ...ex) => f(ntree(cp(vis(root)), W, gap, r), ...ex, t);
-        const go = (n) => { n.on = true; n.s = "a"; show(notes(n, all)[0], ...(notes(n, all)[1] || [])); n.s = n.bad ? "o" : n.leaf ? "d" : "c"; if (n.leaf) all.push(n.v); n.c.forEach(go); if (!n.bad && !n.leaf) n.s = "d"; };
+        const go = (n) => { n.on = true; n.s = "a"; const [text, extra = []] = notes(n, all); show(text, ...extra); n.s = n.bad ? "o" : n.leaf ? "d" : "c"; if (n.leaf) all.push(n.v); n.c.forEach(go); if (!n.bad && !n.leaf) n.s = "d"; };
         go(root);
         return { all, show };
     };
@@ -4093,5 +4093,155 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         s([1, 4, 2], { "2,3": "c" }, "The opponent must move, and any move makes the XOR non-zero. For example 5 becomes 2.");
         s([1, 3, 2], { "1,3": "d" }, "Answer by restoring 0: reduce 4 to `4 ^ 7 = 3`.");
         s([0, 0, 0], { "0,3": "d", "1,3": "d", "2,3": "d" }, "!Whoever always leaves XOR 0 behind also takes the last stone.");
+    });
+
+    widget("all-t72-decide", "One question, four conditions", (f) => {
+        const m = ["fixed window", "variable window", "Kadane", "prefix + ordered set"];
+        f(row("methods", chips(m)), "\"Find the largest subarray sum.\" Which method? It depends on the rest of the sentence.");
+        [["... of exactly K elements.", 0, "The size is given, so the sign of the numbers does not matter."], ["... with sum at most K, and all numbers are positive.", 1, "A longer window always has a larger sum, so shrinking helps."], ["... without any condition.", 2, "Extend or restart."], ["... with sum at most K, and negative numbers are possible.", 3, "The sum is not monotonic. The window would be **wrong**, not slow."]].forEach(([q, i, w]) => f(row("methods", chips(m, { [i]: "d", ...(i === 3 ? { 1: "o" } : {}) })), `${q} ${w}`));
+        f(row("methods", chips(m, range(0, 3, "d"))), "!Four sentences, four methods. The property of the input decides, not the title of the problem.");
+    });
+    widget("all-t72-subarray", "Sum at most 1 in [3, -2, 4, -3]", [
+        { value: "window", label: "Variable window (wrong here)", run: (f) => {
+            const a = [3, -2, 4, -3];
+            let l = 0, t = 0, b = null;
+            f(cells(a), "What happens when the window is used in spite of negative numbers?");
+            a.forEach((v, r) => { t += v; while (t > 1) { t -= a[l]; l += 1; } if (l <= r) b = Math.max(b ?? -99, t); f(cells(a, { ...range(0, l - 1, "o"), ...range(l, r, "w") }), row("sum / best", chips([t, b ?? "-"])), l > r ? `Adding ${v} makes the sum too large, so the window drops everything.` : `Add ${v}: the sum is ${t}. Elements on the left are gone forever.`); });
+            f(cells(a, { 0: "o", 1: "o" }), row("best", chips([b])), `!The window reports ${b}, but \`[3, -2]\` has sum 1. The 3 was dropped before the -2 could repair the sum.`);
+        } },
+        { value: "prefix", label: "Ordered prefix sums", run: (f) => {
+            const a = [3, -2, 4, -3], S = [0];
+            let p = 0, b = "-";
+            f(cells(a), row("earlier prefixes", chips(S)), "Search for the smallest earlier prefix that is at least `prefix - 1`.");
+            a.forEach((v, i) => { p += v; const q = S.find((x) => x >= p - 1); if (q !== undefined) b = b === "-" ? p - q : Math.max(b, p - q); f(cells(a, { [i]: "a" }), row("earlier prefixes", chips(S, q === undefined ? {} : { [S.indexOf(q)]: "d" })), row("best", chips([b])), q === undefined ? `Prefix ${p}: no earlier prefix is at least ${p - 1}.` : `Prefix ${p}: the smallest prefix \`>= ${p - 1}\` is ${q}. The sum is \`${p} - (${q}) = ${p - q}\`.`); S.push(p); S.sort((x, y) => x - y); });
+            f(cells(a, { 0: "d", 1: "d" }), row("best", chips([b], { 0: "d" })), "!The best sum is 1. The ordered set finds the right start although the sums go up and down.");
+        } },
+    ]);
+    widget("all-t72-pair", "Sum 13 in [1, 3, 4, 5, 8]", [
+        { value: "brute", label: "Brute force", run: (f) => { const a = [1, 3, 4, 5, 8]; let n = 0; f(cells(a), "Try every pair. Target 13."); for (let i = 0; i < 5; i += 1) for (let j = i + 1; j < 5; j += 1) { n += 1; const h = a[i] + a[j] === 13; f(cells(a, { [i]: h ? "d" : "a", [j]: h ? "d" : "c" }), row("checks", chips([n])), `\`${a[i]} + ${a[j]} = ${a[i] + a[j]}\``); } f(row("checks", chips([n], { 0: "c" })), "!All 10 pairs were tried. The order of the array was not used at all."); } },
+        { value: "bin", label: "Binary search", run: (f) => { const a = [1, 3, 4, 5, 8]; let n = 0; f(cells(a), "Fix one value and search for its partner on the right. Target 13."); for (let i = 0; i < 4; i += 1) { let l = i + 1, h = 4; const w = 13 - a[i]; let ok = false; while (l <= h && !ok) { const m = (l + h) >> 1; n += 1; ok = a[m] === w; f(cells(a, { [i]: "a", ...range(l, h, "w"), [m]: ok ? "d" : "c" }), row("checks", chips([n])), `${a[i]} needs ${w}. The middle is ${a[m]}${ok ? ": found" : ""}.`); if (a[m] < w) l = m + 1; else h = m - 1; } if (ok) break; } f(row("checks", chips([n], { 0: "c" })), `!${n} checks. Better for large arrays, but each search starts from the beginning again.`); } },
+        { value: "hash", label: "Hash set", run: (f) => { const a = [1, 3, 4, 5, 8], s = []; f(cells(a), row("seen", chips(s)), "Remember every value. Target 13."); a.forEach((v, i) => { const h = s.includes(13 - v); f(cells(a, { [i]: h ? "d" : "a" }), row("seen", chips(s, h ? { [s.indexOf(13 - v)]: "d" } : {})), `${v} needs ${13 - v}: ${h ? "it is in the set" : "not seen"}.`); s.push(v); }); f(row("seen", chips(s)), "!5 look-ups and 5 stored values. The best choice when the array is **not** sorted."); } },
+        { value: "two", label: "Two pointers", run: (f) => { const a = [1, 3, 4, 5, 8], m = {}; let l = 0, r = 4, n = 0; f(cells(a, {}, { 0: "L", 4: "R" }), "Start at both ends. Target 13."); while (l < r) { const s = a[l] + a[r]; n += 1; f(cells(a, { ...m, [l]: s === 13 ? "d" : "a", [r]: s === 13 ? "d" : "a" }, { [l]: "L", [r]: "R" }), row("checks", chips([n])), `\`${a[l]} + ${a[r]} = ${s}\`${s < 13 ? `: too small, so ${a[l]} can go` : ": found"}.`); if (s === 13) break; m[l] = "o"; l += 1; } f(row("checks", chips([n], { 0: "d" })), "!4 checks and no extra memory. The best choice for sorted data."); } },
+    ]);
+    widget("all-t72-brackets", "Bracket strings with n = 2", [["pro", "Proactive"], ["re", "Reactive"]].map(([value, label]) => ({ value, label, run: (f) => {
+        const mk = (t, o, c) => { const bad = o > 2 || c > o, leaf = !bad && t.length === 4; const k = []; if (!bad && !leaf) { if (value === "re" || o < 2) k.push(mk(`${t}(`, o + 1, c)); if (value === "re" || c < o) k.push(mk(`${t})`, o, c + 1)); } return { t: t || " ", bad, leaf, c: k }; };
+        let n = 0;
+        const root = mk("", 0, 0);
+        const { show } = walkTree(f, root, 640, 58, 20, (x) => { n += 1; return [x.bad ? `\`${x.t}\` is invalid. Return at once.` : x.leaf ? `\`${x.t}\` is complete.` : x.t === " " ? "Start with the empty string." : `\`${x.t}\`: add another bracket.`, [row("calls", chips([n]))]]; });
+        show(value === "pro" ? `!${n} calls, and none of them failed: every move was checked before it was made.` : `!${n} calls for the same two results. The red ones were only discovered as invalid after the call.`, row("calls", chips([n], { 0: "d" })));
+    } })));
+    widget("all-t72-operations", "[5, 1, 4, 2] with 5 operations", [
+        { value: "heap", label: "Min-heap", run: (f) => {
+            const o = [5, 1, 4, 2], c = [...o];
+            let L = 5;
+            f(row("values", cells(c)), row("after next step", chips(c.map((x, i) => x + o[i]))), "Always choose the element whose **next** value is smallest.");
+            for (let k = 1; k <= 5; k += 1) { const n = c.map((x, i) => x + o[i]), i = n.indexOf(Math.min(...n)); c[i] = n[i]; L = Math.max(L, c[i]); f(row("values", cells(c, { [i]: "a" })), row("after next step", chips(c.map((x, j) => x + o[j]))), row("maximum", chips([L])), `Operation ${k}: add ${o[i]} to index ${i}, which gives ${c[i]}.`); }
+            f(row("values", cells(c)), row("maximum", chips([L], { 0: "d" })), "!The maximum stays 5. The cost depends on the number of operations.");
+        } },
+        { value: "bs", label: "Binary search on the answer", run: (f) => {
+            const a = [5, 1, 4, 2];
+            let lo = 5, hi = 10;
+            f(row("lo / hi", chips([lo, hi])), "With limit m, element x allows `m // x - 1` operations.");
+            while (lo < hi) { const m = (lo + hi) >> 1, k = a.map((x) => Math.floor(m / x) - 1), s = k.reduce((p, q) => p + q); if (s >= 5) hi = m; else lo = m + 1; f(row("operations per element", chips(k)), row("lo / hi", chips([lo, hi])), `Limit ${m}: \`${k.join(" + ")} = ${s}\` operations are possible. ${s >= 5 ? "Enough, so try a smaller limit." : "Too few."}`); }
+            f(row("lo / hi", chips([lo, hi], { 0: "d", 1: "d" })), "!The answer is 5. The number of operations never enters the loop, so a billion operations would be no problem.");
+        } },
+    ]);
+
+    widget("all-t73-workflow", "The workflow on \"longest substring without repeats\"", (f) => {
+        const s = ["restate", "constraints", "brute force", "waste", "improve", "invariant", "code + trace", "cost"];
+        const g = (i, n) => f(row("step", chips(s, { ...range(0, i - 1, "d"), [i]: "a" })), n);
+        g(0, "\"Find the longest contiguous part of a string in which every letter is different.\" Example: `abcabcbb` gives 3.");
+        g(1, "Up to 100,000 letters, so `N^2` is too slow. The string may be empty.");
+        g(2, "Check every substring: `O(N^3)`, or `O(N^2)` with a running set.");
+        g(3, "Neighbouring substrings are almost equal, and the set is rebuilt every time. That is the waste.");
+        g(4, "Contiguous, longest, a rule that breaks when growing: a variable sliding window.");
+        g(5, "\"The set contains exactly the letters between left and right, and none of them twice.\"");
+        g(6, "Write the loop, then trace `abba`, the empty string and `aaaa`.");
+        g(7, "`O(N)` time, because each letter enters and leaves once. `O(K)` memory for K different letters.");
+        f(row("step", chips(s, range(0, 7, "d"))), "!Eight small steps, and none of them was a flash of genius. The waste in step 4 led to the pattern in step 5.");
+    });
+    widget("all-t73-route", "From wording to technique", (f) => {
+        const t = ["window", "prefix + map", "binary search", "heap", "BFS", "DP", "backtracking", "Union-Find"];
+        f(row("technique", chips(t)), "Read the sentence and pick a technique before you go on.");
+        [["Longest part of the array with at most two different values.", 0, "Contiguous, with a rule that breaks as the window grows."], ["Number of subarrays with sum 0, negative numbers allowed.", 1, "A window would fail because of the negative numbers."], ["Smallest speed with which the work is finished in 8 hours.", 2, "Checking a speed is easy, and faster is never worse."], ["The 10 cheapest offers of a running stream.", 3, "Only 10 have to be remembered."], ["Fewest moves of a knight on a chessboard.", 4, "Equal steps in an implicit graph."], ["In how many ways can 50 euros be paid?", 5, "Counting with choices and repeated subproblems."], ["Print all ways to place 6 queens.", 6, "**All** solutions, not only their number."], ["Are these two computers connected? New cables are added all the time.", 7, "Groups that only ever merge."]].forEach(([q, i, w]) => f(row("technique", chips(t, { [i]: "d" })), `${q} **${t[i]}**. ${w}`));
+        f(row("technique", chips(t, range(0, 7, "d"))), "!Look for the signal words: contiguous, count, smallest that works, top K, fewest steps, ways, all, connected.");
+    });
+
+    widget("all-t74-window", "One change breaks the picture", (f) => {
+        const a = [2, 3, 1, 4], b = [5, -4, 3, 1];
+        f(cells(a), "Only positive numbers. Look for a part with sum 5.");
+        f(cells(a, range(0, 1, "w")), row("sum", chips([5])), "Growing the frame always raises the sum, and shrinking always lowers it.");
+        f(cells(a, range(0, 2, "w")), row("sum", chips([6])), "Too large? Then it can only help to drop something on the left.");
+        f(cells(b, { 1: "o" }), "Now a negative number. The same question: a part with sum 5.");
+        f(cells(b, range(0, 1, "w")), row("sum", chips([1])), "The frame grew and the sum **fell** from 5 to 1. The rule \"longer means larger\" is broken.");
+        f(cells(b, range(0, 3, "w")), row("prefix sums", chips([0, 5, 1, 4, 5], { 0: "d", 1: "d", 4: "d" })), "Another picture is needed: prefix sums. Two of them must differ by 5.");
+        f(row("prefix sums", chips([0, 5, 1, 4, 5], { 0: "d", 1: "d", 4: "d" })), "!`5 - 0 = 5` occurs twice: `[5]` and `[5, -4, 3, 1]`. When a constraint changes, check whether your picture is still true.");
+    });
+    widget("all-t74-table", "The arrows show the loop order", (f) => {
+        const g = (m) => grid(Array.from({ length: 4 }, (_, r) => Array.from({ length: 4 }, (_, c) => `${r}${c}`)), m);
+        f(g({ "2,2": "a" }), "Mark one cell in the middle and ask which cells it needs.");
+        f(g({ "2,2": "a", "1,2": "c", "2,1": "c" }), "**Up and left**: go row by row, from left to right. One row of memory is enough.");
+        f(g({ "2,2": "a", "1,2": "c", "2,1": "c", "1,1": "c" }), "**With the diagonal** (LCS, edit distance): the same order, but keep one more value.");
+        f(g({ "1,2": "a", "1,1": "c", "2,2": "c" }), "**Left and below** (intervals): fill by length, along the diagonals.");
+        f(g({ "2,2": "a", "3,2": "c", "2,3": "c" }), "**Down and right** (dungeon game): start in the last cell.");
+        f(g({ "2,2": "a", "1,2": "c", "1,0": "c" }), "**Up and further left in the same row** (0/1 knapsack): with one row, go from right to left.");
+        f(g({ "2,2": "d" }), "!First draw the arrows, then write the loops. The wrong order is the most common DP bug.");
+    });
+    widget("all-t74-border", "The same stain, three borders", [["queue", "Queue: BFS"], ["stack", "Stack: DFS"], ["heap", "Heap: Dijkstra"]].map(([value, label]) => ({ value, label, run: (f) => {
+        const g = { at: { A: [50, 110], B: [170, 40], C: [170, 180], D: [300, 40], E: [300, 180] }, w: 360, h: 230, edges: [["A", "B", 5], ["A", "C", 1], ["B", "D", 1], ["C", "E", 2], ["D", "E", 7]] };
+        const N = {}, d = { A: 0 }, m = {}, o = [];
+        g.edges.forEach(([a, b, w]) => { (N[a] ??= []).push([b, w]); (N[b] ??= []).push([a, w]); });
+        let q = ["A"];
+        f(graph(g, { A: "c" }), row("border", chips(q)), "Green: finished. Blue: border. The rest is untouched.");
+        while (q.length) {
+            if (value === "heap") q.sort((a, b) => d[a] - d[b]);
+            const u = value === "stack" ? q.pop() : q.shift();
+            if (m[u] === "d") continue;
+            m[u] = "d";
+            o.push(u);
+            N[u].forEach(([v, w]) => { if (m[v] === "d") return; if (value === "heap") { if (d[u] + w < (d[v] ?? 99)) { d[v] = d[u] + w; if (!q.includes(v)) q.push(v); } } else if (!m[v]) q.push(v); m[v] = "c"; });
+            f(graph(g, { ...m, [u]: "a" }, {}, value === "heap" ? Object.fromEntries(Object.entries(d).map(([k, v]) => [k, `${v}`])) : {}), row("border", chips(q)), row("finished", chips(o)), value === "queue" ? `Take the **oldest** vertex of the border: ${u}.` : value === "stack" ? `Take the **newest** vertex of the border: ${u}.` : `Take the **closest** vertex of the border: ${u}, distance ${d[u]}.`);
+        }
+        f(graph(g, m), row("order", chips(o, range(0, 4, "d"))), `!Order ${o.join(", ")}. Only the container of the border changed; the rest of the code stays the same.`);
+    } })));
+
+    widget("all-t75-growth", "How large may N be in one second?", (f) => {
+        const t = [["O(N!)", 11], ["O(2^N)", 26], ["O(N^3)", 460], ["O(N^2)", 10000], ["O(N log N)", 4500000], ["O(N)", 100000000]];
+        const g = (i) => row("cost", chips(t.map(([n]) => n), { [i]: "a" }));
+        f(g(-1), "Assume 100 million simple steps per second.");
+        t.forEach(([n, x], i) => f(g(i), row("largest N", chips([x.toLocaleString("en-US")], { 0: "d" })), `${n}: up to about ${x.toLocaleString("en-US")}.`));
+        f(row("cost", chips(t.map(([n, x]) => `${n}: ${x.toLocaleString("en-US")}`), range(0, 5, "d"))), "!Read the table backward: the size in the problem statement tells you which cost is expected.");
+    });
+    widget("all-t75-bugs", "Three classic bugs in action", [
+        { value: "remove", label: "Removing while looping", run: (f) => {
+            const a = [2, 2, 3];
+            f(cells(a), "Goal: remove all 2s, with a forward loop over the index.");
+            f(cells(a, { 0: "a" }), "Index 0 holds a 2: remove it.");
+            f(cells([2, 3], { 0: "o" }), "The second 2 slides to index 0, but the loop goes on to index 1.");
+            f(cells([2, 3], { 0: "o", 1: "a" }), "Index 1 holds 3. The loop ends, and one 2 is left.");
+            f(cells([3], { 0: "d" }), "!Loop backward, or copy the kept elements with a write pointer.");
+        } },
+        { value: "search", label: "Endless binary search", run: (f) => {
+            f(row("lo / hi", chips([4, 5])), "Two values are left. The code uses `mid = (lo + hi) // 2` and, on success, `lo = mid`.");
+            f(row("lo / hi / mid", chips([4, 5, 4], { 2: "a" })), "`(4 + 5) // 2 = 4`. The test succeeds, so `lo = 4`.");
+            f(row("lo / hi / mid", chips([4, 5, 4], { 2: "o" })), "Nothing has changed. The same step is repeated forever.");
+            f(row("lo / hi / mid", chips([4, 5, 5], { 2: "d" })), "With `mid = (lo + hi + 1) // 2 = 5` the range shrinks in both cases.");
+            f(row("rule", chips(["lo = mid needs rounding up"], { 0: "d" })), "!Check every template with a range of two values. If it does not shrink, it never ends.");
+        } },
+        { value: "copy", label: "Storing the path without a copy", run: (f) => {
+            f(row("path", chips([1, 2])), row("results", chips(["-> path"], { 0: "a" })), "The path `[1, 2]` is complete. The code stores `path` itself.");
+            f(row("path", chips([1])), row("results", chips(["-> path"], { 0: "o" })), "Backtracking removes the 2. The stored result changes with it.");
+            f(row("path", chips([1, 3])), row("results", chips(["-> path", "-> path"], { 0: "o", 1: "o" })), "`[1, 3]` is stored, but both entries point to the same list.");
+            f(row("path", chips([])), row("results", chips(["[]", "[]"], { 0: "o", 1: "o" })), "At the end the path is empty, and so are all results.");
+            f(row("results", chips(["[1, 2]", "[1, 3]"], { 0: "d", 1: "d" })), "!Store a copy: `path[:]` in Python and `[...path]` in JavaScript.");
+        } },
+    ]);
+
+    widget("all-t76-tour", "The course in one minute", (f) => {
+        const u = ["arrays & strings", "lists & stacks", "hashing", "trees & graphs", "heaps & tries", "sorting & search", "recursion", "greedy", "graph algorithms", "DP"];
+        const q = ["Contiguous data: window, prefix sums, two pointers, Kadane.", "Order of arrival and nesting: stack, queue, deque, monotonic variants.", "Have I seen this? How often? Where? Constant time on average.", "Hierarchy and connections. DFS for depth, BFS for distance.", "Best element first, shared prefixes, ranges that change.", "Order makes data searchable. Binary search needs only a yes/no switch.", "Base case, smaller problem, combine. Backtracking undoes choices.", "Take the locally best choice, but only with a proof.", "Shortest paths, spanning trees, order, flow.", "State, transition, base case, order, answer."];
+        f(row("areas", chips(u)), "Ten areas. For each one, one sentence to take with you.");
+        u.forEach((x, i) => f(row("areas", chips(u, { ...range(0, i - 1, "d"), [i]: "a" })), `**${x}**: ${q[i]}`));
+        f(row("areas", chips(u, range(0, 9, "d"))), "!Most problems are one or two of these ideas together. Recognise the pattern, say the invariant, check the result.");
     });
 });

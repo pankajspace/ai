@@ -270,6 +270,20 @@ print(count_halvings(1024))  # 10
 print(count_halvings(1_000_000))  # 19
 ```
 
+```javascript
+function countHalvings(n) {
+    let steps = 0;
+    while (n > 1) {
+        n = Math.floor(n / 2);   // the problem halves, so the loop runs log2(n) times
+        steps++;
+    }
+    return steps;
+}
+
+console.log(countHalvings(1024));  // 10
+console.log(countHalvings(1_000_000));  // 19
+```
+
 > **Tip**
 >
 > Read the constraint line before the problem. It often tells you the target complexity, and that narrows the technique to two or three candidates.
@@ -679,11 +693,7 @@ function rotate(nums, k) {
     return out;
 }
 
-console.log(rotate([1, 2, 3, 4, 5, 6, 7], 3));
-// [
-//   5, 6, 7, 1,
-//   2, 3, 4
-// ]
+console.log(JSON.stringify(rotate([1, 2, 3, 4, 5, 6, 7], 3)));  // [5,6,7,1,2,3,4]
 console.log(rotate([1, 2, 3], 4));  // [ 3, 1, 2 ]
 
 // Time Complexity: O(N) - one pass
@@ -737,11 +747,7 @@ function rotate(nums, k) {
     return nums;
 }
 
-console.log(rotate([1, 2, 3, 4, 5, 6, 7], 3));
-// [
-//   5, 6, 7, 1,
-//   2, 3, 4
-// ]
+console.log(JSON.stringify(rotate([1, 2, 3, 4, 5, 6, 7], 3)));  // [5,6,7,1,2,3,4]
 console.log(rotate([1, 2, 3], 4));  // [ 3, 1, 2 ]
 
 // Time Complexity: O(N) - every element is swapped at most twice
@@ -4805,11 +4811,7 @@ function fib(n) {
     return fib(n - 1) + fib(n - 2);
 }
 
-console.log([0, 1, 2, 3, 4, 5, 6].map(fib));
-// [
-//   0, 1, 1, 2,
-//   3, 5, 8
-// ]
+console.log(JSON.stringify([0, 1, 2, 3, 4, 5, 6].map(fib)));  // [0,1,1,2,3,5,8]
 
 // Time Complexity: O(2^N) - the call tree nearly doubles per level
 // Space Complexity: O(N) - the longest branch
@@ -4846,11 +4848,7 @@ function fib(n, memo = new Map()) {
     return memo.get(n);
 }
 
-console.log([0, 1, 2, 3, 4, 5, 6].map((i) => fib(i)));
-// [
-//   0, 1, 1, 2,
-//   3, 5, 8
-// ]
+console.log(JSON.stringify([0, 1, 2, 3, 4, 5, 6].map((i) => fib(i))));  // [0,1,1,2,3,5,8]
 console.log(fib(50));  // 12586269025
 
 // Time Complexity: O(N) - each input is computed once
@@ -5731,16 +5729,8 @@ const forward = [], backward = [];
 let last = null;
 for (; node; last = node, node = node.next) forward.push(node.val);
 for (; last; last = last.prev) backward.push(last.val);
-console.log(forward);
-// [
-//   1, 2, 7, 8,
-//   9, 3, 4
-// ]
-console.log(backward);
-// [
-//   4, 3, 9, 8,
-//   7, 2, 1
-// ]
+console.log(JSON.stringify(forward));  // [1,2,7,8,9,3,4]
+console.log(JSON.stringify(backward));  // [4,3,9,8,7,2,1]
 
 // Time Complexity: O(N) - each node once
 // Space Complexity: O(D) - D is the nesting depth
@@ -7221,13 +7211,9 @@ class HashMap {
 
 const m = new HashMap();
 for (const key of [1, 5, 9]) m.put(key, key * 10);
-console.log(m.buckets.map((b) => b.length));  // [ 0, 3, 0, 0 ]
+console.log(JSON.stringify(m.buckets.map((b) => b.length)));  // [0,3,0,0]
 m.put(2, 20);
-console.log(m.buckets.map((b) => b.length));
-// [
-//   0, 2, 1, 0,
-//   0, 1, 0, 0
-// ]
+console.log(JSON.stringify(m.buckets.map((b) => b.length)));  // [0,2,1,0,0,1,0,0]
 console.log(m.get(5), m.remove(5), m.get(5), m.size);  // 50 true null 3
 
 // Time Complexity: O(1) average - O(N) if every key collides
@@ -7329,26 +7315,11 @@ class ProbingSet {
 
 const s = new ProbingSet();
 for (const key of [10, 17, 24]) s.add(key);              // all want slot 3
-console.log(s.slots);
-// [
-//   null, null, null,
-//   10,   17,   24,
-//   null
-// ]
+console.log(JSON.stringify(s.slots));  // [null,null,null,10,17,24,null]
 s.remove(17);
-console.log(s.slots, s.has(24));
-// [
-//   null, null, null,
-//   10,   'x',  24,
-//   null
-// ] true
+console.log(JSON.stringify(s.slots), s.has(24));  // [null,null,null,10,"x",24,null] true
 s.add(31);
-console.log(s.slots);
-// [
-//   null, null, null,
-//   10,   31,   24,
-//   null
-// ]
+console.log(JSON.stringify(s.slots));  // [null,null,null,10,31,24,null]
 
 // Time Complexity: O(1) average - rises quickly as the table fills up
 // Space Complexity: O(C) - the slot array
@@ -8113,11 +8084,7 @@ const preorder = (node) => (node ? [node.val, ...preorder(node.left), ...preorde
 
 let root = null;
 for (let value = 1; value <= 7; value++) root = insert(root, value);
-console.log(preorder(root), root.height);
-// [
-//   4, 2, 1, 3,
-//   6, 5, 7
-// ] 3
+console.log(JSON.stringify(preorder(root)), root.height);  // [4,2,1,3,6,5,7] 3
 root = null;
 for (const value of [3, 1, 2]) root = insert(root, value);                  // the left-right case
 console.log(preorder(root));  // [ 2, 1, 3 ]
@@ -11271,6 +11238,7 @@ A **prime** has exactly two divisors, 1 and itself. Every larger whole number is
 2. **Sieve of Eratosthenes**: write down all numbers and cross out the multiples of each prime. What remains is prime.
 3. **Smallest prime factor (SPF)**: store the first prime that crosses out each number. Then any number can be factorised by looking up and dividing.
 4. **Start at `p * p`.** Smaller multiples of `p` were already crossed out by smaller primes.
+5. **Sieve of divisors**: for every `d` from 1 to `N`, add 1 to all multiples of `d`. Afterwards each number holds its count of divisors, in `O(N log N)`.
 
 > **Interactive animation:** `all-t35-sieve`
 
@@ -11896,12 +11864,7 @@ function subsets(items) {
         items.filter((_, i) => (mask >> i) & 1));
 }
 
-console.log(subsets([..."abc"]).map((s) => s.join("")));
-// [
-//   '',   'a',   'b',
-//   'ab', 'c',   'ac',
-//   'bc', 'abc'
-// ]
+console.log(JSON.stringify(subsets([..."abc"]).map((s) => s.join(""))));  // ["","a","b","ab","c","ac","bc","abc"]
 
 // Time Complexity: O(N * 2^N) - N bits for each of 2^N masks
 // Space Complexity: O(N) - one subset at a time, not counting the output
@@ -13283,7 +13246,7 @@ console.log(insert([], [5, 7]));  // [ [ 5, 7 ] ]
 
 3. Minimum number of meeting rooms
 
-A room is free again at the moment a meeting ends. Return how many rooms are needed.
+A room is free again at the moment a meeting ends. Return how many rooms are needed. The same problem is also known as "minimum platforms", with trains and a railway station.
 
 ```text
 [0,30] [5,10] [15,20]  ->  2
@@ -14968,11 +14931,7 @@ function shellSort(nums) {
     return nums;
 }
 
-console.log(shellSort([9, 8, 3, 7, 5, 6, 4, 1]));
-// [
-//   1, 3, 4, 5,
-//   6, 7, 8, 9
-// ]
+console.log(JSON.stringify(shellSort([9, 8, 3, 7, 5, 6, 4, 1])));  // [1,3,4,5,6,7,8,9]
 
 // Time Complexity: O(N^2) worst case - with halving gaps; better gap sequences reach about O(N^1.3)
 // Space Complexity: O(1) - in place
@@ -17052,11 +17011,7 @@ function queens(n) {
     return out;
 }
 
-console.log(queens(4).length, queens(4)[0], [1, 2, 3, 4, 5, 6, 7].map((n) => queens(n).length));
-// 2 [ 1, 3, 0, 2 ] [
-//    1, 0,  0, 2,
-//   10, 4, 40
-// ]
+console.log(queens(4).length, queens(4)[0], JSON.stringify([1, 2, 3, 4, 5, 6, 7].map((n) => queens(n).length)));  // 2 [ 1, 3, 0, 2 ] [1,0,0,2,10,4,40]
 
 // Time Complexity: O(N!) - at most N, then N - 2, then ... free columns
 // Space Complexity: O(N) - the sets and the path
@@ -18523,11 +18478,7 @@ function toBst(nums, lo = 0, hi = nums.length - 1) {
 
 const preorder = (node) => (node ? [node.val, ...preorder(node.left), ...preorder(node.right)] : []);
 
-console.log(preorder(toBst([1, 2, 3, 4, 5, 6, 7])));
-// [
-//   4, 2, 1, 3,
-//   6, 5, 7
-// ]
+console.log(JSON.stringify(preorder(toBst([1, 2, 3, 4, 5, 6, 7]))));  // [4,2,1,3,6,5,7]
 
 // Time Complexity: O(N) - each element once
 // Space Complexity: O(log N) - the call stack
@@ -21229,11 +21180,7 @@ function countTrees(n) {
 }
 
 const comb = (n, k) => (k ? (comb(n - 1, k - 1) * n) / k : 1);
-console.log(countTrees(6), comb(12, 6) / 7);     // table and closed formula
-// [
-//    1,  1,   2, 5,
-//   14, 42, 132
-// ] 132
+console.log(JSON.stringify(countTrees(6)), comb(12, 6) / 7);     // table and closed formula  // [1,1,2,5,14,42,132] 132
 
 // Time Complexity: O(N^2) - for each n, all roots
 // Space Complexity: O(N) - the table
@@ -22448,11 +22395,7 @@ function countWalks(edges, a, b, k) {
 }
 
 const edges = [["A", "B"], ["B", "C"], ["C", "A"], ["A", "C"]];
-console.log([1, 2, 3, 4, 5, 6, 7].map((k) => countWalks(edges, "A", "C", k)));
-// [
-//   1, 1, 1, 2,
-//   2, 3, 4
-// ]
+console.log(JSON.stringify([1, 2, 3, 4, 5, 6, 7].map((k) => countWalks(edges, "A", "C", k))));  // [1,1,1,2,2,3,4]
 
 // Time Complexity: O(K * E) - one pass over the edges per step
 // Space Complexity: O(V) - two rows
@@ -23080,3 +23023,1386 @@ console.log(all.every((heaps) => (winningMove(heaps) !== null) === wins(heaps)))
 ## Unit 25 — Synthesis · Choosing & Applying
 
 Comparing approaches on the same problem, then the reference toolkit.
+
+<a id="72-multi-approach-comparisons"></a>
+
+## 72. Multi-Approach Comparisons
+
+### Theory
+
+The same question can have several good answers, and a small change in the constraints can turn the best one into a wrong one. This topic solves four problems with several methods each, so you can see **what decides the choice**.
+
+1. **Read the constraints first**: sign of the numbers, sorted or not, size, memory limit.
+2. **Name the property a method needs**: a window needs a sum that grows when it expands; two pointers need order; binary search needs a monotonic test.
+3. **Check whether the property holds.** If not, the method is not slower, it is **wrong**.
+4. **Among the correct methods** take the simplest one that is fast enough.
+
+> **Interactive animation:** `all-t72-decide`
+
+<a id="72-multi-approach-comparisons-largest-subarray-sum-four-versions"></a>
+
+#### Largest subarray sum, four versions
+
+1. **Exactly K elements**, any numbers: fixed sliding window, `O(N)`.
+2. **Sum at most K, only positive numbers**: variable sliding window, `O(N)`.
+3. **No condition**, any numbers: Kadane, `O(N)`.
+4. **Sum at most K, any numbers**: prefix sums with an ordered set or merge sort, `O(N log N)`.
+
+```text
+[3, -2, 4, -3], sum at most 1
+Variable window   3 is too large, so it is dropped at once, and [3, -2] is never seen
+Correct answer    [3, -2] with sum 1
+```
+
+> **Key idea**
+>
+> The question is never "which algorithm is best?" but "which property does this input have?".
+
+> **Tip**
+>
+> Practise in pairs: solve a problem, change one constraint, and ask whether your solution is still correct.
+
+> **Interview**
+>
+> Say it like this: "With only positive numbers I would use a window. You said negative numbers are possible, so the sum is not monotonic, and I use prefix sums instead."
+
+### Questions
+
+1. Largest subarray sum under four conditions
+
+Solve all four versions and check them against a brute force.
+
+<a id="72-multi-approach-comparisons-q1-fixed-window-variable-window-kadane"></a>
+
+#### 1. Fixed window, variable window, Kadane **T(N), S(1)**
+
+Three linear methods, each with its own requirement. **Watch out:** the variable window is only valid for numbers that are not negative.
+
+```python
+# Approach: Fixed window, variable window, Kadane
+def exactly_k(nums, k):                      # any numbers, length k
+    window = best = sum(nums[:k])
+    for i in range(k, len(nums)):
+        window += nums[i] - nums[i - k]
+        best = max(best, window)
+    return best
+
+def at_most_positive(nums, limit):           # only non-negative numbers, sum <= limit
+    left = total = best = 0
+    for right, value in enumerate(nums):
+        total += value
+        while total > limit:
+            total -= nums[left]
+            left += 1
+        best = max(best, total)
+    return best
+
+def kadane(nums):                            # any numbers, no condition
+    current = best = nums[0]
+    for value in nums[1:]:
+        current = max(value, current + value)
+        best = max(best, current)
+    return best
+
+print(exactly_k([2, 1, 5, 1, 3, 2], 3), at_most_positive([2, 1, 5, 1, 3], 7), kadane([-2, 1, -3, 4, -1, 2, 1]))  # 9 7 6
+
+# Time Complexity: O(N) - each of the three functions makes one pass
+# Space Complexity: O(1) - a few numbers
+```
+
+```javascript
+// Approach: Fixed window, variable window, Kadane
+function exactlyK(nums, k) {                 // any numbers, length k
+    let window = nums.slice(0, k).reduce((a, b) => a + b, 0), best = window;
+    for (let i = k; i < nums.length; i++) {
+        window += nums[i] - nums[i - k];
+        best = Math.max(best, window);
+    }
+    return best;
+}
+
+function atMostPositive(nums, limit) {       // only non-negative numbers, sum <= limit
+    let left = 0, total = 0, best = 0;
+    for (const value of nums) {
+        total += value;
+        while (total > limit) total -= nums[left++];
+        best = Math.max(best, total);
+    }
+    return best;
+}
+
+function kadane(nums) {                      // any numbers, no condition
+    let current = nums[0], best = nums[0];
+    for (const value of nums.slice(1)) {
+        current = Math.max(value, current + value);
+        best = Math.max(best, current);
+    }
+    return best;
+}
+
+console.log(exactlyK([2, 1, 5, 1, 3, 2], 3), atMostPositive([2, 1, 5, 1, 3], 7), kadane([-2, 1, -3, 4, -1, 2, 1]));  // 9 7 6
+
+// Time Complexity: O(N) - each of the three functions makes one pass
+// Space Complexity: O(1) - a few numbers
+```
+
+<a id="72-multi-approach-comparisons-q1-any-numbers-with-a-limit-ordered-prefix-sums"></a>
+
+#### 2. Any numbers with a limit: ordered prefix sums **T(N log N), S(N)**
+
+For the end `j` we want the **smallest** earlier prefix that is at least `P[j] - limit`: then `P[j] - P[i]` is as large as possible without exceeding the limit. That is a "ceiling" query on an ordered set (topic 25). **Note:** a sorted array is used here, which shifts elements on insert; a balanced tree gives a true `O(N log N)`.
+
+```python
+# Approach: Any numbers with a limit: ordered prefix sums
+from bisect import bisect_left, insort
+
+def at_most(nums, limit):
+    seen, prefix, best = [0], 0, float("-inf")
+    for value in nums:
+        prefix += value
+        i = bisect_left(seen, prefix - limit)    # smallest earlier prefix that fits
+        if i < len(seen):
+            best = max(best, prefix - seen[i])
+        insort(seen, prefix)
+    return best
+
+def brute(nums, limit):
+    sums = [sum(nums[i:j]) for i in range(len(nums)) for j in range(i + 1, len(nums) + 1)]
+    return max(s for s in sums if s <= limit)
+
+print(at_most([3, -2, 4, -3], 1), brute([3, -2, 4, -3], 1))  # 1 1
+print(at_most([2, 2, -1], 0), at_most([5, -3, 5], 6))  # -1 5
+
+# Time Complexity: O(N log N) - with a balanced tree
+# Space Complexity: O(N) - the prefix sums
+```
+
+```javascript
+// Approach: Any numbers with a limit: ordered prefix sums
+function lowerBound(sorted, target) {
+    let lo = 0, hi = sorted.length;
+    while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (sorted[mid] < target) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}
+
+function atMost(nums, limit) {
+    const seen = [0];
+    let prefix = 0, best = -Infinity;
+    for (const value of nums) {
+        prefix += value;
+        const i = lowerBound(seen, prefix - limit);      // smallest earlier prefix that fits
+        if (i < seen.length) best = Math.max(best, prefix - seen[i]);
+        seen.splice(lowerBound(seen, prefix), 0, prefix);
+    }
+    return best;
+}
+
+function brute(nums, limit) {
+    let best = -Infinity;
+    nums.forEach((_, i) => nums.slice(i).reduce((sum, value) => {
+        if (sum + value <= limit) best = Math.max(best, sum + value);
+        return sum + value;
+    }, 0));
+    return best;
+}
+
+console.log(atMost([3, -2, 4, -3], 1), brute([3, -2, 4, -3], 1));  // 1 1
+console.log(atMost([2, 2, -1], 0), atMost([5, -3, 5], 6));  // -1 5
+
+// Time Complexity: O(N log N) - with a balanced tree
+// Space Complexity: O(N) - the prefix sums
+```
+
+<a id="72-multi-approach-comparisons-q1-any-numbers-with-a-limit-merge-sort"></a>
+
+#### 3. Any numbers with a limit: merge sort **T(N log N), S(N)**
+
+Divide the prefix sums in half. For a pair with `i` on the left and `j` on the right, both halves are already sorted, so a single pointer finds the best `i` for each `j`. This is the same idea as counting inversions (topic 44), and it needs no tree.
+
+```python
+# Approach: Any numbers with a limit: merge sort
+from itertools import accumulate
+from heapq import merge
+
+def at_most(nums, limit):
+    best = float("-inf")
+
+    def sort(p):
+        nonlocal best
+        if len(p) == 1:
+            return p
+        left, right = sort(p[:len(p) // 2]), sort(p[len(p) // 2:])
+        i = 0
+        for end in right:                        # both halves are sorted
+            while i < len(left) and left[i] < end - limit:
+                i += 1
+            if i < len(left):
+                best = max(best, end - left[i])
+        return list(merge(left, right))
+
+    sort(list(accumulate(nums, initial=0)))
+    return best
+
+print(at_most([3, -2, 4, -3], 1), at_most([2, 2, -1], 0), at_most([5, -3, 5], 6))  # 1 -1 5
+
+# Time Complexity: O(N log N) - log N levels with linear work
+# Space Complexity: O(N) - the merged copies
+```
+
+```javascript
+// Approach: Any numbers with a limit: merge sort
+function atMost(nums, limit) {
+    let best = -Infinity;
+    const sort = (p) => {
+        if (p.length === 1) return p;
+        const mid = p.length >> 1;
+        const left = sort(p.slice(0, mid)), right = sort(p.slice(mid));
+        let i = 0;
+        for (const end of right) {               // both halves are sorted
+            while (i < left.length && left[i] < end - limit) i++;
+            if (i < left.length) best = Math.max(best, end - left[i]);
+        }
+        const out = [];
+        let a = 0, b = 0;
+        while (a < left.length || b < right.length) {
+            out.push(b === right.length || left[a] <= right[b] ? left[a++] : right[b++]);
+        }
+        return out;
+    };
+    const prefix = [0];
+    for (const value of nums) prefix.push(prefix.at(-1) + value);
+    sort(prefix);
+    return best;
+}
+
+console.log(atMost([3, -2, 4, -3], 1), atMost([2, 2, -1], 0), atMost([5, -3, 5], 6));  // 1 -1 5
+
+// Time Complexity: O(N log N) - log N levels with linear work
+// Space Complexity: O(N) - the merged copies
+```
+
+> **Interactive animation:** `all-t72-subarray`
+
+2. Pair with a given sum in a sorted array
+
+All elements are different. Return the two values, or nothing.
+
+```text
+[1, 3, 4, 6, 9], target 10  ->  1 and 9 (or 4 and 6)
+```
+
+<a id="72-multi-approach-comparisons-q2-brute-force"></a>
+
+#### 1. Brute force **T(N^2), S(1)**
+
+Every pair. Correct for any input, sorted or not.
+
+```python
+# Approach: Brute force
+def has_pair(nums, target):
+    return any(nums[i] + nums[j] == target for i in range(len(nums)) for j in range(i + 1, len(nums)))
+
+print(has_pair([1, 3, 4, 6, 9], 10), has_pair([1, 3, 4, 6, 9], 8))  # True False
+
+# Time Complexity: O(N^2) - all pairs
+# Space Complexity: O(1) - two indexes
+```
+
+```javascript
+// Approach: Brute force
+function hasPair(nums, target) {
+    return nums.some((a, i) => nums.slice(i + 1).some((b) => a + b === target));
+}
+
+console.log(hasPair([1, 3, 4, 6, 9], 10), hasPair([1, 3, 4, 6, 9], 8));  // true false
+
+// Time Complexity: O(N^2) - all pairs
+// Space Complexity: O(1) - two indexes
+```
+
+<a id="72-multi-approach-comparisons-q2-binary-search-for-the-partner"></a>
+
+#### 2. Binary search for the partner **T(N log N), S(1)**
+
+Fix the first value and search for `target - value` in the rest. It uses the order, but only halfway.
+
+```python
+# Approach: Binary search for the partner
+from bisect import bisect_left
+
+def has_pair(nums, target):
+    for i, value in enumerate(nums):
+        j = bisect_left(nums, target - value, i + 1)
+        if j < len(nums) and nums[j] == target - value:
+            return True
+    return False
+
+print(has_pair([1, 3, 4, 6, 9], 10), has_pair([1, 3, 4, 6, 9], 8))  # True False
+
+# Time Complexity: O(N log N) - one search per element
+# Space Complexity: O(1) - a few indexes
+```
+
+```javascript
+// Approach: Binary search for the partner
+function hasPair(nums, target) {
+    return nums.some((value, i) => {
+        let lo = i + 1, hi = nums.length - 1;
+        while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            if (nums[mid] === target - value) return true;
+            if (nums[mid] < target - value) lo = mid + 1;
+            else hi = mid - 1;
+        }
+        return false;
+    });
+}
+
+console.log(hasPair([1, 3, 4, 6, 9], 10), hasPair([1, 3, 4, 6, 9], 8));  // true false
+
+// Time Complexity: O(N log N) - one search per element
+// Space Complexity: O(1) - a few indexes
+```
+
+<a id="72-multi-approach-comparisons-q2-hash-set"></a>
+
+#### 3. Hash set **T(N), S(N)**
+
+Remember what has been seen. It ignores the order completely, so it is the right choice for **unsorted** data.
+
+```python
+# Approach: Hash set
+def has_pair(nums, target):
+    seen = set()
+    for value in nums:
+        if target - value in seen:
+            return True
+        seen.add(value)
+    return False
+
+print(has_pair([1, 3, 4, 6, 9], 10), has_pair([1, 3, 4, 6, 9], 8))  # True False
+
+# Time Complexity: O(N) - one look-up per element
+# Space Complexity: O(N) - the set
+```
+
+```javascript
+// Approach: Hash set
+function hasPair(nums, target) {
+    const seen = new Set();
+    return nums.some((value) => seen.has(target - value) || !seen.add(value));
+}
+
+console.log(hasPair([1, 3, 4, 6, 9], 10), hasPair([1, 3, 4, 6, 9], 8));  // true false
+
+// Time Complexity: O(N) - one look-up per element
+// Space Complexity: O(N) - the set
+```
+
+<a id="72-multi-approach-comparisons-q2-two-pointers"></a>
+
+#### 4. Two pointers **T(N), S(1)**
+
+Uses the order fully: every comparison discards one element for good. The best choice when the array is already sorted.
+
+```python
+# Approach: Two pointers
+def has_pair(nums, target):
+    left, right = 0, len(nums) - 1
+    while left < right and nums[left] + nums[right] != target:
+        if nums[left] + nums[right] < target:
+            left += 1
+        else:
+            right -= 1
+    return left < right
+
+print(has_pair([1, 3, 4, 6, 9], 10), has_pair([1, 3, 4, 6, 9], 8))  # True False
+
+# Time Complexity: O(N) - each step discards one element
+# Space Complexity: O(1) - two indexes
+```
+
+```javascript
+// Approach: Two pointers
+function hasPair(nums, target) {
+    let left = 0, right = nums.length - 1;
+    while (left < right && nums[left] + nums[right] !== target) {
+        if (nums[left] + nums[right] < target) left++;
+        else right--;
+    }
+    return left < right;
+}
+
+console.log(hasPair([1, 3, 4, 6, 9], 10), hasPair([1, 3, 4, 6, 9], 8));  // true false
+
+// Time Complexity: O(N) - each step discards one element
+// Space Complexity: O(1) - two indexes
+```
+
+> **Interactive animation:** `all-t72-pair`
+
+3. Generate all valid bracket strings
+
+Return all valid strings with `n` pairs of brackets.
+
+```text
+n = 3  ->  ((()))  (()())  (())()  ()(())  ()()()
+```
+
+<a id="72-multi-approach-comparisons-q3-proactive-backtracking"></a>
+
+#### 1. Proactive backtracking **T(4^N / sqrt(N)), S(N)**
+
+Never make an invalid move: add `(` while some are left, and `)` only if more brackets are open than closed. Every branch ends in a solution.
+
+```python
+# Approach: Proactive backtracking
+def brackets(n):
+    out = []
+
+    def add(text, opened, closed):
+        if len(text) == 2 * n:
+            out.append(text)
+            return
+        if opened < n:
+            add(text + "(", opened + 1, closed)
+        if closed < opened:
+            add(text + ")", opened, closed + 1)
+
+    add("", 0, 0)
+    return out
+
+print(sorted(brackets(3)))  # ['((()))', '(()())', '(())()', '()(())', '()()()']
+
+# Time Complexity: O(4^N / sqrt(N)) - the number of results (Catalan) times their length, up to a constant
+# Space Complexity: O(N) - the current string and the call stack
+```
+
+```javascript
+// Approach: Proactive backtracking
+function brackets(n) {
+    const out = [];
+    const add = (text, opened, closed) => {
+        if (text.length === 2 * n) {
+            out.push(text);
+            return;
+        }
+        if (opened < n) add(text + "(", opened + 1, closed);
+        if (closed < opened) add(text + ")", opened, closed + 1);
+    };
+    add("", 0, 0);
+    return out;
+}
+
+console.log(brackets(3).sort());  // [ '((()))', '(()())', '(())()', '()(())', '()()()' ]
+
+// Time Complexity: O(4^N / sqrt(N)) - the number of results (Catalan) times their length, up to a constant
+// Space Complexity: O(N) - the current string and the call stack
+```
+
+<a id="72-multi-approach-comparisons-q3-reactive-backtracking"></a>
+
+#### 2. Reactive backtracking **T(4^N / sqrt(N)), S(N)**
+
+Make every move and check **on entering** the next call whether the state is still valid. The code is more uniform, but it makes additional calls that fail at once.
+
+```python
+# Approach: Reactive backtracking
+def brackets(n):
+    out = []
+
+    def add(text, opened, closed):
+        if opened > n or closed > opened:
+            return                               # the previous move was invalid
+        if len(text) == 2 * n:
+            out.append(text)
+            return
+        add(text + "(", opened + 1, closed)
+        add(text + ")", opened, closed + 1)
+
+    add("", 0, 0)
+    return out
+
+print(sorted(brackets(3)))  # ['((()))', '(()())', '(())()', '()(())', '()()()']
+
+# Time Complexity: O(4^N / sqrt(N)) - the same results, with about twice as many calls
+# Space Complexity: O(N) - the current string and the call stack
+```
+
+```javascript
+// Approach: Reactive backtracking
+function brackets(n) {
+    const out = [];
+    const add = (text, opened, closed) => {
+        if (opened > n || closed > opened) return;   // the previous move was invalid
+        if (text.length === 2 * n) {
+            out.push(text);
+            return;
+        }
+        add(text + "(", opened + 1, closed);
+        add(text + ")", opened, closed + 1);
+    };
+    add("", 0, 0);
+    return out;
+}
+
+console.log(brackets(3).sort());  // [ '((()))', '(()())', '(())()', '()(())', '()()()' ]
+
+// Time Complexity: O(4^N / sqrt(N)) - the same results, with about twice as many calls
+// Space Complexity: O(N) - the current string and the call stack
+```
+
+<a id="72-multi-approach-comparisons-q3-explicit-stack"></a>
+
+#### 3. Explicit stack **T(4^N / sqrt(N)), S(N^2)**
+
+The same search without recursion. Each entry on the stack is one paused call.
+
+```python
+# Approach: Explicit stack
+def brackets(n):
+    out, stack = [], [("", 0, 0)]
+    while stack:
+        text, opened, closed = stack.pop()
+        if len(text) == 2 * n:
+            out.append(text)
+            continue
+        if closed < opened:
+            stack.append((text + ")", opened, closed + 1))
+        if opened < n:
+            stack.append((text + "(", opened + 1, closed))
+    return out
+
+print(sorted(brackets(3)))  # ['((()))', '(()())', '(())()', '()(())', '()()()']
+
+# Time Complexity: O(4^N / sqrt(N)) - the same states
+# Space Complexity: O(N^2) - up to O(N) paused strings of length O(N)
+```
+
+```javascript
+// Approach: Explicit stack
+function brackets(n) {
+    const out = [], stack = [["", 0, 0]];
+    while (stack.length) {
+        const [text, opened, closed] = stack.pop();
+        if (text.length === 2 * n) {
+            out.push(text);
+            continue;
+        }
+        if (closed < opened) stack.push([text + ")", opened, closed + 1]);
+        if (opened < n) stack.push([text + "(", opened + 1, closed]);
+    }
+    return out;
+}
+
+console.log(brackets(3).sort());  // [ '((()))', '(()())', '(())()', '()(())', '()()()' ]
+
+// Time Complexity: O(4^N / sqrt(N)) - the same states
+// Space Complexity: O(N^2) - up to O(N) paused strings of length O(N)
+```
+
+<a id="72-multi-approach-comparisons-q3-dynamic-programming"></a>
+
+#### 4. Dynamic programming **T(4^N / sqrt(N)), S(4^N / sqrt(N))**
+
+The first bracket closes somewhere: every string has the form `(inside)after`, where both parts are valid. This is the Catalan recurrence (topic 65), with strings instead of counts. It stores all smaller results.
+
+```python
+# Approach: Dynamic programming
+def brackets(n):
+    table = [[""]]
+    for pairs in range(1, n + 1):
+        table.append([f"({inside}){after}"
+                      for i in range(pairs)
+                      for inside in table[i]
+                      for after in table[pairs - 1 - i]])
+    return table[n]
+
+print(sorted(brackets(3)))  # ['((()))', '(()())', '(())()', '()(())', '()()()']
+
+# Time Complexity: O(4^N / sqrt(N)) - the size of the output, up to a constant
+# Space Complexity: O(4^N / sqrt(N)) - all smaller results are kept
+```
+
+```javascript
+// Approach: Dynamic programming
+function brackets(n) {
+    const table = [[""]];
+    for (let pairs = 1; pairs <= n; pairs++) {
+        const row = [];
+        for (let i = 0; i < pairs; i++) {
+            for (const inside of table[i]) {
+                for (const after of table[pairs - 1 - i]) row.push(`(${inside})${after}`);
+            }
+        }
+        table.push(row);
+    }
+    return table[n];
+}
+
+console.log(brackets(3).sort());  // [ '((()))', '(()())', '(())()', '()(())', '()()()' ]
+
+// Time Complexity: O(4^N / sqrt(N)) - the size of the output, up to a constant
+// Space Complexity: O(4^N / sqrt(N)) - all smaller results are kept
+```
+
+> **Interactive animation:** `all-t72-brackets`
+
+4. Smallest possible maximum after B operations
+
+One operation adds an element's **original** value to its current value. Perform exactly `b` operations so that the largest element at the end is as small as possible.
+
+```text
+[1, 2, 3, 4], b = 3  ->  4        1 -> 4 (three times)
+[5, 1, 4, 2], b = 5  ->  5        1 -> 5 (four times), 2 -> 4 (once)
+```
+
+<a id="72-multi-approach-comparisons-q4-greedy-with-a-min-heap"></a>
+
+#### 1. Greedy with a min-heap **T(N + B log N), S(N)**
+
+Always choose the element that will be **smallest after the operation**. The heap holds these next values. The result is the largest value that was ever produced, or the original maximum.
+
+```python
+# Approach: Greedy with a min-heap
+def smallest_maximum(nums, b):
+    heap = [(2 * x, x) for x in nums]            # (value after the next operation, original)
+    heapq.heapify(heap)
+    largest = max(nums)
+    for _ in range(b):
+        value, x = heap[0]
+        largest = max(largest, value)
+        heapq.heapreplace(heap, (value + x, x))
+    return largest
+
+print(smallest_maximum([1, 2, 3, 4], 3), smallest_maximum([5, 1, 4, 2], 5), smallest_maximum([3], 2))  # 4 5 9
+
+# Time Complexity: O(N + B log N) - one heap step per operation
+# Space Complexity: O(N) - the heap
+```
+
+```javascript
+// Approach: Greedy with a min-heap
+// Helpers from topic 26: Heap
+function smallestMaximum(nums, b) {
+    const heap = new Heap(nums.map((x) => [2 * x, x]), (p, q) => p[0] < q[0]);   // [next value, original]
+    let largest = Math.max(...nums);
+    for (let i = 0; i < b; i++) {
+        const [value, x] = heap.pop();
+        largest = Math.max(largest, value);
+        heap.push([value + x, x]);
+    }
+    return largest;
+}
+
+console.log(smallestMaximum([1, 2, 3, 4], 3), smallestMaximum([5, 1, 4, 2], 5), smallestMaximum([3], 2));  // 4 5 9
+
+// Time Complexity: O(N + B log N) - one heap step per operation
+// Space Complexity: O(N) - the heap
+```
+
+<a id="72-multi-approach-comparisons-q4-binary-search-on-the-answer"></a>
+
+#### 2. Binary search on the answer **T(N log M), S(1)**
+
+With an upper limit `m`, element `x` allows `m // x - 1` operations. A higher limit allows more, so the test is monotonic. This does not depend on `b`, so it is the right choice when `b` is huge.
+
+```python
+# Approach: Binary search on the answer
+def smallest_maximum(nums, b):
+    lo, hi = max(nums), max(nums) + min(nums) * b
+    while lo < hi:
+        m = (lo + hi) // 2
+        if sum(m // x - 1 for x in nums) >= b:
+            hi = m
+        else:
+            lo = m + 1
+    return lo
+
+print(smallest_maximum([1, 2, 3, 4], 3), smallest_maximum([5, 1, 4, 2], 5), smallest_maximum([3], 2))  # 4 5 9
+
+# Time Complexity: O(N log M) - M is the size of the answer range
+# Space Complexity: O(1) - two bounds
+```
+
+```javascript
+// Approach: Binary search on the answer
+function smallestMaximum(nums, b) {
+    let lo = Math.max(...nums), hi = lo + Math.min(...nums) * b;
+    while (lo < hi) {
+        const m = Math.floor((lo + hi) / 2);
+        const operations = nums.reduce((sum, x) => sum + Math.floor(m / x) - 1, 0);
+        if (operations >= b) hi = m;
+        else lo = m + 1;
+    }
+    return lo;
+}
+
+console.log(smallestMaximum([1, 2, 3, 4], 3), smallestMaximum([5, 1, 4, 2], 5), smallestMaximum([3], 2));  // 4 5 9
+
+// Time Complexity: O(N log M) - M is the size of the answer range
+// Space Complexity: O(1) - two bounds
+```
+
+> **Interactive animation:** `all-t72-operations`
+
+<a id="73-problem-solving-playbook"></a>
+
+## 73. Problem-Solving Playbook
+
+### Theory
+
+A repeatable way of working is worth more than a thousand solved problems. This page has two parts: a **workflow** for any problem, and a **catalogue** that maps typical wording to the right technique.
+
+<a id="73-problem-solving-playbook-the-workflow"></a>
+
+#### The workflow
+
+1. **Restate** the problem in your own words and check one example by hand.
+2. **Ask about the constraints**: size, negative numbers, duplicates, sorted, empty input, memory.
+3. **Say the brute force** and its cost. It proves that you understand the problem and gives you something to improve.
+4. **Find the waste.** What is computed twice? What is searched again and again?
+5. **Remove the waste** with a structure or a pattern from the catalogue.
+6. **State the invariant** in one sentence before you write the loop.
+7. **Write the code**, then **trace** it with a small example and with the edge cases.
+8. **Give the final cost** in time and space, and name one possible improvement.
+
+> **Interactive animation:** `all-t73-workflow`
+
+<a id="73-problem-solving-playbook-from-the-size-to-the-target-cost"></a>
+
+#### From the size to the target cost
+
+```text
+N <= 12            O(N!)            permutations
+N <= 20            O(2^N)           subsets, bitmask DP
+N <= 500           O(N^3)           interval DP, Floyd-Warshall
+N <= 5,000         O(N^2)           2D DP, all pairs
+N <= 1,000,000     O(N log N), O(N) sorting, heap, window, hashing
+N >= 10^9          O(log N), O(1)   binary search, formula, matrix power
+```
+
+<a id="73-problem-solving-playbook-arrays-and-strings"></a>
+
+#### Arrays and strings
+
+1. **"Pair with sum"**: sorted means two pointers, unsorted means a hash map.
+2. **"Contiguous" and "size K"**: fixed window. **"Longest" or "shortest" with a rule**: variable window.
+3. **"Subarray sum equals K"**, possibly with negative numbers: prefix sums and a hash map.
+4. **"Maximum subarray"**: Kadane. With products, also keep the minimum.
+5. **"Next greater", "how far can I see"**: monotonic stack.
+6. **"Maximum of every window"**: monotonic queue.
+7. **"Values are 1 to N"**: index marking or cyclic sort.
+8. **"Overlapping intervals"**: sort by start. **"As many as possible"**: sort by end.
+
+<a id="73-problem-solving-playbook-searching-and-optimising"></a>
+
+#### Searching and optimising
+
+1. **Sorted, or sorted in parts**: binary search.
+2. **"Minimise the maximum", "maximise the minimum"**: binary search on the answer.
+3. **"K largest" or "median of a stream"**: heap or two heaps.
+4. **"Number of ways", "best value", with choices**: dynamic programming.
+5. **"All combinations", "every solution"**: backtracking.
+6. **A locally best choice that you can prove**: greedy.
+
+<a id="73-problem-solving-playbook-trees-and-graphs"></a>
+
+#### Trees and graphs
+
+1. **"Fewest steps"**: BFS. With costs: Dijkstra. With negative costs: Bellman-Ford.
+2. **"Connected", "groups", connections arrive one by one**: Union-Find.
+3. **"Order with prerequisites"**: topological sort.
+4. **"Connect everything cheaply"**: minimum spanning tree.
+5. **An answer that comes from subtrees**: postorder DFS with a return value.
+6. **"Level", "width", "from the right"**: BFS level by level.
+7. **"Prefix", "autocomplete"**: trie.
+8. **Range queries with changes**: Fenwick tree for sums, segment tree for everything else.
+
+> **Interactive animation:** `all-t73-route`
+
+<a id="73-problem-solving-playbook-when-you-are-stuck"></a>
+
+#### When you are stuck
+
+1. **Make it smaller**: solve it for `N = 1, 2, 3` and look for the step from one size to the next.
+2. **Make it easier**: assume that the array is sorted, that there are no duplicates, or that there is only one query.
+3. **Turn it around**: start from the end, ask for the opposite, or let the answer be the thing you search for.
+4. **Look at the last decision.** This question leads to most DP solutions.
+5. **Draw it.** Topic 74 shows what to draw for each kind of problem.
+
+<a id="73-problem-solving-playbook-when-the-first-idea-is-too-slow"></a>
+
+#### When the first idea is too slow
+
+1. **An inner loop that searches**: hash map or binary search.
+2. **An inner loop that looks for the minimum**: heap or monotonic stack.
+3. **An inner loop that adds up a range**: prefix sums.
+4. **Recursion with repeated inputs**: memoization.
+5. **Many sorts**: keep the data sorted with a heap or a tree.
+
+> **Key idea**
+>
+> Every fast solution is a slow solution without the repeated work. So always find the slow one first.
+
+> **Tip**
+>
+> Set yourself time limits: 5 minutes to understand, 10 to find an approach, 15 to write, 5 to test. After 20 minutes without an idea, read a hint.
+
+> **Warning**
+>
+> Do not start to type while your plan still contains "somehow". Exactly at that word the problem has not been solved yet.
+
+> **Interview**
+>
+> Think aloud. Interviewers judge the path: a clear explanation with a small bug usually counts more than silent, perfect code.
+
+<a id="74-mental-models-visualisation-guide"></a>
+
+## 74. Mental Models & Visualisation Guide
+
+### Theory
+
+Good problem solvers **see** the problem. For every family there is a picture that is quick to draw, and one sentence, the **invariant**, that stays true in every step. If you can draw the picture and say the sentence, the code is only typing.
+
+<a id="74-mental-models-visualisation-guide-two-pointers-a-shrinking-corridor"></a>
+
+#### Two pointers: a shrinking corridor
+
+1. **Draw** the sorted row with one finger at each end.
+2. **Invariant**: everything outside the fingers has been ruled out for good.
+3. **Changes when** the array is not sorted: there is no reason to move a finger. Use a map.
+
+```text
+[ x x | 4  6  7  9 | x ]        x = can no longer be part of the answer
+        L        R
+```
+
+<a id="74-mental-models-visualisation-guide-sliding-window-a-rubber-band"></a>
+
+#### Sliding window: a rubber band
+
+1. **Draw** a frame over the row. The right edge pulls, and the left edge follows.
+2. **Invariant**: the stored sum or counts describe exactly the elements in the frame.
+3. **Changes when** negative numbers appear: a longer frame no longer means a larger sum. Use prefix sums.
+
+> **Interactive animation:** `all-t74-window`
+
+<a id="74-mental-models-visualisation-guide-binary-search-a-switch-from-no-to-yes"></a>
+
+#### Binary search: a switch from no to yes
+
+1. **Draw** a row `no no no yes yes yes`.
+2. **Invariant**: everything left of `lo` is no, and everything from `hi` on is yes.
+3. **Changes when** the answers jump back and forth: no binary search.
+
+<a id="74-mental-models-visualisation-guide-stack-a-pile-of-open-questions"></a>
+
+#### Stack: a pile of open questions
+
+1. **Draw** a pile. Each sheet is something that is still waiting.
+2. **Invariant** for the monotonic stack: the values on the pile are sorted, and each still waits for its larger (or smaller) partner.
+3. **Queue instead of pile** when the oldest question must be answered first.
+
+<a id="74-mental-models-visualisation-guide-recursion-a-tree-of-calls"></a>
+
+#### Recursion: a tree of calls
+
+1. **Draw** the first two levels. Write the arguments inside the nodes and the return values on the edges.
+2. **Invariant**: each call returns the correct answer for its own part.
+3. **Equal nodes in the tree** mean memoization. **A path that is as long as the input** means danger for the stack.
+
+```text
+            f(5)
+          /      \
+       f(4)      f(3)  <- the same as below: store it
+      /    \
+   f(3)    f(2)
+```
+
+<a id="74-mental-models-visualisation-guide-backtracking-a-maze-with-a-thread"></a>
+
+#### Backtracking: a maze with a thread
+
+1. **Draw** the decision tree. A node is a partial solution, and an edge is a choice.
+2. **Invariant**: after returning from a branch the state is exactly as before.
+3. **Cross out** branches that can no longer lead to a solution. The higher, the better.
+
+<a id="74-mental-models-visualisation-guide-dynamic-programming-a-table-with-arrows"></a>
+
+#### Dynamic programming: a table with arrows
+
+1. **Draw** the table and mark one cell in the middle. Draw arrows from the cells that it needs.
+2. **Invariant**: when a cell is computed, all cells with arrows to it are finished.
+3. **The arrows show** the loop order and how many rows must be kept.
+
+> **Interactive animation:** `all-t74-table`
+
+<a id="74-mental-models-visualisation-guide-trees-letters-from-below"></a>
+
+#### Trees: letters from below
+
+1. **Draw** a node with two children, and write next to each edge what it sends up.
+2. **Invariant**: the message from a child describes its whole subtree.
+3. **If the message is not enough**, make it larger: return two or three values.
+
+<a id="74-mental-models-visualisation-guide-graphs-a-growing-stain"></a>
+
+#### Graphs: a growing stain
+
+1. **Draw** three zones: finished, border, untouched.
+2. **Invariant** for BFS: the border has distance `d` or `d + 1`. For Dijkstra: the finished zone has final distances.
+3. **The structure of the border** decides the algorithm: queue for BFS, stack for DFS, heap for Dijkstra and Prim.
+
+> **Interactive animation:** `all-t74-border`
+
+<a id="74-mental-models-visualisation-guide-intervals-bars-above-a-time-axis"></a>
+
+#### Intervals: bars above a time axis
+
+1. **Draw** the bars, sorted by start, and a vertical line that moves to the right.
+2. **Invariant**: everything left of the line is settled, and a counter shows how many bars it touches.
+
+<a id="74-mental-models-visualisation-guide-bits-a-row-of-switches"></a>
+
+#### Bits: a row of switches
+
+1. **Draw** the numbers in binary below each other, aligned on the right.
+2. **Look at one column at a time.** Most bit tricks only become visible there.
+
+> **Analogy** 🗺️
+>
+> **Picture it — a map in your pocket**
+>
+> A map is not the landscape, but it shows where you are and which direction leads on. The drawing is your map, and the invariant is the compass needle.
+
+> **Tip**
+>
+> Draw small, but not too small: 5 to 7 elements, with one duplicate and one special case. With 3 elements almost every wrong idea looks right.
+
+> **Interview**
+>
+> Draw during the interview as well. It slows you down in a good way, and the other person can correct you early.
+
+<a id="75-tips-heuristics-common-pitfalls"></a>
+
+## 75. Tips, Heuristics & Common Pitfalls
+
+### Theory
+
+This page collects small rules that save time and the mistakes that cost the most points. Read it before an interview and after every failed test.
+
+<a id="75-tips-heuristics-common-pitfalls-rules-of-thumb"></a>
+
+#### Rules of thumb
+
+1. **About `10^8` simple steps per second** in fast languages, about `10^7` in Python.
+2. **Sorting is almost free.** If `O(N log N)` is allowed, ask whether sorted data would make the problem easier.
+3. **A hash map removes one loop**, a heap one repeated minimum, prefix sums one repeated addition.
+4. **If the answer is monotonic, search for it.**
+5. **If greedy feels right, look for a counterexample for two minutes.** Then prove it or switch to DP.
+6. **State first, code second.** In DP, trees and graphs the definition of the state is 80 percent of the work.
+7. **The simplest correct solution wins.** Optimise only what the constraints demand.
+
+> **Interactive animation:** `all-t75-growth`
+
+<a id="75-tips-heuristics-common-pitfalls-habits-against-off-by-one-errors"></a>
+
+#### Habits against off-by-one errors
+
+1. Use **half-open** ranges `[lo, hi)`: the length is `hi - lo`, and neighbouring ranges share a border.
+2. The length of a **closed** range `[l, r]` is `r - l + 1`.
+3. Name variables by their meaning: `left`, `write`, `best_end`, and not `i`, `j`, `k` for everything.
+4. Test loops with 0, 1 and 2 elements in your head.
+5. For tables with an empty row, write next to them: "`dp[i]` belongs to the first `i` elements, the last one is `a[i - 1]`".
+
+<a id="75-tips-heuristics-common-pitfalls-edge-cases-the-checklist"></a>
+
+#### Edge cases: the checklist
+
+1. **Size**: empty, one element, two elements.
+2. **Values**: all equal, already sorted, sorted backward, negative, zero, very large.
+3. **Position**: the answer is at the very beginning, at the very end, or it does not exist.
+4. **Trees**: empty, a single node, only left children.
+5. **Graphs**: not connected, a cycle, an edge to itself, two edges between the same vertices.
+6. **Strings**: empty, spaces, capital letters, repeated letters.
+
+```python
+def check(fast, slow, make_input, rounds=300):
+    """Compare a fast solution with an obviously correct one on many small inputs."""
+    import random
+    rng = random.Random(1)                       # fixed seed: failures can be repeated
+    for _ in range(rounds):
+        data = make_input(rng)
+        if fast(list(data)) != slow(list(data)):
+            return "differs for " + str(data)
+    return "all equal"
+
+def kadane_wrong(nums):                          # classic bug: starts with best = 0
+    best = current = 0
+    for x in nums:
+        current = max(0, current + x)
+        best = max(best, current)
+    return best
+
+brute = lambda a: max(sum(a[i:j]) for i in range(len(a)) for j in range(i + 1, len(a) + 1))
+result = check(kadane_wrong, brute, lambda r: [r.randint(-5, 5) for _ in range(r.randint(1, 4))])
+print(result.split(" for ")[0])  # differs
+```
+
+```javascript
+function check(fast, slow, makeInput, rounds = 300) {   // compare with an obviously correct solution
+    let seed = 1;
+    const random = (n) => (seed = (seed * 48271) % 2147483647) % n;   // repeatable numbers
+    for (let i = 0; i < rounds; i++) {
+        const data = makeInput(random);
+        if (fast([...data]) !== slow([...data])) return `differs for ${data}`;
+    }
+    return "all equal";
+}
+
+function kadaneWrong(nums) {                            // classic bug: starts with best = 0
+    let best = 0, current = 0;
+    for (const x of nums) {
+        current = Math.max(0, current + x);
+        best = Math.max(best, current);
+    }
+    return best;
+}
+
+const brute = (a) => {
+    let best = -Infinity;
+    a.forEach((_, i) => a.slice(i).reduce((sum, x) => ((best = Math.max(best, sum + x)), sum + x), 0));
+    return best;
+};
+const result = check(kadaneWrong, brute, (r) => Array.from({ length: 1 + r(4) }, () => r(11) - 5));
+console.log(result.split(" for ")[0]);  // differs
+```
+
+<a id="75-tips-heuristics-common-pitfalls-mistakes-that-happen-again-and-again"></a>
+
+#### Mistakes that happen again and again
+
+1. **Arrays**: removing elements while looping forward. **Fix**: loop backward or use a write pointer.
+2. **Binary search**: `lo = mid` without rounding up runs forever. **Fix**: learn two templates and never mix them.
+3. **Sliding window**: used with negative numbers. **Fix**: prefix sums.
+4. **Hash map**: the element is stored before the look-up and is paired with itself. **Fix**: look first, then store.
+5. **Recursion**: the base case comes too late, or the input does not get smaller. **Fix**: write the base case first.
+6. **Backtracking**: the path is stored without a copy. **Fix**: `path[:]` or `[...path]`.
+7. **DP**: the table is filled in the wrong order. **Fix**: draw the arrows.
+8. **BFS**: marked when taken out and not when added. **Fix**: mark it immediately when adding.
+9. **Dijkstra**: used with negative edges. **Fix**: Bellman-Ford.
+10. **Linked lists**: the next node is lost. **Fix**: save it before you change the link.
+
+> **Interactive animation:** `all-t75-bugs`
+
+<a id="75-tips-heuristics-common-pitfalls-traps-in-python"></a>
+
+#### Traps in Python
+
+1. `[[0] * c] * r` repeats the **same** row. Use a list comprehension.
+2. A default argument such as `path=[]` is shared by all calls.
+3. `//` rounds down: `-7 // 2` is `-4`. For rounding toward zero use `int(a / b)`.
+4. The recursion limit is about 1,000 calls.
+5. `heapq` is a min-heap, and `list.pop(0)` costs `O(N)`.
+
+<a id="75-tips-heuristics-common-pitfalls-traps-in-javascript"></a>
+
+#### Traps in JavaScript
+
+1. `sort()` without a comparator sorts as text.
+2. `%` can be negative: use `((a % m) + m) % m`.
+3. Integers are exact only up to `2^53`. Bit operators use 32 bits.
+4. `Array(3).fill([])` stores the **same** array three times.
+5. `[1, 2] === [1, 2]` is false. Use a string key for pairs in a `Map` or `Set`.
+
+<a id="75-tips-heuristics-common-pitfalls-debugging-in-five-steps"></a>
+
+#### Debugging in five steps
+
+1. Find the **smallest** input that fails.
+2. Say what you expect after **each** step, not only at the end.
+3. Print the state at the start of the loop and compare it with the invariant.
+4. The first line where expectation and output differ is the place of the bug.
+5. Fix the cause, and run **all** earlier tests again.
+
+- **Strength — Small tests with brute force.** They find more bugs than any amount of staring at the code.
+- **Weakness — Random changes.** "Maybe `<=` instead of `<`" without a reason hides the bug for the next input.
+
+> **Tip**
+>
+> Keep a list of your own mistakes. After 20 problems you will see the same three again and again, and those are the ones to practise.
+
+> **Interview**
+>
+> If you find a bug, say it calmly: "This fails for an empty array, let me fix that." Finding your own bugs is a good sign and not a bad one.
+
+<a id="76-cheat-sheet-where-to-go-next"></a>
+
+## 76. Cheat Sheet & Where to Go Next
+
+### Theory
+
+The complete course on one page: costs, templates and links. Use it for a last look before an interview or as a reference at work.
+
+<a id="76-cheat-sheet-where-to-go-next-data-structures"></a>
+
+#### Data structures
+
+```text
+                       access    search     insert     delete     note
+Array                  O(1)      O(N)       O(N)       O(N)       O(1) at the end
+Linked list            O(N)      O(N)       O(1)       O(1)       at a known node
+Stack, queue, deque    ends      O(N)       O(1)       O(1)
+Hash map, hash set     -         O(1) avg   O(1) avg   O(1) avg   no order
+Balanced search tree   O(log N)  O(log N)   O(log N)   O(log N)   sorted, floor, ceiling
+Heap                   O(1) top  O(N)       O(log N)   O(log N)   build O(N)
+Trie                   -         O(L)       O(L)       O(L)       L = word length
+Fenwick, segment tree  -         -          -          -          query, update O(log N)
+Union-Find             -         -          -          -          find, union ~O(1)
+```
+
+<a id="76-cheat-sheet-where-to-go-next-sorting"></a>
+
+#### Sorting
+
+```text
+                 worst        average      space      stable
+Insertion        O(N^2)       O(N^2)       O(1)       yes      small or nearly sorted
+Merge            O(N log N)   O(N log N)   O(N)       yes      lists, counting pairs
+Quick            O(N^2)       O(N log N)   O(log N)   no       arrays in memory
+Heap             O(N log N)   O(N log N)   O(1)       no       little memory
+Counting         O(N + K)     O(N + K)     O(N + K)   yes      small range K
+Radix            O(D(N + B))  O(D(N + B))  O(N + B)   yes      D digits in base B
+Timsort          O(N log N)   O(N log N)   O(N)       yes      built in
+```
+
+<a id="76-cheat-sheet-where-to-go-next-graphs"></a>
+
+#### Graphs
+
+```text
+BFS, DFS            O(V + E)       steps, components, cycles
+Topological sort    O(V + E)       DAG only
+Dijkstra            O(E log V)     no negative weights
+Bellman-Ford        O(V * E)       negative weights, finds negative cycles
+Floyd-Warshall      O(V^3)         all pairs, small V
+Kruskal, Prim       O(E log V)     minimum spanning tree
+Edmonds-Karp        O(V * E^2)     maximum flow
+```
+
+> **Interactive animation:** `all-t76-tour`
+
+<a id="76-cheat-sheet-where-to-go-next-template-binary-search"></a>
+
+#### Template: binary search
+
+```python
+def first_true(lo, hi, test):            # the first x in [lo, hi) with test(x), otherwise hi
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if test(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+nums = [1, 3, 3, 5]
+print(first_true(0, len(nums), lambda i: nums[i] >= 3), first_true(0, len(nums), lambda i: nums[i] > 3))  # 1 3
+```
+
+```javascript
+function firstTrue(lo, hi, test) {       // the first x in [lo, hi) with test(x), otherwise hi
+    while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (test(mid)) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}
+
+const nums = [1, 3, 3, 5];
+console.log(firstTrue(0, nums.length, (i) => nums[i] >= 3), firstTrue(0, nums.length, (i) => nums[i] > 3));  // 1 3
+```
+
+<a id="76-cheat-sheet-where-to-go-next-template-sliding-window"></a>
+
+#### Template: sliding window
+
+```python
+def longest_window(items, limit):        # longest part with at most `limit` different items
+    count, left, best = {}, 0, 0
+    for right, x in enumerate(items):
+        count[x] = count.get(x, 0) + 1               # 1. add on the right
+        while len(count) > limit:                    # 2. repair on the left
+            count[items[left]] -= 1
+            if count[items[left]] == 0:
+                del count[items[left]]
+            left += 1
+        best = max(best, right - left + 1)           # 3. record
+    return best
+
+print(longest_window("eceba", 2), longest_window("aa", 1))  # 3 2
+```
+
+```javascript
+function longestWindow(items, limit) {   // longest part with at most `limit` different items
+    const count = new Map();
+    let left = 0, best = 0;
+    for (let right = 0; right < items.length; right++) {
+        count.set(items[right], (count.get(items[right]) ?? 0) + 1);     // 1. add on the right
+        while (count.size > limit) {                                     // 2. repair on the left
+            const x = items[left++];
+            if (count.get(x) === 1) count.delete(x);
+            else count.set(x, count.get(x) - 1);
+        }
+        best = Math.max(best, right - left + 1);                         // 3. record
+    }
+    return best;
+}
+
+console.log(longestWindow("eceba", 2), longestWindow("aa", 1));  // 3 2
+```
+
+<a id="76-cheat-sheet-where-to-go-next-template-graph-traversal"></a>
+
+#### Template: graph traversal
+
+```python
+from collections import deque
+
+def bfs(neighbours, start):              # distance to every reachable vertex
+    distance, queue = {start: 0}, deque([start])
+    while queue:
+        u = queue.popleft()              # pop() instead gives a depth-first visiting order
+        for v in neighbours(u):
+            if v not in distance:        # mark when adding
+                distance[v] = distance[u] + 1
+                queue.append(v)
+    return distance
+
+print(bfs(lambda n: [m for m in (2 * n, n - 1) if 0 < m <= 10], 3)[5])   # fewest steps from 3 to 5  # 2
+```
+
+```javascript
+function bfs(neighbours, start) {        // distance to every reachable vertex
+    const distance = new Map([[start, 0]]), queue = [start];
+    for (const u of queue) {
+        for (const v of neighbours(u)) {
+            if (!distance.has(v)) {      // mark when adding
+                distance.set(v, distance.get(u) + 1);
+                queue.push(v);
+            }
+        }
+    }
+    return distance;
+}
+
+console.log(bfs((n) => [2 * n, n - 1].filter((m) => m > 0 && m <= 10), 3).get(5));   // fewest steps from 3 to 5  // 2
+```
+
+<a id="76-cheat-sheet-where-to-go-next-template-backtracking"></a>
+
+#### Template: backtracking
+
+```python
+def search(options, is_done, allowed):
+    out, path = [], []
+
+    def explore():
+        if is_done(path):
+            out.append(path[:])          # store a copy
+            return
+        for x in options:
+            if allowed(path, x):
+                path.append(x)           # choose
+                explore()                # explore
+                path.pop()               # unchoose
+
+    explore()
+    return out
+
+print(search([1, 2, 3], lambda p: len(p) == 2, lambda p, x: x not in p))  # [[1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 2]]
+```
+
+```javascript
+function search(options, isDone, allowed) {
+    const out = [], path = [];
+    const explore = () => {
+        if (isDone(path)) {
+            out.push([...path]);         // store a copy
+            return;
+        }
+        for (const x of options) {
+            if (!allowed(path, x)) continue;
+            path.push(x);                // choose
+            explore();                   // explore
+            path.pop();                  // unchoose
+        }
+    };
+    explore();
+    return out;
+}
+
+console.log(JSON.stringify(search([1, 2, 3], (p) => p.length === 2, (p, x) => !p.includes(x))));  // [[1,2],[1,3],[2,1],[2,3],[3,1],[3,2]]
+```
+
+<a id="76-cheat-sheet-where-to-go-next-formulas"></a>
+
+#### Formulas
+
+```text
+1 + 2 + ... + N               N(N + 1) / 2
+1 + 2 + 4 + ... + 2^k         2^(k + 1) - 1
+Subarrays of N elements       N(N + 1) / 2
+Subsets, orders               2^N, N!
+Combinations                  N! / (R! (N - R)!)
+Children in a heap (from 0)   2i + 1, 2i + 2        parent (i - 1) // 2
+Subarrays with element i      (i + 1)(N - i)
+Edges in a tree               V - 1
+```
+
+<a id="76-cheat-sheet-where-to-go-next-words-that-are-easily-confused"></a>
+
+#### Words that are easily confused
+
+1. **Subarray**: contiguous. **Subsequence**: in order, with gaps. **Subset**: without order.
+2. **Depth**: distance from the root. **Height**: distance to the deepest leaf.
+3. **Complete tree**: filled from the left. **Perfect**: all levels full. **Full**: 0 or 2 children.
+4. **Stable**: equal elements keep their order. **In place**: only constant extra memory.
+5. **Amortized**: average over a sequence of operations. **Average case**: average over inputs.
+6. **Memoization**: recursion with a memory. **Tabulation**: a table filled in a loop.
+7. **Backtracking**: undoes choices. **Greedy**: never does.
+
+<a id="76-cheat-sheet-where-to-go-next-the-last-two-minutes-before-an-interview"></a>
+
+#### The last two minutes before an interview
+
+1. Repeat the restating, the example and the constraints.
+2. Brute force first, then the waste, then the improvement.
+3. Say the invariant before you write the loop.
+4. Test: empty, one element, duplicates.
+5. State time and space without being asked.
+
+<a id="76-cheat-sheet-where-to-go-next-where-to-go-next"></a>
+
+#### Where to go next
+
+1. Repeat the topics that felt slow, and solve two problems for each without looking at the solution.
+2. [All DSA courses](dsa-courses.html): the catalog of this site, with other explanations of the same topics.
+3. [Recursion Course](recursion/recursion-course.html): more depth on recursion, backtracking and the way to DP.
+4. [Python documentation: heapq](https://docs.python.org/3/library/heapq.html), [bisect](https://docs.python.org/3/library/bisect.html) and [collections](https://docs.python.org/3/library/collections.html): the tools used in this course.
+5. [MDN: Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map) and [Array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array): the JavaScript side.
+6. [Algorithms, 4th Edition](https://algs4.cs.princeton.edu/home/) by Robert Sedgewick and Kevin Wayne: the free companion site of the classic textbook.
+
+> **Key idea**
+>
+> You do not need to know every solution. You need to recognise the pattern, say the invariant and check the result.
+
+> **Tip**
+>
+> Plan repetition: look at a solved problem again after 1 day, 1 week and 1 month. What you can still explain then is really yours.
