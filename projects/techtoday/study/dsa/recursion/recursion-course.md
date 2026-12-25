@@ -15236,7 +15236,7 @@ Now that you have mastered recursion from call-stack fundamentals through backtr
 
 1. **[DSA Courses Catalog](../dsa-courses.html):** Return to the Data Structures & Algorithms hub to explore all DSA courses.
 2. **[DSA Course](../dsa-course.html):** Apply your recursion mastery directly inside full Trees, Graphs, Dynamic Programming, Divide & Conquer, and Segment Tree units.
-3. **[DSA My Advanced Course](../dsa-my-advanced-course.html):** Practice dozens of full interview-grade Backtracking, Tree, Graph, and DP problem sets with multi-approach solutions.
+3. **[DSA My All Course](../dsa-my-advanced-course.html):** Practice dozens of full interview-grade Backtracking, Tree, Graph, and DP problem sets with multi-approach solutions.
 4. **[Python Documentation — `functools.lru_cache` & `sys.setrecursionlimit`](https://docs.python.org/3/library/functools.html):** Official reference on Python memoization caches, `cache_info()`, and interpreter recursion limits.
 5. **[MIT OpenCourseWare 6.006 — Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/):** Rigorous lectures covering Recursion Trees, the Master Theorem, Dynamic Programming DAGs, and Graph DFS.
 6. **[Visualgo — Recursion Tree & DFS/Backtracking Visualizers](https://visualgo.net/):** Interactive step-by-step visual exploration of recursion trees, graph DFS, and sorting algorithms.
