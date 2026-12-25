@@ -12,7 +12,7 @@
 11. Databases // done
 12. HTML & CSS // done
 13. React Stack // done
-14. MERN
+14. MERN // done
 15. Software Projects
 16. AI Engineering // done
 17. AI Demos // done
