@@ -1,13 +1,44 @@
 <!--
 Source: ai-study-courses.html
 Title: TechToday - AI Study
-Description: Conceptual revision notes, reference code snippets, architecture diagrams, and self-check Q&As across all 26 AI study modules.
+Description: AI Bootcamp hands-on modules & projects plus 26 conceptual revision guides with reference code snippets, architecture diagrams, and self-check Q&As.
 -->
 
 # AI Study
 
-Conceptual revision notes, curated reference code snippets, architecture diagrams, and self-check Q&As distilled from all 26 study modules.
+AI Bootcamp hands-on modules & projects plus conceptual revision notes, curated reference code snippets, architecture diagrams, and self-check Q&As distilled from all 26 study modules.
 
+## AI Bootcamp
+
+1. [01. Your First AI Agent](../ai-bootcamp/01-your-first-ai-agent.html) — From plain LLMs to RAG, agents, the AWS agentic stack, MCP and A2A, the Strands agent loop, and a hands-on Hello World agent on Amazon Bedrock.
+2. [02. Giving Agents Tools](../ai-bootcamp/02-giving-agents-tools.html) — Turn Python functions into agent tools with `@tool`, combine multiple tools, use the prebuilt Strands toolbox and `use_aws`, and build custom, class-based, and async tools.
+3. [03. Agents That Remember](../ai-bootcamp/03-agents-that-remember.html) — Short-term and long-term agent memory, memory on AWS, a personalised Strands agent with Mem0, context management, and Amazon Bedrock AgentCore Memory with a LangGraph checkpointer.
+4. [04. Agents That Work Together](../ai-bootcamp/04-agents-that-work-together.html) — Multi-agent patterns with Strands Agents on Amazon Bedrock: supervisor-worker, agent-as-tool, sequential, parallel and collaborative communication, and swarm and graph orchestration.
+5. [05. How Agents Talk](../ai-bootcamp/05-how-agents-talk.html) — Model Context Protocol (MCP) for connecting agents to tools, resources, and prompts, and the Agent-to-Agent (A2A) protocol for connecting agents to each other with FastMCP and Bedrock labs.
+6. [06. Shipping Agents to Production](../ai-bootcamp/06-shipping-agents-to-production.html) — Taking Strands agents from laptop to production on AWS Lambda, Amazon ECS on Fargate, and Amazon Bedrock AgentCore (Runtime, Gateway, Identity), plus enterprise integration patterns.
+7. [07. Evals, Observability and Governance](../ai-bootcamp/07-evals-observability-and-governance.html) — Evaluate agents with AgentCore Evaluations and LLM-as-a-judge, trace with OpenTelemetry into Jaeger and Langfuse, and govern with Bedrock Guardrails and Cedar.
+8. [08. LLM System Building Blocks](../ai-bootcamp/llm-system-building-blocks.html) — LLM System Design chapter 1: tokens, embeddings, prompts and context windows, temperature, RAG and GraphRAG, context engineering, agents, modalities, measuring performance, and what to do when things go wrong.
+9. [09. Agentic Bug Fixing](../ai-bootcamp/agentic-bug-fixing-code-explainer.html) — A LangGraph agent with an OpenAI model that diagnoses and repairs crashing Python functions: the state, the prompt, the agent graph and the Gradio app, walked through line by line with seven worked examples.
+10. [10. Memory & MCP](../ai-bootcamp/memory-and-mcp.html) — Make agents remember and evolve with short- and long-term memory, then connect them to tools through one standard plug, the Model Context Protocol, explained slide by slide and in code.
+11. [11. Observability & Guardrails](../ai-bootcamp/observability-and-guardrails.html) — See inside your AI agent with LLM observability and LangSmith tracing, then build safe systems with responsible AI and NeMo Guardrails, plus an inventory agent grown from v0 to v7.
+12. [12. Agent Evals](../ai-bootcamp/agent-evals.html) — Tell, with evidence, whether your agent is doing its job: evaluation concepts slide by slide, then component evals in code that score a router, prompt, search and tools and check the LLM judge against a human.
+13. [13. AI Evals in Practice](../ai-bootcamp/ai-evals-in-practice.html) — A five-chapter evals playbook: the framework and team, qualitative and quantitative methods, metrics, AI judges and test sets, experiments and monitoring after launch, governance, and an adaptive learning app case study.
+14. [14. Inventory Agent on AWS](../ai-bootcamp/inventory-agent-aws.html) — Ship an inventory-planning agent (Gradio, FastAPI, LangChain, OpenAI) from a laptop to a secured deployment on AWS ECS Fargate: understand every AWS service, deploy by hand, then automate with GitHub Actions.
+15. [15. AI Agents in Finance](../ai-bootcamp/ai-agents-in-finance.html) — A finance-first, code-first course: agent frameworks, a fundamental analysis system, deep search research agents, reasoning patterns, teams of agents, agentic RAG on filings, and evaluating agents in production.
+16. [16. RAG Lab Setup Guide](../ai-bootcamp/rag-lab-setup-guide.html) — Get your laptop ready for the hands-on RAG modules in 20–30 minutes: Python, a virtual environment, the libraries, an API key, and a one-click check script that confirms everything works.
+17. [17. Embeddings, Similarity Search & Reranking](../ai-bootcamp/rag-lab-1-embeddings-similarity-reranking.html) — Hands-on RAG module 1: turn text into embeddings, find the nearest passages with similarity search, and rerank the results. Try every TODO first, then compare with the step-by-step solution.
+18. [18. Chunking Strategies & HyDE](../ai-bootcamp/rag-lab-2-chunking-strategies.html) — Hands-on RAG module 2: find a good chunk size, compare fixed-length, semantic and Markdown structure-based chunking, and search with a fake answer using HyDE, plus when to use which strategy.
+19. [19. Tool Calling Basics](../ai-bootcamp/rag-lab-3-tool-calling-basics.html) — Hands-on RAG module 3: tool calling from scratch, the same flow with LangChain, and letting the model choose between four tools, with the full message flow behind every call.
+20. [20. Build an Inventory Planning Agent](../ai-bootcamp/rag-lab-4-inventory-agent.html) — Hands-on RAG module 4: build an inventory planning agent in eight steps, from SQLite, embeddings and ChromaDB retrieval to RAG chains, an agent tool loop and the full app, with the inventory maths in real numbers.
+21. [21. AI Engineering — Interview Workshop](../ai-bootcamp/08-ai-engineering-interview-workshop.html) — Four real-world AI engineering project walkthroughs with 24 follow-up questions and 50 practice questions covering architecture trade-offs, RAG, agents, memory, and senior interview prep.
+22. [22. Codex for Backend Engineering](../ai-bootcamp/codex-for-backend-engineering.html) — 26 hands-on guides that build an auction-house backend with the Codex coding agent: plan mode, PostgreSQL row locking, Playwright concurrency tests, Socket.io and Redis, RabbitMQ, Stripe checkout, code reviews, and Jaeger tracing.
+23. [23. Production RAG from Scratch](../ai-bootcamp/09-production-rag.html) — From a 60-line demo to a production-ready RAG system: document ingestion, PDF text extraction and OCR, chunking strategies, embeddings, hybrid retrieval, reranking, and grounded evaluation.
+24. [24. Agentic RAG Guide](../ai-bootcamp/10-agentic-rag-guide.html) — Build an AI team that answers questions from your PDF, routes to the internet when answers are missing, checks hallucination graders, and corrects its own work with line-by-line walkthroughs.
+25. [25. Deep Search Agents](../ai-bootcamp/11-deep-search-agents.html) — Design and build multi-agent deep research systems: query planning, parallel web exploration, source credibility checking, cross-referencing conflicting facts, and synthesising cited reports.
+26. [26. RAG & Deep Search Revision Notes](../ai-bootcamp/12-rag-and-deep-search-revision-notes.html) — Quick revision of Production RAG, Agentic RAG, Deep Search Agents and the AI Vendor Risk Assessor capstone: end-to-end architectures, mental maps, step-by-step guides for similar problems, project maps, decision rules, important numbers, cheat sheets and 5–10 minute super quick revisions.
+27. [Project 01: AI Agents in Finance](../ai-bootcamp/project-01-ai-agents-in-finance.html) — Finance domain concepts and hands-on agent labs: earnings-call JSON summariser, live price agent, financial ratio retriever, rebalancing assistant with memory, and Buy/Hold/Sell pipeline.
+28. [Project 02: NPS Analyst in a Box](../ai-bootcamp/project-02-nps-analyst-in-a-box.html) — A five-agent Net Promoter Score (NPS) analyst for banking: promoters, passives and detractors, revenue at risk, root-cause theme clustering, and leadership action briefs.
+29. [Project 03: AI Vendor Risk Assessor](../ai-bootcamp/project-03-ai-vendor-risk-assessor.html) — End-to-end capstone system: automated vendor risk assessment combining a production RAG policy library, multi-agent router with graders, real-time web deep research, and human-in-the-loop review.
 
 ## Foundations & Core AI Modules
 
