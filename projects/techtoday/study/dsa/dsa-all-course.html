@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>DSA All Course | TechToday</title>
+    <meta name="description"
+        content="Data structures and algorithms from basic to advanced: arrays, lists, hashing, trees, heaps, tries, range queries and graphs, then array patterns, sorting, searching, strings, backtracking, greedy, graph algorithms and dynamic programming." />
+    <link rel="icon" href="../../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="dsa-study.css" />
+    <link rel="stylesheet" href="../../site-header.css" />
+</head>
+
+<body class="is-all" data-accordion="managed">
+    <header class="tt-site-header">
+        <nav class="tt-site-nav" aria-label="Main navigation">
+            <a class="tt-site-brand" href="../../index.html">
+                <span class="tt-site-logo" aria-hidden="true"></span>
+                <span>TechToday</span>
+            </a>
+            <a href="dsa-courses.html" class="nav-back-link">&larr; DSA Courses</a>
+        </nav>
+    </header>
+    <div class="progress" aria-hidden="true"></div>
+    <main class="study-layout">
+        <nav class="topic-menu" aria-label="Topics">
+            <details class="topic-menu-panel">
+                <summary>Topics</summary>
+                <ol class="table-of-contents table-of-contents-numbered">
+                    <li class="toc-level-heading toc-level-basic" aria-hidden="true">Basic</li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-1"><span class="toc-unit-badge">Unit 1</span><span class="toc-unit-title">Foundations · Complexity</span></a></li>
+                    <li><a href="#1-time-space-complexity">Time &amp; Space Complexity</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-2"><span class="toc-unit-badge">Unit 2</span><span class="toc-unit-title">Data Structures · Arrays, Matrices &amp; Strings</span></a></li>
+                    <li><a href="#2-arrays-subarrays">Arrays &amp; Subarrays</a></li>
+                    <li><a href="#3-matrices-grids">Matrices &amp; Grids</a></li>
+                    <li><a href="#4-strings">Strings</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-3"><span class="toc-unit-badge">Unit 3</span><span class="toc-unit-title">Data Structures · Linked Lists, Stacks &amp; Queues</span></a></li>
+                    <li><a href="#5-singly-linked-lists">Singly Linked Lists</a></li>
+                    <li><a href="#6-stacks">Stacks</a></li>
+                    <li><a href="#7-queues-circular-queues">Queues &amp; Circular Queues</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-4"><span class="toc-unit-badge">Unit 4</span><span class="toc-unit-title">Data Structures · Hashing</span></a></li>
+                    <li><a href="#8-hash-sets-hash-maps">Hash Sets &amp; Hash Maps</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-5"><span class="toc-unit-badge">Unit 5</span><span class="toc-unit-title">Data Structures · Trees &amp; Graphs</span></a></li>
+                    <li><a href="#9-binary-n-ary-trees">Binary &amp; N-ary Trees</a></li>
+                    <li><a href="#10-graph-representations">Graph Representations</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-6"><span class="toc-unit-badge">Unit 6</span><span class="toc-unit-title">Algorithms · Core Array Patterns</span></a></li>
+                    <li><a href="#11-prefix-sums-carry-forward">Prefix Sums &amp; Carry Forward</a></li>
+                    <li><a href="#12-two-pointers">Two Pointers</a></li>
+                    <li><a href="#13-sliding-window">Sliding Window</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-7"><span class="toc-unit-badge">Unit 7</span><span class="toc-unit-title">Algorithms · Searching &amp; Simple Sorting</span></a></li>
+                    <li><a href="#14-linear-binary-search">Linear &amp; Binary Search</a></li>
+                    <li><a href="#15-bubble-selection-insertion-sort">Bubble, Selection &amp; Insertion Sort</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-8"><span class="toc-unit-badge">Unit 8</span><span class="toc-unit-title">Algorithms · Recursion &amp; Traversal</span></a></li>
+                    <li><a href="#16-recursion-basics">Recursion Basics</a></li>
+                    <li><a href="#17-tree-graph-traversals">Tree &amp; Graph Traversals</a></li>
+                    <li><a href="#18-basic-recap">Basic Recap</a></li>
+                    <li class="toc-level-heading toc-level-advanced" aria-hidden="true">Advanced</li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-9"><span class="toc-unit-badge">Unit 9</span><span class="toc-unit-title">Data Structures · Linear Structures in Depth</span></a></li>
+                    <li><a href="#19-doubly-circular-random-pointer-lists">Doubly, Circular &amp; Random-Pointer Lists</a></li>
+                    <li><a href="#20-monotonic-stacks">Monotonic Stacks</a></li>
+                    <li><a href="#21-expression-evaluation-stacks">Expression Evaluation Stacks</a></li>
+                    <li><a href="#22-deques-monotonic-queues">Deques &amp; Monotonic Queues</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-10"><span class="toc-unit-badge">Unit 10</span><span class="toc-unit-title">Data Structures · Hash Table Internals</span></a></li>
+                    <li><a href="#23-hash-table-internals-ordered-maps">Hash Table Internals &amp; Ordered Maps</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-11"><span class="toc-unit-badge">Unit 11</span><span class="toc-unit-title">Data Structures · Search Trees</span></a></li>
+                    <li><a href="#24-binary-search-trees">Binary Search Trees</a></li>
+                    <li><a href="#25-balanced-trees-b-trees">Balanced Trees &amp; B-Trees</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-12"><span class="toc-unit-badge">Unit 12</span><span class="toc-unit-title">Data Structures · Heaps</span></a></li>
+                    <li><a href="#26-heaps-priority-queues">Heaps &amp; Priority Queues</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-13"><span class="toc-unit-badge">Unit 13</span><span class="toc-unit-title">Data Structures · Tries &amp; Range Queries</span></a></li>
+                    <li><a href="#27-tries">Tries</a></li>
+                    <li><a href="#28-fenwick-trees">Fenwick Trees</a></li>
+                    <li><a href="#29-segment-trees">Segment Trees</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-14"><span class="toc-unit-badge">Unit 14</span><span class="toc-unit-title">Data Structures · Set Partition &amp; Design</span></a></li>
+                    <li><a href="#30-union-find">Union-Find</a></li>
+                    <li><a href="#31-lru-lfu-caches">LRU &amp; LFU Caches</a></li>
+                    <li><a href="#32-snapshot-array-iterators-feed-design">Snapshot Array, Iterators &amp; Feed Design</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-15"><span class="toc-unit-badge">Unit 15</span><span class="toc-unit-title">Algorithms · Maths &amp; Bits</span></a></li>
+                    <li><a href="#33-recurrences-master-theorem-memory">Recurrences, Master Theorem &amp; Memory</a></li>
+                    <li><a href="#34-modular-arithmetic-gcd-exponentiation">Modular Arithmetic, GCD &amp; Exponentiation</a></li>
+                    <li><a href="#35-primes-sieves-combinatorics">Primes, Sieves &amp; Combinatorics</a></li>
+                    <li><a href="#36-bit-manipulation">Bit Manipulation</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-16"><span class="toc-unit-badge">Unit 16</span><span class="toc-unit-title">Algorithms · Advanced Array Patterns</span></a></li>
+                    <li><a href="#37-kadanes-algorithm-variants">Kadane's Algorithm &amp; Variants</a></li>
+                    <li><a href="#38-contribution-difference-arrays-2d-prefix-sums">Contribution, Difference Arrays &amp; 2D Prefix Sums</a></li>
+                    <li><a href="#39-voting-index-marking-shuffling">Voting, Index Marking &amp; Shuffling</a></li>
+                    <li><a href="#40-matrix-transformations">Matrix Transformations</a></li>
+                    <li><a href="#41-intervals-sweep-line">Intervals &amp; Sweep Line</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-17"><span class="toc-unit-badge">Unit 17</span><span class="toc-unit-title">Algorithms · Advanced Searching</span></a></li>
+                    <li><a href="#42-rotated-jump-interpolation-search">Rotated, Jump &amp; Interpolation Search</a></li>
+                    <li><a href="#43-binary-search-on-answer">Binary Search on Answer</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-18"><span class="toc-unit-badge">Unit 18</span><span class="toc-unit-title">Algorithms · Advanced Sorting</span></a></li>
+                    <li><a href="#44-merge-sort-inversions">Merge Sort &amp; Inversions</a></li>
+                    <li><a href="#45-quick-sort-3-way-partition-quickselect">Quick Sort, 3-Way Partition &amp; Quickselect</a></li>
+                    <li><a href="#46-shell-heap-hybrid-custom-sorts">Shell, Heap, Hybrid &amp; Custom Sorts</a></li>
+                    <li><a href="#47-counting-radix-bucket-cyclic-sort">Counting, Radix, Bucket &amp; Cyclic Sort</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-19"><span class="toc-unit-badge">Unit 19</span><span class="toc-unit-title">Algorithms · Strings</span></a></li>
+                    <li><a href="#48-palindromes-manachers-algorithm">Palindromes &amp; Manacher's Algorithm</a></li>
+                    <li><a href="#49-rabin-karp-kmp">Rabin-Karp &amp; KMP</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-20"><span class="toc-unit-badge">Unit 20</span><span class="toc-unit-title">Algorithms · Recursion &amp; Backtracking</span></a></li>
+                    <li><a href="#50-recursion-patterns">Recursion Patterns</a></li>
+                    <li><a href="#51-tail-calls-trampolines-recursion-to-iteration">Tail Calls, Trampolines &amp; Recursion to Iteration</a></li>
+                    <li><a href="#52-subsets-combinations-permutations">Subsets, Combinations &amp; Permutations</a></li>
+                    <li><a href="#53-constraint-satisfaction-grid-backtracking">Constraint Satisfaction &amp; Grid Backtracking</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-21"><span class="toc-unit-badge">Unit 21</span><span class="toc-unit-title">Algorithms · Greedy &amp; Heap Patterns</span></a></li>
+                    <li><a href="#54-greedy-algorithms">Greedy Algorithms</a></li>
+                    <li><a href="#55-heap-patterns">Heap Patterns</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-22"><span class="toc-unit-badge">Unit 22</span><span class="toc-unit-title">Algorithms · Trees</span></a></li>
+                    <li><a href="#56-morris-traversal-tree-metrics-paths">Morris Traversal, Tree Metrics &amp; Paths</a></li>
+                    <li><a href="#57-tree-construction-serialization-lca">Tree Construction, Serialization &amp; LCA</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-23"><span class="toc-unit-badge">Unit 23</span><span class="toc-unit-title">Algorithms · Graphs</span></a></li>
+                    <li><a href="#58-connectivity-flood-fill-bfs-variants">Connectivity, Flood Fill &amp; BFS Variants</a></li>
+                    <li><a href="#59-cycles-colouring-topological-sort">Cycles, Colouring &amp; Topological Sort</a></li>
+                    <li><a href="#60-shortest-paths">Shortest Paths</a></li>
+                    <li><a href="#61-minimum-spanning-trees">Minimum Spanning Trees</a></li>
+                    <li><a href="#62-network-flow">Network Flow</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-24"><span class="toc-unit-badge">Unit 24</span><span class="toc-unit-title">Algorithms · Dynamic Programming &amp; Games</span></a></li>
+                    <li><a href="#63-dp-foundations-1d-dp">DP Foundations &amp; 1D DP</a></li>
+                    <li><a href="#64-longest-increasing-subsequence">Longest Increasing Subsequence</a></li>
+                    <li><a href="#65-grid-dp-catalan-numbers">Grid DP &amp; Catalan Numbers</a></li>
+                    <li><a href="#66-knapsack">Knapsack</a></li>
+                    <li><a href="#67-dp-on-strings">DP on Strings</a></li>
+                    <li><a href="#68-partition-interval-dp">Partition &amp; Interval DP</a></li>
+                    <li><a href="#69-dp-on-trees-graphs">DP on Trees &amp; Graphs</a></li>
+                    <li><a href="#70-digit-bitmask-dp">Digit &amp; Bitmask DP</a></li>
+                    <li><a href="#71-game-theory-minimax-alpha-beta">Game Theory: Minimax &amp; Alpha-Beta</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-25"><span class="toc-unit-badge">Unit 25</span><span class="toc-unit-title">Synthesis · Choosing &amp; Applying</span></a></li>
+                    <li><a href="#72-multi-approach-comparisons">Multi-Approach Comparisons</a></li>
+                    <li><a href="#73-problem-solving-playbook">Problem-Solving Playbook</a></li>
+                    <li><a href="#74-mental-models-visualisation-guide">Mental Models &amp; Visualisation Guide</a></li>
+                    <li><a href="#75-tips-heuristics-common-pitfalls">Tips, Heuristics &amp; Common Pitfalls</a></li>
+                    <li><a href="#76-cheat-sheet-where-to-go-next">Cheat Sheet &amp; Where to Go Next</a></li>
+                </ol>
+            </details>
+        </nav>
+        <script>if (window.matchMedia("(min-width: 961px)").matches) document.querySelector(".topic-menu .topic-menu-panel").open = true;</script>
+        <article class="study">
+            <h1 id="dsa-all-course">DSA All<a class="headerlink" href="#dsa-all-course" title="Permanent link">#</a></h1>
+            <p class="lede">Start with <strong>Basic</strong> for the structures and patterns you will use every week, then continue to <strong>Advanced</strong> for internals, specialised structures and the full algorithm toolkit. Within each level, data structures come first and algorithms follow; expand any topic, solution or animation to explore step by step.</p>
+
+            <div class="course-toolbar">
+                <div class="course-toolbar-info">
+                    <a class="level-pill level-pill-basic" href="#basic">Basic &middot; 18 Topics</a>
+                    <span class="dot">&bull;</span>
+                    <a class="level-pill level-pill-advanced" href="#advanced">Advanced &middot; 58 Topics</a>
+                    <span class="dot">&bull;</span>
+                    <span>Theory, Animated Solutions &amp; Runnable Python and JavaScript</span>
+                </div>
+            </div>
+            <div class="course-toolbar-actions">
+                <button type="button" class="action-btn" data-course-action="expand-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="7 13 12 18 17 13"></polyline>
+                        <polyline points="7 6 12 11 17 6"></polyline>
+                    </svg>
+                    <span>Expand All</span>
+                </button>
+                <button type="button" class="action-btn" data-course-action="collapse-all">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="17 11 12 6 7 11"></polyline>
+                        <polyline points="17 18 12 13 7 18"></polyline>
+                    </svg>
+                    <span>Collapse All</span>
+                </button>
+            </div>
+
+            <!-- ==== BASIC -->
+            <div class="level-group level-basic">
+                <div class="level-divider level-basic" id="basic">
+                    <div class="level-divider-badge">Level 1 &middot; Topics 1&ndash;18</div>
+                    <h2 class="level-divider-title">Basic<a class="headerlink" href="#basic" title="Permanent link">#</a></h2>
+                    <p class="level-divider-desc">The structures and patterns you will use every week: complexity, arrays, strings, lists, stacks, queues, hashing, trees and graphs, then the core algorithms that run on them. After Basic you can solve most everyday interview and on-the-job problems.</p>
+                </div>
+
+                <div class="unit-divider" id="unit-1">
+                    <div class="unit-divider-badge">Unit 1</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Foundations · Complexity<a class="headerlink" href="#unit-1" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">How to measure code before writing it. Every later topic is judged with these tools.</p>
+                    </div>
+                </div>
+
+<!-- ====== 1: Time &amp; Space Complexity ====== -->
+<section class="topic-section is-collapsed" id="sec-1-time-space-complexity" data-topic="1-time-space-complexity">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-1-time-space-complexity">
+        <div class="topic-header-main">
+            <span class="topic-badge">1</span>
+            <h2 id="1-time-space-complexity" class="topic-title">Time &amp; Space Complexity<a class="headerlink" href="#1-time-space-complexity" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-1-time-space-complexity">
+        <div class="part-section is-collapsed" id="1-time-space-complexity-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-1-time-space-complexity-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#1-time-space-complexity-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-1-time-space-complexity-theory">
+                <ul class="meta-strip">
+                    <li><b>Constant</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Logarithmic</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Linear</b> <code class="big-o o-good">O(N)</code></li>
+                    <li><b>Linearithmic</b> <code class="big-o o-ok">O(N log N)</code></li>
+                    <li><b>Quadratic</b> <code class="big-o o-bad">O(N^2)</code></li>
+                    <li><b>Exponential</b> <code class="big-o o-bad">O(2^N)</code></li>
+                </ul>
+                <p>Time complexity describes how the number of steps grows as the input grows. Space complexity describes how the extra memory grows. Neither measures seconds: they measure the <strong>shape of growth</strong>, which stays the same on every machine.</p>
+                <ol class="theory-ordered-list">
+                    <li>**Count steps as a function of <code>N</code>.** One loop over the input is <code>N</code> steps; a loop inside a loop is <code>N * N</code>.</li>
+                    <li><strong>Keep the fastest-growing term.</strong> <code>3N^2 + 5N + 20</code> becomes <code>O(N^2)</code>, because the other terms stop mattering once <code>N</code> is large.</li>
+                    <li><strong>Drop constant factors.</strong> <code>O(3N)</code> and <code>O(N)</code> have the same shape: doubling <code>N</code> doubles both.</li>
+                    <li><strong>Name every independent input.</strong> Looping over <code>A</code> and then <code>B</code> is <code>O(N + M)</code>, not <code>O(N)</code>.</li>
+                    <li><strong>Count only extra memory for space.</strong> The input itself is usually excluded; the recursion stack is always included.</li>
+                </ol>
+                <h4 id="1-time-space-complexity-reading-complexity-from-code" class="theory-subheading">Reading complexity from code<a class="headerlink" href="#1-time-space-complexity-reading-complexity-from-code" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Statements in sequence add: <code>O(N) + O(N) = O(N)</code>.</li>
+                    <li>Nested loops multiply: <code>O(N) * O(M) = O(N * M)</code>.</li>
+                    <li>A variable that halves or doubles each step gives <code>O(log N)</code>.</li>
+                    <li>A loop over <code>N</code> items with a halving loop inside gives <code>O(N log N)</code>.</li>
+                    <li>A triangular loop, <code>j</code> from <code>i</code> to <code>N</code>, runs <code>N(N + 1) / 2</code> times, which is still <code>O(N^2)</code>.</li>
+                </ol>
+                <div class="ascii">Steps for N = 1,000,000
+O(log N)     about 20
+O(N)         1,000,000
+O(N log N)   about 20,000,000
+O(N^2)       1,000,000,000,000   &lt;- far too slow</div>
+                <div class="analogy">
+                    <span class="analogy-icon">📖</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a phone book</b><p>Finding a name by reading every page is <code>O(N)</code>. Opening the middle and discarding half each time is <code>O(log N)</code>: doubling the book adds only one more look. To visualise any algorithm, ask what happens to the work when the input doubles.</p></div>
+                </div>
+                <div class="viz" data-viz="all-t01-growth"></div>
+                <h4 id="1-time-space-complexity-best-average-worst-and-amortized" class="theory-subheading">Best, average, worst and amortized<a class="headerlink" href="#1-time-space-complexity-best-average-worst-and-amortized" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Best case</strong> is the luckiest input: linear search finds the target first, <code>O(1)</code>.</li>
+                    <li><strong>Worst case</strong> is the promise you can rely on: the target is last or missing, <code>O(N)</code>. Quote this one unless asked otherwise.</li>
+                    <li><strong>Average case</strong> averages over typical inputs, such as <code>O(N log N)</code> for quick sort.</li>
+                    <li><strong>Amortized cost</strong> averages over a sequence of operations. A dynamic array append is occasionally <code>O(N)</code> because it copies, yet <code>N</code> appends together cost under <code>3N</code> writes, so each is <code>O(1)</code> amortized.</li>
+                </ol>
+                <h4 id="1-time-space-complexity-using-constraints-to-choose-an-approach" class="theory-subheading">Using constraints to choose an approach<a class="headerlink" href="#1-time-space-complexity-using-constraints-to-choose-an-approach" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>A judge or service typically allows around <code>10^7</code> to <code>10^8</code> simple steps per second.</li>
+                    <li><code>N &lt;= 20</code> permits <code>O(2^N)</code>: subsets and bitmasks.</li>
+                    <li><code>N &lt;= 500</code> permits <code>O(N^3)</code>; <code>N &lt;= 5,000</code> permits <code>O(N^2)</code>.</li>
+                    <li><code>N &lt;= 10^6</code> needs <code>O(N log N)</code> or <code>O(N)</code>.</li>
+                    <li><code>N</code> around <code>10^18</code> needs <code>O(log N)</code> or a formula.</li>
+                </ol>
+                <pre><code data-lang="python">
+def count_halvings(n):
+    steps = 0
+    while n &gt; 1:
+        n //= 2      # the problem halves, so the loop runs log2(n) times
+        steps += 1
+    return steps
+
+print(count_halvings(1024))  # 10
+print(count_halvings(1_000_000))  # 19
+</code></pre>
+                <div class="callout callout-tip"><p>Read the constraint line before the problem. It often tells you the target complexity, and that narrows the technique to two or three candidates.</p></div>
+                <div class="callout callout-warn"><p>Built-in calls hide loops. <code>x in some_list</code>, slicing and string concatenation are all <code>O(N)</code>, so using one inside a loop can quietly produce <code>O(N^2)</code>.</p></div>
+                <div class="callout callout-interview"><p>State time and space for every solution without being asked, and say what <code>N</code> is. Then name the bottleneck: the step you would attack to go faster.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="1-time-space-complexity-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-1-time-space-complexity-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#1-time-space-complexity-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-1-time-space-complexity-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Count the steps of a halving inner loop</p>
+                    <p>For each <code>i</code> from <code>1</code> to <code>N</code>, an inner loop starts at <code>N</code> and halves until it reaches <code>0</code>. How many times does the inner body run, and what is the complexity?</p>
+                    <div class="ascii">N = 8: the inner loop visits 8, 4, 2, 1 -&gt; 4 steps
+Outer loop runs 8 times -&gt; 8 * 4 = 32 steps</div>
+                    <h4 id="1-time-space-complexity-q1-count-by-simulation" class="theory-subheading">1. Count by simulation <span class="sol-complexity">T(N log N), S(1)</span><a class="headerlink" href="#1-time-space-complexity-q1-count-by-simulation" title="Permanent link">#</a></h4>
+                    <p>Draw the inner loop as a line that is cut in half each time. The invariant is that after <code>k</code> steps <code>N / 2^k</code> remains, so it ends after about <code>log2 N</code> steps. The outer loop just repeats that <code>N</code> times.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Count by simulation
+def count_steps(n):
+    total = 0
+    for _ in range(n):
+        j = n
+        while j &gt; 0:
+            total += 1
+            j //= 2
+    return total
+
+print(count_steps(8))  # 32
+print(count_steps(1000))  # 10000
+
+# Time Complexity: O(N log N) - N outer passes, each with floor(log2 N) + 1 halvings
+# Space Complexity: O(1) - two counters
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Count by simulation
+function countSteps(n) {
+    let total = 0;
+    for (let i = 0; i &lt; n; i++) {
+        for (let j = n; j &gt; 0; j = Math.floor(j / 2)) total++;
+    }
+    return total;
+}
+
+console.log(countSteps(8));  // 32
+console.log(countSteps(1000));  // 10000
+
+// Time Complexity: O(N log N) - N outer passes, each with floor(log2 N) + 1 halvings
+// Space Complexity: O(1) - two counters
+</code></pre></div>
+                    </div>
+                    <h4 id="1-time-space-complexity-q1-use-the-formula" class="theory-subheading">2. Use the formula <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#1-time-space-complexity-q1-use-the-formula" title="Permanent link">#</a></h4>
+                    <p>Every outer pass does identical work, so count one pass and multiply. <strong>Tip:</strong> <code>floor(log2 N) + 1</code> is exactly the number of binary digits of <code>N</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Use the formula
+def count_steps(n):
+    return n * n.bit_length()
+
+print(count_steps(8))  # 32
+print(count_steps(1000))  # 10000
+
+# Time Complexity: O(log N) - the bit length is found by halving once
+# Space Complexity: O(1) - a single counter
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Use the formula
+function countSteps(n) {
+    return n * n.toString(2).length;
+}
+
+console.log(countSteps(8));  // 32
+console.log(countSteps(1000));  // 10000
+
+// Time Complexity: O(log N) - the bit length is found by halving once
+// Space Complexity: O(1) - a single counter
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t01-halving"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Sum of the first N natural numbers</p>
+                    <p>Given <code>N</code>, return <code>1 + 2 + ... + N</code>. Compare a loop with a formula.</p>
+                    <h4 id="1-time-space-complexity-q2-running-loop" class="theory-subheading">1. Running loop <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#1-time-space-complexity-q2-running-loop" title="Permanent link">#</a></h4>
+                    <p>The direct reading of the problem: hold a running total. It is correct but does <code>N</code> steps for an answer that depends only on <code>N</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Running loop
+def sum_loop(n):
+    total = 0
+    for value in range(1, n + 1):
+        total += value
+    return total
+
+print(sum_loop(10))  # 55
+print(sum_loop(100))  # 5050
+
+# Time Complexity: O(N) - one addition per number
+# Space Complexity: O(1) - one accumulator
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Running loop
+function sumLoop(n) {
+    let total = 0;
+    for (let value = 1; value &lt;= n; value++) total += value;
+    return total;
+}
+
+console.log(sumLoop(10));  // 55
+console.log(sumLoop(100));  // 5050
+
+// Time Complexity: O(N) - one addition per number
+// Space Complexity: O(1) - one accumulator
+</code></pre></div>
+                    </div>
+                    <h4 id="1-time-space-complexity-q2-pairing-formula" class="theory-subheading">2. Pairing formula <span class="sol-complexity">T(1), S(1)</span><a class="headerlink" href="#1-time-space-complexity-q2-pairing-formula" title="Permanent link">#</a></h4>
+                    <p>Picture the numbers in a row and pair the ends: <code>1 + N</code>, <code>2 + (N - 1)</code> and so on. Every pair sums to <code>N + 1</code> and there are <code>N / 2</code> pairs. This same formula counts pairs and subarrays later.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Pairing formula
+def sum_formula(n):
+    return n * (n + 1) // 2
+
+print(sum_formula(10))  # 55
+print(sum_formula(100))  # 5050
+
+# Time Complexity: O(1) - a fixed number of arithmetic operations
+# Space Complexity: O(1) - no extra storage
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Pairing formula
+function sumFormula(n) {
+    return (n * (n + 1)) / 2;
+}
+
+console.log(sumFormula(10));  // 55
+console.log(sumFormula(100));  // 5050
+
+// Time Complexity: O(1) - a fixed number of arithmetic operations
+// Space Complexity: O(1) - no extra storage
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t01-pairing"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Why appending to a dynamic array is O(1) amortized</p>
+                    <p>A dynamic array starts with capacity <code>1</code> and doubles when full, copying every element. How many element copies happen over <code>N</code> appends?</p>
+                    <div class="ascii">Appends 1..8 -&gt; copies happen at sizes 1, 2, 4 -&gt; 1 + 2 + 4 = 7 copies</div>
+                    <h4 id="1-time-space-complexity-q3-simulate-the-growth" class="theory-subheading">Simulate the growth <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#1-time-space-complexity-q3-simulate-the-growth" title="Permanent link">#</a></h4>
+                    <p>Track two numbers: size and capacity. Copies follow <code>1 + 2 + 4 + ...</code>, a sum that is always less than twice its last term. <strong>Watch out:</strong> growing by a fixed amount instead of doubling makes the total <code>O(N^2)</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Simulate the growth
+def count_copies(n):
+    size, capacity, copies = 0, 1, 0
+    for _ in range(n):
+        if size == capacity:
+            copies += size       # move every existing element
+            capacity *= 2
+        size += 1
+    return copies
+
+print(count_copies(8))  # 7
+print(count_copies(1000), count_copies(1000) &lt; 2 * 1000)  # 1023 True
+
+# Time Complexity: O(N) - N appends plus fewer than 2N copies
+# Space Complexity: O(1) - only counters are kept
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Simulate the growth
+function countCopies(n) {
+    let size = 0, capacity = 1, copies = 0;
+    for (let i = 0; i &lt; n; i++) {
+        if (size === capacity) {
+            copies += size;      // move every existing element
+            capacity *= 2;
+        }
+        size++;
+    }
+    return copies;
+}
+
+console.log(countCopies(8));  // 7
+console.log(countCopies(1000), countCopies(1000) &lt; 2 * 1000);  // 1023 true
+
+// Time Complexity: O(N) - N appends plus fewer than 2N copies
+// Space Complexity: O(1) - only counters are kept
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t01-amortized"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+                <div class="unit-divider" id="unit-2">
+                    <div class="unit-divider-badge">Unit 2</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Data Structures · Arrays, Matrices &amp; Strings<a class="headerlink" href="#unit-2" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Contiguous storage: the structure behind most problems and most other structures.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-3">
+                    <div class="unit-divider-badge">Unit 3</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Data Structures · Linked Lists, Stacks &amp; Queues<a class="headerlink" href="#unit-3" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Structures defined by how elements are linked and in what order they leave.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-4">
+                    <div class="unit-divider-badge">Unit 4</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Data Structures · Hashing<a class="headerlink" href="#unit-4" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Trading memory for constant-time lookup.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-5">
+                    <div class="unit-divider-badge">Unit 5</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Data Structures · Trees &amp; Graphs<a class="headerlink" href="#unit-5" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Structures that model hierarchy and arbitrary connections.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-6">
+                    <div class="unit-divider-badge">Unit 6</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Algorithms · Core Array Patterns<a class="headerlink" href="#unit-6" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Three patterns that turn quadratic scans into linear ones.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-7">
+                    <div class="unit-divider-badge">Unit 7</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Algorithms · Searching &amp; Simple Sorting<a class="headerlink" href="#unit-7" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Finding things quickly, and the three sorts that explain what sorting costs.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-8">
+                    <div class="unit-divider-badge">Unit 8</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Algorithms · Recursion &amp; Traversal<a class="headerlink" href="#unit-8" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Solving a problem through smaller copies of itself, then visiting every node of a tree or graph.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ==== ADVANCED -->
+            <div class="level-group level-advanced">
+                <div class="level-divider level-advanced" id="advanced">
+                    <div class="level-divider-badge">Level 2 &middot; Topics 19&ndash;76</div>
+                    <h2 class="level-divider-title">Advanced<a class="headerlink" href="#advanced" title="Permanent link">#</a></h2>
+                    <p class="level-divider-desc">Internals, specialised structures and the full algorithm toolkit: balanced trees, range queries, design problems, number theory, advanced sorting, backtracking, greedy, graph algorithms and dynamic programming.</p>
+                </div>
+
+                <div class="unit-divider" id="unit-9">
+                    <div class="unit-divider-badge">Unit 9</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Data Structures · Linear Structures in Depth<a class="headerlink" href="#unit-9" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Two-way links, monotonic order and expression stacks.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-10">
+                    <div class="unit-divider-badge">Unit 10</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Data Structures · Hash Table Internals<a class="headerlink" href="#unit-10" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">What happens inside a map when keys collide and the table fills up.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-11">
+                    <div class="unit-divider-badge">Unit 11</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Data Structures · Search Trees<a class="headerlink" href="#unit-11" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Keeping data sorted while it changes.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-12">
+                    <div class="unit-divider-badge">Unit 12</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Data Structures · Heaps<a class="headerlink" href="#unit-12" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Fast access to the smallest or largest element and nothing more.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-13">
+                    <div class="unit-divider-badge">Unit 13</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Data Structures · Tries &amp; Range Queries<a class="headerlink" href="#unit-13" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Trees specialised for prefixes and for questions about ranges.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-14">
+                    <div class="unit-divider-badge">Unit 14</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Data Structures · Set Partition &amp; Design<a class="headerlink" href="#unit-14" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Tracking groups, and combining simple structures into caches, versioned arrays and feeds.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-15">
+                    <div class="unit-divider-badge">Unit 15</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Algorithms · Maths &amp; Bits<a class="headerlink" href="#unit-15" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">The number tools behind hashing, counting problems and compact state.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-16">
+                    <div class="unit-divider-badge">Unit 16</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Algorithms · Advanced Array Patterns<a class="headerlink" href="#unit-16" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Running state, contribution counting, in-place tricks and interval sweeps.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-17">
+                    <div class="unit-divider-badge">Unit 17</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Algorithms · Advanced Searching<a class="headerlink" href="#unit-17" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Binary search beyond a plain sorted array.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-18">
+                    <div class="unit-divider-badge">Unit 18</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Algorithms · Advanced Sorting<a class="headerlink" href="#unit-18" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Divide-and-conquer sorts, production hybrids and sorts that never compare.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-19">
+                    <div class="unit-divider-badge">Unit 19</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Algorithms · Strings<a class="headerlink" href="#unit-19" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Linear-time palindromes and pattern matching.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-20">
+                    <div class="unit-divider-badge">Unit 20</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Algorithms · Recursion &amp; Backtracking<a class="headerlink" href="#unit-20" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Recursion as a design tool, how the runtime executes it, and systematic search.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-21">
+                    <div class="unit-divider-badge">Unit 21</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Algorithms · Greedy &amp; Heap Patterns<a class="headerlink" href="#unit-21" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">When the best local choice is provably safe, and how a heap keeps finding it.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-22">
+                    <div class="unit-divider-badge">Unit 22</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Algorithms · Trees<a class="headerlink" href="#unit-22" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Traversal without a stack, path metrics, rebuilding trees and finding ancestors.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-23">
+                    <div class="unit-divider-badge">Unit 23</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Algorithms · Graphs<a class="headerlink" href="#unit-23" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Reachability, ordering, shortest routes, cheapest networks and maximum flow.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-24">
+                    <div class="unit-divider-badge">Unit 24</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Algorithms · Dynamic Programming &amp; Games<a class="headerlink" href="#unit-24" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">From one-dimensional recurrences to bitmask states and adversarial search.</p>
+                    </div>
+                </div>
+
+                <div class="unit-divider" id="unit-25">
+                    <div class="unit-divider-badge">Unit 25</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Synthesis · Choosing &amp; Applying<a class="headerlink" href="#unit-25" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Comparing approaches on the same problem, then the reference toolkit.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </article>
+    </main>
+    <footer class="study-footer">TechToday Study Library &mdash; DSA All Course</footer>
+    <button class="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+    <script src="dsa-all-viz.js" defer></script>
+    <script src="dsa-study.js" defer></script>
+</body>
+
+</html>

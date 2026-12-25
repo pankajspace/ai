@@ -155,6 +155,10 @@ body.is-my .study>h1:first-child::before {
     content: "DSA my course";
 }
 
+body.is-all .study>h1:first-child::before {
+    content: "DSA all course";
+}
+
 body.is-advanced .study>h1:first-child::before,
 body.is-crash.is-advanced .study>h1:first-child::before {
     content: "DSA my advanced course";
