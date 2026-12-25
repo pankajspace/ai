@@ -18703,6 +18703,1641 @@ console.log(lca(root, 0, 4).val, lca(root, 2, 4).val, lca(root, 4, 7).val);  // 
 
 Reachability, ordering, shortest routes, cheapest networks and maximum flow.
 
+<a id="58-connectivity-flood-fill-bfs-variants"></a>
+
+## 58. Connectivity, Flood Fill & BFS Variants
+
+### Theory
+
+- **Components** `O(V + E)` <!-- good -->
+- **Multi-source BFS** `O(V + E)` <!-- good -->
+- **0-1 BFS** `O(V + E)` <!-- great -->
+- **Bidirectional BFS** `about O(b^(d/2))` <!-- great -->
+
+Topic 17 introduced DFS and BFS. This topic uses them for **reachability** questions and shows three variants of BFS that solve problems the plain version cannot.
+
+1. **Connected components.** Start a traversal at every vertex that has not been visited. The number of starts is the number of components.
+2. **Flood fill.** A traversal on a grid that spreads over equal neighbouring cells: islands, paint buckets, regions.
+3. **Multi-source BFS.** Put **all** sources into the queue at the beginning. The wave starts everywhere at once, and every cell gets the distance to its **nearest** source.
+4. **0-1 BFS.** Edges cost 0 or 1. Use a deque: an edge with cost 0 goes to the front, one with cost 1 to the back.
+5. **Bidirectional BFS.** Search from both ends and stop when the waves meet.
+
+> **Interactive animation:** `all-t58-waves`
+
+<a id="58-connectivity-flood-fill-bfs-variants-why-bidirectional-search-is-faster"></a>
+
+#### Why bidirectional search is faster
+
+1. With `b` neighbours per vertex and distance `d`, one wave visits about `b^d` vertices.
+2. Two waves of depth `d / 2` visit `2 * b^(d/2)`. For `b = 10` and `d = 6` this is 2,000 instead of 1,000,000.
+3. You need a known target, and you must be able to walk edges backward.
+
+```text
+0-1 BFS deque      front [ distance d | distance d ... | distance d + 1 ... ] back
+cost 0: same distance   -> push to the front
+cost 1: one further     -> push to the back
+The deque stays sorted by itself, so no heap is needed.
+```
+
+> **Analogy** 🔥
+>
+> **Picture it — fires in a dry field**
+>
+> If ten fires start at the same moment, every spot burns at the time of its nearest fire. You do not need ten simulations. That is multi-source BFS: one queue, many starting points.
+
+<a id="58-connectivity-flood-fill-bfs-variants-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "How many islands, groups or regions": components or flood fill.
+2. "Distance to the nearest ...", "how long until everything is ...": multi-source BFS.
+3. "Fewest changes, walls or reversals": 0-1 BFS with cost 1 for a change.
+4. "Shortest transformation from A to B" with huge branching: bidirectional BFS.
+
+- **Strength — Linear time.** Each vertex and each edge is handled a constant number of times.
+- **Weakness — Only for equal or 0/1 costs.** Other weights need Dijkstra (topic 60).
+
+> **Warning**
+>
+> On grids, mark a cell when it **enters** the queue. Marking it when it leaves lets the same cell in several times.
+
+> **Interview**
+>
+> State what a vertex and an edge are for the given problem. For a word ladder: a vertex is a word, and an edge is a change of one letter.
+
+### Questions
+
+1. Number of islands
+
+`1` is land and `0` is water. Count the groups of land connected horizontally or vertically.
+
+```text
+1 1 0 0
+1 0 0 1        ->  3
+0 0 1 0
+```
+
+<a id="58-connectivity-flood-fill-bfs-variants-q1-flood-fill"></a>
+
+#### Flood fill **T(R * C), S(R * C)**
+
+Go through all cells. A `1` is the start of a new island: count it, and sink the whole island by turning its cells into `0`. An explicit stack avoids deep recursion on large grids.
+
+```python
+# Approach: Flood fill
+def count_islands(rows):
+    grid = [list(row) for row in rows]
+    count = 0
+    for r in range(len(grid)):
+        for c in range(len(grid[0])):
+            if grid[r][c] != "1":
+                continue
+            count += 1
+            grid[r][c] = "0"
+            stack = [(r, c)]
+            while stack:                         # sink the whole island
+                x, y = stack.pop()
+                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if 0 <= nx < len(grid) and 0 <= ny < len(grid[0]) and grid[nx][ny] == "1":
+                        grid[nx][ny] = "0"
+                        stack.append((nx, ny))
+    return count
+
+print(count_islands(["1100", "1001", "0010"]), count_islands(["000"]))  # 3 0
+
+# Time Complexity: O(R * C) - each cell is sunk once
+# Space Complexity: O(R * C) - the stack in the worst case
+```
+
+```javascript
+// Approach: Flood fill
+function countIslands(rows) {
+    const grid = rows.map((row) => [...row]);
+    let count = 0;
+    for (let r = 0; r < grid.length; r++) {
+        for (let c = 0; c < grid[0].length; c++) {
+            if (grid[r][c] !== "1") continue;
+            count++;
+            grid[r][c] = "0";
+            const stack = [[r, c]];
+            while (stack.length) {               // sink the whole island
+                const [x, y] = stack.pop();
+                for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+                    if (grid[nx]?.[ny] === "1") {
+                        grid[nx][ny] = "0";
+                        stack.push([nx, ny]);
+                    }
+                }
+            }
+        }
+    }
+    return count;
+}
+
+console.log(countIslands(["1100", "1001", "0010"]), countIslands(["000"]));  // 3 0
+
+// Time Complexity: O(R * C) - each cell is sunk once
+// Space Complexity: O(R * C) - the stack in the worst case
+```
+
+> **Interactive animation:** `all-t58-islands`
+
+2. Rotting oranges
+
+`2` is a rotten orange, `1` a fresh one, `0` an empty cell. Every minute, rot spreads to neighbouring fresh oranges. Return the minutes until none is fresh, or `-1`.
+
+```text
+2 1 1
+1 1 0      ->  4
+0 1 1
+```
+
+<a id="58-connectivity-flood-fill-bfs-variants-q2-multi-source-bfs"></a>
+
+#### Multi-source BFS **T(R * C), S(R * C)**
+
+All rotten oranges start the wave together. Each level of the BFS is one minute. Count the fresh oranges; if some remain at the end, they are unreachable.
+
+```python
+# Approach: Multi-source BFS
+def minutes_to_rot(cells):
+    grid = [row[:] for row in cells]
+    wave = [(r, c) for r, row in enumerate(grid) for c, v in enumerate(row) if v == 2]
+    fresh = sum(row.count(1) for row in grid)
+    minutes = 0
+    while wave and fresh:
+        minutes += 1
+        following = []
+        for r, c in wave:                        # one minute: the whole level
+            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if 0 <= nr < len(grid) and 0 <= nc < len(grid[0]) and grid[nr][nc] == 1:
+                    grid[nr][nc] = 2
+                    fresh -= 1
+                    following.append((nr, nc))
+        wave = following
+    return -1 if fresh else minutes
+
+print(minutes_to_rot([[2, 1, 1], [1, 1, 0], [0, 1, 1]]), minutes_to_rot([[2, 0, 1]]))  # 4 -1
+
+# Time Complexity: O(R * C) - each orange enters the queue once
+# Space Complexity: O(R * C) - the queue
+```
+
+```javascript
+// Approach: Multi-source BFS
+function minutesToRot(cells) {
+    const grid = cells.map((row) => [...row]);
+    let wave = [], fresh = 0, minutes = 0;
+    grid.forEach((row, r) => row.forEach((v, c) => {
+        if (v === 2) wave.push([r, c]);
+        if (v === 1) fresh++;
+    }));
+    while (wave.length && fresh) {
+        minutes++;
+        const following = [];
+        for (const [r, c] of wave) {             // one minute: the whole level
+            for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+                if (grid[nr]?.[nc] === 1) {
+                    grid[nr][nc] = 2;
+                    fresh--;
+                    following.push([nr, nc]);
+                }
+            }
+        }
+        wave = following;
+    }
+    return fresh ? -1 : minutes;
+}
+
+console.log(minutesToRot([[2, 1, 1], [1, 1, 0], [0, 1, 1]]), minutesToRot([[2, 0, 1]]));  // 4 -1
+
+// Time Complexity: O(R * C) - each orange enters the queue once
+// Space Complexity: O(R * C) - the queue
+```
+
+> **Interactive animation:** `all-t58-rot`
+
+3. Fewest walls to break
+
+Move from the top-left to the bottom-right cell. Entering a wall (`1`) means breaking it. Return the smallest number of broken walls.
+
+```text
+0 1 0
+1 1 0      ->  1
+0 0 0
+```
+
+<a id="58-connectivity-flood-fill-bfs-variants-q3-0-1-bfs"></a>
+
+#### 0-1 BFS **T(R * C), S(R * C)**
+
+Entering an open cell costs 0 and a wall costs 1. With a deque, cells come out in order of their cost: free moves are handled first. A cell may be improved later, so check whether the new cost is lower.
+
+```python
+# Approach: 0-1 BFS
+from collections import deque
+
+def fewest_walls(grid):
+    rows, cols = len(grid), len(grid[0])
+    cost = [[float("inf")] * cols for _ in range(rows)]
+    cost[0][0] = grid[0][0]
+    d = deque([(0, 0)])
+    while d:
+        r, c = d.popleft()
+        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= nr < rows and 0 <= nc < cols and cost[r][c] + grid[nr][nc] < cost[nr][nc]:
+                cost[nr][nc] = cost[r][c] + grid[nr][nc]
+                if grid[nr][nc]:
+                    d.append((nr, nc))           # cost 1: to the back
+                else:
+                    d.appendleft((nr, nc))       # cost 0: to the front
+    return cost[-1][-1]
+
+print(fewest_walls([[0, 1, 0], [1, 1, 0], [0, 0, 0]]), fewest_walls([[0, 0], [1, 0]]))  # 1 0
+
+# Time Complexity: O(R * C) - each cell is improved only a few times
+# Space Complexity: O(R * C) - costs and the deque
+```
+
+```javascript
+// Approach: 0-1 BFS
+function fewestWalls(grid) {
+    const cost = grid.map((row) => row.map(() => Infinity));
+    cost[0][0] = grid[0][0];
+    let now = [[0, 0]], later = [];              // two arrays act as the two ends of the deque
+    while (now.length) {
+        const [r, c] = now.pop();
+        for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+            const wall = grid[nr]?.[nc];
+            if (wall === undefined || cost[r][c] + wall >= cost[nr][nc]) continue;
+            cost[nr][nc] = cost[r][c] + wall;
+            (wall ? later : now).push([nr, nc]); // cost 0 is handled first
+        }
+        if (!now.length) [now, later] = [later, []];
+    }
+    return cost.at(-1).at(-1);
+}
+
+console.log(fewestWalls([[0, 1, 0], [1, 1, 0], [0, 0, 0]]), fewestWalls([[0, 0], [1, 0]]));  // 1 0
+
+// Time Complexity: O(R * C) - each cell is improved only a few times
+// Space Complexity: O(R * C) - costs and the deque
+```
+
+> **Interactive animation:** `all-t58-walls`
+
+4. Word ladder
+
+Change one letter at a time; every intermediate word must be in the list. Return the number of words in the shortest chain, or 0.
+
+```text
+hit -> cog, list [hot, dot, dog, lot, log, cog]  ->  5      hit hot dot dog cog
+```
+
+<a id="58-connectivity-flood-fill-bfs-variants-q4-bidirectional-bfs"></a>
+
+#### Bidirectional BFS **T(N * L * 26), S(N)**
+
+The words are vertices. Always expand the **smaller** of the two waves by one step. If a new word already belongs to the other wave, the chain is complete. **Tip:** generating all neighbours by replacing each letter is faster than comparing with every word in a long list.
+
+```python
+# Approach: Bidirectional BFS
+def ladder(begin, end, words):
+    words = set(words)
+    if end not in words:
+        return 0
+    front, back, steps = {begin}, {end}, 1
+    while front and back:
+        if len(front) > len(back):
+            front, back = back, front            # expand the smaller wave
+        words -= front
+        steps += 1
+        following = set()
+        for word in front:
+            for i in range(len(word)):
+                for ch in "abcdefghijklmnopqrstuvwxyz":
+                    changed = word[:i] + ch + word[i + 1:]
+                    if changed in back:
+                        return steps             # the waves meet
+                    if changed in words:
+                        following.add(changed)
+        words -= following
+        front = following
+    return 0
+
+print(ladder("hit", "cog", ["hot", "dot", "dog", "lot", "log", "cog"]))  # 5
+print(ladder("hit", "cog", ["hot", "dot"]))  # 0
+
+# Time Complexity: O(N * L * 26) - in the worst case; usually far less, because the waves stay small
+# Space Complexity: O(N) - the word set and the waves
+```
+
+```javascript
+// Approach: Bidirectional BFS
+function ladder(begin, end, list) {
+    const words = new Set(list);
+    if (!words.has(end)) return 0;
+    let front = new Set([begin]), back = new Set([end]), steps = 1;
+    while (front.size && back.size) {
+        if (front.size > back.size) [front, back] = [back, front];   // expand the smaller wave
+        for (const word of front) words.delete(word);
+        steps++;
+        const following = new Set();
+        for (const word of front) {
+            for (let i = 0; i < word.length; i++) {
+                for (const ch of "abcdefghijklmnopqrstuvwxyz") {
+                    const changed = word.slice(0, i) + ch + word.slice(i + 1);
+                    if (back.has(changed)) return steps;             // the waves meet
+                    if (words.has(changed)) following.add(changed);
+                }
+            }
+        }
+        for (const word of following) words.delete(word);
+        front = following;
+    }
+    return 0;
+}
+
+console.log(ladder("hit", "cog", ["hot", "dot", "dog", "lot", "log", "cog"]));  // 5
+console.log(ladder("hit", "cog", ["hot", "dot"]));  // 0
+
+// Time Complexity: O(N * L * 26) - in the worst case; usually far less, because the waves stay small
+// Space Complexity: O(N) - the word set and the waves
+```
+
+> **Interactive animation:** `all-t58-ladder`
+
+<a id="59-cycles-colouring-topological-sort"></a>
+
+## 59. Cycles, Colouring & Topological Sort
+
+### Theory
+
+- **Cycle detection** `O(V + E)` <!-- good -->
+- **Bipartite check** `O(V + E)` <!-- good -->
+- **Topological sort** `O(V + E)` <!-- good -->
+- **M-colouring** `O(M^V)` <!-- bad -->
+
+Three questions about the structure of a graph: does it contain a **cycle**, can its vertices be **coloured** so that neighbours differ, and in which **order** can dependent tasks be done?
+
+<a id="59-cycles-colouring-topological-sort-cycles"></a>
+
+#### Cycles
+
+1. **Undirected graph**: DFS meets a visited vertex that is not the parent it came from.
+2. **Directed graph**: a visited vertex alone proves nothing. It must still be **on the current path**. Use three colours: white (new), grey (on the path), black (finished). An edge to a **grey** vertex closes a cycle.
+
+> **Interactive animation:** `all-t59-colours`
+
+<a id="59-cycles-colouring-topological-sort-two-colours"></a>
+
+#### Two colours
+
+1. A graph is **bipartite** if two colours are enough. This is true exactly when it has no cycle of **odd** length.
+2. Test: give every new neighbour the opposite colour. If a neighbour already has the same colour, it is impossible.
+3. For **more than two** colours no fast method is known in general; use backtracking.
+
+<a id="59-cycles-colouring-topological-sort-topological-order"></a>
+
+#### Topological order
+
+1. In a DAG, line up the vertices so that every edge points forward. Think of courses with prerequisites.
+2. **Kahn's algorithm (BFS)**: take a vertex with in-degree 0, remove its edges, repeat. If vertices remain at the end, there is a cycle.
+3. **DFS version**: append each vertex when it is **finished**, then reverse the list.
+
+```text
+shirt -> tie -> jacket          valid orders:  shirt tie trousers shoes jacket
+trousers -> shoes                              trousers shirt shoes tie jacket
+trousers -> jacket              an order is usually not unique
+```
+
+> **Analogy** 🧥
+>
+> **Picture it — getting dressed**
+>
+> You cannot put on shoes before socks. Any order that respects all the arrows is fine. If two garments each had to come before the other, you would never leave the house: that is a cycle.
+
+<a id="59-cycles-colouring-topological-sort-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Prerequisites", "build order", "dependencies": topological sort.
+2. "Can all tasks be finished?": cycle detection in a directed graph.
+3. "Two teams", "possible dislikes", "odd cycle": bipartite check.
+4. "Longest path in a DAG" or "fewest semesters": process the vertices in topological order.
+
+- **Strength — Linear and robust.** A single traversal answers each question.
+- **Weakness — Only for DAGs.** With a cycle there is no topological order at all.
+
+> **Warning**
+>
+> Start from **every** unvisited vertex. The cycle or the odd ring may be in another component.
+
+> **Interview**
+>
+> For directed graphs explain why "visited" is not enough: two paths may lead to the same vertex without forming a cycle.
+
+### Questions
+
+1. Detect a cycle
+
+Decide whether a graph contains a cycle, once for an undirected and once for a directed graph.
+
+<a id="59-cycles-colouring-topological-sort-q1-parent-check-and-three-colours"></a>
+
+#### Parent check and three colours **T(V + E), S(V)**
+
+In the undirected case ignore the edge back to the parent. In the directed case keep the state of each vertex: a grey neighbour lies on the current path, so the path forms a loop.
+
+```python
+# Approach: Parent check and three colours
+# Helpers from topic 10: make_graph
+def has_cycle_undirected(graph):
+    seen = set()
+
+    def visit(u, parent):
+        seen.add(u)
+        for v in graph[u]:
+            if v == parent:
+                continue
+            if v in seen or visit(v, u):
+                return True
+        return False
+
+    return any(u not in seen and visit(u, None) for u in graph)
+
+def has_cycle_directed(graph):
+    state = {}                               # missing: new, "grey": on the path, "black": finished
+
+    def visit(u):
+        state[u] = "grey"
+        for v in graph[u]:
+            if state.get(v) == "grey" or (v not in state and visit(v)):
+                return True
+        state[u] = "black"
+        return False
+
+    return any(u not in state and visit(u) for u in graph)
+
+triangle, diamond = [("A", "B"), ("B", "C"), ("C", "A")], [("A", "B"), ("A", "C"), ("B", "D"), ("C", "D")]
+print(has_cycle_undirected(make_graph(triangle)), has_cycle_undirected(make_graph(triangle[:2])))  # True False
+print(has_cycle_directed(make_graph(triangle, True)), has_cycle_directed(make_graph(diamond, True)))  # True False
+
+# Time Complexity: O(V + E) - each vertex and edge once
+# Space Complexity: O(V) - states and the call stack
+```
+
+```javascript
+// Approach: Parent check and three colours
+// Helpers from topic 10: makeGraph
+function hasCycleUndirected(graph) {
+    const seen = new Set();
+    const visit = (u, parent) => {
+        seen.add(u);
+        return graph[u].some((v) => v !== parent && (seen.has(v) || visit(v, u)));
+    };
+    return Object.keys(graph).some((u) => !seen.has(u) && visit(u, null));
+}
+
+function hasCycleDirected(graph) {
+    const state = {};                        // missing: new, "grey": on the path, "black": finished
+    const visit = (u) => {
+        state[u] = "grey";
+        for (const v of graph[u]) {
+            if (state[v] === "grey" || (!state[v] && visit(v))) return true;
+        }
+        state[u] = "black";
+        return false;
+    };
+    return Object.keys(graph).some((u) => !state[u] && visit(u));
+}
+
+const triangle = [["A", "B"], ["B", "C"], ["C", "A"]];
+const diamond = [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"]];
+console.log(hasCycleUndirected(makeGraph(triangle)), hasCycleUndirected(makeGraph(triangle.slice(0, 2))));  // true false
+console.log(hasCycleDirected(makeGraph(triangle, true)), hasCycleDirected(makeGraph(diamond, true)));  // true false
+
+// Time Complexity: O(V + E) - each vertex and edge once
+// Space Complexity: O(V) - states and the call stack
+```
+
+> **Interactive animation:** `all-t59-cycle`
+
+2. Is the graph bipartite?
+
+Split the vertices into two groups so that every edge joins different groups, or report that it is impossible.
+
+<a id="59-cycles-colouring-topological-sort-q2-two-colour-bfs"></a>
+
+#### Two-colour BFS **T(V + E), S(V)**
+
+Give the start vertex colour 0 and every neighbour the other colour. A conflict means there is an odd cycle. Repeat for every component.
+
+```python
+# Approach: Two-colour BFS
+# Helpers from topic 10: make_graph
+def two_groups(graph):
+    colour = {}
+    for start in graph:
+        if start in colour:
+            continue
+        colour[start], stack = 0, [start]
+        while stack:
+            u = stack.pop()
+            for v in graph[u]:
+                if v not in colour:
+                    colour[v] = 1 - colour[u]
+                    stack.append(v)
+                elif colour[v] == colour[u]:
+                    return None              # an odd cycle
+    return [sorted(v for v in colour if colour[v] == c) for c in (0, 1)]
+
+print(two_groups(make_graph([("A", "B"), ("B", "C"), ("C", "D"), ("D", "A")])))  # [['A', 'C'], ['B', 'D']]
+print(two_groups(make_graph([("A", "B"), ("B", "C"), ("C", "A")])))  # None
+
+# Time Complexity: O(V + E) - each vertex and edge once
+# Space Complexity: O(V) - the colours
+```
+
+```javascript
+// Approach: Two-colour BFS
+// Helpers from topic 10: makeGraph
+function twoGroups(graph) {
+    const colour = {};
+    for (const start in graph) {
+        if (start in colour) continue;
+        colour[start] = 0;
+        const stack = [start];
+        while (stack.length) {
+            const u = stack.pop();
+            for (const v of graph[u]) {
+                if (!(v in colour)) {
+                    colour[v] = 1 - colour[u];
+                    stack.push(v);
+                } else if (colour[v] === colour[u]) {
+                    return null;             // an odd cycle
+                }
+            }
+        }
+    }
+    return [0, 1].map((c) => Object.keys(colour).filter((v) => colour[v] === c).sort());
+}
+
+console.log(twoGroups(makeGraph([["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"]])));  // [ [ 'A', 'C' ], [ 'B', 'D' ] ]
+console.log(twoGroups(makeGraph([["A", "B"], ["B", "C"], ["C", "A"]])));  // null
+
+// Time Complexity: O(V + E) - each vertex and edge once
+// Space Complexity: O(V) - the colours
+```
+
+> **Interactive animation:** `all-t59-bipartite`
+
+3. Course schedule
+
+`[a, b]` means course `b` must be finished before `a`. Return a possible order of all courses, or an empty list.
+
+```text
+4 courses, [1,0] [2,0] [3,1] [3,2]  ->  [0, 1, 2, 3]
+```
+
+<a id="59-cycles-colouring-topological-sort-q3-kahns-algorithm"></a>
+
+#### 1. Kahn's algorithm **T(V + E), S(V + E)**
+
+A course without open prerequisites can be taken now. Finishing it lowers the in-degree of the courses that depend on it. If the queue becomes empty too early, the remaining courses wait for each other.
+
+```python
+# Approach: Kahn's algorithm
+def course_order(n, prerequisites):
+    after, open_count = [[] for _ in range(n)], [0] * n
+    for course, before in prerequisites:
+        after[before].append(course)
+        open_count[course] += 1
+    order = [c for c in range(n) if open_count[c] == 0]
+    for course in order:                     # the list grows while we loop over it
+        for following in after[course]:
+            open_count[following] -= 1
+            if open_count[following] == 0:
+                order.append(following)
+    return order if len(order) == n else []
+
+print(course_order(4, [[1, 0], [2, 0], [3, 1], [3, 2]]), course_order(2, [[0, 1], [1, 0]]))  # [0, 1, 2, 3] []
+
+# Time Complexity: O(V + E) - each course and prerequisite once
+# Space Complexity: O(V + E) - the graph and the in-degrees
+```
+
+```javascript
+// Approach: Kahn's algorithm
+function courseOrder(n, prerequisites) {
+    const after = Array.from({ length: n }, () => []), open = Array(n).fill(0);
+    for (const [course, before] of prerequisites) {
+        after[before].push(course);
+        open[course]++;
+    }
+    const order = open.flatMap((count, c) => (count === 0 ? [c] : []));
+    for (const course of order) {            // the array grows while we loop over it
+        for (const following of after[course]) {
+            if (--open[following] === 0) order.push(following);
+        }
+    }
+    return order.length === n ? order : [];
+}
+
+console.log(courseOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]), courseOrder(2, [[0, 1], [1, 0]]));  // [ 0, 1, 2, 3 ] []
+
+// Time Complexity: O(V + E) - each course and prerequisite once
+// Space Complexity: O(V + E) - the graph and the in-degrees
+```
+
+<a id="59-cycles-colouring-topological-sort-q3-dfs-and-reversed-finishing-order"></a>
+
+#### 2. DFS and reversed finishing order **T(V + E), S(V + E)**
+
+A vertex is finished only after everything that depends on it. So the finishing order, read backward, is a topological order. The three colours detect a cycle on the way.
+
+```python
+# Approach: DFS and reversed finishing order
+def course_order(n, prerequisites):
+    after = [[] for _ in range(n)]
+    for course, before in prerequisites:
+        after[before].append(course)
+    state, finished = [0] * n, []            # 0 new, 1 on the path, 2 finished
+
+    def visit(u):
+        state[u] = 1
+        for v in after[u]:
+            if state[v] == 1 or (state[v] == 0 and not visit(v)):
+                return False
+        state[u] = 2
+        finished.append(u)
+        return True
+
+    ok = all(state[u] or visit(u) for u in range(n))
+    return finished[::-1] if ok else []
+
+def is_valid(order, prerequisites):
+    return all(order.index(before) < order.index(course) for course, before in prerequisites)
+
+pairs = [[1, 0], [2, 0], [3, 1], [3, 2]]
+print(course_order(4, pairs), is_valid(course_order(4, pairs), pairs), course_order(2, [[0, 1], [1, 0]]))  # [0, 2, 1, 3] True []
+
+# Time Complexity: O(V + E) - each course and prerequisite once
+# Space Complexity: O(V + E) - the graph and the call stack
+```
+
+```javascript
+// Approach: DFS and reversed finishing order
+function courseOrder(n, prerequisites) {
+    const after = Array.from({ length: n }, () => []);
+    for (const [course, before] of prerequisites) after[before].push(course);
+    const state = Array(n).fill(0), finished = [];   // 0 new, 1 on the path, 2 finished
+    const visit = (u) => {
+        state[u] = 1;
+        for (const v of after[u]) {
+            if (state[v] === 1 || (state[v] === 0 && !visit(v))) return false;
+        }
+        state[u] = 2;
+        finished.push(u);
+        return true;
+    };
+    for (let u = 0; u < n; u++) if (!state[u] && !visit(u)) return [];
+    return finished.reverse();
+}
+
+const isValid = (order, prerequisites) =>
+    prerequisites.every(([course, before]) => order.indexOf(before) < order.indexOf(course));
+
+const pairs = [[1, 0], [2, 0], [3, 1], [3, 2]];
+console.log(courseOrder(4, pairs), isValid(courseOrder(4, pairs), pairs), courseOrder(2, [[0, 1], [1, 0]]));  // [ 0, 2, 1, 3 ] true []
+
+// Time Complexity: O(V + E) - each course and prerequisite once
+// Space Complexity: O(V + E) - the graph and the call stack
+```
+
+> **Interactive animation:** `all-t59-courses`
+
+4. Colour a graph with M colours
+
+Give each vertex one of `m` colours so that neighbours differ. Return a colouring, or nothing.
+
+<a id="59-cycles-colouring-topological-sort-q4-backtracking"></a>
+
+#### Backtracking **T(M^V), S(V)**
+
+Go through the vertices in order and try each colour that no neighbour uses. If none fits, go back. **Tip:** start with the vertices that have the most neighbours, because conflicts then appear early.
+
+```python
+# Approach: Backtracking
+# Helpers from topic 10: make_graph
+def colour_graph(graph, m):
+    vertices, colour = sorted(graph, key=lambda u: (-len(graph[u]), u)), {}
+
+    def place(i):
+        if i == len(vertices):
+            return True
+        u = vertices[i]
+        for c in range(m):
+            if all(colour.get(v) != c for v in graph[u]):
+                colour[u] = c
+                if place(i + 1):
+                    return True
+                del colour[u]
+        return False
+
+    return dict(sorted(colour.items())) if place(0) else None
+
+wheel = make_graph([("A", "B"), ("B", "C"), ("C", "D"), ("D", "A"), ("E", "A"), ("E", "B"), ("E", "C"), ("E", "D")])
+print(colour_graph(wheel, 2), colour_graph(wheel, 3))  # None {'A': 1, 'B': 2, 'C': 1, 'D': 2, 'E': 0}
+
+# Time Complexity: O(M^V) - in the worst case
+# Space Complexity: O(V) - the colours and the call stack
+```
+
+```javascript
+// Approach: Backtracking
+// Helpers from topic 10: makeGraph
+function colourGraph(graph, m) {
+    const vertices = Object.keys(graph).sort((a, b) => graph[b].length - graph[a].length || a.localeCompare(b));
+    const colour = {};
+    const place = (i) => {
+        if (i === vertices.length) return true;
+        const u = vertices[i];
+        for (let c = 0; c < m; c++) {
+            if (graph[u].some((v) => colour[v] === c)) continue;
+            colour[u] = c;
+            if (place(i + 1)) return true;
+            delete colour[u];
+        }
+        return false;
+    };
+    return place(0) ? Object.fromEntries(Object.entries(colour).sort()) : null;
+}
+
+const wheel = makeGraph([["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"], ["E", "A"], ["E", "B"], ["E", "C"], ["E", "D"]]);
+console.log(colourGraph(wheel, 2), colourGraph(wheel, 3));  // null { A: 1, B: 2, C: 1, D: 2, E: 0 }
+
+// Time Complexity: O(M^V) - in the worst case
+// Space Complexity: O(V) - the colours and the call stack
+```
+
+> **Interactive animation:** `all-t59-mcolour`
+
+<a id="60-shortest-paths"></a>
+
+## 60. Shortest Paths
+
+### Theory
+
+- **BFS, equal weights** `O(V + E)` <!-- great -->
+- **Dijkstra** `O(E log V)` <!-- good -->
+- **Bellman-Ford** `O(V * E)` <!-- ok -->
+- **Floyd-Warshall** `O(V^3)` <!-- bad -->
+
+The shortest path depends on the **weights**. Each algorithm makes one assumption about them; choose the fastest one whose assumption holds.
+
+1. **All edges cost the same**: BFS. The first arrival is the shortest.
+2. **No negative weights**: Dijkstra. Always finish the closest open vertex.
+3. **Negative weights possible**: Bellman-Ford. It also finds negative cycles.
+4. **All pairs of vertices**: Floyd-Warshall. Three short loops, for up to about 400 vertices.
+
+All of them use **relaxation**: if the way over `u` to `v` is shorter than the best known one, update it. `dist[v] = min(dist[v], dist[u] + w)`.
+
+> **Interactive animation:** `all-t60-relax`
+
+<a id="60-shortest-paths-why-dijkstra-works-and-when-it-does-not"></a>
+
+#### Why Dijkstra works, and when it does not
+
+1. The vertex with the smallest open distance is final. Every other way to it leads through a vertex that is already further away.
+2. This argument needs **non-negative** weights. A negative edge could still make it shorter later.
+3. Use a heap. When a distance improves, push a new entry and ignore the outdated one later (lazy deletion).
+
+<a id="60-shortest-paths-bellman-ford"></a>
+
+#### Bellman-Ford
+
+1. A shortest path without a cycle has at most `V - 1` edges.
+2. Relax **all** edges `V - 1` times. After round `k` every shortest path with at most `k` edges is correct.
+3. If another round still improves something, there is a **negative cycle**, and no shortest path exists.
+
+<a id="60-shortest-paths-floyd-warshall"></a>
+
+#### Floyd-Warshall
+
+1. Allow the vertices `0, 1, 2, ...` one after another as **intermediate stops**.
+2. `d[i][j] = min(d[i][j], d[i][k] + d[k][j])`, with `k` in the **outermost** loop.
+
+> **Analogy** 💧
+>
+> **Picture it — water flowing through pipes**
+>
+> Pour water into the start. It reaches the nearest junction first and spreads from there. The moment in which water arrives at a junction is its shortest distance, and it can never arrive earlier again. That is Dijkstra.
+
+<a id="60-shortest-paths-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Fewest steps": BFS. "Cheapest route": Dijkstra.
+2. "At most K stops": Bellman-Ford with `K + 1` rounds.
+3. "Minimise the largest step on the way": Dijkstra with `max` instead of `+`.
+4. "Exchange rates, possible profit": negative cycle on logarithms.
+
+- **Strength — Covers almost all route problems.** The same skeleton with another "cost" answers many questions.
+- **Weakness — One wrong assumption breaks it.** Dijkstra with a negative edge returns wrong distances without any warning.
+
+> **Warning**
+>
+> In Floyd-Warshall the order of the loops matters. With `k` inside, the results are wrong.
+
+> **Interview**
+>
+> Always ask first whether weights can be negative. Then name the algorithm and its assumption together.
+
+### Questions
+
+1. Dijkstra with path reconstruction
+
+Return the shortest distance and the route from a start to a target. No weight is negative.
+
+```text
+A-B 4, A-C 1, C-B 2, B-D 5, C-D 8     A to D  ->  8, A C B D
+```
+
+<a id="60-shortest-paths-q1-min-heap-of-distances"></a>
+
+#### Min-heap of distances **T(E log V), S(V + E)**
+
+Take the closest open vertex, relax its edges, and remember for each vertex where the best way came from. The route is read backward from the target. **Tip:** when the target leaves the heap, its distance is final and you can stop.
+
+```python
+# Approach: Min-heap of distances
+def dijkstra(graph, start, target):
+    dist, came_from, heap = {start: 0}, {}, [(0, start)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u == target:
+            break
+        if d > dist[u]:
+            continue                             # an outdated entry
+        for v, w in graph[u].items():
+            if d + w < dist.get(v, float("inf")):
+                dist[v] = d + w                  # relax the edge
+                came_from[v] = u
+                heapq.heappush(heap, (dist[v], v))
+    if target not in dist:
+        return None
+    path = [target]
+    while path[-1] != start:
+        path.append(came_from[path[-1]])
+    return dist[target], path[::-1]
+
+graph = {"A": {"B": 4, "C": 1}, "B": {"D": 5}, "C": {"B": 2, "D": 8}, "D": {}, "E": {}}
+print(dijkstra(graph, "A", "D"), dijkstra(graph, "A", "E"))  # (8, ['A', 'C', 'B', 'D']) None
+
+# Time Complexity: O(E log V) - each edge pushes at most one entry
+# Space Complexity: O(V + E) - distances and the heap
+```
+
+```javascript
+// Approach: Min-heap of distances
+// Helpers from topic 26: Heap
+function dijkstra(graph, start, target) {
+    const dist = { [start]: 0 }, cameFrom = {};
+    const heap = new Heap([[0, start]], (a, b) => a[0] < b[0]);
+    while (heap.size) {
+        const [d, u] = heap.pop();
+        if (u === target) break;
+        if (d > dist[u]) continue;               // an outdated entry
+        for (const [v, w] of Object.entries(graph[u])) {
+            if (d + w < (dist[v] ?? Infinity)) {
+                dist[v] = d + w;                 // relax the edge
+                cameFrom[v] = u;
+                heap.push([dist[v], v]);
+            }
+        }
+    }
+    if (!(target in dist)) return null;
+    const path = [target];
+    while (path.at(-1) !== start) path.push(cameFrom[path.at(-1)]);
+    return [dist[target], path.reverse()];
+}
+
+const graph = { A: { B: 4, C: 1 }, B: { D: 5 }, C: { B: 2, D: 8 }, D: {}, E: {} };
+console.log(dijkstra(graph, "A", "D"), dijkstra(graph, "A", "E"));  // [ 8, [ 'A', 'C', 'B', 'D' ] ] null
+
+// Time Complexity: O(E log V) - each edge pushes at most one entry
+// Space Complexity: O(V + E) - distances and the heap
+```
+
+> **Interactive animation:** `all-t60-dijkstra`
+
+2. Bellman-Ford with negative cycles
+
+Return all distances from a start vertex, or report a negative cycle.
+
+```text
+0->1 4, 0->2 5, 2->1 -3, 1->3 2   from 0  ->  [0, 2, 5, 4]
+```
+
+<a id="60-shortest-paths-q2-relax-every-edge-v-1-times"></a>
+
+#### Relax every edge V - 1 times **T(V * E), S(V)**
+
+No heap and no order: just go through the edge list again and again. Stop early when a round changes nothing. An improvement in round `V` proves that there is a negative cycle.
+
+```python
+# Approach: Relax every edge V - 1 times
+def bellman_ford(n, edges, start):
+    dist = [float("inf")] * n
+    dist[start] = 0
+    for _ in range(n):
+        changed = False
+        for u, v, w in edges:
+            if dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                changed = True
+        if not changed:
+            return dist
+    return None                                  # still improving in round n: negative cycle
+
+print(bellman_ford(4, [(0, 1, 4), (0, 2, 5), (2, 1, -3), (1, 3, 2)], 0))  # [0, 2, 5, 4]
+print(bellman_ford(3, [(0, 1, 1), (1, 2, -1), (2, 1, -1)], 0))  # None
+
+# Time Complexity: O(V * E) - at most V rounds
+# Space Complexity: O(V) - the distances
+```
+
+```javascript
+// Approach: Relax every edge V - 1 times
+function bellmanFord(n, edges, start) {
+    const dist = Array(n).fill(Infinity);
+    dist[start] = 0;
+    for (let round = 0; round < n; round++) {
+        let changed = false;
+        for (const [u, v, w] of edges) {
+            if (dist[u] + w < dist[v]) {
+                dist[v] = dist[u] + w;
+                changed = true;
+            }
+        }
+        if (!changed) return dist;
+    }
+    return null;                                 // still improving in round n: negative cycle
+}
+
+console.log(bellmanFord(4, [[0, 1, 4], [0, 2, 5], [2, 1, -3], [1, 3, 2]], 0));  // [ 0, 2, 5, 4 ]
+console.log(bellmanFord(3, [[0, 1, 1], [1, 2, -1], [2, 1, -1]], 0));  // null
+
+// Time Complexity: O(V * E) - at most V rounds
+// Space Complexity: O(V) - the distances
+```
+
+> **Interactive animation:** `all-t60-bellman`
+
+3. Cheapest flight with at most K stops
+
+```text
+0->1 100, 1->2 100, 2->3 100, 0->3 500     0 to 3
+K = 1 -> 500        K = 2 -> 300
+```
+
+<a id="60-shortest-paths-q3-bellman-ford-with-k-1-rounds"></a>
+
+#### Bellman-Ford with K + 1 rounds **T(K * E), S(V)**
+
+`K` stops means at most `K + 1` flights, and round `r` covers all routes with at most `r` flights. **Watch out:** use a **copy** of the previous round. Otherwise a single round could chain several flights. Plain Dijkstra fails here, because a more expensive route with fewer stops may be needed.
+
+```python
+# Approach: Bellman-Ford with K + 1 rounds
+def cheapest(n, flights, src, dst, k):
+    dist = [float("inf")] * n
+    dist[src] = 0
+    for _ in range(k + 1):
+        following = dist[:]                      # only routes from the previous round count
+        for u, v, price in flights:
+            following[v] = min(following[v], dist[u] + price)
+        dist = following
+    return dist[dst] if dist[dst] < float("inf") else -1
+
+flights = [(0, 1, 100), (1, 2, 100), (2, 3, 100), (0, 3, 500)]
+print(cheapest(4, flights, 0, 3, 1), cheapest(4, flights, 0, 3, 2), cheapest(4, flights, 3, 0, 5))  # 500 300 -1
+
+# Time Complexity: O(K * E) - K + 1 rounds
+# Space Complexity: O(V) - two arrays
+```
+
+```javascript
+// Approach: Bellman-Ford with K + 1 rounds
+function cheapest(n, flights, src, dst, k) {
+    let dist = Array(n).fill(Infinity);
+    dist[src] = 0;
+    for (let round = 0; round <= k; round++) {
+        const following = [...dist];             // only routes from the previous round count
+        for (const [u, v, price] of flights) {
+            following[v] = Math.min(following[v], dist[u] + price);
+        }
+        dist = following;
+    }
+    return dist[dst] < Infinity ? dist[dst] : -1;
+}
+
+const flights = [[0, 1, 100], [1, 2, 100], [2, 3, 100], [0, 3, 500]];
+console.log(cheapest(4, flights, 0, 3, 1), cheapest(4, flights, 0, 3, 2), cheapest(4, flights, 3, 0, 5));  // 500 300 -1
+
+// Time Complexity: O(K * E) - K + 1 rounds
+// Space Complexity: O(V) - two arrays
+```
+
+> **Interactive animation:** `all-t60-stops`
+
+4. Shortest paths between all pairs
+
+<a id="60-shortest-paths-q4-floyd-warshall"></a>
+
+#### Floyd-Warshall **T(V^3), S(V^2)**
+
+Start with the direct edges. Then allow one more vertex as an intermediate stop in each round. After the last round every route has been considered. A negative value on the diagonal reveals a negative cycle.
+
+```python
+# Approach: Floyd-Warshall
+def all_pairs(n, edges):
+    INF = float("inf")
+    d = [[0 if i == j else INF for j in range(n)] for i in range(n)]
+    for u, v, w in edges:
+        d[u][v] = min(d[u][v], w)
+    for k in range(n):                           # k is the newly allowed stop
+        for i in range(n):
+            for j in range(n):
+                d[i][j] = min(d[i][j], d[i][k] + d[k][j])
+    return [["-" if x == INF else x for x in row] for row in d]
+
+print(all_pairs(3, [(0, 1, 3), (1, 2, -2), (0, 2, 5), (2, 0, 4)]))  # [[0, 3, 1], [2, 0, -2], [4, 7, 0]]
+print(all_pairs(2, [(0, 1, 7)]))  # [[0, 7], ['-', 0]]
+
+# Time Complexity: O(V^3) - three nested loops
+# Space Complexity: O(V^2) - the distance table
+```
+
+```javascript
+// Approach: Floyd-Warshall
+function allPairs(n, edges) {
+    const d = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 0 : Infinity)));
+    for (const [u, v, w] of edges) d[u][v] = Math.min(d[u][v], w);
+    for (let k = 0; k < n; k++) {                // k is the newly allowed stop
+        for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) d[i][j] = Math.min(d[i][j], d[i][k] + d[k][j]);
+        }
+    }
+    return d.map((row) => row.map((x) => (x === Infinity ? "-" : x)));
+}
+
+console.log(JSON.stringify(allPairs(3, [[0, 1, 3], [1, 2, -2], [0, 2, 5], [2, 0, 4]])));  // [[0,3,1],[2,0,-2],[4,7,0]]
+console.log(JSON.stringify(allPairs(2, [[0, 1, 7]])));  // [[0,7],["-",0]]
+
+// Time Complexity: O(V^3) - three nested loops
+// Space Complexity: O(V^2) - the distance table
+```
+
+> **Interactive animation:** `all-t60-floyd`
+
+<a id="61-minimum-spanning-trees"></a>
+
+## 61. Minimum Spanning Trees
+
+### Theory
+
+- **Kruskal** `O(E log E)` <!-- good -->
+- **Prim with a heap** `O(E log V)` <!-- good -->
+- **Edges in the result** `V - 1` <!-- great -->
+
+A **spanning tree** connects all vertices with exactly `V - 1` edges and no cycle. The **minimum spanning tree (MST)** is the one with the smallest total weight. Think of the cheapest cable network that connects all houses.
+
+1. **Cut property.** Divide the vertices into two groups in any way. The cheapest edge between the groups belongs to some MST. Both algorithms rest on this one fact.
+2. **Kruskal**: go through the edges from cheap to expensive and take each one that does not close a cycle. Union-Find (topic 30) answers that question.
+3. **Prim**: grow a single tree. Always add the cheapest edge that leads out of it. A heap finds it.
+4. The **total weight** is unique, but the tree itself may not be if weights are equal.
+
+> **Interactive animation:** `all-t61-cut`
+
+```text
+             Kruskal                     Prim
+Grows        many small trees            one tree
+Needs        sorted edges, Union-Find    adjacency list, heap
+Best for     sparse graphs, edge lists   dense graphs
+```
+
+<a id="61-minimum-spanning-trees-mst-is-not-a-shortest-path-tree"></a>
+
+#### MST is not a shortest path tree
+
+1. An MST minimises the **sum of all edges**.
+2. Dijkstra minimises the distance from **one start** to each vertex.
+3. Between two vertices the way inside an MST can be longer than the shortest path. But it always has the smallest possible **largest edge**.
+
+> **Analogy** 🏘️
+>
+> **Picture it — connecting villages with roads**
+>
+> Kruskal builds the cheapest road anywhere in the country, as long as it joins two parts that are not yet connected. Prim starts in one village and always extends its own network by the cheapest road. Both spend the same amount in the end.
+
+<a id="61-minimum-spanning-trees-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Connect everything at the lowest cost".
+2. "Cluster into K groups that are as far apart as possible": run Kruskal and stop when `K` groups are left.
+3. "Smallest possible largest edge between two points": the path inside the MST.
+4. **Maximum** spanning tree: sort in descending order.
+
+- **Strength — Greedy that is proven.** The cut property guarantees the best result.
+- **Weakness — Undirected graphs only.** Directed graphs need a different algorithm (Edmonds).
+
+> **Warning**
+>
+> If the graph is not connected, there is no spanning tree. Check that you really took `V - 1` edges.
+
+> **Interview**
+>
+> Explain the cut property in one sentence, and then say which data structure each algorithm needs.
+
+### Questions
+
+1. Cheapest network with Kruskal
+
+Return the total weight and the edges of an MST, or nothing if the graph is not connected.
+
+```text
+0-1 4, 0-2 1, 1-2 2, 1-3 5, 2-3 8     ->  8: 0-2, 1-2, 1-3
+```
+
+<a id="61-minimum-spanning-trees-q1-sort-edges-and-join-groups"></a>
+
+#### Sort edges and join groups **T(E log E), S(V)**
+
+Take the cheapest edge first. If its ends are already in the same group, it would close a cycle, so skip it. Stop after `V - 1` edges.
+
+```python
+# Approach: Sort edges and join groups
+# Helpers from topic 30: DSU
+def kruskal(n, edges):
+    groups, total, chosen = DSU(n), 0, []
+    for w, a, b in sorted((w, a, b) for a, b, w in edges):
+        if groups.union(a, b):               # joins two different groups
+            total += w
+            chosen.append([a, b])
+    return [total, chosen] if len(chosen) == n - 1 else None
+
+print(kruskal(4, [(0, 1, 4), (0, 2, 1), (1, 2, 2), (1, 3, 5), (2, 3, 8)]), kruskal(3, [(0, 1, 1)]))  # [8, [[0, 2], [1, 2], [1, 3]]] None
+
+# Time Complexity: O(E log E) - sorting dominates
+# Space Complexity: O(V) - the groups
+```
+
+```javascript
+// Approach: Sort edges and join groups
+// Helpers from topic 30: DSU
+function kruskal(n, edges) {
+    const groups = new DSU(n), chosen = [];
+    let total = 0;
+    for (const [a, b, w] of [...edges].sort((x, y) => x[2] - y[2])) {
+        if (groups.union(a, b)) {            // joins two different groups
+            total += w;
+            chosen.push([a, b]);
+        }
+    }
+    return chosen.length === n - 1 ? [total, chosen] : null;
+}
+
+console.log(kruskal(4, [[0, 1, 4], [0, 2, 1], [1, 2, 2], [1, 3, 5], [2, 3, 8]]), kruskal(3, [[0, 1, 1]]));  // [ 8, [ [ 0, 2 ], [ 1, 2 ], [ 1, 3 ] ] ] null
+
+// Time Complexity: O(E log E) - sorting dominates
+// Space Complexity: O(V) - the groups
+```
+
+> **Interactive animation:** `all-t61-kruskal`
+
+2. Cheapest network with Prim
+
+<a id="61-minimum-spanning-trees-q2-grow-one-tree"></a>
+
+#### Grow one tree **T(E log V), S(V + E)**
+
+Start anywhere. The heap holds edges that lead out of the tree. Take the cheapest; if its far end is already inside, ignore it. The code is almost the same as Dijkstra, but the key is the **edge weight** and not the distance from the start.
+
+```python
+# Approach: Grow one tree
+def prim(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b, w in edges:
+        graph[a].append((w, b))
+        graph[b].append((w, a))
+    inside, total, heap = set(), 0, [(0, 0)]
+    while heap and len(inside) < n:
+        w, u = heapq.heappop(heap)
+        if u in inside:
+            continue
+        inside.add(u)
+        total += w
+        for edge in graph[u]:
+            if edge[1] not in inside:
+                heapq.heappush(heap, edge)
+    return total if len(inside) == n else None
+
+print(prim(4, [(0, 1, 4), (0, 2, 1), (1, 2, 2), (1, 3, 5), (2, 3, 8)]), prim(3, [(0, 1, 1)]))  # 8 None
+
+# Time Complexity: O(E log V) - each edge enters the heap at most twice
+# Space Complexity: O(V + E) - the graph and the heap
+```
+
+```javascript
+// Approach: Grow one tree
+// Helpers from topic 26: Heap
+function prim(n, edges) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b, w] of edges) {
+        graph[a].push([w, b]);
+        graph[b].push([w, a]);
+    }
+    const inside = new Set(), heap = new Heap([[0, 0]], (x, y) => x[0] < y[0]);
+    let total = 0;
+    while (heap.size && inside.size < n) {
+        const [w, u] = heap.pop();
+        if (inside.has(u)) continue;
+        inside.add(u);
+        total += w;
+        for (const edge of graph[u]) if (!inside.has(edge[1])) heap.push(edge);
+    }
+    return inside.size === n ? total : null;
+}
+
+console.log(prim(4, [[0, 1, 4], [0, 2, 1], [1, 2, 2], [1, 3, 5], [2, 3, 8]]), prim(3, [[0, 1, 1]]));  // 8 null
+
+// Time Complexity: O(E log V) - each edge enters the heap at most twice
+// Space Complexity: O(V + E) - the graph and the heap
+```
+
+> **Interactive animation:** `all-t61-prim`
+
+3. Connect all points
+
+Points lie in a plane. Connecting two points costs `|x1 - x2| + |y1 - y2|`. Return the lowest cost to connect all.
+
+```text
+(0,0) (2,2) (3,10) (5,2) (7,0)  ->  20
+```
+
+<a id="61-minimum-spanning-trees-q3-prim-without-a-heap"></a>
+
+#### Prim without a heap **T(N^2), S(N)**
+
+Every pair of points is an edge, so there are about `N^2 / 2` of them. Sorting them all is wasteful. Keep an array with the cheapest connection of each outside point to the tree. In each round take the smallest and update the rest. For dense graphs this is faster than a heap.
+
+```python
+# Approach: Prim without a heap
+def connect_points(points):
+    best = [float("inf")] * len(points)
+    best[0] = 0
+    outside, total = set(range(len(points))), 0
+    while outside:
+        u = min(outside, key=lambda i: best[i])      # closest point outside the tree
+        outside.remove(u)
+        total += best[u]
+        for v in outside:
+            distance = abs(points[u][0] - points[v][0]) + abs(points[u][1] - points[v][1])
+            best[v] = min(best[v], distance)
+    return total
+
+print(connect_points([(0, 0), (2, 2), (3, 10), (5, 2), (7, 0)]), connect_points([(1, 1)]))  # 20 0
+
+# Time Complexity: O(N^2) - N rounds with one pass each
+# Space Complexity: O(N) - one distance per point
+```
+
+```javascript
+// Approach: Prim without a heap
+function connectPoints(points) {
+    const best = points.map((_, i) => (i ? Infinity : 0));
+    const outside = new Set(points.keys());
+    let total = 0;
+    while (outside.size) {
+        const u = [...outside].reduce((a, b) => (best[b] < best[a] ? b : a));   // closest outside point
+        outside.delete(u);
+        total += best[u];
+        for (const v of outside) {
+            const distance = Math.abs(points[u][0] - points[v][0]) + Math.abs(points[u][1] - points[v][1]);
+            best[v] = Math.min(best[v], distance);
+        }
+    }
+    return total;
+}
+
+console.log(connectPoints([[0, 0], [2, 2], [3, 10], [5, 2], [7, 0]]), connectPoints([[1, 1]]));  // 20 0
+
+// Time Complexity: O(N^2) - N rounds with one pass each
+// Space Complexity: O(N) - one distance per point
+```
+
+> **Interactive animation:** `all-t61-points`
+
+<a id="62-network-flow"></a>
+
+## 62. Network Flow
+
+### Theory
+
+- **Ford-Fulkerson** `O(E * F)` <!-- ok -->
+- **Edmonds-Karp** `O(V * E^2)` <!-- ok -->
+- **Bipartite matching** `O(V * E)` <!-- good -->
+
+A **flow network** is a directed graph in which each edge has a **capacity**, like a pipe that carries at most so many litres per second. The question: how much can flow from the **source** `s` to the **sink** `t` at the same time?
+
+1. **Capacity rule**: the flow on an edge is at most its capacity.
+2. **Conservation**: everything that flows into a vertex flows out again, except at `s` and `t`.
+3. **Residual graph**: what could still change. For an edge with capacity 10 and flow 7, there are 3 left forward, and 7 backward, meaning "7 can be taken back".
+4. **Augmenting path**: a path from `s` to `t` with remaining capacity on every edge. Push as much as the narrowest edge allows.
+5. If no such path exists, the flow is **maximal**.
+
+> **Interactive animation:** `all-t62-residual`
+
+<a id="62-network-flow-why-backward-edges-matter"></a>
+
+#### Why backward edges matter
+
+1. An early path may have chosen badly. The backward edge lets a later path **cancel** part of it and send it another way.
+2. Without backward edges the method would be a greedy one that can get stuck too early.
+
+<a id="62-network-flow-two-versions"></a>
+
+#### Two versions
+
+1. **Ford-Fulkerson**: find any augmenting path, for example with DFS. With whole numbers it needs at most `F` rounds, where `F` is the maximum flow. This can be very slow for large capacities.
+2. **Edmonds-Karp**: always take a **shortest** path, found with BFS. Then the number of rounds is at most `V * E`, independent of the capacities.
+
+<a id="62-network-flow-maximum-flow-equals-minimum-cut"></a>
+
+#### Maximum flow equals minimum cut
+
+1. A **cut** divides the vertices into a side with `s` and a side with `t`. Its size is the sum of the capacities leading from the first to the second.
+2. The maximum flow equals the size of the smallest cut: the narrowest place of the whole network.
+3. To find the cut: after the last round, take everything still reachable from `s` in the residual graph.
+
+> **Analogy** 🚰
+>
+> **Picture it — water pipes in a city**
+>
+> Open the tap at the source and see how much arrives. If too much runs through one street, you may turn some of it back and lead it through another. The limit is not a single pipe but the narrowest ring around the source.
+
+<a id="62-network-flow-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Maximum amount through a network".
+2. "Assign people to jobs, one each": bipartite matching. Every edge has capacity 1.
+3. "Fewest edges whose removal separates A and B": minimum cut.
+4. "Number of paths without a common edge": all capacities 1.
+
+- **Strength — Models surprisingly much.** Matching, scheduling and cutting problems all become flows.
+- **Weakness — Heavy machinery.** Always check first whether a greedy or DP solution exists.
+
+> **Warning**
+>
+> When you push flow, change **both** directions: lower the forward capacity and raise the backward one.
+
+> **Interview**
+>
+> It is rare in interviews. Being able to explain the residual graph and max-flow min-cut in simple words is usually enough.
+
+### Questions
+
+1. Maximum flow with Edmonds-Karp
+
+```text
+s->a 10, s->b 5, a->b 15, a->t 5, b->t 10   ->   15
+```
+
+<a id="62-network-flow-q1-bfs-for-augmenting-paths"></a>
+
+#### BFS for augmenting paths **T(V * E^2), S(V^2)**
+
+Store the remaining capacities in a table. Find a shortest path with BFS, determine its narrowest edge, and update both directions. When BFS no longer reaches the sink, the reached vertices form the source side of a minimum cut.
+
+```python
+# Approach: BFS for augmenting paths
+from collections import deque
+
+def max_flow(n, edges, s, t):
+    left = [[0] * n for _ in range(n)]               # remaining capacity
+    for u, v, capacity in edges:
+        left[u][v] += capacity
+    flow = 0
+    while True:
+        came_from, queue = {s: None}, deque([s])
+        while queue and t not in came_from:
+            u = queue.popleft()
+            for v in range(n):
+                if v not in came_from and left[u][v] > 0:
+                    came_from[v] = u
+                    queue.append(v)
+        if t not in came_from:
+            return flow, sorted(came_from)           # value, source side of a minimum cut
+        path, v = [], t
+        while v != s:
+            path.append((came_from[v], v))
+            v = came_from[v]
+        push = min(left[u][v] for u, v in path)      # the narrowest edge
+        for u, v in path:
+            left[u][v] -= push
+            left[v][u] += push                       # this much can be taken back
+        flow += push
+
+S, A, B, T = range(4)
+print(max_flow(4, [(S, A, 10), (S, B, 5), (A, B, 15), (A, T, 5), (B, T, 10)], S, T))  # (15, [0])
+print(max_flow(4, [(S, A, 3), (S, B, 2), (A, T, 2), (B, T, 9)], S, T))  # (4, [0, 1])
+
+# Time Complexity: O(V * E^2) - at most V * E rounds of BFS
+# Space Complexity: O(V^2) - the capacity table
+```
+
+```javascript
+// Approach: BFS for augmenting paths
+function maxFlow(n, edges, s, t) {
+    const left = Array.from({ length: n }, () => Array(n).fill(0));   // remaining capacity
+    for (const [u, v, capacity] of edges) left[u][v] += capacity;
+    let flow = 0;
+    for (;;) {
+        const cameFrom = new Map([[s, null]]), queue = [s];
+        for (const u of queue) {
+            for (let v = 0; v < n; v++) {
+                if (!cameFrom.has(v) && left[u][v] > 0) {
+                    cameFrom.set(v, u);
+                    queue.push(v);
+                }
+            }
+        }
+        if (!cameFrom.has(t)) return [flow, [...cameFrom.keys()].sort((a, b) => a - b)];
+        const path = [];
+        for (let v = t; v !== s; v = cameFrom.get(v)) path.push([cameFrom.get(v), v]);
+        const push = Math.min(...path.map(([u, v]) => left[u][v]));   // the narrowest edge
+        for (const [u, v] of path) {
+            left[u][v] -= push;
+            left[v][u] += push;                                       // this much can be taken back
+        }
+        flow += push;
+    }
+}
+
+const [S, A, B, T] = [0, 1, 2, 3];
+console.log(maxFlow(4, [[S, A, 10], [S, B, 5], [A, B, 15], [A, T, 5], [B, T, 10]], S, T));  // [ 15, [ 0 ] ]
+console.log(maxFlow(4, [[S, A, 3], [S, B, 2], [A, T, 2], [B, T, 9]], S, T));  // [ 4, [ 0, 1 ] ]
+
+// Time Complexity: O(V * E^2) - at most V * E rounds of BFS
+// Space Complexity: O(V^2) - the capacity table
+```
+
+> **Interactive animation:** `all-t62-edmonds`
+
+2. Ford-Fulkerson with DFS
+
+Implement the simplest version and see how cancelling a bad first choice works.
+
+<a id="62-network-flow-q2-any-augmenting-path"></a>
+
+#### Any augmenting path **T(E * F), S(V^2)**
+
+A recursive DFS pushes flow directly: it returns how much reached the sink and updates the edges on the way back. The code is very short. **Watch out:** with capacities like 1,000,000 an unlucky DFS may push only 1 unit per round, which is why Edmonds-Karp prefers shortest paths.
+
+```python
+# Approach: Any augmenting path
+def max_flow(n, edges, s, t):
+    left = [[0] * n for _ in range(n)]
+    for u, v, capacity in edges:
+        left[u][v] += capacity
+
+    def push(u, amount, seen):                   # returns how much arrived at the sink
+        if u == t:
+            return amount
+        seen.add(u)
+        for v in range(n):
+            if v not in seen and left[u][v] > 0:
+                arrived = push(v, min(amount, left[u][v]), seen)
+                if arrived:
+                    left[u][v] -= arrived
+                    left[v][u] += arrived
+                    return arrived
+        return 0
+
+    rounds = []
+    while arrived := push(s, float("inf"), set()):
+        rounds.append(arrived)
+    return sum(rounds), rounds
+
+S, A, B, T = range(4)
+print(max_flow(4, [(S, A, 1), (S, B, 1), (A, B, 1), (A, T, 1), (B, T, 1)], S, T))  # (2, [1, 1])
+print(max_flow(4, [(S, A, 10), (S, B, 5), (A, B, 15), (A, T, 5), (B, T, 10)], S, T))  # (15, [10, 5])
+
+# Time Complexity: O(E * F) - F is the value of the maximum flow
+# Space Complexity: O(V^2) - the capacity table
+```
+
+```javascript
+// Approach: Any augmenting path
+function maxFlow(n, edges, s, t) {
+    const left = Array.from({ length: n }, () => Array(n).fill(0));
+    for (const [u, v, capacity] of edges) left[u][v] += capacity;
+    const push = (u, amount, seen) => {          // returns how much arrived at the sink
+        if (u === t) return amount;
+        seen.add(u);
+        for (let v = 0; v < n; v++) {
+            if (seen.has(v) || left[u][v] === 0) continue;
+            const arrived = push(v, Math.min(amount, left[u][v]), seen);
+            if (arrived) {
+                left[u][v] -= arrived;
+                left[v][u] += arrived;
+                return arrived;
+            }
+        }
+        return 0;
+    };
+    const rounds = [];
+    for (let arrived; (arrived = push(s, Infinity, new Set()));) rounds.push(arrived);
+    return [rounds.reduce((a, b) => a + b, 0), rounds];
+}
+
+const [S, A, B, T] = [0, 1, 2, 3];
+console.log(maxFlow(4, [[S, A, 1], [S, B, 1], [A, B, 1], [A, T, 1], [B, T, 1]], S, T));  // [ 2, [ 1, 1 ] ]
+console.log(maxFlow(4, [[S, A, 10], [S, B, 5], [A, B, 15], [A, T, 5], [B, T, 10]], S, T));  // [ 15, [ 10, 5 ] ]
+
+// Time Complexity: O(E * F) - F is the value of the maximum flow
+// Space Complexity: O(V^2) - the capacity table
+```
+
+> **Interactive animation:** `all-t62-cancel`
+
+3. Assign workers to jobs
+
+Each worker can do certain jobs, and each job needs one worker. Return the largest number of filled jobs.
+
+```text
+Ann: 0, 1     Bob: 0     Cid: 1, 2     ->  3      Bob 0, Ann 1, Cid 2
+```
+
+<a id="62-network-flow-q3-bipartite-matching"></a>
+
+#### Bipartite matching **T(V * E), S(V)**
+
+In a flow network with capacity 1 everywhere, an augmenting path has a simple meaning: worker `w` wants job `j`. If `j` is taken, ask its current owner to move to another job, and so on along a chain. This is called Kuhn's algorithm.
+
+```python
+# Approach: Bipartite matching
+def assign(can_do, jobs):
+    owner = [None] * jobs
+
+    def find_job(worker, asked):
+        for job in can_do[worker]:
+            if job in asked:
+                continue
+            asked.add(job)
+            if owner[job] is None or find_job(owner[job], asked):    # the owner moves on
+                owner[job] = worker
+                return True
+        return False
+
+    return sum(find_job(worker, set()) for worker in range(len(can_do))), owner
+
+print(assign([[0, 1], [0], [1, 2]], 3), assign([[0], [0]], 1))  # (3, [1, 0, 2]) (1, [0])
+
+# Time Complexity: O(V * E) - one search per worker
+# Space Complexity: O(V) - the owner of each job
+```
+
+```javascript
+// Approach: Bipartite matching
+function assign(canDo, jobs) {
+    const owner = Array(jobs).fill(null);
+    const findJob = (worker, asked) => {
+        for (const job of canDo[worker]) {
+            if (asked.has(job)) continue;
+            asked.add(job);
+            if (owner[job] === null || findJob(owner[job], asked)) {   // the owner moves on
+                owner[job] = worker;
+                return true;
+            }
+        }
+        return false;
+    };
+    const filled = canDo.filter((_, worker) => findJob(worker, new Set())).length;
+    return [filled, owner];
+}
+
+console.log(assign([[0, 1], [0], [1, 2]], 3), assign([[0], [0]], 1));  // [ 3, [ 1, 0, 2 ] ] [ 1, [ 0 ] ]
+
+// Time Complexity: O(V * E) - one search per worker
+// Space Complexity: O(V) - the owner of each job
+```
+
+> **Interactive animation:** `all-t62-matching`
+
 <a id="unit-24"></a>
 
 ## Unit 24 — Algorithms · Dynamic Programming & Games

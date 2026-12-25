@@ -3420,4 +3420,281 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             f(tree(t, { 2: "d" }), "!One path down and no recursion: `O(H)` time and `O(1)` memory.");
         } },
     ]);
+
+    const wave = (f, open, src, intro, end, say) => {
+        const d = open.map((r) => r.map((x) => (x ? "" : "#"))), m = {};
+        let q = src, s = 0;
+        q.forEach(([r, c]) => { d[r][c] = 0; m[`${r},${c}`] = "a"; });
+        f(grid(d, m), intro);
+        while (q.length) {
+            const n = [];
+            q.forEach(([r, c]) => { m[`${r},${c}`] = "d"; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([x, y]) => { if (d[r + x]?.[c + y] === "") { d[r + x][c + y] = s + 1; n.push([r + x, c + y]); } }); });
+            s += 1;
+            if (!n.length) break;
+            n.forEach((p) => { m[p.join(",")] = "a"; });
+            f(grid(d, m), say(s, n.length));
+            q = n;
+        }
+        f(grid(d, m), `!${end}`);
+    };
+    widget("all-t58-waves", "One source or two", [
+        { value: "one", label: "Single source", run: (f) => wave(f, Array.from({ length: 3 }, () => Array(7).fill(1)), [[1, 0]], "The wave starts at one cell.", "The far side is 7 steps away. For the distance to the **nearest** of several sources, one search per source would be needed.", (s, n) => `Distance ${s}: ${n} new cell(s).`) },
+        { value: "two", label: "Multi-source", run: (f) => wave(f, Array.from({ length: 3 }, () => Array(7).fill(1)), [[1, 0], [1, 6]], "Both sources are in the queue from the beginning.", "Every cell has the distance to its nearest source, after a single BFS.", (s, n) => `Distance ${s}: both waves grow at the same speed, with ${n} new cell(s).`) },
+    ]);
+    widget("all-t58-islands", "Sinking islands", (f) => {
+        const g = ["1100", "1001", "0010"].map((r) => [...r]), m = {};
+        let n = 0;
+        f(grid(g), row("islands", chips([0])), "Look for the next `1`.");
+        g.forEach((R, r) => R.forEach((v, c) => {
+            if (g[r][c] !== "1" || m[`${r},${c}`]) return;
+            n += 1;
+            const st = [[r, c]];
+            m[`${r},${c}`] = "a";
+            f(grid(g, m), row("islands", chips([n], { 0: "c" })), `Cell (${r}, ${c}) is new land: island ${n}.`);
+            while (st.length) { const [x, y] = st.pop(); m[`${x},${y}`] = "d"; let k = 0; [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].forEach(([a, b]) => { if (g[a]?.[b] === "1" && !m[`${a},${b}`]) { m[`${a},${b}`] = "a"; st.push([a, b]); k += 1; } }); if (k) f(grid(g, m), row("islands", chips([n])), `Spread to ${k} neighbouring land cell(s).`); }
+        }));
+        f(grid(g, m), row("islands", chips([n], { 0: "d" })), "!Three islands. Every cell was visited once, so the cost is `O(R * C)`.");
+    });
+    widget("all-t58-rot", "Minutes until everything is rotten", (f) => wave(f, [[1, 1, 1], [1, 1, 0], [0, 1, 1]], [[0, 0]], "Numbers show the minute in which an orange rots. `#` is empty.", "The last orange rots in minute 4. If one had stayed empty, the answer would be -1.", (s, n) => `Minute ${s}: ${n} orange(s) rot.`));
+    widget("all-t58-walls", "0-1 BFS on a grid", (f) => {
+        const g = [[0, 1, 0], [1, 1, 0], [0, 0, 0]], C = g.map((r) => r.map(() => "")), m = {};
+        C[0][0] = 0;
+        let d = [[0, 0]];
+        f(row("walls", grid(g)), row("cost", grid(C, { "0,0": "a" })), "1 is a wall. Free moves go to the front of the deque, broken walls to the back.");
+        while (d.length) {
+            const [r, c] = d.shift();
+            let k = 0;
+            [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]].forEach(([x, y]) => { const w = g[x]?.[y]; if (w === undefined || (C[x][y] !== "" && C[r][c] + w >= C[x][y])) return; C[x][y] = C[r][c] + w; if (w) d.push([x, y]); else d.unshift([x, y]); k += 1; });
+            if (k) f(row("cost", grid(C, { ...m, [`${r},${c}`]: "a" })), row("deque", chips(d.map(([x, y]) => `(${x},${y}) ${C[x][y]}`))), `Take (${r}, ${c}) with cost ${C[r][c]} and improve ${k} neighbour(s).`);
+            m[`${r},${c}`] = "d";
+        }
+        f(row("cost", grid(C, { "0,0": "d", "1,0": "d", "2,0": "d", "2,1": "d", "2,2": "d" })), "!One broken wall is enough. The deque stayed sorted by cost without a heap.");
+    });
+    widget("all-t58-ladder", "From hit to cog, from both sides", (f) => {
+        const g = { at: { hit: [40, 110], hot: [130, 110], dot: [230, 50], lot: [230, 170], dog: [340, 50], log: [340, 170], cog: [440, 110] }, w: 490, h: 230, edges: [["hit", "hot"], ["hot", "dot"], ["hot", "lot"], ["dot", "lot"], ["dot", "dog"], ["lot", "log"], ["dog", "log"], ["dog", "cog"], ["log", "cog"]] };
+        f(graph(g, { hit: "a", cog: "c" }), "Two words are connected when they differ in one letter. Both ends start a wave.");
+        f(graph(g, { hit: "a", hot: "a", cog: "c" }, { "hit-hot": "a" }), "Expand the left wave: `hot`.");
+        f(graph(g, { hit: "a", hot: "a", cog: "c", dog: "c", log: "c" }, { "hit-hot": "a", "dog-cog": "d", "log-cog": "d" }), "Expand the right wave: `dog` and `log`.");
+        f(graph(g, { hit: "a", hot: "a", dot: "a", lot: "a", cog: "c", dog: "c", log: "c" }, { "hit-hot": "a", "hot-dot": "a", "hot-lot": "a", "dog-cog": "d", "log-cog": "d" }), "The left wave is smaller, so expand it: `dot` and `lot`.");
+        f(graph(g, { hit: "d", hot: "d", dot: "d", dog: "d", cog: "d" }, { "hit-hot": "d", "hot-dot": "d", "dot-dog": "d", "dog-cog": "d" }), "`dot` has the neighbour `dog`, which belongs to the other wave. They meet.");
+        f(graph(g, { hit: "d", hot: "d", dot: "d", dog: "d", cog: "d" }, { "hit-hot": "d", "hot-dot": "d", "dot-dog": "d", "dog-cog": "d" }), "!A chain of 5 words. Two short waves visit far fewer words than one long wave.");
+    });
+
+    const dfsCycle = (f, g, start, intro, yes, no) => {
+        const N = {}, m = {}, e = {}, sub = () => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v === "a" ? "grey" : v === "d" ? "black" : ""]));
+        g.edges.forEach(([a, b]) => (N[a] ??= []).push(b));
+        let hit = null;
+        f(graph(g), intro);
+        const go = (u) => {
+            m[u] = "a";
+            f(graph(g, m, e, sub()), `Enter ${u}: it is on the current path (grey).`);
+            for (const v of N[u] || []) {
+                if (m[v] === "a") { e[`${u}-${v}`] = "a"; hit = [u, v]; f(graph(g, { ...m, [u]: "o", [v]: "o" }, e), `\`${u} -> ${v}\`, and ${v} is grey. The path has returned to itself.`); return true; }
+                if (m[v] === "d") { f(graph(g, { ...m, [v]: "c" }, { ...e, [`${u}-${v}`]: "a" }), `\`${u} -> ${v}\`, but ${v} is black: finished. That is no cycle.`); continue; }
+                e[`${u}-${v}`] = "d";
+                if (go(v)) return true;
+            }
+            m[u] = "d";
+            f(graph(g, m, e, sub()), `${u} is finished (black).`);
+            return false;
+        };
+        go(start);
+        f(graph(g, m, e), hit ? `!${yes}` : `!${no}`);
+    };
+    widget("all-t59-colours", "Grey and black in a directed graph", (f) => dfsCycle(f, { at: { A: [60, 110], B: [180, 45], C: [180, 175], D: [310, 110] }, w: 370, h: 230, directed: true, edges: [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"]] }, "A", "Two paths lead from A to D. Is that a cycle?", "", "No cycle. D was reached twice, but the second time it was already finished."));
+    widget("all-t59-cycle", "A cycle in a directed graph", (f) => dfsCycle(f, { at: { A: [60, 60], B: [190, 60], C: [320, 60], D: [255, 180] }, w: 380, h: 235, directed: true, edges: [["A", "B"], ["B", "C"], ["C", "D"], ["D", "B"]] }, "A", "Follow the edges and colour the vertices.", "The cycle is B, C, D. Only an edge to a **grey** vertex proves a cycle.", ""));
+    widget("all-t59-bipartite", "Two colours", [["even", "Cycle of length 4", ["A", "B", "C", "D"]], ["odd", "Cycle of length 3", ["A", "B", "C"]]].map(([value, label, V]) => ({ value, label, run: (f) => {
+        const at = {};
+        V.forEach((v, i) => { at[v] = [150 + 90 * Math.sin((i * 2 * Math.PI) / V.length), 115 - 85 * Math.cos((i * 2 * Math.PI) / V.length)]; });
+        const g = { at, w: 300, h: 230, edges: V.map((v, i) => [v, V[(i + 1) % V.length]]) };
+        const m = {}, q = ["A"];
+        m.A = "a";
+        f(graph(g, m), "A gets the first colour. Neighbours must get the other one.");
+        let bad = false;
+        while (q.length && !bad) {
+            const u = q.shift();
+            for (const [a, b] of g.edges) {
+                const v = a === u ? b : b === u ? a : null;
+                if (!v) continue;
+                if (!m[v]) { m[v] = m[u] === "a" ? "c" : "a"; q.push(v); f(graph(g, m, { [`${a}-${b}`]: "d" }), `${v} is a neighbour of ${u}, so it gets the other colour.`); } else if (m[v] === m[u]) { f(graph(g, { ...m, [u]: "o", [v]: "o" }, { [`${a}-${b}`]: "a" }), `${u} and ${v} are neighbours with the same colour: a conflict.`); bad = true; break; }
+            }
+        }
+        f(graph(g, m), bad ? "!Not bipartite. An odd cycle can never be coloured with two colours." : "!Bipartite: A and C on one side, B and D on the other.");
+    } })));
+    widget("all-t59-courses", "Ordering four courses", [
+        { value: "kahn", label: "Kahn (in-degree)", run: (f) => {
+            const g = { at: { 0: [50, 110], 1: [170, 45], 2: [170, 175], 3: [290, 110] }, w: 340, h: 230, directed: true, edges: [["0", "1"], ["0", "2"], ["1", "3"], ["2", "3"]] };
+            const D = { 0: 0, 1: 1, 2: 1, 3: 2 }, m = { 0: "c" }, e = {}, o = [], q = [0];
+            const s = (n) => f(graph(g, m, e, Object.fromEntries(Object.entries(D).map(([k, v]) => [k, `in ${v}`]))), row("order", chips(o)), n);
+            s("Only course 0 has no open prerequisite.");
+            while (q.length) { const u = q.shift(); m[u] = "a"; o.push(u); s(`Take course ${u}.`); g.edges.filter(([a]) => a === String(u)).forEach(([a, b]) => { D[b] -= 1; e[`${a}-${b}`] = "d"; if (!D[b]) { q.push(+b); m[b] = "c"; } }); m[u] = "d"; if (u !== 3) s(`Lower the in-degree of the courses after ${u}.`); }
+            f(graph(g, m, e), row("order", chips(o, range(0, 3, "d"))), "!All four courses are in the order, so there is no cycle.");
+        } },
+        { value: "dfs", label: "DFS finishing order", run: (f) => {
+            const g = { at: { 0: [50, 110], 1: [170, 45], 2: [170, 175], 3: [290, 110] }, w: 340, h: 230, directed: true, edges: [["0", "1"], ["0", "2"], ["1", "3"], ["2", "3"]] };
+            const N = { 0: [1, 2], 1: [3], 2: [3], 3: [] }, m = {}, o = [];
+            f(graph(g), row("finished", chips(o)), "Write down each course when it is **finished**.");
+            const go = (u) => { m[u] = "a"; f(graph(g, m), row("finished", chips(o)), `Enter ${u}.`); N[u].forEach((v) => { if (!m[v]) go(v); }); m[u] = "d"; o.push(u); f(graph(g, m), row("finished", chips(o, { [o.length - 1]: "a" })), `${u} is finished, because everything after it is finished.`); };
+            go(0);
+            f(row("reversed", chips([...o].reverse(), range(0, 3, "d"))), "!Read the list backward: 0, 2, 1, 3. This is another valid order.");
+        } },
+    ]);
+    widget("all-t59-mcolour", "A wheel with three colours", (f) => {
+        const g = { at: { A: [150, 30], B: [250, 115], C: [150, 200], D: [50, 115], E: [150, 115] }, w: 300, h: 235, edges: [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"], ["E", "A"], ["E", "B"], ["E", "C"], ["E", "D"]] };
+        const N = {}, K = ["a", "c", "d"], m = {};
+        g.edges.forEach(([a, b]) => { (N[a] ??= []).push(b); (N[b] ??= []).push(a); });
+        f(graph(g), "E touches every other vertex, so colour it first.");
+        ["E", "A", "B", "C", "D"].forEach((u) => { const t = N[u].map((v) => m[v]); const c = K.find((k) => !t.includes(k)); const n = K.indexOf(c); m[u] = c; f(graph(g, m), n ? `${u}: ${n} colour(s) are used by its neighbours. Take colour ${n + 1}.` : `${u}: the first colour is free.`); });
+        f(graph(g, m), "!Three colours are enough. Two are not, because A, B and E form a triangle.");
+    });
+
+    const INF = "∞";
+    widget("all-t60-relax", "Relaxing one edge", (f) => {
+        const g = { at: { S: [50, 110], U: [200, 45], V: [350, 110] }, w: 400, h: 200, directed: true, edges: [["S", "V", 9], ["S", "U", 3], ["U", "V", 4]] };
+        f(graph(g, { S: "d" }, {}, { S: "0", U: INF, V: INF }), "Only the start has a known distance.");
+        f(graph(g, { S: "d", V: "c" }, { "S-V": "a" }, { S: "0", U: INF, V: "9" }), "Relax `S -> V`: 9 is better than infinity.");
+        f(graph(g, { S: "d", U: "c" }, { "S-U": "a", "S-V": "d" }, { S: "0", U: "3", V: "9" }), "Relax `S -> U`: 3.");
+        f(graph(g, { S: "d", U: "a", V: "c" }, { "U-V": "a", "S-U": "d" }, { S: "0", U: "3", V: "7" }), "Relax `U -> V`: `3 + 4 = 7` is better than 9.");
+        f(graph(g, { S: "d", U: "d", V: "d" }, { "U-V": "d", "S-U": "d" }, { S: "0", U: "3", V: "7" }), "!A direct edge is not always the shortest way. All shortest path algorithms only differ in **which edge they relax when**.");
+    });
+    const PG = { at: { A: [50, 110], B: [190, 40], C: [190, 180], D: [340, 110] }, w: 400, h: 235, directed: true, edges: [["A", "B", 4], ["A", "C", 1], ["C", "B", 2], ["B", "D", 5], ["C", "D", 8]] };
+    widget("all-t60-dijkstra", "From A to D", (f) => {
+        const d = { A: 0 }, m = {}, e = {}, from = {};
+        let h = [[0, "A"]];
+        const s = (n, x = {}) => f(graph(PG, { ...m, ...x }, e, Object.fromEntries(Object.keys(PG.at).map((k) => [k, `${d[k] ?? INF}`]))), row("heap", chips(h.map(([a, b]) => `${b} ${a}`))), n);
+        s("The heap holds open vertices with their distances.");
+        while (h.length) {
+            const [x, u] = h.shift();
+            if (x > d[u]) { s(`The entry \`${u} ${x}\` is outdated, because ${u} already has ${d[u]}. Ignore it.`); continue; }
+            m[u] = "d";
+            const im = [];
+            PG.edges.filter(([a]) => a === u).forEach(([, b, w]) => { if (x + w < (d[b] ?? Infinity)) { d[b] = x + w; if (from[b]) delete e[`${from[b]}-${b}`]; from[b] = u; e[`${u}-${b}`] = "d"; h.push([d[b], b]); im.push(`${b} to ${d[b]}`); } });
+            h.sort((p, q) => p[0] - q[0]);
+            s(`${u} is the closest open vertex, so its distance ${x} is final.${im.length ? ` Improve ${im.join(" and ")}.` : ""}`, { [u]: "a" });
+        }
+        f(graph(PG, { A: "d", C: "d", B: "d", D: "d" }, e, Object.fromEntries(Object.entries(d).map(([k, v]) => [k, `${v}`]))), "!The distance is 8, along A - C - B - D. The green edges form the tree of shortest paths.");
+    });
+    widget("all-t60-bellman", "Rounds of Bellman-Ford", (f) => {
+        const g = { at: { 0: [50, 110], 1: [200, 45], 2: [200, 175], 3: [350, 45] }, w: 400, h: 230, directed: true, edges: [["1", "3", 2], ["0", "1", 4], ["0", "2", 5], ["2", "1", -3]] };
+        const d = [0, Infinity, Infinity, Infinity], sh = () => Object.fromEntries(d.map((x, i) => [i, x === Infinity ? INF : `${x}`]));
+        f(graph(g, { 0: "d" }, {}, sh()), "Edges are relaxed in a fixed order: 1-3, 0-1, 0-2, 2-1.");
+        for (let r = 1; r < 5; r += 1) {
+            let ch = 0;
+            g.edges.forEach(([a, b, w]) => { if (d[a] + w < d[b]) { d[b] = d[a] + w; ch += 1; f(graph(g, { [a]: "c", [b]: "a" }, { [`${a}-${b}`]: "a" }, sh()), `Round ${r}: \`${a} -> ${b}\` improves ${b} to ${d[b]}.`); } });
+            if (!ch) { f(graph(g, {}, {}, sh()), `Round ${r}: nothing changed, so stop.`); break; }
+        }
+        f(graph(g, { 0: "d", 1: "d", 2: "d", 3: "d" }, { "0-2": "d", "2-1": "d", "1-3": "d" }, sh()), "!The distances are 0, 2, 5, 4. The negative edge was no problem, but the improvement needed several rounds to reach vertex 3.");
+    });
+    widget("all-t60-stops", "Best prices by number of flights", (f) => {
+        const E = [[0, 1, 100], [1, 2, 100], [2, 3, 100], [0, 3, 500]], T = [[0, INF, INF, INF]];
+        let d = [0, Infinity, Infinity, Infinity];
+        const g = (m) => grid(T, m, [T.map((_, i) => `${i} flights`), ["0", "1", "2", "3"]]);
+        f(g({}), "Row `r` holds the best prices with at most `r` flights.");
+        for (let r = 1; r < 4; r += 1) { const n = [...d]; E.forEach(([u, v, p]) => { n[v] = Math.min(n[v], d[u] + p); }); const m = {}; n.forEach((x, i) => { if (x !== d[i]) m[`${r},${i}`] = "a"; }); d = n; T.push(d.map((x) => (x === Infinity ? INF : x))); f(g(m), `Round ${r}: extend every route of the row above by one flight.`); }
+        f(g({ "2,3": "c", "3,3": "d" }), "!With one stop (2 flights) city 3 costs 500, with two stops 300. The copy of the previous row keeps the rounds apart.");
+    });
+    widget("all-t60-floyd", "Allowing one more stop at a time", (f) => {
+        const d = [[0, 3, 5], [Infinity, 0, -2], [4, Infinity, 0]];
+        const g = (m = {}) => grid(d.map((r) => r.map((x) => (x === Infinity ? INF : x))), m, [["0", "1", "2"], ["0", "1", "2"]]);
+        f(g(), "Direct edges only. Row = from, column = to.");
+        for (let k = 0; k < 3; k += 1) { let n = 0; for (let i = 0; i < 3; i += 1) for (let j = 0; j < 3; j += 1) if (d[i][k] + d[k][j] < d[i][j]) { const o = d[i][j]; d[i][j] = d[i][k] + d[k][j]; n += 1; f(g({ [`${i},${j}`]: "a", [`${i},${k}`]: "c", [`${k},${j}`]: "c" }), `Stop ${k} allowed: \`${i} -> ${k} -> ${j}\` costs ${d[i][j]}, better than ${o === Infinity ? "no route" : o}.`); } if (!n) f(g(), `Stop ${k} improves nothing.`); }
+        f(g({ "0,2": "d", "1,0": "d", "2,1": "d" }), "!All pairs are ready after three rounds. The diagonal is still 0, so there is no negative cycle.");
+    });
+
+    const MG = { at: { 0: [50, 110], 1: [190, 40], 2: [190, 180], 3: [340, 40], 4: [340, 180] }, w: 400, h: 230, edges: [["0", "1", 4], ["0", "2", 1], ["1", "2", 2], ["1", "3", 5], ["2", "4", 8], ["3", "4", 3], ["2", "3", 7]] };
+    widget("all-t61-cut", "The cut property", (f) => {
+        f(graph(MG), "Any division of the vertices into two groups is called a **cut**.");
+        f(graph(MG, { 0: "a", 2: "a", 1: "c", 3: "c", 4: "c" }), "Group 1: 0 and 2. Group 2: 1, 3 and 4.");
+        f(graph(MG, { 0: "a", 2: "a", 1: "c", 3: "c", 4: "c" }, { "0-1": "a", "1-2": "a", "2-3": "a", "2-4": "a" }), "Four edges cross the cut: 4, 2, 7 and 8. A spanning tree needs at least one of them.");
+        f(graph(MG, { 0: "a", 2: "a", 1: "c", 3: "c", 4: "c" }, { "1-2": "d" }), "Taking the cheapest one, 2, is always safe: any other choice could be replaced by it at no extra cost.");
+        f(graph(MG, {}, { "0-2": "d", "1-2": "d", "1-3": "d", "3-4": "d" }), "!Kruskal and Prim only differ in which cut they look at next.");
+    });
+    widget("all-t61-kruskal", "Cheapest edges first", (f) => {
+        const c = [0, 1, 2, 3, 4], e = {}, S = [...MG.edges].sort((a, b) => a[2] - b[2]);
+        let t = 0, n = 0;
+        const m = {};
+        f(graph(MG), row("sorted edges", chips(S.map(([a, b, w]) => `${a}-${b}: ${w}`))), row("total", chips([0])), "Every vertex is its own group.");
+        for (let i = 0; i < S.length && n < 4; i += 1) {
+            const [a, b, w] = S[i], ok = c[a] !== c[b];
+            if (ok) { const x = c[a], y = c[b]; c.forEach((v, k) => { if (v === y) c[k] = x; }); t += w; n += 1; e[`${a}-${b}`] = "d"; }
+            m[i] = ok ? "d" : "o";
+            f(graph(MG, { [a]: ok ? "a" : "o", [b]: ok ? "a" : "o" }, e), row("sorted edges", chips(S.map(([p, q, v]) => `${p}-${q}: ${v}`), m)), row("total", chips([t])), ok ? `Edge ${a}-${b} joins two groups. Take it.` : `Edge ${a}-${b} would close a cycle. Skip it.`);
+        }
+        f(graph(MG, { 0: "d", 1: "d", 2: "d", 3: "d", 4: "d" }, e), row("total", chips([t], { 0: "d" })), "!Four edges with total weight 11. The remaining edges need not be looked at.");
+    });
+    widget("all-t61-prim", "One growing tree", (f) => {
+        const m = { 0: "d" }, e = {};
+        let t = 0;
+        f(graph(MG, m), row("total", chips([0])), "Start at vertex 0.");
+        for (let k = 0; k < 4; k += 1) {
+            const out = MG.edges.filter(([a, b]) => !!m[a] !== !!m[b]).sort((a, b) => a[2] - b[2]);
+            const [a, b, w] = out[0], v = m[a] ? b : a;
+            f(graph(MG, m, { ...e, ...Object.fromEntries(out.map(([x, y]) => [`${x}-${y}`, "a"])) }), row("leading out", chips(out.map(([x, y, z]) => `${x}-${y}: ${z}`), { 0: "c" })), row("total", chips([t])), `These edges lead out of the tree. The cheapest is ${a}-${b} with ${w}.`);
+            t += w;
+            m[v] = "d";
+            e[`${a}-${b}`] = "d";
+            f(graph(MG, { ...m, [v]: "a" }, e), row("total", chips([t], { 0: "c" })), `Add vertex ${v}.`);
+        }
+        f(graph(MG, m, e), row("total", chips([t], { 0: "d" })), "!The total is 11, the same as with Kruskal.");
+    });
+    widget("all-t61-points", "Connecting five points", (f) => {
+        const P = [[0, 0], [2, 2], [3, 10], [5, 2], [7, 0]], at = Object.fromEntries(P.map(([x, y], i) => [i, [50 + x * 42, 230 - y * 19]]));
+        const b = [0, Infinity, Infinity, Infinity, Infinity], fr = [0, 0, 0, 0, 0], m = {}, E = [];
+        let t = 0;
+        f(graph({ at, w: 400, h: 265, edges: [] }), "Every pair of points could be connected, so there are 10 possible edges.");
+        for (let k = 0; k < 5; k += 1) {
+            const u = [0, 1, 2, 3, 4].filter((i) => !m[i]).sort((x, y) => b[x] - b[y])[0];
+            t += b[u];
+            if (k) E.push([`${fr[u]}`, `${u}`, b[u]]);
+            m[u] = "d";
+            P.forEach(([x, y], i) => { const d = Math.abs(x - P[u][0]) + Math.abs(y - P[u][1]); if (!m[i] && d < b[i]) { b[i] = d; fr[i] = u; } });
+            f(graph({ at, w: 400, h: 265, edges: [...E] }, { ...m, [u]: "a" }, Object.fromEntries(E.map(([x, y]) => [`${x}-${y}`, "d"])), Object.fromEntries([0, 1, 2, 3, 4].filter((i) => !m[i]).map((i) => [i, `${b[i]}`]))), row("total", chips([t])), k ? `Point ${u} is the closest, at cost ${E.at(-1)[2]}. Update the distances of the others.` : "Start with point 0. The small numbers are the distances to the tree.");
+        }
+        f(graph({ at, w: 400, h: 265, edges: E }, m, Object.fromEntries(E.map(([x, y]) => [`${x}-${y}`, "d"]))), row("total", chips([t], { 0: "d" })), "!The total is 20. One array of distances replaced a sorted list of all edges.");
+    });
+
+    const FN = (E, F) => ({ at: { s: [50, 110], a: [190, 40], b: [190, 180], t: [330, 110] }, w: 390, h: 230, directed: true, edges: E.map(([u, v, c]) => [u, v, `${F[u + v] || 0}/${c}`]) });
+    const flowRun = (f, E, paths, intro, end) => {
+        const F = {};
+        f(graph(FN(E, F)), row("flow", chips([0])), intro);
+        let t = 0;
+        paths.forEach(([p, k, note]) => {
+            const m = {}, e = {};
+            for (let i = 0; i < p.length - 1; i += 1) { const q = p[i] + p[i + 1], r = p[i + 1] + p[i]; const fw = E.some(([u, v]) => u + v === q); if (fw) F[q] = (F[q] || 0) + k; else F[r] -= k; e[fw ? `${p[i]}-${p[i + 1]}` : `${p[i + 1]}-${p[i]}`] = "a"; }
+            [...p].forEach((x) => { m[x] = "a"; });
+            t += k;
+            f(graph(FN(E, F), m, e), row("flow", chips([t], { 0: "c" })), note);
+        });
+        return { F, t, end: (m = {}, e = {}) => f(graph(FN(E, F), m, e), row("flow", chips([t], { 0: "d" })), `!${end}`), show: (n, m, e) => f(graph(FN(E, F), m, e), row("flow", chips([t])), n) };
+    };
+    widget("all-t62-residual", "What can still change on one edge", (f) => {
+        const g = (a, b) => ({ at: { u: [70, 70], v: [330, 70] }, w: 400, h: 140, directed: true, edges: [["u", "v", `${a}/10`]] });
+        [[0, "Capacity 10 and no flow yet: 10 can be added, and nothing can be taken back."], [4, "Push 4: now 6 can be added and 4 can be taken back."], [7, "Push 3 more: 3 left forward and 7 backward."], [5, "Take 2 back over the backward edge: 5 forward and 5 backward."]].forEach(([x, n]) => f(graph(g(x), { u: "c", v: "c" }), row("can add / can take back", chips([10 - x, x], { 0: "d", 1: "a" })), n));
+        f(graph(g(10), { u: "d", v: "d" }, { "u-v": "d" }), row("can add / can take back", chips([0, 10])), "!A full edge cannot carry more, but its flow can still be redirected. That is what makes the method correct.");
+    });
+    widget("all-t62-edmonds", "Shortest augmenting paths", (f) => {
+        const E = [["s", "a", 10], ["s", "b", 5], ["a", "b", 15], ["a", "t", 5], ["b", "t", 10]];
+        const r = flowRun(f, E, [["sat", 5, "Path s - a - t. The narrowest edge allows 5."], ["sbt", 5, "Path s - b - t. The narrowest edge allows 5."], ["sabt", 5, "Path s - a - b - t. `s-a` has 5 left and `b-t` has 5 left: push 5."]], "Labels show flow / capacity.", "The maximum flow is 15, equal to the cut `10 + 5` around the source. No algorithm can do better.");
+        r.show("Both edges leaving s are full. BFS cannot get away from s, so stop.", { s: "c" }, { "s-a": "a", "s-b": "a" });
+        r.end({ s: "d" }, { "s-a": "d", "s-b": "d" });
+    });
+    widget("all-t62-cancel", "Undoing a bad first choice", (f) => {
+        const E = [["s", "a", 1], ["s", "b", 1], ["a", "b", 1], ["a", "t", 1], ["b", "t", 1]];
+        const r = flowRun(f, E, [["sabt", 1, "DFS happens to find s - a - b - t. This blocks both short ways."]], "Every edge has capacity 1. The best result is 2.", "Flow 2. The two units use the outer edges, and the middle edge is empty again.");
+        r.show("Without backward edges we would be stuck with flow 1.", { s: "c" }, {});
+        r.F.sb = 1; r.F.ab = 0; r.F.at = 1;
+        f(graph(FN(E, r.F), { s: "a", b: "a", a: "a", t: "a" }, { "s-b": "a", "a-b": "a", "a-t": "a" }), row("flow", chips([2], { 0: "c" })), "Path s - b, then **backward** over a - b, then a - t. Going backward cancels the unit on a - b.");
+        r.t = 2;
+        f(graph(FN(E, r.F), { s: "d", a: "d", b: "d", t: "d" }, { "s-a": "d", "s-b": "d", "a-t": "d", "b-t": "d" }), row("flow", chips([2], { 0: "d" })), "!Flow 2. The units use the outer edges, and the middle edge is empty again. Backward edges repaired the first choice.");
+    });
+    widget("all-t62-matching", "Workers and jobs", (f) => {
+        const g = { at: { Ann: [80, 40], Bob: [80, 120], Cid: [80, 200], j0: [300, 40], j1: [300, 120], j2: [300, 200] }, w: 380, h: 245, edges: [["Ann", "j0"], ["Ann", "j1"], ["Bob", "j0"], ["Cid", "j1"], ["Cid", "j2"]] };
+        f(graph(g), "A line means: this worker can do this job.");
+        f(graph(g, { Ann: "a", j0: "d" }, { "Ann-j0": "d" }), "Ann takes job 0.");
+        f(graph(g, { Bob: "a", j0: "c", Ann: "c" }, { "Ann-j0": "d", "Bob-j0": "a" }), "Bob can only do job 0, which belongs to Ann. Can Ann move?");
+        f(graph(g, { Bob: "a", Ann: "c", j0: "d", j1: "d" }, { "Bob-j0": "d", "Ann-j1": "d" }), "Yes: Ann moves to job 1, and Bob gets job 0.");
+        f(graph(g, { Cid: "a", j1: "c" }, { "Bob-j0": "d", "Ann-j1": "d", "Cid-j1": "a" }), "Cid asks for job 1. Ann would need job 0, Bob would need another job, but there is none.");
+        f(graph(g, { Cid: "a", j2: "d" }, { "Bob-j0": "d", "Ann-j1": "d", "Cid-j2": "d" }), "Cid takes job 2 instead.");
+        f(graph(g, { Ann: "d", Bob: "d", Cid: "d", j0: "d", j1: "d", j2: "d" }, { "Bob-j0": "d", "Ann-j1": "d", "Cid-j2": "d" }), "!All three jobs are filled. A simple \"first come, first served\" would have left Bob without a job.");
+    });
 });
