@@ -4,7 +4,7 @@ Title: DSA All Course | TechToday
 Description: Data structures and algorithms from basic to advanced: arrays, lists, hashing, trees, heaps, tries, range queries and graphs, then array patterns, sorting, searching, strings, backtracking, greedy, graph algorithms and dynamic programming.
 Theme-color: #0b0d10
 Stylesheets: dsa-study.css, ../../site-header.css
-Scripts: dsa-all-viz.js, dsa-study.js
+Scripts: dsa-all-viz.js, dsa-all-walk.js, dsa-study.js
 Body-class: is-all
 Back-href: dsa-courses.html
 Back-label: DSA Courses
@@ -248,6 +248,8 @@ O(N^2)       1,000,000,000,000   <- far too slow
 3. **Average case** averages over typical inputs, such as `O(N log N)` for quick sort.
 4. **Amortized cost** averages over a sequence of operations. A dynamic array append is occasionally `O(N)` because it copies, yet `N` appends together cost under `3N` writes, so each is `O(1)` amortized.
 
+> **Interactive animation:** `all-t01-more-amortized`
+
 <a id="1-time-space-complexity-using-constraints-to-choose-an-approach"></a>
 
 #### Using constraints to choose an approach
@@ -257,6 +259,8 @@ O(N^2)       1,000,000,000,000   <- far too slow
 3. `N <= 500` permits `O(N^3)`; `N <= 5,000` permits `O(N^2)`.
 4. `N <= 10^6` needs `O(N log N)` or `O(N)`.
 5. `N` around `10^18` needs `O(log N)` or a formula.
+
+> **Interactive animation:** `all-t01-budget`
 
 ```python
 def count_halvings(n):
@@ -283,6 +287,8 @@ function countHalvings(n) {
 console.log(countHalvings(1024));  // 10
 console.log(countHalvings(1_000_000));  // 19
 ```
+
+> **Interactive animation:** `code 1-c1`
 
 > **Tip**
 >
@@ -379,7 +385,7 @@ console.log(countSteps(1000));  // 10000
 // Space Complexity: O(1) - a single counter
 ```
 
-> **Interactive animation:** `all-t01-halving`
+> **Interactive animation:** `all-t01-halving` with `code 1-q1`
 
 2. Sum of the first N natural numbers
 
@@ -452,7 +458,7 @@ console.log(sumFormula(100));  // 5050
 // Space Complexity: O(1) - no extra storage
 ```
 
-> **Interactive animation:** `all-t01-pairing`
+> **Interactive animation:** `all-t01-pairing` with `code 1-q2`
 
 3. Why appending to a dynamic array is O(1) amortized
 
@@ -507,7 +513,7 @@ console.log(countCopies(1000), countCopies(1000) < 2 * 1000);  // 1023 true
 // Space Complexity: O(1) - only counters are kept
 ```
 
-> **Interactive animation:** `all-t01-amortized`
+> **Interactive animation:** `all-t01-amortized` with `code 1-q3`
 
 <a id="unit-2"></a>
 
@@ -550,6 +556,8 @@ Subarrays      [3] [3,1] [3,1,4] [1] [1,4] [4]    -> 3 * 4 / 2 = 6
 Subsequence    [3, 4] is a subsequence but not a subarray
 ```
 
+> **Interactive animation:** `all-t02-more-subarrays`
+
 ```python
 nums = [10, 20, 30, 40]
 nums.append(50)       # O(1) amortized
@@ -571,6 +579,8 @@ nums.shift();               // O(N): shifts everything left
 console.log(nums);  // [ 15, 20, 30, 40 ]
 console.log(nums.slice(1, 3));  // a slice copies its elements, O(k)  // [ 20, 30 ]
 ```
+
+> **Interactive animation:** `code 2-c1`
 
 > **Analogy** 🎟️
 >
@@ -650,7 +660,7 @@ console.log(reverse([7, 8]));  // [ 8, 7 ]
 // Space Complexity: O(1) - two indexes
 ```
 
-> **Interactive animation:** `all-t02-reverse`
+> **Interactive animation:** `all-t02-reverse` with `code 2-q1`
 
 2. Rotate an array to the right by K
 
@@ -754,7 +764,7 @@ console.log(rotate([1, 2, 3], 4));  // [ 3, 1, 2 ]
 // Space Complexity: O(1) - in place
 ```
 
-> **Interactive animation:** `all-t02-rotate`
+> **Interactive animation:** `all-t02-rotate` with `code 2-q2`
 
 3. Print every subarray and count them
 
@@ -805,7 +815,7 @@ console.log(allSubarrays([1, 2, 3, 4, 5]).length, (5 * 6) / 2);  // 15 15
 // Space Complexity: O(N) - one subarray at a time, not counting the output
 ```
 
-> **Interactive animation:** `all-t02-subarrays`
+> **Interactive animation:** `all-t02-subarrays` with `code 2-q3`
 
 <a id="3-matrices-grids"></a>
 
@@ -834,6 +844,8 @@ A matrix is a grid of `R` rows and `C` columns. In code it is an array of rows, 
 1. Treat each cell as a point and each shared side as a connection. Islands, mazes and flood fill all use this view.
 2. Keep the four offsets in a list, so you write the bounds check once.
 
+> **Interactive animation:** `all-t03-flood`
+
 ```python
 grid = [[1, 2, 3],
         [4, 5, 6]]
@@ -861,6 +873,8 @@ function neighbours(r, c) {
 console.log(neighbours(0, 1));   // around 2  // [ 5, 1, 3 ]
 console.log(Math.floor(5 / cols), 5 % cols, grid[Math.floor(5 / cols)][5 % cols]);   // flat index 5  // 1 2 6
 ```
+
+> **Interactive animation:** `code 3-c1`
 
 <a id="3-matrices-grids-sparse-matrices"></a>
 
@@ -892,6 +906,8 @@ Sparse  {(0,5): 7, (20,1): 2, (999,999): 4} -> 3 entries stored
 > **Interview**
 >
 > Say which cells you visit and in what order. Most matrix bugs come from a boundary that was never stated.
+
+> **Interactive animation:** `all-t03-more-sparse`
 
 ### Questions
 
@@ -951,7 +967,7 @@ console.log(sums([[1, 2, 3], [4, 5, 6], [7, 8, 9]]));  // [ [ 6, 15, 24 ], [ 12,
 // Space Complexity: O(R + C) - the two lists of totals
 ```
 
-> **Interactive animation:** `all-t03-sums`
+> **Interactive animation:** `all-t03-sums` with `code 3-q1`
 
 2. Search a matrix sorted by row and by column
 
@@ -1010,7 +1026,7 @@ console.log(search(grid, 13));  // false
 // Space Complexity: O(1) - two indexes
 ```
 
-> **Interactive animation:** `all-t03-staircase`
+> **Interactive animation:** `all-t03-staircase` with `code 3-q2`
 
 3. Add two sparse matrices
 
@@ -1061,7 +1077,7 @@ console.log(addSparse([[0, 0, 5], [2, 1, 3]], [[0, 0, -5], [1, 2, 4]]));  // [ [
 // Space Complexity: O(K) - the map
 ```
 
-> **Interactive animation:** `all-t03-sparse`
+> **Interactive animation:** `all-t03-sparse` with `code 3-q3`
 
 <a id="4-strings"></a>
 
@@ -1092,6 +1108,8 @@ A string is a sequence of characters. It behaves like an array for reading, but 
 2. Use an array of 26 when the alphabet is known and small. Use a map when it is not.
 3. Two strings are anagrams exactly when their counts match.
 
+> **Interactive animation:** `all-t04-counting`
+
 ```python
 def counts(s):
     freq = [0] * 26
@@ -1117,6 +1135,8 @@ console.log(String(counts("listen")) === String(counts("silent")));  // true
 const parts = ["join", "once"];
 console.log(parts.join("-"));  // join-once
 ```
+
+> **Interactive animation:** `code 4-c1`
 
 > **Analogy** 📿
 >
@@ -1204,7 +1224,7 @@ console.log(isPalindrome("race a car"));  // false
 // Space Complexity: O(1) - two indexes
 ```
 
-> **Interactive animation:** `all-t04-palindrome`
+> **Interactive animation:** `all-t04-palindrome` with `code 4-q1`
 
 2. Are two strings anagrams?
 
@@ -1290,7 +1310,7 @@ console.log(isAnagram("rat", "car"));  // false
 // Space Complexity: O(1) - always 26 counters
 ```
 
-> **Interactive animation:** `all-t04-anagram`
+> **Interactive animation:** `all-t04-anagram` with `code 4-q2`
 
 3. Compress repeated characters
 
@@ -1348,7 +1368,7 @@ console.log(compress("abc"));  // abc
 // Space Complexity: O(N) - the output parts
 ```
 
-> **Interactive animation:** `all-t04-compress`
+> **Interactive animation:** `all-t04-compress` with `code 4-q3`
 
 <a id="unit-3"></a>
 
@@ -1431,6 +1451,8 @@ function toList(node) {         // linked list -> array of values
 console.log(toList(build([1, 2, 3])));  // [ 1, 2, 3 ]
 ```
 
+> **Interactive animation:** `code 5-c1`
+
 <a id="5-singly-linked-lists-the-dummy-node"></a>
 
 #### The dummy node
@@ -1444,6 +1466,8 @@ console.log(toList(build([1, 2, 3])));  // [ 1, 2, 3 ]
 > **Picture it — a treasure hunt**
 >
 > Each clue tells you only where the next clue is. You cannot jump to clue 7, but adding a stop is easy: write one new clue and change one old one. If you erase a clue before copying it, the trail is lost.
+
+> **Interactive animation:** `all-t05-dummy`
 
 <a id="5-singly-linked-lists-how-to-approach-list-problems"></a>
 
@@ -1562,7 +1586,7 @@ console.log(toList(reverse(build([]))));  // []
 // Space Complexity: O(N) - the call stack
 ```
 
-> **Interactive animation:** `all-t05-reverse`
+> **Interactive animation:** `all-t05-reverse` with `code 5-q1`
 
 2. Merge two sorted lists
 
@@ -1626,7 +1650,7 @@ console.log(toList(merge(build([]), build([4]))));  // [ 4 ]
 // Space Complexity: O(1) - nodes are reused
 ```
 
-> **Interactive animation:** `all-t05-merge`
+> **Interactive animation:** `all-t05-merge` with `code 5-q2`
 
 3. Partition a list around a value
 
@@ -1687,7 +1711,7 @@ console.log(toList(partition(build([1, 4, 3, 2, 5, 2]), 3)));  // [ 1, 2, 2, 4, 
 // Space Complexity: O(1) - two dummy nodes
 ```
 
-> **Interactive animation:** `all-t05-partition`
+> **Interactive animation:** `all-t05-partition` with `code 5-q3`
 
 4. Rotate a list to the right by K
 
@@ -1751,7 +1775,7 @@ console.log(toList(rotate(build([1, 2, 3]), 3)));  // [ 1, 2, 3 ]
 // Space Complexity: O(1) - a few pointers
 ```
 
-> **Interactive animation:** `all-t05-rotate`
+> **Interactive animation:** `all-t05-rotate` with `code 5-q4`
 
 <a id="6-stacks"></a>
 
@@ -1780,6 +1804,8 @@ A stack is a pile where you add and remove only at the top. The last item in is 
 1. **Dynamic array.** Push and pop at the end. It is the usual choice: `O(1)` amortized and cache friendly.
 2. **Linked list.** Push and pop at the head. Every operation is `O(1)` with no resizing, but each item stores an extra link.
 
+> **Interactive animation:** `all-t06-two-stacks`
+
 ```python
 stack = []
 stack.append("a")       # push
@@ -1798,6 +1824,8 @@ console.log(stack.pop(), stack);  // b [ 'a' ]
 console.log(stack.length === 0);  // false
 ```
 
+> **Interactive animation:** `code 6-c1`
+
 <a id="6-stacks-the-call-stack"></a>
 
 #### The call stack
@@ -1811,6 +1839,8 @@ console.log(stack.length === 0);  // false
 > **Picture it — a stack of pancakes**
 >
 > You eat from the top and new pancakes land on the top. The first pancake cooked is the last one eaten. To picture a stack problem, draw the pile and ask what the top item is waiting for.
+
+> **Interactive animation:** `all-t06-frames`
 
 <a id="6-stacks-how-to-recognise-a-stack-problem"></a>
 
@@ -1886,7 +1916,7 @@ console.log(isValid("{[()]}"), isValid("(]"), isValid("(("));  // true false fal
 // Space Complexity: O(N) - a string of only openers
 ```
 
-> **Interactive animation:** `all-t06-brackets`
+> **Interactive animation:** `all-t06-brackets` with `code 6-q1`
 
 2. Build a stack from a linked list
 
@@ -1957,7 +1987,7 @@ console.log(s.peek(), s.pop(), s.pop(), s.pop());  // 2 2 1 null
 // Space Complexity: O(N) - one node per item
 ```
 
-> **Interactive animation:** `all-t06-linked`
+> **Interactive animation:** `all-t06-linked` with `code 6-q2`
 
 3. Min stack
 
@@ -2029,7 +2059,7 @@ console.log(s.pop(), s.pop(), s.getMin());  // 7 3 5
 // Space Complexity: O(N) - one extra number per item
 ```
 
-> **Interactive animation:** `all-t06-min`
+> **Interactive animation:** `all-t06-min` with `code 6-q3`
 
 <a id="7-queues-circular-queues"></a>
 
@@ -2086,6 +2116,8 @@ console.log(q.items[q.head]);  // A
 console.log(q.shift(), q.items.slice(q.head));  // A [ 'B' ]
 ```
 
+> **Interactive animation:** `code 7-c1`
+
 <a id="7-queues-circular-queues-circular-queues"></a>
 
 #### Circular queues
@@ -2105,6 +2137,8 @@ capacity 4      [ 40 | 20 | 30 | .. ]     head = 1, size = 3
 > **Picture it — a bus stop**
 >
 > People join at the back and board from the front. A ring buffer is a round table with a fixed number of seats: when the guest at the front leaves, their seat is ready for the next arrival, and nobody has to shift along.
+
+> **Interactive animation:** `all-t07-more-ring`
 
 <a id="7-queues-circular-queues-how-to-recognise-a-queue-problem"></a>
 
@@ -2211,7 +2245,7 @@ console.log(q.dequeue(), q.enqueue(4), q.front(), q.data);  // true true 2 [ 4, 
 // Space Complexity: O(K) - the fixed buffer
 ```
 
-> **Interactive animation:** `all-t07-ring`
+> **Interactive animation:** `all-t07-ring` with `code 7-q1`
 
 2. Build a queue from two stacks
 
@@ -2282,7 +2316,7 @@ console.log(first, q.pop(), q.pop());  // 1 2 3
 // Space Complexity: O(N) - the two stacks
 ```
 
-> **Interactive animation:** `all-t07-two-stacks`
+> **Interactive animation:** `all-t07-two-stacks` with `code 7-q2`
 
 3. Count recent requests
 
@@ -2339,7 +2373,7 @@ console.log([1, 100, 3001, 3002].map((t) => counter.ping(t)));  // [ 1, 2, 3, 3 
 // Space Complexity: O(W) - the requests inside the window
 ```
 
-> **Interactive animation:** `all-t07-recent`
+> **Interactive animation:** `all-t07-recent` with `code 7-q3`
 
 <a id="unit-4"></a>
 
@@ -2377,6 +2411,8 @@ A **hash set** stores unique keys. A **hash map** stores a value for each unique
 3. **Where?** Store `key -> index`.
 4. **Which group?** Store `group key -> list of members`.
 
+> **Interactive animation:** `all-t08-questions`
+
 ```python
 from collections import Counter
 
@@ -2399,6 +2435,8 @@ console.log(counts.get("a"), counts.get("z") ?? 0);  // 3 0
 const indexOf = new Map(["ann", "bob"].map((name, i) => [name, i]));
 console.log(indexOf.get("bob"), indexOf.get("cat") ?? -1);  // 1 -1
 ```
+
+> **Interactive animation:** `code 8-c1`
 
 > **Analogy** 🧥
 >
@@ -2514,7 +2552,7 @@ console.log(twoSum([3, 2, 4], 6));  // [ 1, 2 ]
 // Space Complexity: O(N) - the map
 ```
 
-> **Interactive animation:** `all-t08-two-sum`
+> **Interactive animation:** `all-t08-two-sum` with `code 8-q1`
 
 2. Group anagrams
 
@@ -2565,7 +2603,7 @@ console.log(groupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"]));  // [ [ 
 // Space Complexity: O(N * K) - all words are stored
 ```
 
-> **Interactive animation:** `all-t08-anagrams`
+> **Interactive animation:** `all-t08-anagrams` with `code 8-q2`
 
 3. Longest run of consecutive numbers
 
@@ -2623,7 +2661,7 @@ console.log(longestRun([]));  // 0
 // Space Complexity: O(N) - the set
 ```
 
-> **Interactive animation:** `all-t08-run`
+> **Interactive animation:** `all-t08-run` with `code 8-q3`
 
 <a id="unit-5"></a>
 
@@ -2671,6 +2709,8 @@ Full          Complete        Perfect         Skewed
 ```
 
 Trees are often written in **level order**, with `None` or `null` for a missing child. These helpers convert between the list and the nodes.
+
+> **Interactive animation:** `all-t09-shapes`
 
 ```python
 from collections import deque
@@ -2728,6 +2768,8 @@ function buildTree(values) {        // level order array -> root
 const root = buildTree([1, 2, 3, null, 4]);
 console.log(root.left.right.val, root.left.left);  // 4 null
 ```
+
+> **Interactive animation:** `code 9-c1`
 
 > **Analogy** 🌳
 >
@@ -2810,7 +2852,7 @@ console.log(measure(null));  // [ 0, 0, 0 ]
 // Space Complexity: O(H) - the call stack, H is the height
 ```
 
-> **Interactive animation:** `all-t09-measure`
+> **Interactive animation:** `all-t09-measure` with `code 9-q1`
 
 2. Is the tree balanced?
 
@@ -2910,7 +2952,7 @@ console.log(isBalanced(buildTree([1, 2, null, 3, null, 4])));  // false
 // Space Complexity: O(H) - the call stack
 ```
 
-> **Interactive animation:** `all-t09-balanced`
+> **Interactive animation:** `all-t09-balanced` with `code 9-q2`
 
 3. Total size of a folder
 
@@ -2965,7 +3007,7 @@ console.log(total(root), total({ children: [] }));  // 35 0
 // Space Complexity: O(H) - the depth of the folders
 ```
 
-> **Interactive animation:** `all-t09-folder`
+> **Interactive animation:** `all-t09-folder` with `code 9-q3`
 
 <a id="10-graph-representations"></a>
 
@@ -3005,6 +3047,8 @@ List   A: B C                      A    0 1 1 0
        D: B                        D    0 1 0 0
 ```
 
+> **Interactive animation:** `all-t10-store`
+
 ```python
 def make_graph(edges, directed=False):      # edge list -> adjacency list
     graph = {}
@@ -3031,6 +3075,8 @@ function makeGraph(edges, directed = false) {   // edge list -> adjacency list
 
 console.log(JSON.stringify(makeGraph([["A", "B"], ["A", "C"], ["B", "D"]])));  // {"A":["B","C"],"B":["A","D"],"C":["A"],"D":["B"]}
 ```
+
+> **Interactive animation:** `code 10-c1`
 
 > **Analogy** 🚇
 >
@@ -3112,7 +3158,7 @@ console.log(neighbours[0], matrix[2][3] === 1);  // [ 1, 2 ] false
 // Space Complexity: O(V^2) - the matrix dominates
 ```
 
-> **Interactive animation:** `all-t10-build`
+> **Interactive animation:** `all-t10-build` with `code 10-q1`
 
 2. Find the town judge
 
@@ -3169,7 +3215,7 @@ console.log(findJudge(3, [[1, 3], [2, 3], [3, 1]]));  // -1
 // Space Complexity: O(V) - the scores
 ```
 
-> **Interactive animation:** `all-t10-judge`
+> **Interactive animation:** `all-t10-judge` with `code 10-q2`
 
 3. Reverse every edge of a directed graph
 
@@ -3216,7 +3262,7 @@ console.log(JSON.stringify(transpose({ A: ["B", "C"], B: ["C"], C: [] })));  // 
 // Space Complexity: O(V + E) - the new graph
 ```
 
-> **Interactive animation:** `all-t10-transpose`
+> **Interactive animation:** `all-t10-transpose` with `code 10-q3`
 
 <a id="unit-6"></a>
 
@@ -3251,6 +3297,8 @@ A **prefix sum** array stores the running total up to each position. After one p
 2. Typical carried values: running sum, best value so far, count of a letter seen so far, or last index of something.
 3. The question to ask at each index is: "what would I like to know about everything on my left?"
 
+> **Interactive animation:** `all-t11-carry`
+
 ```python
 nums = [3, 1, 4, 1, 5]
 prefix = [0]
@@ -3267,6 +3315,8 @@ for (const value of nums) prefix.push(prefix.at(-1) + value);
 console.log(prefix);  // [ 0, 3, 4, 8, 9, 14 ]
 console.log(prefix[4] - prefix[1]);    // sum of nums[1..3] = 1 + 4 + 1  // 6
 ```
+
+> **Interactive animation:** `code 11-c1`
 
 > **Analogy** 🛣️
 >
@@ -3338,7 +3388,7 @@ console.log(rangeSums([2, 4, 1, 6, 3], [[0, 2], [1, 3], [4, 4]]));  // [ 7, 11, 
 // Space Complexity: O(N) - the prefix array
 ```
 
-> **Interactive animation:** `all-t11-query`
+> **Interactive animation:** `all-t11-query` with `code 11-q1`
 
 2. Equilibrium index
 
@@ -3390,7 +3440,7 @@ console.log(equilibrium([1, 2, 3]));  // -1
 // Space Complexity: O(1) - two numbers
 ```
 
-> **Interactive animation:** `all-t11-equilibrium`
+> **Interactive animation:** `all-t11-equilibrium` with `code 11-q2`
 
 3. Count subarrays with sum K
 
@@ -3489,7 +3539,7 @@ console.log(countSubarrays([1, 1, 1], 2));  // 2
 // Space Complexity: O(N) - the map of prefixes
 ```
 
-> **Interactive animation:** `all-t11-count-k`
+> **Interactive animation:** `all-t11-count-k` with `code 11-q3`
 
 <a id="12-two-pointers"></a>
 
@@ -3518,6 +3568,8 @@ Two pointers means moving two indexes through the data in a planned way, so that
 2. So no partner exists for `A[L]`, and `L` may move on forever.
 3. The same argument works for `R` when the sum is too large. **If you cannot make this argument, two pointers is the wrong tool.**
 
+> **Interactive animation:** `all-t12-discard`
+
 ```python
 def slow_fast_middle(values):
     slow = fast = 0
@@ -3541,6 +3593,8 @@ function slowFastMiddle(values) {
 
 console.log(slowFastMiddle([1, 2, 3, 4, 5]));  // 3
 ```
+
+> **Interactive animation:** `code 12-c1`
 
 > **Analogy** 🏃
 >
@@ -3625,7 +3679,7 @@ console.log(pairSum([1, 2, 3], 10));  // []
 // Space Complexity: O(1) - two indexes
 ```
 
-> **Interactive animation:** `all-t12-pair`
+> **Interactive animation:** `all-t12-pair` with `code 12-q1`
 
 2. Move zeroes to the end
 
@@ -3678,7 +3732,7 @@ console.log(moveZeroes([0, 0]));  // [ 0, 0 ]
 // Space Complexity: O(1) - in place
 ```
 
-> **Interactive animation:** `all-t12-zeroes`
+> **Interactive animation:** `all-t12-zeroes` with `code 12-q2`
 
 3. Find where a linked list loops
 
@@ -3746,7 +3800,7 @@ console.log(cycleStart(head));  // 3
 // Space Complexity: O(1) - two pointers instead of a visited set
 ```
 
-> **Interactive animation:** `all-t12-cycle`
+> **Interactive animation:** `all-t12-cycle` with `code 12-q3`
 
 4. Container with the most water
 
@@ -3798,7 +3852,7 @@ console.log(mostWater([1, 8, 6, 2, 5, 4, 8, 3, 7]));  // 49
 // Space Complexity: O(1) - two indexes
 ```
 
-> **Interactive animation:** `all-t12-water`
+> **Interactive animation:** `all-t12-water` with `code 12-q4`
 
 <a id="13-sliding-window"></a>
 
@@ -3835,6 +3889,8 @@ for each right:                  for each right:
     record length
 ```
 
+> **Interactive animation:** `all-t13-shapes`
+
 <a id="13-sliding-window-when-a-window-is-allowed"></a>
 
 #### When a window is allowed
@@ -3863,6 +3919,8 @@ for (let right = k; right < nums.length; right++) {
 }
 console.log(best);  // 9
 ```
+
+> **Interactive animation:** `code 13-c1`
 
 > **Analogy** 🚆
 >
@@ -3942,7 +4000,7 @@ console.log(maxWindow([-4, -2, -7], 2));  // -6
 // Space Complexity: O(1) - one running sum
 ```
 
-> **Interactive animation:** `all-t13-max-k`
+> **Interactive animation:** `all-t13-max-k` with `code 13-q1`
 
 2. Longest substring without repeating characters
 
@@ -4037,7 +4095,7 @@ console.log(longestUnique("abcabcbb"), longestUnique("bbbbb"), longestUnique("pw
 // Space Complexity: O(K) - one index per distinct letter
 ```
 
-> **Interactive animation:** `all-t13-unique`
+> **Interactive animation:** `all-t13-unique` with `code 13-q2`
 
 3. Smallest subarray with sum at least S
 
@@ -4094,7 +4152,7 @@ console.log(shortest([1, 1], 5));  // 0
 // Space Complexity: O(1) - one running sum
 ```
 
-> **Interactive animation:** `all-t13-shortest`
+> **Interactive animation:** `all-t13-shortest` with `code 13-q3`
 
 <a id="unit-7"></a>
 
@@ -4137,6 +4195,8 @@ A                1  3  3  3  5  8       target 3
 A[i] >= 3 ?      F  T  T  T  T  T       lower bound = 1
 A[i] >  3 ?      F  F  F  F  T  T       upper bound = 4      count = 3
 ```
+
+> **Interactive animation:** `all-t14-more-bounds`
 
 ```python
 from bisect import bisect_left, bisect_right
@@ -4281,7 +4341,7 @@ console.log(search([2, 5, 8], 7));  // -1
 // Space Complexity: O(1) - two bounds
 ```
 
-> **Interactive animation:** `all-t14-search`
+> **Interactive animation:** `all-t14-search` with `code 14-q1`
 
 2. First and last position of a value
 
@@ -4348,7 +4408,7 @@ console.log(firstLast([5, 7, 7, 8, 8, 10], 6));  // [ -1, -1 ]
 // Space Complexity: O(1) - two bounds
 ```
 
-> **Interactive animation:** `all-t14-bounds`
+> **Interactive animation:** `all-t14-bounds` with `code 14-q2`
 
 3. Integer square root
 
@@ -4405,7 +4465,7 @@ console.log(intSqrt(8), intSqrt(16), intSqrt(0));  // 2 4 0
 // Space Complexity: O(1) - two bounds
 ```
 
-> **Interactive animation:** `all-t14-sqrt`
+> **Interactive animation:** `all-t14-sqrt` with `code 14-q3`
 
 <a id="15-bubble-selection-insertion-sort"></a>
 
@@ -4441,6 +4501,8 @@ Bubble        O(N^2)    O(N)      yes      yes        many
 Selection     O(N^2)    O(N^2)    no       no         at most N - 1
 Insertion     O(N^2)    O(N)      yes      yes        many
 ```
+
+> **Interactive animation:** `all-t15-stable`
 
 ```python
 people = [("ann", 30), ("bob", 25), ("cat", 30)]
@@ -4535,7 +4597,7 @@ console.log(bubbleSort([5, 1, 4, 2, 8]));  // [ 1, 2, 4, 5, 8 ]
 // Space Complexity: O(1) - in place
 ```
 
-> **Interactive animation:** `all-t15-bubble`
+> **Interactive animation:** `all-t15-bubble` with `code 15-q1`
 
 2. Selection sort
 
@@ -4587,7 +4649,7 @@ console.log(selectionSort([64, 25, 12, 22, 11]));  // [ 11, 12, 22, 25, 64 ]
 // Space Complexity: O(1) - in place
 ```
 
-> **Interactive animation:** `all-t15-selection`
+> **Interactive animation:** `all-t15-selection` with `code 15-q2`
 
 3. Insertion sort
 
@@ -4643,7 +4705,7 @@ console.log(insertionSort([1, 2, 3]));  // [ 1, 2, 3 ]
 // Space Complexity: O(1) - in place
 ```
 
-> **Interactive animation:** `all-t15-insertion`
+> **Interactive animation:** `all-t15-insertion` with `code 15-q3`
 
 <a id="unit-8"></a>
 
@@ -4678,6 +4740,8 @@ A recursive function solves a problem by calling itself on a **smaller version**
 2. Work written **after** the call happens on the way back, in reverse order.
 3. Swapping two lines can therefore reverse the output.
 
+> **Interactive animation:** `all-t16-before-after`
+
 ```python
 def down(n):
     if n == 0:
@@ -4705,6 +4769,8 @@ function up(n) {
 
 console.log(down(3), up(3));  // [ 3, 2, 1 ] [ 1, 2, 3 ]
 ```
+
+> **Interactive animation:** `code 16-c1`
 
 > **Analogy** 🪆
 >
@@ -4775,7 +4841,7 @@ console.log(factorial(4), factorial(0));  // 24 1
 // Space Complexity: O(N) - N waiting frames
 ```
 
-> **Interactive animation:** `all-t16-factorial`
+> **Interactive animation:** `all-t16-factorial` with `code 16-q1`
 
 2. Fibonacci and the call tree
 
@@ -4855,7 +4921,7 @@ console.log(fib(50));  // 12586269025
 // Space Complexity: O(N) - stored answers and the stack
 ```
 
-> **Interactive animation:** `all-t16-fib`
+> **Interactive animation:** `all-t16-fib` with `code 16-q2`
 
 3. Tower of Hanoi
 
@@ -4905,7 +4971,7 @@ console.log(hanoi(3).length, hanoi(3).join(" "));  // 7 A->C A->B C->B A->C B->A
 // Space Complexity: O(N) - depth of the calls, not counting the output
 ```
 
-> **Interactive animation:** `all-t16-hanoi`
+> **Interactive animation:** `all-t16-hanoi` with `code 16-q3`
 
 <a id="17-tree-graph-traversals"></a>
 
@@ -4948,6 +5014,8 @@ Traversal means visiting every node exactly once. There are two basic orders. **
 > **Picture it — exploring a cave or dropping a stone**
 >
 > DFS is a person in a cave with a thread: go as deep as possible, then follow the thread back to the last junction. BFS is a stone dropped into water: the circle grows by the same distance in every direction.
+
+> **Interactive animation:** `all-t17-three`
 
 <a id="17-tree-graph-traversals-which-one-to-choose"></a>
 
@@ -5078,7 +5146,7 @@ console.log(inorder(buildTree([1, 2, 3, 4, 5])));  // [ 4, 2, 5, 1, 3 ]
 // Space Complexity: O(H) - the explicit stack
 ```
 
-> **Interactive animation:** `all-t17-inorder`
+> **Interactive animation:** `all-t17-inorder` with `code 17-q1`
 
 2. Level order, right side view and zigzag
 
@@ -5140,7 +5208,7 @@ console.log(result.map((level, i) => (i % 2 ? [...level].reverse() : level)));  
 // Space Complexity: O(W) - the widest level
 ```
 
-> **Interactive animation:** `all-t17-levels`
+> **Interactive animation:** `all-t17-levels` with `code 17-q2`
 
 3. DFS and BFS on a graph
 
@@ -5227,7 +5295,7 @@ console.log(bfs(graph, "A"));  // [ 'A', 'B', 'C', 'D', 'E' ]
 // Space Complexity: O(V) - the visited set
 ```
 
-> **Interactive animation:** `all-t17-graph`
+> **Interactive animation:** `all-t17-graph` with `code 17-q3`
 
 <a id="18-basic-recap"></a>
 
@@ -5349,7 +5417,7 @@ console.log(canFormPalindrome("carerac"), canFormPalindrome("abc"));  // true fa
 // Space Complexity: O(K) - K distinct letters
 ```
 
-> **Interactive animation:** `all-t18-odd`
+> **Interactive animation:** `all-t18-odd` with `code 18-q1`
 
 2. Three numbers that sum to zero
 
@@ -5419,7 +5487,7 @@ console.log(threeSum([0, 0, 0, 0]));  // [ [ 0, 0, 0 ] ]
 // Space Complexity: O(1) - not counting the sort and the output
 ```
 
-> **Interactive animation:** `all-t18-three-sum`
+> **Interactive animation:** `all-t18-three-sum` with `code 18-q2`
 
 3. Fewest steps through a maze
 
@@ -5492,7 +5560,7 @@ console.log(fewestSteps([[0, 1], [1, 0]]));  // -1
 // Space Complexity: O(R * C) - the queue and the copied grid
 ```
 
-> **Interactive animation:** `all-t18-maze`
+> **Interactive animation:** `all-t18-maze` with `code 18-q3`
 
 ---
 
@@ -5541,6 +5609,8 @@ remove B:   A.next = C     C.prev = A        two links, no search
 2. **Browser history** walks back and forward.
 3. **Round-robin scheduling** goes around a circular list forever.
 4. **Editors** keep lines or text blocks in a DLL, so inserting is cheap.
+
+> **Interactive animation:** `all-t19-history`
 
 ```python
 class Node:
@@ -5616,6 +5686,8 @@ console.log(items.values());  // [ 'A', 'B', 'C' ]
 items.remove(b);
 console.log(items.values());  // [ 'A', 'C' ]
 ```
+
+> **Interactive animation:** `code 19-c1`
 
 > **Analogy** 🤝
 >
@@ -5736,7 +5808,7 @@ console.log(JSON.stringify(backward));  // [4,3,9,8,7,2,1]
 // Space Complexity: O(D) - D is the nesting depth
 ```
 
-> **Interactive animation:** `all-t19-flatten`
+> **Interactive animation:** `all-t19-flatten` with `code 19-q1`
 
 2. Copy a list with random pointers
 
@@ -5938,7 +6010,7 @@ console.log(show(head));                                     // the original is 
 // Space Complexity: O(1) - not counting the copy itself
 ```
 
-> **Interactive animation:** `all-t19-random`
+> **Interactive animation:** `all-t19-random` with `code 19-q2`
 
 3. Last person in the circle
 
@@ -6030,7 +6102,7 @@ console.log(lastPerson(5, 2), lastPerson(7, 3));  // 3 4
 // Space Complexity: O(1) - one number
 ```
 
-> **Interactive animation:** `all-t19-josephus`
+> **Interactive animation:** `all-t19-josephus` with `code 19-q3`
 
 <a id="20-monotonic-stacks"></a>
 
@@ -6073,6 +6145,8 @@ Value     2  1  5         stack before 5: [2, 1]   (decreasing)
 >
 > Everyone waits to see someone taller. When a tall person arrives, all shorter people at the end of the waiting group have their answer and stop waiting. Whoever is taller than the newcomer keeps waiting.
 
+> **Interactive animation:** `all-t20-orders`
+
 <a id="20-monotonic-stacks-how-to-recognise-it"></a>
 
 #### How to recognise it
@@ -6098,6 +6172,8 @@ Value     2  1  5         stack before 5: [2, 1]   (decreasing)
 > **Interview**
 >
 > The words to say: "each index is pushed and popped at most once, so despite the nested loop it is `O(N)`".
+
+> **Interactive animation:** `all-t20-ties`
 
 ### Questions
 
@@ -6182,7 +6258,7 @@ console.log(nextGreater([4, 5, 2, 10, 8]));  // [ 5, 10, 10, -1, -1 ]
 // Space Complexity: O(N) - the stack
 ```
 
-> **Interactive animation:** `all-t20-greater`
+> **Interactive animation:** `all-t20-greater` with `code 20-q1`
 
 2. Largest rectangle in a histogram
 
@@ -6240,7 +6316,7 @@ console.log(largestRectangle([2, 2]));  // 4
 // Space Complexity: O(N) - the stack
 ```
 
-> **Interactive animation:** `all-t20-histogram`
+> **Interactive animation:** `all-t20-histogram` with `code 20-q2`
 
 3. Trapping rain water
 
@@ -6349,7 +6425,7 @@ console.log(trap([4, 2, 0, 3, 2, 5]), trap([1, 2, 3]));  // 9 0
 // Space Complexity: O(1) - four numbers
 ```
 
-> **Interactive animation:** `all-t20-rain`
+> **Interactive animation:** `all-t20-rain` with `code 20-q3`
 
 <a id="21-expression-evaluation-stacks"></a>
 
@@ -6390,6 +6466,8 @@ Infix     8 - 3 - 2          Postfix   8 3 - 2 -     same precedence: left to ri
 > **Picture it — waiting for a more urgent job**
 >
 > Your desk has a pile of started jobs. A more urgent one lands on top and is finished first. When a less urgent job arrives, you clear the urgent ones above it before you start. Operators wait on the stack in exactly this way.
+
+> **Interactive animation:** `all-t21-shunt`
 
 <a id="21-expression-evaluation-stacks-how-to-approach-expression-problems"></a>
 
@@ -6477,7 +6555,7 @@ console.log(evalPostfix(["4", "13", "5", "/", "+"]));  // 6
 // Space Complexity: O(N) - waiting values
 ```
 
-> **Interactive animation:** `all-t21-eval`
+> **Interactive animation:** `all-t21-eval` with `code 21-q1`
 
 2. Convert infix to postfix
 
@@ -6548,7 +6626,7 @@ console.log(toPostfix("a+b*(c-d)"), toPostfix("a-b-c"));  // abcd-*+ ab-c-
 // Space Complexity: O(N) - waiting operators
 ```
 
-> **Interactive animation:** `all-t21-shunting`
+> **Interactive animation:** `all-t21-shunting` with `code 21-q2`
 
 3. Basic calculator with + and - and brackets
 
@@ -6622,7 +6700,7 @@ console.log(calculate("10 - (2 - 5)"));  // 13
 // Space Complexity: O(D) - D is the bracket depth
 ```
 
-> **Interactive animation:** `all-t21-calculator`
+> **Interactive animation:** `all-t21-calculator` with `code 21-q3`
 
 <a id="22-deques-monotonic-queues"></a>
 
@@ -6657,6 +6735,8 @@ Window of 3 over [1, 3, -1, -3, 5]
 5 arrives: 3 has left the window, -1 and -3 are smaller  ->  [5]
 ```
 
+> **Interactive animation:** `all-t22-monoq`
+
 ```python
 from collections import deque
 
@@ -6682,6 +6762,8 @@ for (const x of [1, 2, 3]) {
 }
 console.log(lastTwo);  // [ 2, 3 ]
 ```
+
+> **Interactive animation:** `code 22-c1`
 
 > **Analogy** 🏅
 >
@@ -6907,7 +6989,7 @@ console.log(d.popBack(), d.popFront(), d.popFront(), d.popFront());  // 2 0 1 nu
 // Space Complexity: O(N) - one node per item
 ```
 
-> **Interactive animation:** `all-t22-ring`
+> **Interactive animation:** `all-t22-ring` with `code 22-q1`
 
 2. Maximum of every window of size K
 
@@ -6963,7 +7045,7 @@ console.log(windowMax([1, 3, -1, -3, 5, 3, 6, 7], 3));  // [ 3, 3, 5, 5, 6, 7 ]
 // Space Complexity: O(K) - at most K indexes
 ```
 
-> **Interactive animation:** `all-t22-window`
+> **Interactive animation:** `all-t22-window` with `code 22-q2`
 
 3. Longest subarray with a small range
 
@@ -7034,7 +7116,7 @@ console.log(longest([8, 2, 4, 7], 4), longest([10, 1, 2, 4, 7, 2], 5));  // 2 4
 // Space Complexity: O(N) - the two deques
 ```
 
-> **Interactive animation:** `all-t22-range`
+> **Interactive animation:** `all-t22-range` with `code 22-q3`
 
 <a id="unit-10"></a>
 
@@ -7078,6 +7160,8 @@ Chaining   [ ][ ][ ][10 -> 17 -> 24][ ][ ][ ]
 Probing    [ ][ ][ ][10][17][24][ ]
 ```
 
+> **Interactive animation:** `all-t23-collide`
+
 <a id="23-hash-table-internals-ordered-maps-why-the-average-is-constant"></a>
 
 #### Why the average is constant
@@ -7103,6 +7187,8 @@ Probing    [ ][ ][ ][10][17][24][ ]
 > **Interview**
 >
 > Be ready to explain: slot, collision, load factor, rehash. Those four words cover almost every follow-up question.
+
+> **Interactive animation:** `all-t23-load`
 
 ### Questions
 
@@ -7220,7 +7306,7 @@ console.log(m.get(5), m.remove(5), m.get(5), m.size);  // 50 true null 3
 // Space Complexity: O(N) - all entries plus the bucket array
 ```
 
-> **Interactive animation:** `all-t23-grow`
+> **Interactive animation:** `all-t23-grow` with `code 23-q1`
 
 2. Hash set with linear probing
 
@@ -7325,7 +7411,7 @@ console.log(JSON.stringify(s.slots));  // [null,null,null,10,31,24,null]
 // Space Complexity: O(C) - the slot array
 ```
 
-> **Interactive animation:** `all-t23-probe`
+> **Interactive animation:** `all-t23-probe` with `code 23-q2`
 
 3. Ordered hash map
 
@@ -7461,7 +7547,7 @@ console.log(demo(true));      // "a" was used last  // [ 'b', 'c', 'a' ]
 // Space Complexity: O(N) - one node per key
 ```
 
-> **Interactive animation:** `all-t23-ordered`
+> **Interactive animation:** `all-t23-ordered` with `code 23-q3`
 
 <a id="unit-11"></a>
 
@@ -7506,6 +7592,8 @@ A **binary search tree (BST)** is a binary tree with an order rule: everything i
       6   9                      9        6 is the smallest on the right
 ```
 
+> **Interactive animation:** `all-t24-more-delete`
+
 ```python
 def inorder(node):              # sorted values of a BST
     return inorder(node.left) + [node.val] + inorder(node.right) if node else []
@@ -7541,6 +7629,8 @@ let root = null;
 for (const value of [5, 3, 8, 6, 9]) root = bstInsert(root, value);
 console.log(inorder(root));  // [ 3, 5, 6, 8, 9 ]
 ```
+
+> **Interactive animation:** `code 24-c1`
 
 > **Analogy** 🚦
 >
@@ -7666,7 +7756,7 @@ console.log(isBst(buildTree([5, 1, 7, null, null, 4, 8])));  // false
 // Space Complexity: O(H) - the call stack
 ```
 
-> **Interactive animation:** `all-t24-validate`
+> **Interactive animation:** `all-t24-validate` with `code 24-q1`
 
 2. Delete a value from a BST
 
@@ -7735,7 +7825,7 @@ console.log(inorder(remove(root, 3)));  // [ 6, 8, 9 ]
 // Space Complexity: O(H) - the call stack
 ```
 
-> **Interactive animation:** `all-t24-delete`
+> **Interactive animation:** `all-t24-delete` with `code 24-q2`
 
 3. K-th smallest and k-th largest
 
@@ -7792,7 +7882,7 @@ console.log(kth(root, 3), kth(root, 3, "right", "left"));  // 3 4
 // Space Complexity: O(H) - the stack
 ```
 
-> **Interactive animation:** `all-t24-kth`
+> **Interactive animation:** `all-t24-kth` with `code 24-q3`
 
 4. BST to sorted doubly linked list
 
@@ -7872,7 +7962,7 @@ console.log(forward, last.left.val);  // [ 1, 2, 3, 4, 5 ] 4
 // Space Complexity: O(H) - the call stack
 ```
 
-> **Interactive animation:** `all-t24-dll`
+> **Interactive animation:** `all-t24-dll` with `code 24-q4`
 
 <a id="25-balanced-trees-b-trees"></a>
 
@@ -7912,6 +8002,8 @@ Left-left           Left-right
 1                       2        1
 ```
 
+> **Interactive animation:** `all-t25-avl4`
+
 <a id="25-balanced-trees-b-trees-red-black-rules"></a>
 
 #### Red-black rules
@@ -7921,6 +8013,8 @@ Left-left           Left-right
 3. Every path from a node down to an empty spot passes the same number of black nodes.
 4. Together, the longest path is at most twice as long as the shortest. So the height is at most `2 log2(N + 1)`.
 
+> **Interactive animation:** `all-t25-redblack`
+
 <a id="25-balanced-trees-b-trees-b-trees-and-b-trees"></a>
 
 #### B-trees and B+ trees
@@ -7929,6 +8023,8 @@ Left-left           Left-right
 2. A full node **splits**: the middle key moves up. The tree grows at the root, not at the leaves.
 3. With 200 keys per node, three levels already hold about 8 million keys.
 4. A **B+ tree** keeps all records in the leaves and links the leaves in order. A range scan finds the first leaf and then walks sideways. Most database indexes work this way.
+
+> **Interactive animation:** `all-t25-more-btree`
 
 <a id="25-balanced-trees-b-trees-ordered-set-and-ordered-map"></a>
 
@@ -8093,7 +8189,7 @@ console.log(preorder(root));  // [ 2, 1, 3 ]
 // Space Complexity: O(log N) - the call stack
 ```
 
-> **Interactive animation:** `all-t25-avl`
+> **Interactive animation:** `all-t25-avl` with `code 25-q1`
 
 2. Insert into a B-tree and split
 
@@ -8194,7 +8290,7 @@ console.log(JSON.stringify(show(root)));  // [[10],[[6],[5],[7]],[[20],[12],[30]
 // Space Complexity: O(log N) - the call stack
 ```
 
-> **Interactive animation:** `all-t25-btree`
+> **Interactive animation:** `all-t25-btree` with `code 25-q2`
 
 3. Build a small ordered set
 
@@ -8284,7 +8380,7 @@ console.log(s.items, s.floor(25), s.ceiling(25), s.count(10, 20), s.floor(5));  
 // Space Complexity: O(N) - the array
 ```
 
-> **Interactive animation:** `all-t25-ordered`
+> **Interactive animation:** `all-t25-ordered` with `code 25-q3`
 
 <a id="unit-12"></a>
 
@@ -8331,6 +8427,8 @@ children of 1 = 3 and 4            / \  /
 ```
 
 JavaScript has no built-in heap. The class below takes a comparator, so it can be a min-heap, a max-heap or a heap of tuples. Python ships `heapq`, which is always a min-heap; store negative values to get a max-heap.
+
+> **Interactive animation:** `all-t26-heapify`
 
 ```python
 import heapq
@@ -8520,7 +8618,7 @@ console.log([...h.a], h.pop(), h.a);  // [ 1, 3, 2, 5, 4, 8 ] 1 [ 2, 3, 8, 5, 4 
 // Space Complexity: O(1) - inside the array
 ```
 
-> **Interactive animation:** `all-t26-build`
+> **Interactive animation:** `all-t26-build` with `code 26-q1`
 
 2. Cost of joining ropes
 
@@ -8574,7 +8672,7 @@ console.log(joinCost([4, 3, 2, 6]), joinCost([5]));  // 29 0
 // Space Complexity: O(N) - the heap
 ```
 
-> **Interactive animation:** `all-t26-ropes`
+> **Interactive animation:** `all-t26-ropes` with `code 26-q2`
 
 3. Merge K sorted lists
 
@@ -8630,7 +8728,7 @@ console.log(JSON.stringify(mergeK([[], [3]])));  // [3]
 // Space Complexity: O(K) - not counting the output
 ```
 
-> **Interactive animation:** `all-t26-merge`
+> **Interactive animation:** `all-t26-merge` with `code 26-q3`
 
 <a id="unit-13"></a>
 
@@ -8666,6 +8764,8 @@ A **trie** (say "try"), or prefix tree, stores words letter by letter along the 
 2. A **pass counter** on each node tells how many words use that prefix. It answers "how many words start with ...?" directly and makes deletion safe.
 3. **Deleting**: remove the end mark, then remove nodes that no other word uses.
 
+> **Interactive animation:** `all-t27-pass`
+
 <a id="27-tries-bitwise-trie"></a>
 
 #### Bitwise trie
@@ -8684,6 +8784,8 @@ root - c - a - r* - d*              root - 0 - 1 - 1
 > **Picture it — an automatic phone menu**
 >
 > Each key press takes you to a smaller menu. Everybody who wants the billing department presses the same first keys, and the menus are shared. A bell at a menu means "you have arrived"; the menu may still continue.
+
+> **Interactive animation:** `all-t27-bits`
 
 <a id="27-tries-how-to-recognise-it"></a>
 
@@ -8809,7 +8911,7 @@ console.log(t.search("car"), t.search("ca"), t.startsWith("ca"), t.countPrefix("
 // Space Complexity: O(L) - at most one new node per letter
 ```
 
-> **Interactive animation:** `all-t27-insert`
+> **Interactive animation:** `all-t27-insert` with `code 27-q1`
 
 2. Search suggestions while typing
 
@@ -8880,7 +8982,7 @@ console.log(forMou[2]);  // [ 'mouse', 'mousepad' ]
 // Space Complexity: O(S) - the nodes, with three references each
 ```
 
-> **Interactive animation:** `all-t27-suggest`
+> **Interactive animation:** `all-t27-suggest` with `code 27-q2`
 
 3. Maximum XOR of two numbers
 
@@ -8986,7 +9088,7 @@ console.log(maxXor([3, 10, 5, 25, 2, 8]), maxXor([7]));  // 28 0
 // Space Complexity: O(N * B) - the nodes
 ```
 
-> **Interactive animation:** `all-t27-xor`
+> **Interactive animation:** `all-t27-xor` with `code 27-q3`
 
 <a id="28-fenwick-trees"></a>
 
@@ -9060,6 +9162,8 @@ const f = new Fenwick(4);
 [3, 2, 5, 1].forEach((value, i) => f.add(i + 1, value));
 console.log(f.tree, f.total(3), f.total(3) - f.total(1));  // [ 0, 3, 5, 5, 11 ] 10 7
 ```
+
+> **Interactive animation:** `code 28-c1`
 
 > **Analogy** 💰
 >
@@ -9156,7 +9260,7 @@ console.log(before, a.rangeSum(0, 2), a.rangeSum(1, 1));  // 9 8 2
 // Space Complexity: O(N) - the tree and the values
 ```
 
-> **Interactive animation:** `all-t28-update`
+> **Interactive animation:** `all-t28-update` with `code 28-q1`
 
 2. Count smaller numbers to the right
 
@@ -9211,7 +9315,7 @@ console.log(countSmaller([-1, -1]));  // [ 0, 0 ]
 // Space Complexity: O(N) - ranks and the tree
 ```
 
-> **Interactive animation:** `all-t28-smaller`
+> **Interactive animation:** `all-t28-smaller` with `code 28-q2`
 
 3. Range update and point query
 
@@ -9277,7 +9381,7 @@ console.log([1, 2, 3, 4, 5].map((i) => a.get(i)));  // [ 1, 5, 5, 4, 0 ]
 // Space Complexity: O(N) - the tree
 ```
 
-> **Interactive animation:** `all-t28-range-add`
+> **Interactive animation:** `all-t28-range-add` with `code 28-q3`
 
 <a id="29-segment-trees"></a>
 
@@ -9309,6 +9413,8 @@ A **segment tree** answers questions about ranges, such as sum, minimum, maximum
 3. It **overlaps partly**: ask both children and combine.
 4. At most two partly overlapping nodes exist on each level, so a query visits about `4 log N` nodes.
 
+> **Interactive animation:** `all-t29-cases`
+
 <a id="29-segment-trees-lazy-propagation"></a>
 
 #### Lazy propagation
@@ -9331,6 +9437,8 @@ sum tree of [2, 4, 1, 3]
 > **Picture it — reports in a company**
 >
 > Each manager keeps the total of their team. A question about departments 2 to 5 needs only a few managers, not every employee. If one employee changes, only the chain of managers above updates. With lazy propagation, a manager writes "everybody gets +5" on a note and tells the teams only when somebody asks.
+
+> **Interactive animation:** `all-t29-more-lazy`
 
 <a id="29-segment-trees-fenwick-or-segment-tree"></a>
 
@@ -9461,7 +9569,7 @@ console.log(before, t.query(1, 3), t.query(0, 0));  // 8 13 2
 // Space Complexity: O(N) - about 4N slots
 ```
 
-> **Interactive animation:** `all-t29-query`
+> **Interactive animation:** `all-t29-query` with `code 29-q1`
 
 2. Range minimum, iterative
 
@@ -9557,7 +9665,7 @@ console.log(first, t.query(2, 5));  // [ 2, 1 ] 3
 // Space Complexity: O(N) - 2N slots
 ```
 
-> **Interactive animation:** `all-t29-min`
+> **Interactive animation:** `all-t29-min` with `code 29-q2`
 
 3. Range add and range sum with lazy propagation
 
@@ -9671,7 +9779,7 @@ console.log(t.query(1, 3), t.query(0, 3));  // 29 40
 // Space Complexity: O(N) - sums and notes
 ```
 
-> **Interactive animation:** `all-t29-lazy`
+> **Interactive animation:** `all-t29-lazy` with `code 29-q3`
 
 <a id="unit-14"></a>
 
@@ -9708,6 +9816,8 @@ Tracking groups, and combining simple structures into caches, versioned arrays a
 1. With both improvements, `M` operations cost `O(M * α(N))`. The function `α` is the inverse Ackermann function.
 2. `α(N)` is at most 4 for any number that fits in the universe. Treat it as a constant.
 3. With only one of the two improvements, the cost is `O(log N)` amortized, which is still fine in practice.
+
+> **Interactive animation:** `all-t30-compress`
 
 ```python
 class DSU:
@@ -9768,6 +9878,8 @@ const d = new DSU(5);
 console.log(d.union(0, 1), d.union(1, 2), d.union(0, 2));  // true true false
 console.log(d.find(0) === d.find(2), d.find(0) === d.find(4), d.groups);  // true false 3
 ```
+
+> **Interactive animation:** `code 30-c1`
 
 > **Analogy** 🏛️
 >
@@ -9841,7 +9953,7 @@ console.log(countGroups(5, [[0, 1], [1, 2], [3, 4]]), countGroups(3, []));  // 2
 // Space Complexity: O(N) - parents and sizes
 ```
 
-> **Interactive animation:** `all-t30-groups`
+> **Interactive animation:** `all-t30-groups` with `code 30-q1`
 
 2. Find the redundant connection
 
@@ -9888,7 +10000,7 @@ console.log(redundant([[1, 2], [2, 3], [3, 4], [1, 4], [1, 5]]));  // [ 1, 4 ]
 // Space Complexity: O(N) - parents and sizes
 ```
 
-> **Interactive animation:** `all-t30-redundant`
+> **Interactive animation:** `all-t30-redundant` with `code 30-q2`
 
 3. Merge accounts of the same person
 
@@ -9951,7 +10063,7 @@ console.log(mergeAccounts([["Ann", "a@x", "b@x"], ["Ann", "b@x", "c@x"], ["Bob",
 // Space Complexity: O(K) - the map and the groups
 ```
 
-> **Interactive animation:** `all-t30-accounts`
+> **Interactive animation:** `all-t30-accounts` with `code 30-q3`
 
 <a id="31-lru-lfu-caches"></a>
 
@@ -10015,6 +10127,8 @@ list  head <-> [C] <-> [A] <-> [B] <-> tail
 > **Interview**
 >
 > Start by saying which operations must be `O(1)`. Then show that the map gives the find and the list gives the order.
+
+> **Interactive animation:** `all-t31-policies`
 
 ### Questions
 
@@ -10216,7 +10330,7 @@ console.log(first, c.get(2), c.get(1), c.get(3));  // 10 -1 10 30
 // Space Complexity: O(C) - C is the capacity
 ```
 
-> **Interactive animation:** `all-t31-lru-ops`
+> **Interactive animation:** `all-t31-lru-ops` with `code 31-q1`
 
 2. LFU cache
 
@@ -10342,7 +10456,7 @@ console.log(c.get(1), c.get(3), c.get(4));  // -1 30 40
 // Space Complexity: O(C) - C is the capacity
 ```
 
-> **Interactive animation:** `all-t31-lfu`
+> **Interactive animation:** `all-t31-lfu` with `code 31-q2`
 
 3. Compare hit rates of LRU and LFU
 
@@ -10410,7 +10524,7 @@ console.log(hits(changing, 2, "LRU"), hits(changing, 2, "LFU"));  // 7 3
 // Space Complexity: O(C) - the cached keys
 ```
 
-> **Interactive animation:** `all-t31-compare`
+> **Interactive animation:** `all-t31-compare` with `code 31-q3`
 
 <a id="32-snapshot-array-iterators-feed-design"></a>
 
@@ -10438,6 +10552,8 @@ Design questions rarely need a new structure. They ask you to **combine** simple
 1. An iterator hands out one element at a time and remembers where it stopped.
 2. It turns a recursive traversal into something you can **pause**: the call stack becomes a field of the object.
 3. The caller can stop early, and nothing is computed for the rest.
+
+> **Interactive animation:** `all-t32-more-iterator`
 
 ```python
 def countdown(n):           # a generator pauses at every yield
@@ -10579,7 +10695,7 @@ console.log(first, a.get(0, 0), a.get(0, 2), a.get(1, 0));  // 0 5 6 0
 // Space Complexity: O(N + W) - W is the number of writes
 ```
 
-> **Interactive animation:** `all-t32-snapshot`
+> **Interactive animation:** `all-t32-snapshot` with `code 32-q1`
 
 2. Iterator over a binary search tree
 
@@ -10656,7 +10772,7 @@ console.log(it.next(), it.next(), it.next(), it.hasNext());  // 9 15 20 false
 // Space Complexity: O(H) - one path
 ```
 
-> **Interactive animation:** `all-t32-iterator`
+> **Interactive animation:** `all-t32-iterator` with `code 32-q2`
 
 3. Design a small Twitter
 
@@ -10772,7 +10888,7 @@ console.log(t.feed("ann"));  // [ 'a2', 'a1' ]
 // Space Complexity: O(U + T) - users, follow links and tweets
 ```
 
-> **Interactive animation:** `all-t32-feed`
+> **Interactive animation:** `all-t32-feed` with `code 32-q3`
 
 <a id="unit-15"></a>
 
@@ -10817,6 +10933,8 @@ Karatsuba        T(N) = 3T(N/2) + O(N)     log2 3 = 1.58 > 1    O(N^1.58)
 Quickselect      T(N) = 1T(N/2) + O(N)     log2 1 = 0 < 1       O(N)
 ```
 
+> **Interactive animation:** `all-t33-more-master`
+
 <a id="33-recurrences-master-theorem-memory-when-the-size-shrinks-by-subtraction"></a>
 
 #### When the size shrinks by subtraction
@@ -10825,6 +10943,8 @@ Quickselect      T(N) = 1T(N/2) + O(N)     log2 1 = 0 < 1       O(N)
 2. `T(N) = T(N - 1) + O(N)` is `O(N^2)`: quick sort in its worst case.
 3. `T(N) = 2T(N - 1) + O(1)` is `O(2^N)`: subsets, Hanoi.
 4. `T(N) = N * T(N - 1)` is `O(N!)`: permutations.
+
+> **Interactive animation:** `all-t33-subtract`
 
 <a id="33-recurrences-master-theorem-memory-memory-stack-and-heap"></a>
 
@@ -10852,6 +10972,8 @@ Quickselect      T(N) = 1T(N/2) + O(N)     log2 1 = 0 < 1       O(N)
 > **Interview**
 >
 > If you forget the theorem, draw three levels of the tree and write the work next to each. The pattern is visible immediately.
+
+> **Interactive animation:** `all-t33-memory`
 
 ### Questions
 
@@ -10896,7 +11018,7 @@ console.log([master(1, 2, 0), master(2, 2, 1), master(3, 2, 1), master(1, 2, 1)]
 // Space Complexity: O(1) - a few numbers
 ```
 
-> **Interactive animation:** `all-t33-master`
+> **Interactive animation:** `all-t33-master` with `code 33-q1`
 
 2. Measure a recurrence
 
@@ -10933,7 +11055,7 @@ console.log([8, 1024, 2048].map((n) => cost(n, 1)));     // always below 2N  // 
 // Space Complexity: O(log N) - the depth
 ```
 
-> **Interactive animation:** `all-t33-measure`
+> **Interactive animation:** `all-t33-measure` with `code 33-q2`
 
 3. Reduce the depth of a recursion
 
@@ -10984,7 +11106,7 @@ console.log(total(Array.from({ length: 100_000 }, (_, i) => i)));  // [ 49999500
 // Space Complexity: O(log N) - balanced depth
 ```
 
-> **Interactive animation:** `all-t33-depth`
+> **Interactive animation:** `all-t33-depth` with `code 33-q3`
 
 <a id="34-modular-arithmetic-gcd-exponentiation"></a>
 
@@ -11020,6 +11142,8 @@ These three tools appear in hashing, counting problems and cryptography. **Modul
 2. If `m` is prime, `inverse(b) = b^(m - 2) % m`. This is Fermat's little theorem.
 3. The famous modulus `10^9 + 7` is prime and fits in 32 bits.
 
+> **Interactive animation:** `all-t34-clock`
+
 <a id="34-modular-arithmetic-gcd-exponentiation-fast-powers"></a>
 
 #### Fast powers
@@ -11027,6 +11151,8 @@ These three tools appear in hashing, counting problems and cryptography. **Modul
 1. `x^13 = x^8 * x^4 * x^1`, because 13 is `1101` in binary.
 2. Square `x` repeatedly to get `x^1, x^2, x^4, x^8`, and multiply the ones whose bit is set.
 3. The number of steps is the number of bits of the exponent.
+
+> **Interactive animation:** `all-t34-more-power`
 
 ```python
 from math import gcd, lcm
@@ -11116,7 +11242,7 @@ console.log(gcd(48, 18), lcm(48, 18), gcd(17, 5));  // 6 144 1
 // Space Complexity: O(1) - two numbers
 ```
 
-> **Interactive animation:** `all-t34-tiles`
+> **Interactive animation:** `all-t34-tiles` with `code 34-q1`
 
 2. Power modulo M
 
@@ -11168,7 +11294,7 @@ console.log(String(power(3n, 13n, 7n)), String(power(2n, 10n ** 18n, 10n ** 9n +
 // Space Complexity: O(1) - two numbers
 ```
 
-> **Interactive animation:** `all-t34-power`
+> **Interactive animation:** `all-t34-power` with `code 34-q2`
 
 3. Count subarrays divisible by K
 
@@ -11219,7 +11345,7 @@ console.log(divisibleSubarrays([4, 5, 0, -2, -3, 1], 5));  // 7
 // Space Complexity: O(K) - one counter per remainder
 ```
 
-> **Interactive animation:** `all-t34-remainders`
+> **Interactive animation:** `all-t34-remainders` with `code 34-q3`
 
 <a id="35-primes-sieves-combinatorics"></a>
 
@@ -11262,6 +11388,8 @@ Grid paths, 3 x 7        6 rights and 2 downs: 8C2 = 28
 > **Picture it — atoms and molecules**
 >
 > Primes are atoms and all other numbers are molecules made of them. Knowing the atoms of a number tells you its divisors, its GCD with another number and much more.
+
+> **Interactive animation:** `all-t35-more-pascal`
 
 <a id="35-primes-sieves-combinatorics-which-method-to-choose"></a>
 
@@ -11378,7 +11506,7 @@ console.log(primesBelow(1000).length);  // 168
 // Space Complexity: O(N) - one flag per number
 ```
 
-> **Interactive animation:** `all-t35-sieve-marks`
+> **Interactive animation:** `all-t35-sieve-marks` with `code 35-q1`
 
 2. Factorise many numbers and count divisors
 
@@ -11460,7 +11588,7 @@ console.log([...factorise(97, spf)]);  // [ [ 97, 1 ] ]
 // Space Complexity: O(N) - the table
 ```
 
-> **Interactive animation:** `all-t35-spf`
+> **Interactive animation:** `all-t35-spf` with `code 35-q2`
 
 3. Many combinations modulo a prime
 
@@ -11580,7 +11708,7 @@ console.log(rows[4]);  // [ 1, 4, 6, 4, 1 ]
 // Space Complexity: O(N^2) - the whole triangle
 ```
 
-> **Interactive animation:** `all-t35-pascal`
+> **Interactive animation:** `all-t35-pascal` with `code 35-q3`
 
 <a id="36-bit-manipulation"></a>
 
@@ -11616,6 +11744,8 @@ Drop lowest bit   x & (x - 1)        12 = 1100  ->  8 = 1000
 Power of two      x > 0 and x & (x - 1) == 0
 ```
 
+> **Interactive animation:** `all-t36-lowbit`
+
 <a id="36-bit-manipulation-xor-rules"></a>
 
 #### XOR rules
@@ -11624,6 +11754,8 @@ Power of two      x > 0 and x & (x - 1) == 0
 2. The order does not matter, so pairs cancel wherever they are.
 3. XOR of all elements therefore keeps only what appears an odd number of times.
 
+> **Interactive animation:** `all-t36-more-xor`
+
 <a id="36-bit-manipulation-a-bitmask-as-a-set"></a>
 
 #### A bitmask as a set
@@ -11631,6 +11763,8 @@ Power of two      x > 0 and x & (x - 1) == 0
 1. Bit `i` is 1 when element `i` is in the set. `N` elements need `N` bits.
 2. Union is `|`, intersection is `&`, and difference is `a & ~b`.
 3. Counting from `0` to `2^N - 1` lists every subset.
+
+> **Interactive animation:** `all-t36-maskset`
 
 ```python
 x = 0b1010
@@ -11723,7 +11857,7 @@ console.log(single([4, 1, 2, 1, 2]), missing([3, 0, 1]));  // 4 2
 // Space Complexity: O(1) - one number
 ```
 
-> **Interactive animation:** `all-t36-xor`
+> **Interactive animation:** `all-t36-xor` with `code 36-q1`
 
 2. Two single numbers
 
@@ -11773,7 +11907,7 @@ console.log(twoSingles([1, 2, 1, 3, 2, 5]));  // [ 3, 5 ]
 // Space Complexity: O(1) - a few numbers
 ```
 
-> **Interactive animation:** `all-t36-two`
+> **Interactive animation:** `all-t36-two` with `code 36-q2`
 
 3. Count set bits for one number and for 0..N
 
@@ -11830,7 +11964,7 @@ console.log(countBits(13), countAll(5));  // 3 [ 0, 1, 1, 2, 1, 2 ]
 // Space Complexity: O(N) - the table
 ```
 
-> **Interactive animation:** `all-t36-kernighan`
+> **Interactive animation:** `all-t36-kernighan` with `code 36-q3`
 
 4. All subsets with bitmasks
 
@@ -11870,7 +12004,7 @@ console.log(JSON.stringify(subsets([..."abc"]).map((s) => s.join(""))));  // [""
 // Space Complexity: O(N) - one subset at a time, not counting the output
 ```
 
-> **Interactive animation:** `all-t36-masks`
+> **Interactive animation:** `all-t36-masks` with `code 36-q4`
 
 <a id="unit-16"></a>
 
@@ -11917,6 +12051,8 @@ best      -2  1  1  4  4  5  6  6  6       answer 6 = [4, -1, 2, 1]
 > **Picture it — a hiker with a backpack**
 >
 > You collect stones, some gold and some lead. Whenever the backpack is worth less than nothing, empty it before you pick up the next stone. You also remember the best value the backpack ever had.
+
+> **Interactive animation:** `all-t37-ring`
 
 <a id="37-kadanes-algorithm-variants-how-to-recognise-it"></a>
 
@@ -11997,7 +12133,7 @@ console.log(maxSubarray([-3, -1, -2]));  // [ -1, 1, 1 ]
 // Space Complexity: O(1) - a few numbers
 ```
 
-> **Interactive animation:** `all-t37-max`
+> **Interactive animation:** `all-t37-max` with `code 37-q1`
 
 2. Most ones after flipping one segment
 
@@ -12046,7 +12182,7 @@ console.log(mostOnes("1001011"), mostOnes("111"));  // 6 3
 // Space Complexity: O(1) - three numbers
 ```
 
-> **Interactive animation:** `all-t37-flip`
+> **Interactive animation:** `all-t37-flip` with `code 37-q2`
 
 3. Longest strictly increasing subarray
 
@@ -12094,7 +12230,7 @@ console.log(longestRun(nums, (a, b) => a < b), longestRun(nums, (a, b) => a > b)
 // Space Complexity: O(1) - two numbers
 ```
 
-> **Interactive animation:** `all-t37-run`
+> **Interactive animation:** `all-t37-run` with `code 37-q3`
 
 4. Maximum product subarray
 
@@ -12143,7 +12279,7 @@ console.log(maxProduct([2, 3, -2, 4, -1]), maxProduct([-2, 0, -1]));  // 48 0
 // Space Complexity: O(1) - three numbers
 ```
 
-> **Interactive animation:** `all-t37-product`
+> **Interactive animation:** `all-t37-product` with `code 37-q4`
 
 <a id="38-contribution-difference-arrays-2d-prefix-sums"></a>
 
@@ -12181,6 +12317,8 @@ sum of all subarray sums = 1*3 + 2*4 + 3*3 = 20
 2. Adding `v` to the range `l..r` changes only two entries: `D[l] += v` and `D[r + 1] -= v`.
 3. Apply all updates first and take **one** prefix sum at the end. This suits offline problems; if you must read in between, use a Fenwick tree (topic 28).
 
+> **Interactive animation:** `all-t38-more-diff`
+
 <a id="38-contribution-difference-arrays-2d-prefix-sums-2d-prefix-sums"></a>
 
 #### 2D prefix sums
@@ -12202,6 +12340,8 @@ sum of all subarray sums = 1*3 + 2*4 + 3*3 = 20
 > **Picture it — counting votes**
 >
 > To add up what all possible committees cost, do not add each committee. Ask each member how many committees they are in and multiply by their fee. That is contribution: change **who** does the counting.
+
+> **Interactive animation:** `all-t38-rect`
 
 <a id="38-contribution-difference-arrays-2d-prefix-sums-how-to-recognise-it"></a>
 
@@ -12305,7 +12445,7 @@ console.log(totalOfSubarrays([1, 2, 3]), totalOfSubarrays([5, -2, 4, 1]));  // 2
 // Space Complexity: O(1) - one sum
 ```
 
-> **Interactive animation:** `all-t38-total`
+> **Interactive animation:** `all-t38-total` with `code 38-q1`
 
 2. Apply many range updates
 
@@ -12356,7 +12496,7 @@ console.log(applyUpdates(5, [[1, 3, 2], [2, 4, 3], [0, 2, -2]]));  // [ -2, 0, 3
 // Space Complexity: O(N) - the difference array
 ```
 
-> **Interactive animation:** `all-t38-diff`
+> **Interactive animation:** `all-t38-diff` with `code 38-q2`
 
 3. Sum of any rectangle
 
@@ -12418,7 +12558,7 @@ console.log(s.query(1, 1, 2, 2), s.query(0, 0, 2, 2), s.query(0, 2, 0, 2));  // 
 // Space Complexity: O(R * C) - the prefix table
 ```
 
-> **Interactive animation:** `all-t38-rectangle`
+> **Interactive animation:** `all-t38-rectangle` with `code 38-q3`
 
 4. Sum of subarray minimums
 
@@ -12474,7 +12614,7 @@ console.log(sumOfMinimums([3, 1, 2, 4]), sumOfMinimums([2, 2]));  // 17 6
 // Space Complexity: O(N) - the stack
 ```
 
-> **Interactive animation:** `all-t38-minimums`
+> **Interactive animation:** `all-t38-minimums` with `code 38-q4`
 
 <a id="39-voting-index-marking-shuffling"></a>
 
@@ -12512,6 +12652,8 @@ Three in-place tricks that save the memory of a hash map. Each uses something th
 2. Mark "value `v` was seen" by making the number at that index **negative**. The size of the number stays readable with `abs`.
 3. Afterwards, a positive number at index `i` means that `i + 1` never appeared.
 
+> **Interactive animation:** `all-t39-more-marking`
+
 <a id="39-voting-index-marking-shuffling-fisher-yates-shuffle"></a>
 
 #### Fisher-Yates shuffle
@@ -12525,6 +12667,8 @@ Three in-place tricks that save the memory of a hash map. Each uses something th
 > **Picture it — a duel between voters**
 >
 > Voters of different parties meet in pairs, and both leave the room. If one party has more than half of the voters, somebody from it is still in the room at the end.
+
+> **Interactive animation:** `all-t39-more-shuffle`
 
 <a id="39-voting-index-marking-shuffling-how-to-recognise-it"></a>
 
@@ -12633,7 +12777,7 @@ console.log(majority([2, 2, 1, 1, 1, 2, 2]), majority([3]));  // 2 3
 // Space Complexity: O(1) - a candidate and a count
 ```
 
-> **Interactive animation:** `all-t39-majority`
+> **Interactive animation:** `all-t39-majority` with `code 39-q1`
 
 2. Duplicates and missing numbers in 1..N
 
@@ -12693,7 +12837,7 @@ console.log(duplicatesAndMissing([4, 3, 2, 7, 8, 2, 3, 1]));  // [ [ 2, 3 ], [ 5
 // Space Complexity: O(1) - not counting the output
 ```
 
-> **Interactive animation:** `all-t39-marking`
+> **Interactive animation:** `all-t39-marking` with `code 39-q2`
 
 3. Fair shuffle
 
@@ -12764,7 +12908,7 @@ console.log(tally(fair), tally(unfair));  // [ 1, 1, 1, 1, 1, 1 ] [ 4, 4, 4, 5, 
 // Space Complexity: O(1) - in place
 ```
 
-> **Interactive animation:** `all-t39-shuffle`
+> **Interactive animation:** `all-t39-shuffle` with `code 39-q3`
 
 <a id="40-matrix-transformations"></a>
 
@@ -12800,6 +12944,8 @@ Matrix transformations move cells according to an index rule. Once you know wher
 2. A matrix that is not square needs a new one, because its shape changes.
 3. To mark rows and columns without extra memory, store the marks in the first row and the first column.
 
+> **Interactive animation:** `all-t40-inplace`
+
 ```python
 m = [[1, 2, 3], [4, 5, 6]]
 print([list(col) for col in zip(*m)])           # transpose  # [[1, 4], [2, 5], [3, 6]]
@@ -12812,6 +12958,8 @@ const transpose = (g) => g[0].map((_, c) => g.map((row) => row[c]));
 console.log(JSON.stringify(transpose(m)));  // [[1,4],[2,5],[3,6]]
 console.log(JSON.stringify(transpose(m).map((row) => row.reverse())));   // clockwise  // [[4,1],[5,2],[6,3]]
 ```
+
+> **Interactive animation:** `code 40-c1`
 
 > **Analogy** 🖼️
 >
@@ -12934,7 +13082,7 @@ console.log(JSON.stringify(rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]])));  // [[7,
 // Space Complexity: O(1) - one saved value
 ```
 
-> **Interactive animation:** `all-t40-rotate`
+> **Interactive animation:** `all-t40-rotate` with `code 40-q1`
 
 2. Read a matrix in spiral order
 
@@ -13003,7 +13151,7 @@ console.log(...spiral([[1], [2], [3]]));  // 1 2 3
 // Space Complexity: O(1) - four borders, not counting the output
 ```
 
-> **Interactive animation:** `all-t40-spiral`
+> **Interactive animation:** `all-t40-spiral` with `code 40-q2`
 
 3. Set matrix zeroes
 
@@ -13072,7 +13220,7 @@ console.log(JSON.stringify(setZeroes([[0, 1, 2, 0], [3, 4, 5, 2], [1, 3, 1, 5]])
 // Space Complexity: O(1) - one flag
 ```
 
-> **Interactive animation:** `all-t40-zeroes`
+> **Interactive animation:** `all-t40-zeroes` with `code 40-q3`
 
 <a id="41-intervals-sweep-line"></a>
 
@@ -13112,6 +13260,8 @@ count   1   2   1   0   1   0        peak = 2
 > **Picture it — a doorkeeper with a counter**
 >
 > The doorkeeper does not need to know who is inside. They press plus when somebody enters and minus when somebody leaves. The highest number on the counter is the number of chairs you need.
+
+> **Interactive animation:** `all-t41-touch`
 
 <a id="41-intervals-sweep-line-how-to-recognise-it"></a>
 
@@ -13184,7 +13334,7 @@ console.log(merge([[1, 10], [2, 3], [10, 11]]));  // [ [ 1, 11 ] ]
 // Space Complexity: O(N) - the result
 ```
 
-> **Interactive animation:** `all-t41-merge`
+> **Interactive animation:** `all-t41-merge` with `code 41-q1`
 
 2. Insert an interval into a sorted list
 
@@ -13242,7 +13392,7 @@ console.log(insert([], [5, 7]));  // [ [ 5, 7 ] ]
 // Space Complexity: O(N) - the result
 ```
 
-> **Interactive animation:** `all-t41-insert`
+> **Interactive animation:** `all-t41-insert` with `code 41-q2`
 
 3. Minimum number of meeting rooms
 
@@ -13334,7 +13484,7 @@ console.log(rooms([[0, 30], [5, 10], [15, 20]]), rooms([[7, 10], [2, 4], [4, 7]]
 // Space Complexity: O(N) - the heap
 ```
 
-> **Interactive animation:** `all-t41-rooms`
+> **Interactive animation:** `all-t41-rooms` with `code 41-q3`
 
 4. Intersection of two schedules
 
@@ -13393,7 +13543,7 @@ console.log(intersect([[0, 2], [5, 10], [13, 23]], [[1, 5], [8, 12], [15, 24]]))
 // Space Complexity: O(1) - not counting the output
 ```
 
-> **Interactive animation:** `all-t41-intersect`
+> **Interactive animation:** `all-t41-intersect` with `code 41-q4`
 
 <a id="unit-17"></a>
 
@@ -13428,6 +13578,8 @@ Binary search needs less than a fully sorted array. It only needs a test that te
 1. Jumping costs `N / step` and scanning costs `step`. The sum is smallest at `step = sqrt(N)`.
 2. It moves backward only once. That helps when moving back is expensive, for example on tape or in a linked list with skip pointers.
 
+> **Interactive animation:** `all-t42-more-jump`
+
 <a id="42-rotated-jump-interpolation-search-interpolation-search"></a>
 
 #### Interpolation search
@@ -13447,6 +13599,8 @@ Interpolation checks 0 + (90 - 10) * 9 / (100 - 10) = index 8, a direct hit
 > **Picture it — opening a dictionary**
 >
 > For "zebra" you do not open the middle; you open near the end. That is interpolation. If somebody tore the book in two and swapped the parts, you would first check which part is still in normal order. That is the rotated array.
+
+> **Interactive animation:** `all-t42-guess`
 
 <a id="42-rotated-jump-interpolation-search-how-to-recognise-it"></a>
 
@@ -13535,7 +13689,7 @@ console.log(search(nums, 0), search(nums, 3), search([3, 1], 1));  // 4 -1 1
 // Space Complexity: O(1) - two bounds
 ```
 
-> **Interactive animation:** `all-t42-rotated`
+> **Interactive animation:** `all-t42-rotated` with `code 42-q1`
 
 2. Smallest element and number of rotations
 
@@ -13587,7 +13741,7 @@ console.log(rotationIndex([4, 5, 6, 7, 0, 1, 2]), rotationIndex([1, 2, 3]));  //
 // Space Complexity: O(1) - two bounds
 ```
 
-> **Interactive animation:** `all-t42-minimum`
+> **Interactive animation:** `all-t42-minimum` with `code 42-q2`
 
 3. Find a peak
 
@@ -13639,7 +13793,7 @@ console.log(findPeak([1, 2, 1, 3, 5, 6, 4]), findPeak([3, 2, 1]));  // 5 0
 // Space Complexity: O(1) - two bounds
 ```
 
-> **Interactive animation:** `all-t42-peak`
+> **Interactive animation:** `all-t42-peak` with `code 42-q3`
 
 4. Jump and interpolation search
 
@@ -13754,7 +13908,7 @@ console.log(interpolationSearch(powers, 2 ** 17));   // uneven data: many checks
 // Space Complexity: O(1) - two bounds
 ```
 
-> **Interactive animation:** `all-t42-jump`
+> **Interactive animation:** `all-t42-jump` with `code 42-q4`
 
 <a id="43-binary-search-on-answer"></a>
 
@@ -13788,6 +13942,8 @@ Ship capacity   9   10   11 ... 14   15   16   17
 works?          no  no   no     no   yes  yes  yes
                                      ^ smallest capacity that works
 ```
+
+> **Interactive animation:** `all-t43-minmax`
 
 ```python
 def smallest_that_works(lo, hi, works):
@@ -13834,6 +13990,8 @@ function largestThatWorks(lo, hi, works) {
 console.log(smallestThatWorks(0, 100, (x) => x * x >= 50));  // 8
 console.log(largestThatWorks(0, 100, (x) => x * x <= 50));  // 7
 ```
+
+> **Interactive animation:** `code 43-c1`
 
 > **Analogy** 🌡️
 >
@@ -13932,7 +14090,7 @@ console.log(shipCapacity([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5), shipCapacity([3, 2
 // Space Complexity: O(1) - a few numbers
 ```
 
-> **Interactive animation:** `all-t43-ship`
+> **Interactive animation:** `all-t43-ship` with `code 43-q1`
 
 2. Aggressive cows
 
@@ -14004,7 +14162,7 @@ console.log(largestDistance([1, 2, 4, 8, 9], 3), largestDistance([5, 1], 2));  /
 // Space Complexity: O(1) - a few numbers
 ```
 
-> **Interactive animation:** `all-t43-cows`
+> **Interactive animation:** `all-t43-cows` with `code 43-q2`
 
 3. Eating bananas
 
@@ -14057,7 +14215,7 @@ console.log(eatingSpeed([3, 6, 7, 11], 8), eatingSpeed([30, 11, 23, 4, 20], 5));
 // Space Complexity: O(1) - a few numbers
 ```
 
-> **Interactive animation:** `all-t43-bananas`
+> **Interactive animation:** `all-t43-bananas` with `code 43-q3`
 
 4. K-th smallest value in a sorted matrix
 
@@ -14138,7 +14296,7 @@ console.log(kthSmallest(m, 8), kthSmallest(m, 1), kthSmallest(m, 5));  // 13 1 1
 // Space Complexity: O(1) - a few numbers
 ```
 
-> **Interactive animation:** `all-t43-kth`
+> **Interactive animation:** `all-t43-kth` with `code 43-q4`
 
 <a id="unit-18"></a>
 
@@ -14188,6 +14346,8 @@ merge   [1, 2, 4, 5]
 >
 > To combine them, compare only the two papers on top and take the smaller number. You never need to look deeper. Sorting a big pile means giving each half to a helper and merging what they bring back.
 
+> **Interactive animation:** `all-t44-external`
+
 <a id="44-merge-sort-inversions-counting-inversions"></a>
 
 #### Counting inversions
@@ -14206,6 +14366,8 @@ merge   [1, 2, 4, 5]
 > **Interview**
 >
 > Be ready for "how would you sort 100 GB with 1 GB of memory?": sort chunks of 1 GB, write them to disk, and merge them with a heap.
+
+> **Interactive animation:** `all-t44-more-inversions`
 
 ### Questions
 
@@ -14264,7 +14426,7 @@ console.log(mergeSort([5, 2, 4, 7, 1, 3]));  // [ 1, 2, 3, 4, 5, 7 ]
 // Space Complexity: O(N) - the merged copies
 ```
 
-> **Interactive animation:** `all-t44-merge`
+> **Interactive animation:** `all-t44-merge` with `code 44-q1`
 
 2. Count inversions
 
@@ -14329,7 +14491,7 @@ console.log(countInversions([2, 4, 1, 3, 5])[1], countInversions([3, 2, 1])[1]);
 // Space Complexity: O(N) - the merged copies
 ```
 
-> **Interactive animation:** `all-t44-inversions`
+> **Interactive animation:** `all-t44-inversions` with `code 44-q2`
 
 3. Sort a linked list
 
@@ -14406,7 +14568,7 @@ console.log(toList(sortList(build([2, 1]))));  // [ 1, 2 ]
 // Space Complexity: O(log N) - the call stack
 ```
 
-> **Interactive animation:** `all-t44-list`
+> **Interactive animation:** `all-t44-list` with `code 44-q3`
 
 <a id="45-quick-sort-3-way-partition-quickselect"></a>
 
@@ -14442,6 +14604,8 @@ Three-way:   [ < pivot | = pivot | unknown | > pivot ]
               0      low       mid       high      N
 ```
 
+> **Interactive animation:** `all-t45-hoare`
+
 <a id="45-quick-sort-3-way-partition-quickselect-quickselect"></a>
 
 #### Quickselect
@@ -14454,6 +14618,8 @@ Three-way:   [ < pivot | = pivot | unknown | > pivot ]
 > **Picture it — lining up a class by height**
 >
 > Pick one child. Everybody shorter goes to the left, everybody taller to the right. That child now stands in the correct place. Repeat in each group. If you always pick the tallest, only one child finds a place per round.
+
+> **Interactive animation:** `all-t45-more-select`
 
 <a id="45-quick-sort-3-way-partition-quickselect-quick-sort-or-merge-sort"></a>
 
@@ -14595,7 +14761,7 @@ console.log(quickSort([7, 2, 9, 4, 3]), quickSort([1, 1, 1]));  // [ 2, 3, 4, 7,
 // Space Complexity: O(log N) average - the call stack
 ```
 
-> **Interactive animation:** `all-t45-schemes`
+> **Interactive animation:** `all-t45-schemes` with `code 45-q1`
 
 2. Sort colours: three-way partition
 
@@ -14658,7 +14824,7 @@ console.log(sortColours([2, 0, 2, 1, 1, 0]));  // [ 0, 0, 1, 1, 2, 2 ]
 // Space Complexity: O(1) - three indexes
 ```
 
-> **Interactive animation:** `all-t45-colours`
+> **Interactive animation:** `all-t45-colours` with `code 45-q2`
 
 3. K-th largest element
 
@@ -14736,7 +14902,7 @@ console.log(kthLargest([3, 2, 1, 5, 6, 4], 2), kthLargest([3, 2, 3, 1, 2, 4, 5, 
 // Space Complexity: O(1) - in place, with a loop
 ```
 
-> **Interactive animation:** `all-t45-select`
+> **Interactive animation:** `all-t45-select` with `code 45-q3`
 
 <a id="46-shell-heap-hybrid-custom-sorts"></a>
 
@@ -14775,6 +14941,8 @@ Introsort     O(N log N)    O(log N)   no
 2. A **comparator** compares two elements and returns a negative number, zero or a positive number: `(a, b) => a - b`.
 3. A comparator must be **consistent**: if `a < b` and `b < c`, then `a < c`. Otherwise the result is undefined.
 4. **Stability helps**: sort by the less important criterion first, then by the more important one.
+
+> **Interactive animation:** `all-t46-more-largest`
 
 ```python
 from functools import cmp_to_key
@@ -14883,7 +15051,7 @@ console.log(heapSort([4, 10, 3, 5, 1]));  // [ 1, 3, 4, 5, 10 ]
 // Space Complexity: O(1) - in place
 ```
 
-> **Interactive animation:** `all-t46-heap`
+> **Interactive animation:** `all-t46-heap` with `code 46-q1`
 
 2. Shell sort
 
@@ -14937,7 +15105,7 @@ console.log(JSON.stringify(shellSort([9, 8, 3, 7, 5, 6, 4, 1])));  // [1,3,4,5,6
 // Space Complexity: O(1) - in place
 ```
 
-> **Interactive animation:** `all-t46-shell-gaps`
+> **Interactive animation:** `all-t46-shell-gaps` with `code 46-q2`
 
 3. Largest number from concatenation
 
@@ -14980,7 +15148,7 @@ console.log(largestNumber([3, 30, 34, 5, 9]), largestNumber([0, 0]));  // 953433
 // Space Complexity: O(N * L) - the strings
 ```
 
-> **Interactive animation:** `all-t46-largest`
+> **Interactive animation:** `all-t46-largest` with `code 46-q3`
 
 4. A tiny Timsort
 
@@ -15044,7 +15212,7 @@ console.log(JSON.stringify(tinyTimsort([1, 2, 3, 4])));  // [[1,2,3,4],1]
 // Space Complexity: O(N) - the merged copies
 ```
 
-> **Interactive animation:** `all-t46-timsort`
+> **Interactive animation:** `all-t46-timsort` with `code 46-q4`
 
 <a id="47-counting-radix-bucket-cyclic-sort"></a>
 
@@ -15087,6 +15255,8 @@ by hundreds  2 24 45 66 75 90 170 802
 > **Picture it — sorting letters by post code**
 >
 > Nobody compares two letters. Each letter goes straight into the slot for its last digit. Collect the slots, sort again by the digit before, and so on. After the first digit, the whole pile is in order.
+
+> **Interactive animation:** `all-t47-stable`
 
 <a id="47-counting-radix-bucket-cyclic-sort-which-one-to-choose"></a>
 
@@ -15165,7 +15335,7 @@ console.log(countingSort([4, -2, 2, 8, 2, -1]));  // [ -2, -1, 2, 2, 4, 8 ]
 // Space Complexity: O(N + K) - counts and output
 ```
 
-> **Interactive animation:** `all-t47-place`
+> **Interactive animation:** `all-t47-place` with `code 47-q1`
 
 2. Radix sort
 
@@ -15215,7 +15385,7 @@ console.log(JSON.stringify(radixSort([170, 45, 75, 90, 802, 24, 2, 66])));  // [
 // Space Complexity: O(N) - the buckets
 ```
 
-> **Interactive animation:** `all-t47-radix`
+> **Interactive animation:** `all-t47-radix` with `code 47-q2`
 
 3. Bucket sort
 
@@ -15259,7 +15429,7 @@ console.log(bucketSort([0.42, 0.32, 0.77, 0.52, 0.12]));  // [ 0.12, 0.32, 0.42,
 // Space Complexity: O(N) - the buckets
 ```
 
-> **Interactive animation:** `all-t47-bucket`
+> **Interactive animation:** `all-t47-bucket` with `code 47-q3`
 
 4. Cyclic sort and the first missing positive
 
@@ -15320,7 +15490,7 @@ console.log(firstMissingPositive([3, 4, -1, 1]), firstMissingPositive([1, 1]), f
 // Space Complexity: O(1) - in place
 ```
 
-> **Interactive animation:** `all-t47-cyclic`
+> **Interactive animation:** `all-t47-cyclic` with `code 47-q4`
 
 <a id="unit-19"></a>
 
@@ -15367,6 +15537,8 @@ radius     0 1 0 1 4 1 0 1 0        largest radius 4 = length of "abba"
 > **Picture it — a mirror in the middle**
 >
 > If you stand inside a large mirrored hall, what you see on the right is a copy of what is on the left. You only need to look with your own eyes beyond the edge of the mirror.
+
+> **Interactive animation:** `all-t48-manacher`
 
 <a id="48-palindromes-manachers-algorithm-how-to-recognise-it"></a>
 
@@ -15501,7 +15673,7 @@ console.log(longestPalindrome("babad"), longestPalindrome("cbbd"));  // bab bb
 // Space Complexity: O(N) - the radii
 ```
 
-> **Interactive animation:** `all-t48-longest`
+> **Interactive animation:** `all-t48-longest` with `code 48-q1`
 
 2. Count palindromic substrings
 
@@ -15554,7 +15726,7 @@ console.log(countPalindromes("aaa"), countPalindromes("abc"), countPalindromes("
 // Space Complexity: O(1) - one counter
 ```
 
-> **Interactive animation:** `all-t48-count`
+> **Interactive animation:** `all-t48-count` with `code 48-q2`
 
 3. Palindrome after deleting one letter
 
@@ -15615,7 +15787,7 @@ console.log(almostPalindrome("abca"), almostPalindrome("abc"), almostPalindrome(
 // Space Complexity: O(1) - two indexes
 ```
 
-> **Interactive animation:** `all-t48-almost`
+> **Interactive animation:** `all-t48-almost` with `code 48-q3`
 
 <a id="49-rabin-karp-kmp"></a>
 
@@ -15643,6 +15815,8 @@ Pattern matching finds a pattern of length `M` inside a text of length `N`. The 
 2. **Slide** by one: subtract the letter that leaves, multiply by `B`, and add the new one. This is constant work.
 3. Different strings can have the same hash, a **collision**. So check the letters when the hashes match.
 
+> **Interactive animation:** `all-t49-more-rolling`
+
 <a id="49-rabin-karp-kmp-the-lps-table"></a>
 
 #### The LPS table
@@ -15665,6 +15839,8 @@ pattern   a b a b c              mismatch after 4 letters, lps = 2
 > **Picture it — sliding a stencil**
 >
 > With the simple method you move the stencil one step and check every hole again. KMP looks at the stencil itself: "my last two holes look like my first two, so I can slide further and skip those." Rabin-Karp weighs the window on a scale and looks closely only when the weight is right.
+
+> **Interactive animation:** `all-t49-lps`
 
 <a id="49-rabin-karp-kmp-how-to-choose"></a>
 
@@ -15755,7 +15931,7 @@ console.log(findAll("abcabcab", "cab"), findAll("aaaa", "aa"));  // [ 2, 5 ] [ 0
 // Space Complexity: O(1) - not counting the output
 ```
 
-> **Interactive animation:** `all-t49-rolling`
+> **Interactive animation:** `all-t49-rolling` with `code 49-q1`
 
 2. Find a pattern with KMP
 
@@ -15835,7 +16011,7 @@ console.log(findAll("aaaa", "aa"));  // [ 0, 1, 2 ]
 // Space Complexity: O(M) - the table
 ```
 
-> **Interactive animation:** `all-t49-kmp`
+> **Interactive animation:** `all-t49-kmp` with `code 49-q2`
 
 3. Is the string a repeated pattern?
 
@@ -15888,7 +16064,7 @@ console.log(smallestUnit("abcabcabc"), smallestUnit("abab"), smallestUnit("aba")
 // Space Complexity: O(N) - the table
 ```
 
-> **Interactive animation:** `all-t49-period`
+> **Interactive animation:** `all-t49-period` with `code 49-q3`
 
 <a id="unit-20"></a>
 
@@ -15929,6 +16105,8 @@ Bottom-up   3 + sum([1, 4]) = 3 + (1 + sum([4])) = 3 + (1 + 4) = 8
 2. First pass, bottom-up: answers for the original root and the subtree sizes.
 3. Second pass, top-down: derive a child's answer from its parent's. Moving the root from `p` to its child `c` brings `size[c]` nodes one step closer and pushes `N - size[c]` one step away.
 
+> **Interactive animation:** `all-t50-more-reroot`
+
 <a id="50-recursion-patterns-recursive-descent-parsing"></a>
 
 #### Recursive descent parsing
@@ -15938,6 +16116,8 @@ Bottom-up   3 + sum([1, 4]) = 3 + (1 + sum([4])) = 3 + (1 + 4) = 8
 3. Precedence appears by itself: `term` finishes its multiplications before `expression` adds.
 4. Instead of a value, each function can return a **tree** (abstract syntax tree, AST), which is evaluated later.
 
+> **Interactive animation:** `all-t50-more-parse`
+
 <a id="50-recursion-patterns-folds-unfolds-and-recursion-without-names"></a>
 
 #### Folds, unfolds and recursion without names
@@ -15945,6 +16125,8 @@ Bottom-up   3 + sum([1, 4]) = 3 + (1 + sum([4])) = 3 + (1 + 4) = 8
 1. A **fold** collapses a structure to one value: `sum`, `max` and `len` are folds. `reduce` is a fold over a list.
 2. An **unfold** grows a structure from a seed: counting down, or the digits of a number.
 3. A function without a name can still call itself if it receives itself as an argument. The **Z combinator** does this in general. It is a curiosity that shows recursion needs no special language support.
+
+> **Interactive animation:** `all-t50-fold`
 
 ```python
 from functools import reduce
@@ -15970,6 +16152,8 @@ console.log([3, 1, 4].reduce((acc, x) => acc + x, 0));  // 8
 const Z = (f) => ((x) => f((v) => x(x)(v)))((x) => f((v) => x(x)(v)));
 console.log(Z((self) => (n) => (n === 0 ? 1 : n * self(n - 1)))(5));  // 120
 ```
+
+> **Interactive animation:** `code 50-c1`
 
 > **Analogy** 📨
 >
@@ -16042,7 +16226,7 @@ console.log(diameter(buildTree([1, 2, 3, 4, 5])), diameter(buildTree([1])));  //
 // Space Complexity: O(H) - the call stack
 ```
 
-> **Interactive animation:** `all-t50-diameter`
+> **Interactive animation:** `all-t50-diameter` with `code 50-q1`
 
 2. Sum of distances to all nodes
 
@@ -16125,7 +16309,7 @@ console.log(distanceSums(6, [[0, 1], [0, 2], [2, 3], [2, 4], [2, 5]]));  // [ 8,
 // Space Complexity: O(N) - sizes, answers and the stack
 ```
 
-> **Interactive animation:** `all-t50-reroot`
+> **Interactive animation:** `all-t50-reroot` with `code 50-q2`
 
 3. Parse and evaluate an expression
 
@@ -16221,7 +16405,7 @@ console.log(evaluate(parse("20/3-1-1")));  // 4
 // Space Complexity: O(D) - D is the nesting depth
 ```
 
-> **Interactive animation:** `all-t50-parse`
+> **Interactive animation:** `all-t50-parse` with `code 50-q3`
 
 <a id="51-tail-calls-trampolines-recursion-to-iteration"></a>
 
@@ -16250,6 +16434,8 @@ Deep recursion fails because the call stack is small. This topic shows how to re
 1. A **trampoline** is a loop that keeps calling. The function does not call itself; it **returns a small function** that describes the next step. The stack never grows.
 2. **Continuation-passing style (CPS)**: every function gets another argument, "what to do with the result". Every call becomes a tail call, even in a tree recursion. Together with a trampoline, this makes any recursion safe.
 
+> **Interactive animation:** `all-t51-more-trampoline`
+
 <a id="51-tail-calls-trampolines-recursion-to-iteration-from-recursion-to-iteration"></a>
 
 #### From recursion to iteration
@@ -16270,6 +16456,8 @@ Return value       a variable "result", read by the frame below
 > **Picture it — leaving notes instead of waiting**
 >
 > Recursion is a person waiting on the phone until the other side has finished. A tail call hangs up and says "just report to my boss". A trampoline is a coordinator with one phone: each helper only says who should be called next.
+
+> **Interactive animation:** `all-t51-own-stack`
 
 <a id="51-tail-calls-trampolines-recursion-to-iteration-when-does-it-matter"></a>
 
@@ -16374,7 +16562,7 @@ console.log(trampoline(total(100)), trampoline(total(100_000)));  // 5050 500005
 // Space Complexity: O(1) - one frame at a time
 ```
 
-> **Interactive animation:** `all-t51-trampoline`
+> **Interactive animation:** `all-t51-trampoline` with `code 51-q1`
 
 2. Factorial in continuation-passing style
 
@@ -16421,7 +16609,7 @@ console.log(String(trampoline(factorial(5n))), String(trampoline(factorial(1000n
 // Space Complexity: O(N) - the chain of continuations, on the heap
 ```
 
-> **Interactive animation:** `all-t51-cps`
+> **Interactive animation:** `all-t51-cps` with `code 51-q2`
 
 3. Postorder without recursion
 
@@ -16479,7 +16667,7 @@ console.log(height(new Map(Array.from({ length: 99_999 }, (_, i) => [i, [i + 1]]
 // Space Complexity: O(H) - frames on the heap
 ```
 
-> **Interactive animation:** `all-t51-frames`
+> **Interactive animation:** `all-t51-frames` with `code 51-q3`
 
 <a id="52-subsets-combinations-permutations"></a>
 
@@ -16519,6 +16707,8 @@ Pick next, for [1, 2, 3]
  [1,2,3]                   8 nodes = 2^3 subsets
 ```
 
+> **Interactive animation:** `all-t52-two-trees`
+
 <a id="52-subsets-combinations-permutations-duplicates"></a>
 
 #### Duplicates
@@ -16526,6 +16716,8 @@ Pick next, for [1, 2, 3]
 1. Sort the input, so that equal values stand together.
 2. On the **same level** of the tree, skip a value that equals the previous one: `if i > start and nums[i] == nums[i - 1]: continue`.
 3. On a deeper level the same value is allowed, because it is another copy.
+
+> **Interactive animation:** `all-t52-dups`
 
 <a id="52-subsets-combinations-permutations-where-does-the-loop-start"></a>
 
@@ -16555,6 +16747,8 @@ Pick next, for [1, 2, 3]
 > **Interview**
 >
 > Draw the first two levels of the decision tree before coding. Say what one node means and how many children it has.
+
+> **Interactive animation:** `all-t52-start`
 
 ### Questions
 
@@ -16620,7 +16814,7 @@ console.log(subsets([1, 2, 3]).length);  // 8
 // Space Complexity: O(N) - the path, not counting the output
 ```
 
-> **Interactive animation:** `all-t52-subsets`
+> **Interactive animation:** `all-t52-subsets` with `code 52-q1`
 
 2. Combination sum
 
@@ -16686,7 +16880,7 @@ console.log(JSON.stringify(combinationSum([2, 3, 6, 7], 7)), JSON.stringify(comb
 // Space Complexity: O(T) - the longest path
 ```
 
-> **Interactive animation:** `all-t52-combination`
+> **Interactive animation:** `all-t52-combination` with `code 52-q2`
 
 3. All permutations
 
@@ -16809,7 +17003,7 @@ console.log(JSON.stringify(permutations([1, 2, 3]).sort()));  // [[1,2,3],[1,3,2
 // Space Complexity: O(N) - the call stack
 ```
 
-> **Interactive animation:** `all-t52-permutations`
+> **Interactive animation:** `all-t52-permutations` with `code 52-q3`
 
 4. Split a string into palindromes
 
@@ -16878,7 +17072,7 @@ console.log(partitions("aab"));  // [ [ 'a', 'a', 'b' ], [ 'aa', 'b' ] ]
 // Space Complexity: O(N) - the path
 ```
 
-> **Interactive animation:** `all-t52-partitions`
+> **Interactive animation:** `all-t52-partitions` with `code 52-q4`
 
 <a id="53-constraint-satisfaction-grid-backtracking"></a>
 
@@ -16906,6 +17100,8 @@ In a **constraint satisfaction** problem every choice must respect rules: no two
 1. **Most constrained first.** In Sudoku, fill the cell with the fewest possible digits. Dead ends show up immediately.
 2. **Symmetry.** Skip choices that are mirror images of others.
 3. **Stop after the first solution** if only one is needed: let the function return true and leave all loops.
+
+> **Interactive animation:** `all-t53-more-sudoku`
 
 <a id="53-constraint-satisfaction-grid-backtracking-backtracking-on-grids"></a>
 
@@ -16940,6 +17136,8 @@ r + c   is constant on  /   diagonals
 > **Interview**
 >
 > Name the three parts explicitly: the decision at each level, the constraint check, and what you undo.
+
+> **Interactive animation:** `all-t53-wordgrid`
 
 ### Questions
 
@@ -17017,7 +17215,7 @@ console.log(queens(4).length, queens(4)[0], JSON.stringify([1, 2, 3, 4, 5, 6, 7]
 // Space Complexity: O(N) - the sets and the path
 ```
 
-> **Interactive animation:** `all-t53-queens`
+> **Interactive animation:** `all-t53-queens` with `code 53-q1`
 
 2. Sudoku solver
 
@@ -17095,7 +17293,7 @@ console.log(solve(board), board[0].join(""), board[8].join(""));  // true 534678
 // Space Complexity: O(E) - the call stack
 ```
 
-> **Interactive animation:** `all-t53-sudoku`
+> **Interactive animation:** `all-t53-sudoku` with `code 53-q2`
 
 3. Word search in a grid
 
@@ -17160,7 +17358,7 @@ console.log(exists(grid, "ABCCED"), exists(grid, "SEE"), exists(grid, "ABCB")); 
 // Space Complexity: O(L) - the call stack
 ```
 
-> **Interactive animation:** `all-t53-word`
+> **Interactive animation:** `all-t53-word` with `code 53-q3`
 
 <a id="unit-21"></a>
 
@@ -17205,6 +17403,8 @@ Fractional knapsack   items can be cut      greedy by value per kilo is correct
 >
 > You always step in the steepest direction. On a hill with one summit you arrive at the top. On a landscape with many hills you may stop on a small one. Greedy works when the landscape has only one summit.
 
+> **Interactive animation:** `all-t54-coins`
+
 <a id="54-greedy-algorithms-patterns-that-are-safe"></a>
 
 #### Patterns that are safe
@@ -17225,6 +17425,8 @@ Fractional knapsack   items can be cut      greedy by value per kilo is correct
 > **Interview**
 >
 > Give the exchange argument in one or two sentences. Without it a greedy answer is only a guess.
+
+> **Interactive animation:** `all-t54-reach`
 
 ### Questions
 
@@ -17277,7 +17479,7 @@ console.log(mostActivities([[1, 4], [3, 5], [0, 6], [5, 7], [8, 9], [5, 9]]));  
 // Space Complexity: O(1) - not counting the sort
 ```
 
-> **Interactive animation:** `all-t54-activities`
+> **Interactive animation:** `all-t54-activities` with `code 54-q1`
 
 2. Jump game
 
@@ -17334,7 +17536,7 @@ console.log(jumpGame([2, 3, 1, 1, 4]), jumpGame([3, 2, 1, 0, 4]), jumpGame([0]))
 // Space Complexity: O(1) - three numbers
 ```
 
-> **Interactive animation:** `all-t54-jump`
+> **Interactive animation:** `all-t54-jump` with `code 54-q2`
 
 3. Gas station
 
@@ -17388,7 +17590,7 @@ console.log(startStation([1, 2, 3, 4, 5], [3, 4, 5, 1, 2]), startStation([2, 3, 
 // Space Complexity: O(1) - three numbers
 ```
 
-> **Interactive animation:** `all-t54-gas`
+> **Interactive animation:** `all-t54-gas` with `code 54-q3`
 
 4. Fractional knapsack
 
@@ -17438,7 +17640,7 @@ console.log(fractionalKnapsack([[60, 10], [100, 20], [120, 30]], 50));  // 240
 // Space Complexity: O(1) - not counting the sort
 ```
 
-> **Interactive animation:** `all-t54-knapsack`
+> **Interactive animation:** `all-t54-knapsack` with `code 54-q4`
 
 5. Huffman coding
 
@@ -17518,7 +17720,7 @@ console.log(JSON.stringify(lengths), [..."aaaabbc"].reduce((sum, ch) => sum + co
 // Space Complexity: O(K) - the tree
 ```
 
-> **Interactive animation:** `all-t54-huffman`
+> **Interactive animation:** `all-t54-huffman` with `code 54-q5`
 
 <a id="55-heap-patterns"></a>
 
@@ -17561,6 +17763,8 @@ Invariants: every lower value <= every upper value
 > **Picture it — auditions with five places**
 >
 > Five chairs, and the weakest singer sits next to the door. A new singer only has to beat that one person. Nobody ranks the other four, and nobody remembers those who already left.
+
+> **Interactive animation:** `all-t55-lazy`
 
 <a id="55-heap-patterns-how-to-recognise-it"></a>
 
@@ -17673,7 +17877,7 @@ console.log(topK([1, 1, 1, 2, 2, 3], 2), topK([4], 1));  // [ 1, 2 ] [ 4 ]
 // Space Complexity: O(N) - the buckets
 ```
 
-> **Interactive animation:** `all-t55-frequent`
+> **Interactive animation:** `all-t55-frequent` with `code 55-q1`
 
 2. Median of a stream
 
@@ -17748,7 +17952,7 @@ console.log(out);  // [ 5, 3.5, 5, 4.5 ]
 // Space Complexity: O(N) - all numbers
 ```
 
-> **Interactive animation:** `all-t55-median`
+> **Interactive animation:** `all-t55-median` with `code 55-q2`
 
 3. Fewest refuelling stops
 
@@ -17805,7 +18009,7 @@ console.log(fewestStops(100, 10, [[10, 60], [20, 30], [30, 30], [60, 40]]), fewe
 // Space Complexity: O(N) - the heap
 ```
 
-> **Interactive animation:** `all-t55-fuel`
+> **Interactive animation:** `all-t55-fuel` with `code 55-q3`
 
 4. Task scheduler with cooling time
 
@@ -17909,7 +18113,7 @@ console.log(schedule("AAABBB", 2), schedule("AAABBB", 0), schedule("AAAABC", 2))
 // Space Complexity: O(K) - the counts
 ```
 
-> **Interactive animation:** `all-t55-schedule`
+> **Interactive animation:** `all-t55-schedule` with `code 55-q4`
 
 <a id="unit-22"></a>
 
@@ -17959,6 +18163,8 @@ This topic measures trees and follows paths through them. It also answers a clas
 > **Picture it — the thread in the labyrinth**
 >
 > Before you enter the left part, tie a thread from its last room back to where you are. When you reach the last room, follow the thread home, and take it with you so the labyrinth looks as before.
+
+> **Interactive animation:** `all-t56-thread`
 
 <a id="56-morris-traversal-tree-metrics-paths-how-to-approach-path-questions"></a>
 
@@ -18052,7 +18258,7 @@ console.log(morris(root), morris(root));     // twice: the tree is intact  // [ 
 // Space Complexity: O(1) - two pointers
 ```
 
-> **Interactive animation:** `all-t56-morris`
+> **Interactive animation:** `all-t56-morris` with `code 56-q1`
 
 2. Maximum width of a tree
 
@@ -18114,7 +18320,7 @@ console.log(maxWidth(buildTree([1, 3, 2, 5, 3, null, 9])), maxWidth(buildTree([1
 // Space Complexity: O(W) - the widest level
 ```
 
-> **Interactive animation:** `all-t56-width`
+> **Interactive animation:** `all-t56-width` with `code 56-q2`
 
 3. Root-to-leaf paths with a given sum
 
@@ -18182,7 +18388,7 @@ console.log(pathSum(buildTree([1, 2]), 1));  // []
 // Space Complexity: O(H) - the path and the call stack
 ```
 
-> **Interactive animation:** `all-t56-paths`
+> **Interactive animation:** `all-t56-paths` with `code 56-q3`
 
 4. Maximum path sum
 
@@ -18242,7 +18448,7 @@ console.log(maxPathSum(buildTree([-10, 9, 20, null, null, 15, 7])), maxPathSum(b
 // Space Complexity: O(H) - the call stack
 ```
 
-> **Interactive animation:** `all-t56-maxpath`
+> **Interactive animation:** `all-t56-maxpath` with `code 56-q4`
 
 <a id="57-tree-construction-serialization-lca"></a>
 
@@ -18283,6 +18489,8 @@ inorder   9 | 3 | 15 20 7        left side has 1 node, right side has 3
 > **Picture it — the nearest common relative**
 >
 > Two cousins ask their parents, who ask their parents, until both questions arrive at the same person. This is the LCA. In a BST the family is sorted, so the question can be answered from the top without asking anybody else.
+
+> **Interactive animation:** `all-t57-more-lca`
 
 <a id="57-tree-construction-serialization-lca-how-to-approach-construction-problems"></a>
 
@@ -18372,7 +18580,7 @@ console.log(root.val, root.right.left.val, postorder(root));  // 3 15 [ 9, 15, 7
 // Space Complexity: O(N) - the map and the call stack
 ```
 
-> **Interactive animation:** `all-t57-rebuild`
+> **Interactive animation:** `all-t57-rebuild` with `code 57-q1`
 
 2. Build from inorder and postorder
 
@@ -18434,7 +18642,7 @@ console.log(preorder(buildFrom([9, 3, 15, 20, 7], [9, 15, 7, 20, 3])));  // [ 3,
 // Space Complexity: O(N) - the map and the call stack
 ```
 
-> **Interactive animation:** `all-t57-postorder`
+> **Interactive animation:** `all-t57-postorder` with `code 57-q2`
 
 3. Sorted array to balanced BST
 
@@ -18484,7 +18692,7 @@ console.log(JSON.stringify(preorder(toBst([1, 2, 3, 4, 5, 6, 7]))));  // [4,2,1,
 // Space Complexity: O(log N) - the call stack
 ```
 
-> **Interactive animation:** `all-t57-bst`
+> **Interactive animation:** `all-t57-bst` with `code 57-q3`
 
 4. Serialize and deserialize a tree
 
@@ -18552,7 +18760,7 @@ console.log(serialize(deserialize(text)) === text);  // true
 // Space Complexity: O(N) - the text and the call stack
 ```
 
-> **Interactive animation:** `all-t57-serialize`
+> **Interactive animation:** `all-t57-serialize` with `code 57-q4`
 
 5. Lowest common ancestor
 
@@ -18646,7 +18854,7 @@ console.log(lca(root, 0, 4).val, lca(root, 2, 4).val, lca(root, 4, 7).val);  // 
 // Space Complexity: O(1) - one pointer
 ```
 
-> **Interactive animation:** `all-t57-lca`
+> **Interactive animation:** `all-t57-lca` with `code 57-q5`
 
 <a id="unit-23"></a>
 
@@ -18695,6 +18903,8 @@ The deque stays sorted by itself, so no heap is needed.
 > **Picture it — fires in a dry field**
 >
 > If ten fires start at the same moment, every spot burns at the time of its nearest fire. You do not need ten simulations. That is multi-source BFS: one queue, many starting points.
+
+> **Interactive animation:** `all-t58-two-waves`
 
 <a id="58-connectivity-flood-fill-bfs-variants-how-to-recognise-it"></a>
 
@@ -18791,7 +19001,7 @@ console.log(countIslands(["1100", "1001", "0010"]), countIslands(["000"]));  // 
 // Space Complexity: O(R * C) - the stack in the worst case
 ```
 
-> **Interactive animation:** `all-t58-islands`
+> **Interactive animation:** `all-t58-islands` with `code 58-q1`
 
 2. Rotting oranges
 
@@ -18866,7 +19076,7 @@ console.log(minutesToRot([[2, 1, 1], [1, 1, 0], [0, 1, 1]]), minutesToRot([[2, 0
 // Space Complexity: O(R * C) - the queue
 ```
 
-> **Interactive animation:** `all-t58-rot`
+> **Interactive animation:** `all-t58-rot` with `code 58-q2`
 
 3. Fewest walls to break
 
@@ -18935,7 +19145,7 @@ console.log(fewestWalls([[0, 1, 0], [1, 1, 0], [0, 0, 0]]), fewestWalls([[0, 0],
 // Space Complexity: O(R * C) - costs and the deque
 ```
 
-> **Interactive animation:** `all-t58-walls`
+> **Interactive animation:** `all-t58-walls` with `code 58-q3`
 
 4. Word ladder
 
@@ -19016,7 +19226,7 @@ console.log(ladder("hit", "cog", ["hot", "dot"]));  // 0
 // Space Complexity: O(N) - the word set and the waves
 ```
 
-> **Interactive animation:** `all-t58-ladder`
+> **Interactive animation:** `all-t58-ladder` with `code 58-q4`
 
 <a id="59-cycles-colouring-topological-sort"></a>
 
@@ -19048,6 +19258,8 @@ Three questions about the structure of a graph: does it contain a **cycle**, can
 2. Test: give every new neighbour the opposite colour. If a neighbour already has the same colour, it is impossible.
 3. For **more than two** colours no fast method is known in general; use backtracking.
 
+> **Interactive animation:** `all-t59-more-bipartite`
+
 <a id="59-cycles-colouring-topological-sort-topological-order"></a>
 
 #### Topological order
@@ -19067,6 +19279,8 @@ trousers -> jacket              an order is usually not unique
 > **Picture it — getting dressed**
 >
 > You cannot put on shoes before socks. Any order that respects all the arrows is fine. If two garments each had to come before the other, you would never leave the house: that is a cycle.
+
+> **Interactive animation:** `all-t59-kahn`
 
 <a id="59-cycles-colouring-topological-sort-how-to-recognise-it"></a>
 
@@ -19172,7 +19386,7 @@ console.log(hasCycleDirected(makeGraph(triangle, true)), hasCycleDirected(makeGr
 // Space Complexity: O(V) - states and the call stack
 ```
 
-> **Interactive animation:** `all-t59-cycle`
+> **Interactive animation:** `all-t59-cycle` with `code 59-q1`
 
 2. Is the graph bipartite?
 
@@ -19241,7 +19455,7 @@ console.log(twoGroups(makeGraph([["A", "B"], ["B", "C"], ["C", "A"]])));  // nul
 // Space Complexity: O(V) - the colours
 ```
 
-> **Interactive animation:** `all-t59-bipartite`
+> **Interactive animation:** `all-t59-bipartite` with `code 59-q2`
 
 3. Course schedule
 
@@ -19366,7 +19580,7 @@ console.log(courseOrder(4, pairs), isValid(courseOrder(4, pairs), pairs), course
 // Space Complexity: O(V + E) - the graph and the call stack
 ```
 
-> **Interactive animation:** `all-t59-courses`
+> **Interactive animation:** `all-t59-courses` with `code 59-q3`
 
 4. Colour a graph with M colours
 
@@ -19432,7 +19646,7 @@ console.log(colourGraph(wheel, 2), colourGraph(wheel, 3));  // null { A: 1, B: 2
 // Space Complexity: O(V) - the colours and the call stack
 ```
 
-> **Interactive animation:** `all-t59-mcolour`
+> **Interactive animation:** `all-t59-mcolour` with `code 59-q4`
 
 <a id="60-shortest-paths"></a>
 
@@ -19464,6 +19678,8 @@ All of them use **relaxation**: if the way over `u` to `v` is shorter than the b
 2. This argument needs **non-negative** weights. A negative edge could still make it shorter later.
 3. Use a heap. When a distance improves, push a new entry and ignore the outdated one later (lazy deletion).
 
+> **Interactive animation:** `all-t60-negative`
+
 <a id="60-shortest-paths-bellman-ford"></a>
 
 #### Bellman-Ford
@@ -19471,6 +19687,8 @@ All of them use **relaxation**: if the way over `u` to `v` is shorter than the b
 1. A shortest path without a cycle has at most `V - 1` edges.
 2. Relax **all** edges `V - 1` times. After round `k` every shortest path with at most `k` edges is correct.
 3. If another round still improves something, there is a **negative cycle**, and no shortest path exists.
+
+> **Interactive animation:** `all-t60-more-bellman`
 
 <a id="60-shortest-paths-floyd-warshall"></a>
 
@@ -19484,6 +19702,8 @@ All of them use **relaxation**: if the way over `u` to `v` is shorter than the b
 > **Picture it — water flowing through pipes**
 >
 > Pour water into the start. It reaches the nearest junction first and spreads from there. The moment in which water arrives at a junction is its shortest distance, and it can never arrive earlier again. That is Dijkstra.
+
+> **Interactive animation:** `all-t60-more-floyd`
 
 <a id="60-shortest-paths-how-to-recognise-it"></a>
 
@@ -19581,7 +19801,7 @@ console.log(dijkstra(graph, "A", "D"), dijkstra(graph, "A", "E"));  // [ 8, [ 'A
 // Space Complexity: O(V + E) - distances and the heap
 ```
 
-> **Interactive animation:** `all-t60-dijkstra`
+> **Interactive animation:** `all-t60-dijkstra` with `code 60-q1`
 
 2. Bellman-Ford with negative cycles
 
@@ -19644,7 +19864,7 @@ console.log(bellmanFord(3, [[0, 1, 1], [1, 2, -1], [2, 1, -1]], 0));  // null
 // Space Complexity: O(V) - the distances
 ```
 
-> **Interactive animation:** `all-t60-bellman`
+> **Interactive animation:** `all-t60-bellman` with `code 60-q2`
 
 3. Cheapest flight with at most K stops
 
@@ -19700,7 +19920,7 @@ console.log(cheapest(4, flights, 0, 3, 1), cheapest(4, flights, 0, 3, 2), cheape
 // Space Complexity: O(V) - two arrays
 ```
 
-> **Interactive animation:** `all-t60-stops`
+> **Interactive animation:** `all-t60-stops` with `code 60-q3`
 
 4. Shortest paths between all pairs
 
@@ -19750,7 +19970,7 @@ console.log(JSON.stringify(allPairs(2, [[0, 1, 7]])));  // [[0,7],["-",0]]
 // Space Complexity: O(V^2) - the distance table
 ```
 
-> **Interactive animation:** `all-t60-floyd`
+> **Interactive animation:** `all-t60-floyd` with `code 60-q4`
 
 <a id="61-minimum-spanning-trees"></a>
 
@@ -19791,6 +20011,8 @@ Best for     sparse graphs, edge lists   dense graphs
 > **Picture it — connecting villages with roads**
 >
 > Kruskal builds the cheapest road anywhere in the country, as long as it joins two parts that are not yet connected. Prim starts in one village and always extends its own network by the cheapest road. Both spend the same amount in the end.
+
+> **Interactive animation:** `all-t61-mst-vs`
 
 <a id="61-minimum-spanning-trees-how-to-recognise-it"></a>
 
@@ -19866,7 +20088,7 @@ console.log(kruskal(4, [[0, 1, 4], [0, 2, 1], [1, 2, 2], [1, 3, 5], [2, 3, 8]]),
 // Space Complexity: O(V) - the groups
 ```
 
-> **Interactive animation:** `all-t61-kruskal`
+> **Interactive animation:** `all-t61-kruskal` with `code 61-q1`
 
 2. Cheapest network with Prim
 
@@ -19928,7 +20150,7 @@ console.log(prim(4, [[0, 1, 4], [0, 2, 1], [1, 2, 2], [1, 3, 5], [2, 3, 8]]), pr
 // Space Complexity: O(V + E) - the graph and the heap
 ```
 
-> **Interactive animation:** `all-t61-prim`
+> **Interactive animation:** `all-t61-prim` with `code 61-q2`
 
 3. Connect all points
 
@@ -19989,7 +20211,7 @@ console.log(connectPoints([[0, 0], [2, 2], [3, 10], [5, 2], [7, 0]]), connectPoi
 // Space Complexity: O(N) - one distance per point
 ```
 
-> **Interactive animation:** `all-t61-points`
+> **Interactive animation:** `all-t61-points` with `code 61-q3`
 
 <a id="62-network-flow"></a>
 
@@ -20018,6 +20240,8 @@ A **flow network** is a directed graph in which each edge has a **capacity**, li
 1. An early path may have chosen badly. The backward edge lets a later path **cancel** part of it and send it another way.
 2. Without backward edges the method would be a greedy one that can get stuck too early.
 
+> **Interactive animation:** `all-t62-undo`
+
 <a id="62-network-flow-two-versions"></a>
 
 #### Two versions
@@ -20038,6 +20262,8 @@ A **flow network** is a directed graph in which each edge has a **capacity**, li
 > **Picture it — water pipes in a city**
 >
 > Open the tap at the source and see how much arrives. If too much runs through one street, you may turn some of it back and lead it through another. The limit is not a single pipe but the narrowest ring around the source.
+
+> **Interactive animation:** `all-t62-mincut`
 
 <a id="62-network-flow-how-to-recognise-it"></a>
 
@@ -20146,7 +20372,7 @@ console.log(maxFlow(4, [[S, A, 3], [S, B, 2], [A, T, 2], [B, T, 9]], S, T));  //
 // Space Complexity: O(V^2) - the capacity table
 ```
 
-> **Interactive animation:** `all-t62-edmonds`
+> **Interactive animation:** `all-t62-edmonds` with `code 62-q1`
 
 2. Ford-Fulkerson with DFS
 
@@ -20223,7 +20449,7 @@ console.log(maxFlow(4, [[S, A, 10], [S, B, 5], [A, B, 15], [A, T, 5], [B, T, 10]
 // Space Complexity: O(V^2) - the capacity table
 ```
 
-> **Interactive animation:** `all-t62-cancel`
+> **Interactive animation:** `all-t62-cancel` with `code 62-q2`
 
 3. Assign workers to jobs
 
@@ -20287,7 +20513,7 @@ console.log(assign([[0, 1], [0], [1, 2]], 3), assign([[0], [0]], 1));  // [ 3, [
 // Space Complexity: O(V) - the owner of each job
 ```
 
-> **Interactive animation:** `all-t62-matching`
+> **Interactive animation:** `all-t62-matching` with `code 62-q3`
 
 <a id="unit-24"></a>
 
@@ -20331,6 +20557,8 @@ base         ways(0) = 1, ways(1) = 1
 order        i = 2, 3, ..., n
 answer       ways(n)
 ```
+
+> **Interactive animation:** `all-t63-directions`
 
 <a id="63-dp-foundations-1d-dp-a-recipe-in-five-questions"></a>
 
@@ -20445,7 +20673,7 @@ console.log(ways(4), ways(40));  // 5 165580141
 // Space Complexity: O(1) - two numbers
 ```
 
-> **Interactive animation:** `all-t63-stairs`
+> **Interactive animation:** `all-t63-stairs` with `code 63-q1`
 
 2. House robber
 
@@ -20499,7 +20727,7 @@ console.log(rob([2, 7, 9, 3, 1]), robCircle([2, 3, 2]), robCircle([1, 2, 3, 1]))
 // Space Complexity: O(1) - two numbers
 ```
 
-> **Interactive animation:** `all-t63-robber`
+> **Interactive animation:** `all-t63-robber` with `code 63-q2`
 
 3. Coin change
 
@@ -20564,7 +20792,7 @@ console.log(fewestCoins([1, 3, 4], 6), fewestCoins([5], 3), combinations([1, 3, 
 // Space Complexity: O(A) - one table
 ```
 
-> **Interactive animation:** `all-t63-coins`
+> **Interactive animation:** `all-t63-coins` with `code 63-q3`
 
 <a id="64-longest-increasing-subsequence"></a>
 
@@ -20596,6 +20824,8 @@ A **subsequence** keeps the order but may skip elements. The **longest increasin
 [10, 9, 2, 5, 3, 7, 101, 18]
 tails  [10] [9] [2] [2,5] [2,3] [2,3,7] [2,3,7,101] [2,3,7,18]     length 4
 ```
+
+> **Interactive animation:** `all-t64-why-tails`
 
 <a id="64-longest-increasing-subsequence-related-problems"></a>
 
@@ -20714,7 +20944,7 @@ console.log(lis([10, 9, 2, 5, 3, 7, 101, 18]), lis([7, 7, 7]), lis([]));  // 4 1
 // Space Complexity: O(N) - the tails
 ```
 
-> **Interactive animation:** `all-t64-lis`
+> **Interactive animation:** `all-t64-lis` with `code 64-q1`
 
 2. Print one LIS
 
@@ -20774,7 +21004,7 @@ console.log(printLis([10, 9, 2, 5, 3, 7, 101, 18]), printLis([3, 4, 1]));  // [ 
 // Space Complexity: O(N) - tails and links
 ```
 
-> **Interactive animation:** `all-t64-restore`
+> **Interactive animation:** `all-t64-restore` with `code 64-q2`
 
 3. Russian doll envelopes
 
@@ -20829,7 +21059,7 @@ console.log(mostEnvelopes([[5, 4], [6, 4], [6, 7], [2, 3]]), mostEnvelopes([[1, 
 // Space Complexity: O(N) - the tails
 ```
 
-> **Interactive animation:** `all-t64-dolls`
+> **Interactive animation:** `all-t64-dolls` with `code 64-q3`
 
 <a id="65-grid-dp-catalan-numbers"></a>
 
@@ -20865,6 +21095,8 @@ On a grid the state is simply the **position**. The answer of a cell follows fro
 1. "Go there and back and collect the most" looks like two walks, but the second depends on the first.
 2. Let **two walkers** start together. After the same number of steps they are on the same diagonal, so `(r1, c1, r2)` determines everything.
 
+> **Interactive animation:** `all-t65-walkers`
+
 <a id="65-grid-dp-catalan-numbers-catalan-numbers"></a>
 
 #### Catalan numbers
@@ -20889,6 +21121,8 @@ On a grid the state is simply the **position**. The answer of a cell follows fro
 > **Interview**
 >
 > Offer the reduction to one row yourself after the table works. It is a cheap improvement and shows control.
+
+> **Interactive animation:** `all-t65-more-catalan`
 
 ### Questions
 
@@ -20945,7 +21179,7 @@ console.log(uniquePaths([[0, 0, 0], [0, 1, 0], [0, 0, 0]]), uniquePaths(Array.fr
 // Space Complexity: O(C) - one row
 ```
 
-> **Interactive animation:** `all-t65-paths`
+> **Interactive animation:** `all-t65-paths` with `code 65-q1`
 
 2. Minimum path sum and triangle
 
@@ -21008,7 +21242,7 @@ console.log(minPath([[1, 3, 1], [1, 5, 1], [4, 2, 1]]), minTriangle([[2], [3, 4]
 // Space Complexity: O(C) - one row
 ```
 
-> **Interactive animation:** `all-t65-minpath`
+> **Interactive animation:** `all-t65-minpath` with `code 65-q2`
 
 3. Dungeon game
 
@@ -21064,7 +21298,7 @@ console.log(startHealth([[-2, -3, 3], [-5, -10, 1], [10, 30, -5]]), startHealth(
 // Space Complexity: O(C) - one row
 ```
 
-> **Interactive animation:** `all-t65-dungeon`
+> **Interactive animation:** `all-t65-dungeon` with `code 65-q3`
 
 4. Cherry pickup
 
@@ -21135,7 +21369,7 @@ console.log(cherries([[0, 1, -1], [1, 0, -1], [1, 1, 1]]), cherries([[1, -1], [-
 // Space Complexity: O(N^2) - one layer
 ```
 
-> **Interactive animation:** `all-t65-cherry`
+> **Interactive animation:** `all-t65-cherry` with `code 65-q4`
 
 5. How many binary search trees?
 
@@ -21186,7 +21420,7 @@ console.log(JSON.stringify(countTrees(6)), comb(12, 6) / 7);     // table and cl
 // Space Complexity: O(N) - the table
 ```
 
-> **Interactive animation:** `all-t65-catalan`
+> **Interactive animation:** `all-t65-catalan` with `code 65-q5`
 
 <a id="66-knapsack"></a>
 
@@ -21220,6 +21454,8 @@ high to low   w=4: best[2]+3 = 3    w=3: 3    w=2: 3      -> [0,0,3,3,3]   used 
 low to high   w=2: 3    w=3: 3    w=4: best[2]+3 = 6      -> [0,0,3,3,6]   used twice
 ```
 
+> **Interactive animation:** `all-t66-loop-dir`
+
 <a id="66-knapsack-problems-in-disguise"></a>
 
 #### Problems in disguise
@@ -21245,6 +21481,8 @@ low to high   w=2: 3    w=3: 3    w=4: best[2]+3 = 6      -> [0,0,3,3,6]   used 
 > **Interview**
 >
 > Say "pseudo-polynomial" and explain it. Many candidates call `O(N * W)` simply polynomial.
+
+> **Interactive animation:** `all-t66-more-subset`
 
 ### Questions
 
@@ -21345,7 +21583,7 @@ console.log(knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7));  // 9
 // Space Complexity: O(W) - one row
 ```
 
-> **Interactive animation:** `all-t66-zero-one`
+> **Interactive animation:** `all-t66-zero-one` with `code 66-q1`
 
 2. Unbounded knapsack: rod cutting
 
@@ -21394,7 +21632,7 @@ console.log(cutRod([1, 5, 8, 9], 4), cutRod([1, 5, 8, 9, 10, 17, 17, 20], 8));  
 // Space Complexity: O(N) - one row
 ```
 
-> **Interactive animation:** `all-t66-rod`
+> **Interactive animation:** `all-t66-rod` with `code 66-q2`
 
 3. Equal partition and target sum
 
@@ -21458,7 +21696,7 @@ console.log(canPartition([1, 5, 11, 5]), canPartition([1, 2, 5]), targetSum([1, 
 // Space Complexity: O(S) - one row
 ```
 
-> **Interactive animation:** `all-t66-subset`
+> **Interactive animation:** `all-t66-subset` with `code 66-q3`
 
 <a id="67-dp-on-strings"></a>
 
@@ -21500,6 +21738,8 @@ Wildcard *        up (matches one more)  or  left (matches nothing)
 > **Picture it — comparing two versions of a text**
 >
 > Put both versions next to each other and move two fingers. If the letters agree, both fingers move on. If not, you either skip a letter on one side or replace one. The table tries all possibilities without repeating a single comparison.
+
+> **Interactive animation:** `all-t67-palsub`
 
 <a id="67-dp-on-strings-how-to-recognise-it"></a>
 
@@ -21585,7 +21825,7 @@ console.log(lcs("abcde", "ace"), lcs("abc", "def").length, lcs("AGGTAB", "GXTXAY
 // Space Complexity: O(N * M) - the table, needed for the letters
 ```
 
-> **Interactive animation:** `all-t67-lcs`
+> **Interactive animation:** `all-t67-lcs` with `code 67-q1`
 
 2. Edit distance
 
@@ -21638,7 +21878,7 @@ console.log(editDistance("horse", "ros"), editDistance("intention", "execution")
 // Space Complexity: O(M) - two rows
 ```
 
-> **Interactive animation:** `all-t67-edit`
+> **Interactive animation:** `all-t67-edit` with `code 67-q2`
 
 3. Distinct subsequences
 
@@ -21686,7 +21926,7 @@ console.log(distinct("babgbag", "bag"), distinct("rabbbit", "rabbit"));  // 5 3
 // Space Complexity: O(M) - one row
 ```
 
-> **Interactive animation:** `all-t67-distinct`
+> **Interactive animation:** `all-t67-distinct` with `code 67-q3`
 
 4. Word break
 
@@ -21740,7 +21980,7 @@ console.log(wordBreak("catsandog", ["cats", "dog", "sand", "and", "cat"]));  // 
 // Space Complexity: O(N + D) - the flags and the dictionary
 ```
 
-> **Interactive animation:** `all-t67-words`
+> **Interactive animation:** `all-t67-words` with `code 67-q4`
 
 5. Wildcard matching
 
@@ -21800,7 +22040,7 @@ console.log(matches("adceb", "*a*b"), matches("acdcb", "a*c?b"), matches("", "**
 // Space Complexity: O(M) - two rows
 ```
 
-> **Interactive animation:** `all-t67-wildcard`
+> **Interactive animation:** `all-t67-wildcard` with `code 67-q5`
 
 <a id="68-partition-interval-dp"></a>
 
@@ -21838,6 +22078,8 @@ for length in 2 .. n:                  short pieces first
 3. The trick is to let `k` be the **last** one. Until then `k` stands as a wall between the parts, and they are independent again.
 4. Whenever the parts depend on each other, try thinking from the other end.
 
+> **Interactive animation:** `all-t68-burst`
+
 <a id="68-partition-interval-dp-partition-dp-on-a-prefix"></a>
 
 #### Partition DP on a prefix
@@ -21850,6 +22092,8 @@ for length in 2 .. n:                  short pieces first
 > **Picture it — cutting a board**
 >
 > The workshop charges by the length of the board at the moment of cutting. Cutting in the middle first gives two short boards, and later cuts become cheap. Interval DP tries every first cut and trusts that the smaller boards are already solved in the best way.
+
+> **Interactive animation:** `all-t68-prefix`
 
 <a id="68-partition-interval-dp-how-to-recognise-it"></a>
 
@@ -21926,7 +22170,7 @@ console.log(cutCost(7, [1, 3, 4, 5]), cutCost(9, [5, 6, 1, 4, 2]));  // 16 22
 // Space Complexity: O(M^2) - the table
 ```
 
-> **Interactive animation:** `all-t68-stick`
+> **Interactive animation:** `all-t68-stick` with `code 68-q1`
 
 2. Burst balloons
 
@@ -21982,7 +22226,7 @@ console.log(burst([3, 1, 5, 8]), burst([1, 5]));  // 167 10
 // Space Complexity: O(N^2) - the table
 ```
 
-> **Interactive animation:** `all-t68-balloons`
+> **Interactive animation:** `all-t68-balloons` with `code 68-q2`
 
 3. Fewest cuts into palindromes
 
@@ -22038,7 +22282,7 @@ console.log(fewestCuts("aab"), fewestCuts("abcba"), fewestCuts("abc"));  // 1 0 
 // Space Complexity: O(N) - one number per prefix
 ```
 
-> **Interactive animation:** `all-t68-cuts`
+> **Interactive animation:** `all-t68-cuts` with `code 68-q3`
 
 4. Matrix chain multiplication
 
@@ -22106,7 +22350,7 @@ console.log(matrixChain([10, 30, 5, 60]), matrixChain([40, 20, 30, 10, 30]));  /
 // Space Complexity: O(N^2) - costs and splits
 ```
 
-> **Interactive animation:** `all-t68-chain`
+> **Interactive animation:** `all-t68-chain` with `code 68-q4`
 
 <a id="69-dp-on-trees-graphs"></a>
 
@@ -22146,6 +22390,8 @@ DAG, number of paths       ways[v] = sum over edges u -> v of ways[u]
 > **Picture it — an office party**
 >
 > Nobody wants to be at a party with their direct boss. Every manager calculates two numbers for their department: the fun with them present and the fun without them. The manager above needs only these two numbers and no names.
+
+> **Interactive animation:** `all-t69-states`
 
 <a id="69-dp-on-trees-graphs-how-to-recognise-it"></a>
 
@@ -22217,7 +22463,7 @@ console.log(rob(buildTree([3, 2, 3, null, 3, null, 1])), rob(buildTree([3, 4, 5,
 // Space Complexity: O(H) - the call stack
 ```
 
-> **Interactive animation:** `all-t69-rob`
+> **Interactive animation:** `all-t69-rob` with `code 69-q1`
 
 2. Longest path in a DAG
 
@@ -22283,7 +22529,7 @@ console.log(totalTime({ X: 5, Y: 2 }, []));  // 5
 // Space Complexity: O(V) - finish times and in-degrees
 ```
 
-> **Interactive animation:** `all-t69-critical`
+> **Interactive animation:** `all-t69-critical` with `code 69-q2`
 
 3. Longest increasing path in a matrix
 
@@ -22345,7 +22591,7 @@ console.log(longestPath([[9, 9, 4], [6, 6, 8], [2, 1, 1]]), longestPath([[7]]));
 // Space Complexity: O(R * C) - the memo
 ```
 
-> **Interactive animation:** `all-t69-matrix`
+> **Interactive animation:** `all-t69-matrix` with `code 69-q3`
 
 4. Number of walks with exactly K steps
 
@@ -22401,7 +22647,7 @@ console.log(JSON.stringify([1, 2, 3, 4, 5, 6, 7].map((k) => countWalks(edges, "A
 // Space Complexity: O(V) - two rows
 ```
 
-> **Interactive animation:** `all-t69-walks`
+> **Interactive animation:** `all-t69-walks` with `code 69-q4`
 
 <a id="70-digit-bitmask-dp"></a>
 
@@ -22447,6 +22693,8 @@ N = 15:    N! = 1,307,674,368,000        N^2 * 2^N = 7,372,800
 > **Picture it — an odometer with a limit**
 >
 > Turn the digits from left to right. As long as you are exactly on the limit, the next wheel must not go beyond the limit's digit. As soon as one wheel shows less, all wheels behind it turn freely, and the number of possibilities is already known.
+
+> **Interactive animation:** `all-t70-mask`
 
 <a id="70-digit-bitmask-dp-how-to-recognise-it"></a>
 
@@ -22540,7 +22788,7 @@ console.log(countRange(0, 20, 2), countRange(10, 20, 2), countRange(0, 10 ** 15,
 // Space Complexity: O(D * S) - the memo
 ```
 
-> **Interactive animation:** `all-t70-digits`
+> **Interactive animation:** `all-t70-digits` with `code 70-q1`
 
 2. Numbers with no equal neighbouring digits
 
@@ -22612,7 +22860,7 @@ console.log(countSmooth(100), countSmooth(20), countSmooth(10 ** 12));  // 90 19
 // Space Complexity: O(D * 10) - the memo
 ```
 
-> **Interactive animation:** `all-t70-smooth`
+> **Interactive animation:** `all-t70-smooth` with `code 70-q2`
 
 3. Assign tasks to workers
 
@@ -22673,7 +22921,7 @@ console.log(assign([[9, 2, 7], [6, 4, 3], [4, 8, 1]]), assign([[5]]));  // 9 5
 // Space Complexity: O(2^N) - one value per mask
 ```
 
-> **Interactive animation:** `all-t70-assign`
+> **Interactive animation:** `all-t70-assign` with `code 70-q3`
 
 4. Travelling salesman
 
@@ -22739,7 +22987,7 @@ console.log(shortestTour([[0, 10, 15, 20], [10, 0, 35, 25], [15, 35, 0, 30], [20
 // Space Complexity: O(N * 2^N) - the table
 ```
 
-> **Interactive animation:** `all-t70-tour`
+> **Interactive animation:** `all-t70-tour` with `code 70-q4`
 
 <a id="71-game-theory-minimax-alpha-beta"></a>
 
@@ -22778,6 +23026,8 @@ In a **two-player game** with full information, both players see everything and 
   3   5     2   ?         right MIN is at most 2: "?" does not matter
 ```
 
+> **Interactive animation:** `all-t71-more-alphabeta`
+
 <a id="71-game-theory-minimax-alpha-beta-win-or-lose-positions"></a>
 
 #### Win or lose positions
@@ -22791,6 +23041,8 @@ In a **two-player game** with full information, both players see everything and 
 > **Picture it — thinking for two**
 >
 > "If I move here, they answer there, and then I do this ...". Minimax is exactly this inner dialogue, carried through to the end. Alpha-beta is what every good player does by instinct: after seeing one refutation of a move, they stop looking for a second.
+
+> **Interactive animation:** `all-t71-winlose`
 
 <a id="71-game-theory-minimax-alpha-beta-how-to-recognise-it"></a>
 
@@ -22863,7 +23115,7 @@ console.log(bestLead([1, 5, 2]) >= 0, bestLead([1, 5, 233, 7]) >= 0, bestLead([1
 // Space Complexity: O(N) - one row of the table
 ```
 
-> **Interactive animation:** `all-t71-coins`
+> **Interactive animation:** `all-t71-coins` with `code 71-q1`
 
 2. Perfect tic-tac-toe
 
@@ -22948,7 +23200,7 @@ console.log(solve("XX.OO....", "X"), solve("XX..O....", "O"));  // [ 1, 2, 36 ] 
 // Space Complexity: O(d) - the depth of the game
 ```
 
-> **Interactive animation:** `all-t71-alphabeta`
+> **Interactive animation:** `all-t71-alphabeta` with `code 71-q2`
 
 3. Nim
 
@@ -23016,7 +23268,7 @@ console.log(all.every((heaps) => (winningMove(heaps) !== null) === wins(heaps)))
 // Space Complexity: O(1) - one number
 ```
 
-> **Interactive animation:** `all-t71-nim`
+> **Interactive animation:** `all-t71-nim` with `code 71-q3`
 
 <a id="unit-25"></a>
 
@@ -23285,7 +23537,7 @@ console.log(atMost([3, -2, 4, -3], 1), atMost([2, 2, -1], 0), atMost([5, -3, 5],
 // Space Complexity: O(N) - the merged copies
 ```
 
-> **Interactive animation:** `all-t72-subarray`
+> **Interactive animation:** `all-t72-subarray` with `code 72-q1`
 
 2. Pair with a given sum in a sorted array
 
@@ -23443,7 +23695,7 @@ console.log(hasPair([1, 3, 4, 6, 9], 10), hasPair([1, 3, 4, 6, 9], 8));  // true
 // Space Complexity: O(1) - two indexes
 ```
 
-> **Interactive animation:** `all-t72-pair`
+> **Interactive animation:** `all-t72-pair` with `code 72-q2`
 
 3. Generate all valid bracket strings
 
@@ -23650,7 +23902,7 @@ console.log(brackets(3).sort());  // [ '((()))', '(()())', '(())()', '()(())', '
 // Space Complexity: O(4^N / sqrt(N)) - all smaller results are kept
 ```
 
-> **Interactive animation:** `all-t72-brackets`
+> **Interactive animation:** `all-t72-brackets` with `code 72-q3`
 
 4. Smallest possible maximum after B operations
 
@@ -23748,7 +24000,7 @@ console.log(smallestMaximum([1, 2, 3, 4], 3), smallestMaximum([5, 1, 4, 2], 5), 
 // Space Complexity: O(1) - two bounds
 ```
 
-> **Interactive animation:** `all-t72-operations`
+> **Interactive animation:** `all-t72-operations` with `code 72-q4`
 
 <a id="73-problem-solving-playbook"></a>
 
@@ -23785,6 +24037,8 @@ N <= 5,000         O(N^2)           2D DP, all pairs
 N <= 1,000,000     O(N log N), O(N) sorting, heap, window, hashing
 N >= 10^9          O(log N), O(1)   binary search, formula, matrix power
 ```
+
+> **Interactive animation:** `all-t73-doubling`
 
 <a id="73-problem-solving-playbook-arrays-and-strings"></a>
 
@@ -23835,6 +24089,8 @@ N >= 10^9          O(log N), O(1)   binary search, formula, matrix power
 4. **Look at the last decision.** This question leads to most DP solutions.
 5. **Draw it.** Topic 74 shows what to draw for each kind of problem.
 
+> **Interactive animation:** `all-t73-smaller`
+
 <a id="73-problem-solving-playbook-when-the-first-idea-is-too-slow"></a>
 
 #### When the first idea is too slow
@@ -23861,6 +24117,8 @@ N >= 10^9          O(log N), O(1)   binary search, formula, matrix power
 >
 > Think aloud. Interviewers judge the path: a clear explanation with a small bug usually counts more than silent, perfect code.
 
+> **Interactive animation:** `all-t73-speedup`
+
 <a id="74-mental-models-visualisation-guide"></a>
 
 ## 74. Mental Models & Visualisation Guide
@@ -23882,6 +24140,8 @@ Good problem solvers **see** the problem. For every family there is a picture th
         L        R
 ```
 
+> **Interactive animation:** `all-t74-corridor`
+
 <a id="74-mental-models-visualisation-guide-sliding-window-a-rubber-band"></a>
 
 #### Sliding window: a rubber band
@@ -23900,6 +24160,8 @@ Good problem solvers **see** the problem. For every family there is a picture th
 2. **Invariant**: everything left of `lo` is no, and everything from `hi` on is yes.
 3. **Changes when** the answers jump back and forth: no binary search.
 
+> **Interactive animation:** `all-t74-switch`
+
 <a id="74-mental-models-visualisation-guide-stack-a-pile-of-open-questions"></a>
 
 #### Stack: a pile of open questions
@@ -23907,6 +24169,8 @@ Good problem solvers **see** the problem. For every family there is a picture th
 1. **Draw** a pile. Each sheet is something that is still waiting.
 2. **Invariant** for the monotonic stack: the values on the pile are sorted, and each still waits for its larger (or smaller) partner.
 3. **Queue instead of pile** when the oldest question must be answered first.
+
+> **Interactive animation:** `all-t74-pile`
 
 <a id="74-mental-models-visualisation-guide-recursion-a-tree-of-calls"></a>
 
@@ -23924,6 +24188,8 @@ Good problem solvers **see** the problem. For every family there is a picture th
    f(3)    f(2)
 ```
 
+> **Interactive animation:** `all-t74-calls`
+
 <a id="74-mental-models-visualisation-guide-backtracking-a-maze-with-a-thread"></a>
 
 #### Backtracking: a maze with a thread
@@ -23931,6 +24197,8 @@ Good problem solvers **see** the problem. For every family there is a picture th
 1. **Draw** the decision tree. A node is a partial solution, and an edge is a choice.
 2. **Invariant**: after returning from a branch the state is exactly as before.
 3. **Cross out** branches that can no longer lead to a solution. The higher, the better.
+
+> **Interactive animation:** `all-t74-maze`
 
 <a id="74-mental-models-visualisation-guide-dynamic-programming-a-table-with-arrows"></a>
 
@@ -23950,6 +24218,8 @@ Good problem solvers **see** the problem. For every family there is a picture th
 2. **Invariant**: the message from a child describes its whole subtree.
 3. **If the message is not enough**, make it larger: return two or three values.
 
+> **Interactive animation:** `all-t74-letters`
+
 <a id="74-mental-models-visualisation-guide-graphs-a-growing-stain"></a>
 
 #### Graphs: a growing stain
@@ -23966,6 +24236,8 @@ Good problem solvers **see** the problem. For every family there is a picture th
 
 1. **Draw** the bars, sorted by start, and a vertical line that moves to the right.
 2. **Invariant**: everything left of the line is settled, and a counter shows how many bars it touches.
+
+> **Interactive animation:** `all-t74-bars`
 
 <a id="74-mental-models-visualisation-guide-bits-a-row-of-switches"></a>
 
@@ -23987,6 +24259,8 @@ Good problem solvers **see** the problem. For every family there is a picture th
 > **Interview**
 >
 > Draw during the interview as well. It slows you down in a good way, and the other person can correct you early.
+
+> **Interactive animation:** `all-t74-switches`
 
 <a id="75-tips-heuristics-common-pitfalls"></a>
 
@@ -24019,6 +24293,8 @@ This page collects small rules that save time and the mistakes that cost the mos
 3. Name variables by their meaning: `left`, `write`, `best_end`, and not `i`, `j`, `k` for everything.
 4. Test loops with 0, 1 and 2 elements in your head.
 5. For tables with an empty row, write next to them: "`dp[i]` belongs to the first `i` elements, the last one is `a[i - 1]`".
+
+> **Interactive animation:** `all-t75-ranges`
 
 <a id="75-tips-heuristics-common-pitfalls-edge-cases-the-checklist"></a>
 
@@ -24082,6 +24358,8 @@ const brute = (a) => {
 const result = check(kadaneWrong, brute, (r) => Array.from({ length: 1 + r(4) }, () => r(11) - 5));
 console.log(result.split(" for ")[0]);  // differs
 ```
+
+> **Interactive animation:** `code 75-c1`
 
 <a id="75-tips-heuristics-common-pitfalls-mistakes-that-happen-again-and-again"></a>
 
@@ -24229,6 +24507,8 @@ const nums = [1, 3, 3, 5];
 console.log(firstTrue(0, nums.length, (i) => nums[i] >= 3), firstTrue(0, nums.length, (i) => nums[i] > 3));  // 1 3
 ```
 
+> **Interactive animation:** `code 76-c1`
+
 <a id="76-cheat-sheet-where-to-go-next-template-sliding-window"></a>
 
 #### Template: sliding window
@@ -24268,6 +24548,8 @@ function longestWindow(items, limit) {   // longest part with at most `limit` di
 console.log(longestWindow("eceba", 2), longestWindow("aa", 1));  // 3 2
 ```
 
+> **Interactive animation:** `code 76-c2`
+
 <a id="76-cheat-sheet-where-to-go-next-template-graph-traversal"></a>
 
 #### Template: graph traversal
@@ -24304,6 +24586,8 @@ function bfs(neighbours, start) {        // distance to every reachable vertex
 
 console.log(bfs((n) => [2 * n, n - 1].filter((m) => m > 0 && m <= 10), 3).get(5));   // fewest steps from 3 to 5  // 2
 ```
+
+> **Interactive animation:** `code 76-c3`
 
 <a id="76-cheat-sheet-where-to-go-next-template-backtracking"></a>
 
@@ -24350,6 +24634,8 @@ function search(options, isDone, allowed) {
 
 console.log(JSON.stringify(search([1, 2, 3], (p) => p.length === 2, (p, x) => !p.includes(x))));  // [[1,2],[1,3],[2,1],[2,3],[3,1],[3,2]]
 ```
+
+> **Interactive animation:** `code 76-c4`
 
 <a id="76-cheat-sheet-where-to-go-next-formulas"></a>
 

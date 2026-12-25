@@ -156,7 +156,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
     /* notes: `code`, **bold**, and a leading "!" marks the conclusion */
     const fmt = (s) => {
-        const text = esc(s.replace(/^!/, "")).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+        const text = esc(s.replace(/^!/, "")).split(/(`[^`]+`)/).map((t) => (t[0] === "`" && t.length > 2 ? `<code>${t.slice(1, -1)}</code>` : t.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"))).join("");
         return s[0] === "!" ? `<b>Conclusion.</b> ${text}` : text;
     };
     const record = (run) => {
@@ -178,6 +178,9 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             }
             : { title, legend, build: () => record(spec) };
     };
+
+    /* the code walkthroughs draw with the same helpers */
+    window.DSA_ALL_KIT = { ...api, range, cells, bars, grid, chips, kv, row, panes, tree, ntree, graph, list, fmt };
 
     widget("all-t01-growth", "How work grows as N doubles", (f) => {
         const names = ["log N", "N", "N log N", "N^2"];
@@ -229,6 +232,34 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             f(cells([...a, ...Array(cap - a.length).fill("")], { [i - 1]: "a" }), row("copies", chips([copies])), `Append ${i} into a free slot: one write.`);
         }
         f(cells(a, range(0, 8, "d")), row("copies", chips([copies], { 0: "d" })), "!Nine appends caused 15 copies, fewer than `2N = 18`. Expensive steps get rarer as fast as they get bigger, so each append averages `O(1)`.");
+    });
+    // ---- section animations ----
+    widget("all-t01-more-amortized", "Adding 17 items to a growing list", (f) => {
+        let cap = 1, size = 0, work = 0;
+        const cost = [];
+        f(row("slots", cells([""])), "The list starts with one slot. When it is full, it doubles and copies everything.");
+        for (let i = 1; i <= 17; i += 1) {
+            let c = 1;
+            const grew = size === cap;
+            if (grew) { c += size; cap *= 2; }
+            size += 1; work += c; cost.push(c);
+            const bar = Object.fromEntries(cost.map((x, k) => [k, x > 1 ? "o" : "d"]));
+            bar[cost.length - 1] = "a";
+            f(row("cost of each add", bars(cost, bar)), row("size / slots / total work", chips([size, cap, work])), grew ? `Add ${i}: the list is full. Copy ${size - 1} item${size > 2 ? "s" : ""} into ${cap} slots, then add. Cost ${c}.` : `Add ${i}: a free slot is waiting. Cost 1.`);
+        }
+        f(row("cost of each add", bars(cost, Object.fromEntries(cost.map((x, k) => [k, x > 1 ? "o" : "d"])))), row("total work / items", chips([work, 17], { 0: "d" })), `!The worst single add costs 17, but all 17 adds together cost ${work}, which is below \`3 * 17\`. So one add costs \`O(1)\` amortized.`);
+    });
+    widget("all-t01-budget", "Steps needed as N grows", (f) => {
+        const L = [["log N", (n) => Math.log2(n)], ["N", (n) => n], ["N log N", (n) => n * Math.log2(n)], ["N^2", (n) => n * n], ["N^3", (n) => n ** 3], ["2^N", (n) => 2 ** n]];
+        const show = (v) => (v < 1e4 ? String(Math.round(v)) : v < 1e300 ? `about 10^${Math.round(Math.log10(v))}` : "too large");
+        const fits = (n) => L.map(([, g]) => (g(n) <= 1e8 ? "d" : "o"));
+        f(grid([L.map(() => "?")], {}, [["steps"], L.map((x) => x[0])]), "A program has time for roughly `10^8` simple steps. We look at larger and larger inputs.");
+        [10, 20, 100, 400, 5000, 100000, 10000000].forEach((n) => {
+            const m = fits(n);
+            const ok = L.filter((_, i) => m[i] === "d").map((x) => x[0]);
+            f(grid([L.map(([, g]) => show(g(n)))], Object.fromEntries(m.map((x, i) => [`0,${i}`, x === "d" ? "d" : "a"])), [[`N = ${n}`], L.map((x) => x[0])]), row("fits", chips(ok, range(0, ok.length - 1, "d"))), `With \`N = ${n}\` the slowest approach that fits is \`O(${ok.at(-1)})\`.`);
+        });
+        f(row("N = 10,000,000", chips(["log N", "N"], { 0: "d", 1: "d" })), "!Read the limits first. The size of the input already tells you which cost you need.");
     });
 
     widget("all-t02-insert", "Insert 15 at index 1", (f) => {
@@ -292,6 +323,22 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(cells(a), row("found", chips(out, range(0, 5, "d"))), "!3 + 2 + 1 = 6 subarrays, which matches `N(N + 1) / 2`.");
     });
+    // ---- section animations ----
+    widget("all-t02-more-subarrays", "All subarrays of 5 elements", (f) => {
+        const a = [3, 1, 4, 1, 5];
+        let n = 0;
+        const per = [];
+        f(cells(a), "Choose a start, then let the end run to the right.");
+        a.forEach((_, s) => {
+            let c = 0;
+            for (let e = s; e < a.length; e += 1) {
+                n += 1; c += 1;
+                f(cells(a, range(s, e, "w"), s === e ? { [s]: "start=end" } : { [s]: "start", [e]: "end" }), row("per start", chips([...per, c])), `\`A[${s}..${e}]\` has length \`${e} - ${s} + 1 = ${e - s + 1}\`. That is subarray number ${n}.`);
+            }
+            per.push(c);
+        });
+        f(cells(a, range(0, 4, "d")), row("per start", chips(per)), "!`5 + 4 + 3 + 2 + 1 = 15`, which is `N(N + 1) / 2`. Listing all of them costs `O(N^2)`.");
+    });
 
     widget("all-t03-flat", "A 2 x 3 grid in one row of memory", (f) => {
         const g = [["A", "B", "C"], ["D", "E", "F"]];
@@ -346,6 +393,38 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         f(row("map", kv(m, { 0: "d", 1: "d" })), "Drop the entry whose value became zero.");
         f(row("map", kv(m, { 0: "d", 1: "d" })), "!Four entries were read. The size of the grid never mattered.");
     });
+    // ---- section animations ----
+    widget("all-t03-flood", "Filling the area around cell (1, 1)", (f) => {
+        const g = ["1101", "0110", "0010", "1011"].map((r) => Array.from(r, Number));
+        const seen = {}, q = [[1, 1]];
+        const D = [["up", -1, 0], ["right", 0, 1], ["down", 1, 0], ["left", 0, -1]];
+        seen["1,1"] = "c";
+        f(grid(g, { ...seen }), row("waiting", chips(["1,1"])), "Each 1 is a point. Two 1s that share a side are connected.");
+        while (q.length) {
+            const [r, c] = q.shift();
+            seen[`${r},${c}`] = "a";
+            const got = [], no = [];
+            D.forEach(([n, dr, dc]) => {
+                const k = `${r + dr},${c + dc}`;
+                if (g[r + dr]?.[c + dc] === 1 && !seen[k]) { seen[k] = "c"; q.push([r + dr, c + dc]); got.push(n); } else no.push(n);
+            });
+            f(grid(g, { ...seen }), row("waiting", chips(q.map((x) => x.join(",")))), `From (${r}, ${c}) try the four offsets. New land: ${got.length ? `**${got.join(", ")}**` : "none"}. Water, border or already seen: ${no.join(", ")}.`);
+            seen[`${r},${c}`] = "d";
+        }
+        f(grid(g, { ...seen }), "!The connected area is found without ever building a graph. The offsets are the edges.");
+    });
+    widget("all-t03-more-sparse", "Storing only what is not zero", (f) => {
+        const g = [[0, 0, 5, 0, 0], [0, 0, 0, 0, 0], [7, 0, 0, 0, 2], [0, 0, 0, 9, 0]];
+        const M = new Map();
+        f(grid(g), "20 cells, but only 4 of them hold something.");
+        g.forEach((r, i) => r.forEach((v, j) => {
+            if (!v) return;
+            M.set(`(${i},${j})`, v);
+            f(grid(g, { [`${i},${j}`]: "a" }), row("map", kv(M, { [M.size - 1]: "a" })), `Cell (${i}, ${j}) is not zero, so store \`(${i}, ${j}) -> ${v}\`.`);
+        }));
+        [[2, 4], [1, 1]].forEach(([i, j]) => { const has = M.has(`(${i},${j})`); f(row("map", kv(M, has ? { [[...M.keys()].indexOf(`(${i},${j})`)]: "d" } : {})), `Read (${i}, ${j}): the key is ${has ? `there, so the value is ${M.get(`(${i},${j})`)}` : "missing, so the value is 0"}.`); });
+        f(row("map", kv(M, range(0, 3, "d"))), "!4 entries instead of 20 cells. The saving grows with the matrix, because memory depends only on the non-zero cells.");
+    });
 
     widget("all-t04-concat", "Building \"hello\" two ways", [
         { value: "plus", label: "s = s + ch in a loop", run: (f) => {
@@ -354,9 +433,9 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             for (const ch of "hello") {
                 s += ch;
                 work += s.length;
-                f(row("s", cells(s, range(0, s.length - 1, "o", { [s.length - 1]: "a" }))), row("characters copied", chips([work], { 0: "o" })), `A new string of length ${s.length} is created, and the old characters are copied again.`);
+                f(row("s", cells(s, range(0, s.length - 1, "o", { [s.length - 1]: "a" }))), row("characters copied", chips([work], { 0: "c" })), `A new string of length ${s.length} is created, and the old characters are copied again.`);
             }
-            f(row("s", cells(s, range(0, 4, "d"))), row("characters copied", chips([work], { 0: "o" })), "!`1 + 2 + 3 + 4 + 5 = 15` copies for 5 letters. In general this is `O(N^2)`.");
+            f(row("s", cells(s, range(0, 4, "d"))), row("characters copied", chips([work], { 0: "c" })), "!`1 + 2 + 3 + 4 + 5 = 15` copies for 5 letters. In general this is `O(N^2)`.");
         } },
         { value: "join", label: "Collect in a list, join once", run: (f) => {
             const p = [];
@@ -404,6 +483,17 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             st = e;
         }
         f(cells(s, range(0, 5, "d")), row("result", chips([out.join("")], { 0: "d" })), "!The answer is `a3b2c`. Both pointers only moved forward, so this is `O(N)`.");
+    });
+    // ---- section animations ----
+    widget("all-t04-counting", "Counting the letters of banana", (f) => {
+        const s = "banana", C = {};
+        f(cells(s), "Walk through the text once and keep one counter per letter.");
+        Array.from(s).forEach((ch, i) => {
+            C[ch] = (C[ch] || 0) + 1;
+            f(cells(s, { ...range(0, i - 1, "m"), [i]: "a" }), row("count", kv(C, { [Object.keys(C).indexOf(ch)]: "a" })), `\`${ch}\` is now counted ${C[ch]} time${C[ch] > 1 ? "s" : ""}.`);
+        });
+        f(row("banana", kv(C)), row("aabnna", kv({ b: 1, a: 3, n: 2 })), "A second word with the same counts is an anagram, whatever the order of its letters.");
+        f(row("count", kv(C, range(0, 2, "d"))), "!One pass and one small table replace every question about how many.");
     });
 
     widget("all-t05-insert", "Insert 9 after node 1", (f) => {
@@ -461,6 +551,22 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         [0, 1, 2].forEach((i) => f(list(v, { [i]: "a" }, { [i]: "tail" }), `Step ${i + 1} of \`5 - 2 = 3\` around the ring.`));
         f(list(v, { 2: "a", 3: "d" }, { 2: "new tail", 3: "new head" }, { 2: "x" }), "Cut the ring after node 3.");
         f(list([4, 5, 1, 2, 3], range(0, 4, "d"), { 0: "head" }), "!Rotation is only a new starting point on the same ring: `O(N)` time, `O(1)` space.");
+    });
+    // ---- section animations ----
+    widget("all-t05-dummy", "Delete every 7, with a dummy in front", (f) => {
+        let a = ["dummy", 7, 7, 3, 7, 5];
+        let p = 0;
+        f(list(a, { 0: "c" }, { 0: "prev" }), "The first real node must go too. With a dummy in front, it has a node before it like every other node.");
+        while (p < a.length - 1) {
+            if (a[p + 1] === 7) {
+                f(list(a, { [p]: "a", [p + 1]: "o" }, { [p]: "prev", [p + 1]: "remove" }), `The node after \`prev\` is 7, so link past it. \`prev\` stays where it is.`);
+                a = [...a.slice(0, p + 1), ...a.slice(p + 2)];
+            } else {
+                p += 1;
+                f(list(a, { [p]: "a" }, { [p]: "prev" }), `The node after \`prev\` is ${a[p]}, which stays. Move \`prev\` there.`);
+            }
+        }
+        f(list(a, { 0: "m", 1: "d", 2: "d" }, { 1: "head" }), "!Return `dummy.next`. There was no special case for the head.");
     });
 
     widget("all-t06-basics", "Push and pop", (f) => {
@@ -523,6 +629,24 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             f(show({ [s.length - 1]: "c" }), `Pop ${v}. The minimum is now ${s.at(-1)[1]}, read from the top entry.`);
         }
         f(show({ 0: "d" }), "!No search was needed. The answer for each height of the pile was saved at push time.");
+    });
+    // ---- section animations ----
+    widget("all-t06-two-stacks", "Push 4, 9, 2, then pop twice", (f) => {
+        const s = [];
+        const show = (m, note) => f(row("array", cells([...s, ...Array(4 - s.length).fill("")], m === undefined ? {} : { [m]: "a" }, s.length ? { [s.length - 1]: "top" } : {})), row("linked list", s.length ? list([...s].reverse(), { 0: "a" }, { 0: "top" }) : chips([])), note);
+        show(undefined, "The same stack, built in two ways.");
+        [4, 9, 2].forEach((x) => { s.push(x); show(s.length - 1, `Push ${x}. The array writes the next free slot at its end. The list puts a new node in front.`); });
+        for (let i = 0; i < 2; i += 1) { const x = s.pop(); show(s.length - 1, `Pop ${x}. The array steps back by one slot. The list moves \`top\` to the next node.`); }
+        show(0, "!Both do constant work per operation. The array is the usual choice, because its items lie next to each other in memory.");
+    });
+    widget("all-t06-frames", "What happens during total(3)", (f) => {
+        const S = [];
+        const show = (note, m = {}) => f(panes([["call stack", S, { [S.length - 1]: "a", ...m }, true]]), note);
+        S.push("main"); show("The program runs. It calls `total(3)`.");
+        [3, 2, 1, 0].forEach((n) => { S.push(`total(${n})`); show(n ? `\`total(${n})\` needs \`total(${n - 1})\` first, so it waits.` : "`total(0)` is the base case. It returns 0 without another call."); });
+        let r = 0;
+        for (let n = 0; n <= 3; n += 1) { r += n; S.pop(); show(`\`total(${n})\` returned ${r} and its frame is gone.${n < 3 ? ` \`total(${n + 1})\` continues with \`${n + 1} + ${r}\`.` : ""}`); }
+        show("!Four calls were open at the same time. The memory used is the greatest depth, not the number of calls.");
     });
 
     widget("all-t07-basics", "First in, first out", (f) => {
@@ -594,6 +718,17 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(row("window", chips(q, range(0, q.length - 1, "d"))), "!Every timestamp enters once and leaves once, so the average cost per ping is `O(1)`.");
     });
+    // ---- section animations ----
+    widget("all-t07-more-ring", "A ring with 5 slots", (f) => {
+        const a = Array(5).fill("");
+        let h = 0, n = 0;
+        const show = (note, m = {}) => f(cells(a, m, h === (h + n) % 5 ? { [h]: "head=free" } : { [h]: "head", [(h + n) % 5]: "free" }), row("head / size", chips([h, n])), note);
+        show("Five slots, all free. The next free slot is `(head + size) % 5`.");
+        const put = (x) => { const i = (h + n) % 5; a[i] = x; n += 1; show(`Add ${x} at slot \`(${h} + ${n - 1}) % 5 = ${i}\`.${i < h ? " The index wrapped around to the front." : ""}`, { [i]: "a" }); };
+        const take = () => { const x = a[h], i = h; a[h] = ""; h = (h + 1) % 5; n -= 1; show(`Take ${x} from slot ${i}. The head moves to \`(${i} + 1) % 5 = ${h}\`.`, { [i]: "o" }); };
+        [10, 20, 30, 40].forEach(put); take(); take(); [50, 60, 70].forEach(put); take(); take();
+        show("!No item was ever moved. Only two small numbers changed, so both operations are always `O(1)`.");
+    });
 
     widget("all-t08-lookup", "From key to slot", (f) => {
         const slots = Array(7).fill("");
@@ -648,6 +783,19 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         });
         f(row("set", chips(a, { 1: "d", 3: "d", 4: "d", 5: "d" })), row("best", chips([best], { 0: "d" })), "!The run 1, 2, 3, 4 has length 4. Each value was counted in one run only, so the work is `O(N)`.");
     });
+    // ---- section animations ----
+    widget("all-t08-questions", "One list, four maps: 5 2 5 8 2 5", (f) => {
+        const a = [5, 2, 5, 8, 2, 5], S = new Set(), C = new Map(), W = new Map(), G = new Map();
+        const show = (i, note) => f(cells(a, i < 0 ? {} : { ...range(0, i - 1, "m"), [i]: "a" }), row("seen", chips(S)), row("count", kv(C)), row("last index", kv(W)), row("odd / even", kv([...G].map(([k, v]) => [k, v.join(" ")]))), note);
+        show(-1, "Each map answers another question about the same list.");
+        a.forEach((x, i) => {
+            const was = S.has(x);
+            S.add(x); C.set(x, (C.get(x) || 0) + 1); W.set(x, i);
+            const g = x % 2 ? "odd" : "even"; G.set(g, [...(G.get(g) || []), x]);
+            show(i, `Read ${x}. ${was ? `Seen before; its count is now ${C.get(x)}` : "New"}, last position ${i}, group \`${g}\`.`);
+        });
+        show(-1, "!Seen before, how many, where, and which group: four questions, and each answer takes constant time.");
+    });
 
     widget("all-t09-terms", "Reading a tree", (f) => {
         const t = [1, 2, 3, 4, 5, null, 6];
@@ -699,6 +847,19 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         step({ s: "d", S: "25" }, "Folder `src` returns `20 + 5 = 25`.");
         step({ r: "d", R: "35" }, "!Root returns `10 + 25 = 35`. The same rule works for any number of children.");
     });
+    // ---- section animations ----
+    widget("all-t09-shapes", "Names for tree shapes", [
+        ["Full", [1, 2, 3, null, null, 4, 5, null, null, null, null, 6, 7], "every node has 0 or 2 children", (a, i) => (a[2 * i + 1] == null) === (a[2 * i + 2] == null)],
+        ["Complete", [1, 2, 3, 4, 5, 6], "each level is full, and the last one fills from the left", (a, i) => i === 0 || a[i - 1] != null],
+        ["Perfect", [1, 2, 3, 4, 5, 6, 7], "every level is full", (a, i) => i >= 3 || a[2 * i + 2] != null],
+        ["Chain", [1, null, 2, null, null, null, 3], "every node has one child, so the tree is as slow as a list", () => true],
+    ].map(([label, a, text, ok]) => ({ value: label.toLowerCase(), label, run: (f) => {
+        const m = {};
+        f(tree(a), `${label}: ${text}. Check the nodes one by one.`);
+        a.forEach((v, i) => { if (v === null) return; const c = [a[2 * i + 1], a[2 * i + 2]].filter((x) => x != null).length; m[i] = ok(a, i) ? "d" : "o"; f(tree(a, { ...m, [i]: "a" }), `Node ${v} has ${c === 0 ? "no children" : c === 1 ? "one child" : "two children"}. That fits the rule.`); });
+        const n = a.filter((x) => x !== null).length, h = Math.floor(Math.log2(a.length)) + 1;
+        f(tree(a, m), `!${label}: ${n} nodes on ${h} levels.${label === "Perfect" ? " `2^3 - 1 = 7`, and the last level alone holds 4 of them." : label === "Complete" ? " There is no gap, so it fits into an array. Heaps use this shape." : label === "Chain" ? " Searching takes `O(N)` here." : " It may still be lopsided."}`);
+    } })));
 
     widget("all-t10-kinds", "Kinds of graph", (f) => {
         const at = { A: [80, 50], B: [240, 50], C: [80, 170], D: [240, 170] };
@@ -751,6 +912,22 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         });
         f(two({ "B-A": "d", "C-A": "d", "C-B": "d" }), "!Everything reachable **from** C is now everything that could reach C before. Cost `O(V + E)`.");
     });
+    // ---- section animations ----
+    widget("all-t10-store", "The same 5 edges, stored four times", (f) => {
+        const E = [["A", "B"], ["A", "C"], ["B", "C"], ["C", "D"], ["B", "D"]], V = ["A", "B", "C", "D"];
+        const G = { at: { A: [60, 60], B: [200, 30], C: [200, 150], D: [340, 90] }, edges: E, w: 400, h: 190 };
+        const adj = Object.fromEntries(V.map((v) => [v, []])), M = V.map(() => V.map(() => 0)), L = [], m = {};
+        f(graph(G), "An undirected graph with 4 vertices and 5 edges.");
+        E.forEach(([a, b]) => {
+            adj[a].push(b); adj[b].push(a);
+            const i = V.indexOf(a), j = V.indexOf(b);
+            M[i][j] = M[j][i] = 1; L.push(`${a}-${b}`);
+            f(graph(G, { [a]: "a", [b]: "a" }, { ...m, [`${a}-${b}`]: "a" }), row("adjacency list", kv(V.map((v) => [v, adj[v].join(" ") || "-"]))), row("matrix", grid(M, { [`${i},${j}`]: "a", [`${j},${i}`]: "a" }, [V, V])), row("edge list", chips(L, { [L.length - 1]: "a" })), `Edge ${a}-${b}: add ${b} to the list of ${a} and ${a} to the list of ${b}, set two matrix cells, or write down the pair once.`);
+            m[`${a}-${b}`] = "d";
+        });
+        f(graph(G, {}, m), row("implicit", chips(["no storage: a rule gives the neighbours"])), "The fourth way stores nothing. In a grid, the neighbours of a cell follow from its row and column.");
+        f(row("adjacency list", kv(V.map((v) => [v, adj[v].join(" ")]))), "!The list is the default: it uses `O(V + E)` memory and gives all neighbours of a vertex at once.");
+    });
 
     widget("all-t11-build", "Building prefix sums", (f) => {
         const a = [3, 1, 4, 1, 5];
@@ -799,6 +976,17 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             m.set(p, (m.get(p) || 0) + 1);
         });
         f(cells(a), row("seen", kv(m)), row("count", chips([c], { 0: "d" })), `!There are ${c} such subarrays. The map turned "find a matching start" into one look-up.`);
+    });
+    // ---- section animations ----
+    widget("all-t11-carry", "Count pairs a ... g in bagagcg", (f) => {
+        const s = "bagagcg";
+        let a = 0, p = 0;
+        f(cells(s), row("a so far / pairs", chips([0, 0])), "Each `g` forms a pair with every `a` before it. Carry the number of `a` along.");
+        Array.from(s).forEach((c, i) => {
+            if (c === "a") a += 1; else if (c === "g") p += a;
+            f(cells(s, { ...range(0, i - 1, "m"), [i]: "a" }), row("a so far / pairs", chips([a, p], c === "a" ? { 0: "a" } : c === "g" ? { 1: "d" } : {})), c === "a" ? `An \`a\`: the carried count becomes ${a}.` : c === "g" ? `A \`g\`: it closes ${a} pair${a === 1 ? "" : "s"} at once. Total ${p}.` : `\`${c}\` changes nothing.`);
+        });
+        f(cells(s), row("pairs", chips([p], { 0: "d" })), `!${p} pairs, found with one pass and one carried number. Checking all pairs would cost \`O(N^2)\`.`);
     });
 
     widget("all-t12-converge", "Discarding pairs, target 10", (f) => {
@@ -866,6 +1054,22 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(bars(a, { 1: "d", 8: "d" }), row("best", chips([best], { 0: "d" })), "!The best is `7 * 7 = 49`. Every move discarded a line that could not do better.");
     });
+    // ---- section animations ----
+    widget("all-t12-discard", "All pairs of 1 3 4 6 8 11, looking for 10", (f) => {
+        const a = [1, 3, 4, 6, 8, 11], T = 10, m = {};
+        const S = a.map((x, i) => a.map((y, j) => (j > i ? x + y : "")));
+        const show = (l, r, note) => f(cells(a, { [l]: "a", [r]: "a" }, { [l]: "L", [r]: "R" }), grid(S, { ...m, [`${l},${r}`]: "a" }, [a, a]), note);
+        let l = 0, r = 5;
+        f(grid(S, {}, [a, a]), "Each cell is the sum of one pair. The two pointers stand on one cell of this table.");
+        while (l < r) {
+            const s = a[l] + a[r];
+            show(l, r, `\`${a[l]} + ${a[r]} = ${s}\`${s === T ? ", which is the target" : s < T ? ". Too small" : ". Too large"}.`);
+            if (s === T) break;
+            if (s < T) { for (let j = l + 1; j <= r; j += 1) m[`${l},${j}`] = "c"; show(l, r, `Everything to the left in this row is smaller still. The whole row of ${a[l]} is ruled out, so L moves on.`); l += 1; }
+            else { for (let i = l; i < r; i += 1) m[`${i},${r}`] = "c"; show(l, r, `Everything below in this column is larger still. The whole column of ${a[r]} is ruled out, so R moves back.`); r -= 1; }
+        }
+        show(l, r, "!Each step rules out a whole row or column, so at most `N` steps decide about all `N^2` pairs.");
+    });
 
     widget("all-t13-fixed", "One enters, one leaves", (f) => {
         const a = [4, 2, 7, 1, 5];
@@ -918,6 +1122,34 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(cells(a, { 4: "d", 5: "d" }), row("best", chips([best], { 0: "d" })), "!The shortest is `4 + 3`, length 2. Both edges only moved right, so this is `O(N)`.");
     });
+    // ---- section animations ----
+    widget("all-t13-shapes", "When to shrink", [
+        { value: "longest", label: "longest, at most 2 kinds", run: (f) => {
+            const s = "aabacbbbca", C = new Map();
+            let l = 0, best = 0;
+            f(cells(s), "Longest part with at most 2 different letters. Shrink only while the window is **invalid**.");
+            for (let r = 0; r < s.length; r += 1) {
+                C.set(s[r], (C.get(s[r]) || 0) + 1);
+                const bad = C.size > 2;
+                if (bad) f(cells(s, { ...range(0, l - 1, "m"), ...range(l, r, "w"), [r]: "o" }, { [l]: "L", [r]: "R" }), row("inside", kv(C)), `\`${s[r]}\` is a third kind. The window is invalid.`);
+                while (C.size > 2) { C.set(s[l], C.get(s[l]) - 1); if (!C.get(s[l])) C.delete(s[l]); l += 1; }
+                best = Math.max(best, r - l + 1);
+                f(cells(s, { ...range(0, l - 1, "m"), ...range(l, r, "w"), [r]: "a" }, l === r ? { [l]: "L=R" } : { [l]: "L", [r]: "R" }), row("inside", kv(C)), row("best", chips([best])), `${bad ? `Drop letters on the left until two kinds remain.` : `The window is valid.`} Now record its length ${r - l + 1}.`);
+            }
+            f(row("best", chips([best], { 0: "d" })), "!Longest: repair first, then record. The window is always as large as it can be.");
+        } },
+        { value: "shortest", label: "shortest, sum at least 8", run: (f) => {
+            const a = [2, 1, 5, 2, 3, 2, 6];
+            let l = 0, t = 0, best = 99;
+            f(cells(a), "Shortest part with a sum of at least 8. Shrink while the window is **valid**.");
+            for (let r = 0; r < a.length; r += 1) {
+                t += a[r];
+                f(cells(a, { ...range(0, l - 1, "m"), ...range(l, r, "w"), [r]: "a" }), row("sum", chips([t], t >= 8 ? { 0: "d" } : {})), `Add ${a[r]}. The sum is ${t}${t >= 8 ? ", so the window is valid" : ", not enough yet"}.`);
+                while (t >= 8) { best = Math.min(best, r - l + 1); t -= a[l]; l += 1; f(cells(a, { ...range(0, l - 2, "m"), [l - 1]: "o", ...range(l, r, "w") }), row("sum / best", chips([t, best], { 1: "c" })), `Record the length ${r - l + 2}, then drop ${a[l - 1]} to try a shorter one.`); }
+            }
+            f(row("best", chips([best], { 0: "d" })), "!Shortest: record first, then shrink. The answer is read inside the inner loop.");
+        } },
+    ]);
 
     widget("all-t14-halve", "How fast a range shrinks", (f) => {
         let n = 1000, k = 0;
@@ -973,6 +1205,19 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(row("best", chips([best], { 0: "d" })), "!The answer is 6, because `6 * 6 = 36` fits and `7 * 7 = 49` does not. Binary search needs a yes/no switch, not an array.");
     });
+    // ---- section animations ----
+    widget("all-t14-more-bounds", "Where does 7 begin and end?", [["lower", "lower bound (>=)", (v) => v >= 7, ">= 7"], ["upper", "upper bound (>)", (v) => v > 7, "> 7"]].map(([value, label, ok, sign]) => ({ value, label, run: (f) => {
+        const a = [1, 3, 5, 7, 7, 7, 8, 10, 12, 15];
+        let lo = 0, hi = a.length;
+        f(cells(a), row("test", cells(a.map((v) => (ok(v) ? "yes" : "no")))), `Ask every value: is it \`${sign}\`? The answers are first all no, then all yes.`);
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1, y = ok(a[mid]);
+            f(cells(a, { ...range(0, lo - 1, "m"), ...range(hi, a.length - 1, "d"), [mid]: "a" }, { [mid]: "mid" }), row("lo / hi", chips([lo, hi])), `\`A[${mid}] = ${a[mid]}\`: ${y ? `yes. The first yes is here or further left, so \`hi = ${mid}\`` : `no. The first yes is further right, so \`lo = ${mid + 1}\``}.`);
+            if (y) hi = mid; else lo = mid + 1;
+        }
+        f(cells(a, { ...range(0, lo - 1, "m"), [lo]: "d" }, { [lo]: "lo" }), `\`lo\` and \`hi\` meet at index ${lo}.`);
+        f(cells(a, { ...range(3, 5, "d") }, { 3: "lower", 6: "upper" }), "!The lower bound is 3 and the upper bound is 6. So 7 appears `6 - 3 = 3` times.");
+    } })));
 
     widget("all-t15-three", "What is finished after each pass?", (f) => {
         const A = [5, 2, 4, 1, 3];
@@ -1033,6 +1278,23 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(cells(a, range(0, 3, "d")), "!Each shift repaired one inversion. Nearly sorted input has few inversions, so it runs close to `O(N)`.");
     });
+    // ---- section animations ----
+    widget("all-t15-stable", "Sort cards by number: 3a 1a 3b 2a 1b", [["stable", "stable (insertion)"], ["unstable", "not stable (selection)"]].map(([value, label]) => ({ value, label, run: (f) => {
+        const a = ["3a", "1a", "3b", "2a", "1b"], n = (x) => Number(x[0]);
+        f(cells(a), "Only the number counts for the order. The letter shows which of two equal cards came first.");
+        if (value === "stable") for (let i = 1; i < 5; i += 1) {
+            const x = a[i]; let j = i;
+            while (j && n(a[j - 1]) > n(x)) { a[j] = a[j - 1]; j -= 1; }
+            a[j] = x;
+            f(cells(a, { ...range(0, i, "c"), [j]: "a" }), `Move \`${x}\` left past larger numbers only. It stops at an equal one, so it never overtakes it.`);
+        } else for (let i = 0; i < 4; i += 1) {
+            let b = i;
+            for (let j = i + 1; j < 5; j += 1) if (n(a[j]) < n(a[b])) b = j;
+            const [x, y] = [a[i], a[b]]; a[i] = y; a[b] = x;
+            f(cells(a, { ...range(0, i - 1, "d"), [i]: "a", [b]: "a" }), b === i ? `\`${y}\` is already in place.` : `Swap \`${y}\` to the front. \`${x}\` jumps far to the right, maybe past an equal card.`);
+        }
+        f(cells(a, range(0, 4, "d")), value === "stable" ? "!Every a still comes before its b. The sort is **stable**." : "!`3b` now stands before `3a`. The numbers are sorted, but equal cards changed places: **not stable**.");
+    } })));
 
     widget("all-t16-stack", "Frames for sum(3)", (f) => {
         const s = [];
@@ -1110,6 +1372,17 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         go(3, "A", "B", "C");
         show("C", "!`2^3 - 1 = 7` moves. Every tower is the same plan applied to a smaller tower.");
     });
+    // ---- section animations ----
+    widget("all-t16-before-after", "Print n before or after the call", [["before", "print, then call"], ["after", "call, then print"]].map(([value, label]) => ({ value, label, run: (f) => {
+        const S = [], out = [];
+        const show = (note) => f(panes([["open calls", S, { [S.length - 1]: "a" }, true], ["printed", out, { [out.length - 1]: "d" }]]), note);
+        show("Call `show(3)`. The function calls itself with `n - 1` until `n` is 0.");
+        [3, 2, 1].forEach((n) => { S.push(`show(${n})`); if (value === "before") { out.push(n); show(`On the way down: print ${n}, then call \`show(${n - 1})\`.`); } else show(`\`show(${n})\` first calls \`show(${n - 1})\`. Nothing is printed yet.`); });
+        S.push("show(0)"); show("`show(0)` does nothing and returns.");
+        S.pop();
+        [1, 2, 3].forEach((n) => { if (value === "after") { out.push(n); show(`On the way back: \`show(${n})\` continues and prints ${n}.`); } S.pop(); if (value === "before") show(`\`show(${n})\` has nothing left to do and returns.`); });
+        show(value === "before" ? "!Work before the call runs on the way down: `3 2 1`." : "!Work after the call runs on the way back, in reverse: `1 2 3`.");
+    } })));
 
     widget("all-t17-orders", "Four orders on one tree", ["Preorder", "Inorder", "Postorder", "Level order"].map((k, q) => ({ value: `o${q}`, label: k, run: (f) => {
         const t = [1, 2, 3, 4, 5];
@@ -1181,6 +1454,24 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             go("A");
         }
         f(graph(g, m, e), row("order", chips(out, range(0, 4, "d"))), value === "bfs" ? "!BFS visits by distance: A, then B and C, then D, then E." : "!DFS reached D through B before it looked at C.");
+    } })));
+    // ---- section animations ----
+    widget("all-t17-three", "When is a node written down?", [["pre", "preorder"], ["in", "inorder"], ["post", "postorder"]].map(([value, label]) => ({ value, label, run: (f) => {
+        const a = [8, 4, 12, 2, 6, 10, 14], m = {}, out = [];
+        const show = (i, note) => f(tree(a, i === null ? m : { ...m, [i]: "a" }), row("written", chips(out, { [out.length - 1]: "d" })), note);
+        show(null, `The walk is the same for all three orders. In ${label}, a node is written ${{ pre: "when we arrive", in: "between its two sides", post: "when we leave it" }[value]}.`);
+        const go = (i) => {
+            if (i >= 7) return;
+            const w = () => { out.push(a[i]); show(i, `Write ${a[i]}${{ pre: ": we just arrived here", in: ": its left side is finished", post: ": both sides are finished" }[value]}.`); m[i] = "d"; };
+            m[i] = "c";
+            if (value === "pre") w(); else if (i < 3) show(i, `At ${a[i]}: go left first.`);
+            go(2 * i + 1);
+            if (value === "in") w();
+            go(2 * i + 2);
+            if (value === "post") w();
+        };
+        go(0);
+        show(null, `!${label[0].toUpperCase() + label.slice(1)}: \`${out.join(" ")}\`. ${{ pre: "The root comes first.", in: "On a search tree this is sorted order.", post: "The root comes last." }[value]}`);
     } })));
 
     widget("all-t18-choose", "Which structure fits?", (f) => {
@@ -1295,6 +1586,17 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         show({ [p[0]]: "d" }, `!Person ${p[0]} remains. The recurrence \`(f + k) % size\` gives the same answer without a ring.`);
     });
+    // ---- section animations ----
+    widget("all-t19-history", "Browser history as a doubly linked list", (f) => {
+        let a = ["home"], c = 0;
+        const show = (note) => f(list(a, { [c]: "a" }, { [c]: "current" }, Object.fromEntries(a.map((_, i) => [i, "b"]))), note);
+        show("The browser starts on `home`.");
+        ["news", "sport", "tennis"].forEach((p) => { a.push(p); c += 1; show(`Open \`${p}\`: link a new node after the current one.`); });
+        [1, 2].forEach(() => { c -= 1; show(`Back: follow \`prev\` to \`${a[c]}\`. The later pages are still there.`); });
+        c += 1; show(`Forward: follow \`next\` to \`${a[c]}\`.`);
+        a = [...a.slice(0, c + 1), "mail"]; c += 1; show("Open `mail`: the old forward pages are cut off with one link change.");
+        show("!Back, forward and opening a page each change or follow one link, so all of them are `O(1)`.");
+    });
 
     widget("all-t20-next", "A decreasing stack at work", (f) => {
         const a = [6, 3, 1, 4, 7];
@@ -1356,6 +1658,27 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(bars(a, range(0, 5, "d")), row("water", chips([w], { 0: "d" })), "!The total is 9. The lower side's limit is final, so each step settles one bar.");
     });
+    // ---- section animations ----
+    widget("all-t20-orders", "The same numbers, two stacks", [["greater", "next greater", (t, x) => t < x], ["smaller", "next smaller", (t, x) => t > x]].map(([value, label, pop]) => ({ value, label, run: (f) => {
+        const a = [6, 3, 8, 5, 2, 9, 7], S = [], ans = Array(7).fill("?");
+        f(cells(a), `For each value, find the ${label} value on its right. The stack holds the ones still waiting.`);
+        a.forEach((x, i) => {
+            const done = [];
+            while (S.length && pop(a[S.at(-1)], x)) { const j = S.pop(); ans[j] = x; done.push(a[j]); }
+            S.push(i);
+            f(cells(a, { ...range(0, i - 1, "m"), ...Object.fromEntries(S.map((k) => [k, "c"])), [i]: "a" }), row("answer", cells(ans)), row("stack", chips(S.map((k) => a[k]), { [S.length - 1]: "a" })), done.length ? `${x} answers ${done.join(" and ")}. They leave the stack, and ${x} starts to wait.` : `${x} answers nobody. It joins the waiting values.`);
+        });
+        S.forEach((k) => (ans[k] = "-"));
+        f(cells(a), row("answer", cells(ans, range(0, 6, "d"))), `!For the ${label} value the stack stays sorted in ${value === "greater" ? "**decreasing**" : "**increasing**"} order from bottom to top.`);
+    } })));
+    widget("all-t20-ties", "Count subarrays whose minimum is 2 in 2 5 2", (f) => {
+        const a = [2, 5, 2];
+        f(cells(a), "There are 5 subarrays with minimum 2: `[2]`, `[2 5]`, `[2 5 2]`, `[5 2]` and the last `[2]`.");
+        f(cells(a, { 0: "a", 1: "w", 2: "w" }), row("counted", chips(["[2]", "[2 5]", "[2 5 2]"], range(0, 2, "d"))), "First 2, stretching right **past equal** values: 3 subarrays begin here.");
+        f(cells(a, { 2: "a", 1: "w", 0: "w" }), row("counted", chips(["[2]", "[5 2]", "[2 5 2]"], { 2: "o" })), "Last 2, also stretching past equal values on the left: `[2 5 2]` is counted a second time. The total would be 6.");
+        f(cells(a, { 0: "o", 1: "w", 2: "a" }), row("counted", chips(["[2]", "[5 2]"], range(0, 1, "d"))), "So stop at an equal value on the left. Now the last 2 counts only 2 subarrays.");
+        f(cells(a, range(0, 2, "d")), row("total", chips(["3 + 2 = 5"], { 0: "d" })), "!Use `<` on one side and `<=` on the other. Then each tie belongs to exactly one element.");
+    });
 
     widget("all-t21-postfix", "Evaluating 3 4 2 * +", (f) => {
         const t = ["3", "4", "2", "*", "+"], s = [];
@@ -1413,6 +1736,25 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         t += g * n;
         f(row("total", chips([t], { 0: "d" })), "!`9 - (2 + 2) = 5`. Each open bracket cost one stack entry.");
     });
+    // ---- section animations ----
+    widget("all-t21-shunt", "3 + 4 * ( 2 - 1 ) becomes postfix", (f) => {
+        const t = "3 + 4 * ( 2 - 1 )".split(" "), P = { "+": 1, "-": 1, "*": 2, "/": 2 }, S = [], out = [];
+        const show = (i, note) => f(cells(t, i < 0 ? {} : { ...range(0, i - 1, "m"), [i]: "a" }), row("operators", chips(S, { [S.length - 1]: "a" })), row("output", chips(out, { [out.length - 1]: "d" })), note);
+        show(-1, "Numbers go straight to the output. Operators wait on a stack.");
+        t.forEach((x, i) => {
+            if (/\d/.test(x)) { out.push(x); show(i, `${x} is a number: write it down.`); return; }
+            if (x === "(") { S.push(x); show(i, "An opening bracket waits for its partner."); return; }
+            if (x === ")") { const o = []; while (S.at(-1) !== "(") { o.push(S.at(-1)); out.push(S.pop()); } S.pop(); show(i, `Pop \`${o.join(" ")}\` until the opening bracket, then remove both brackets.`); return; }
+            const o = [];
+            while (S.length && P[S.at(-1)] >= P[x]) { o.push(S.at(-1)); out.push(S.pop()); }
+            const top = S.at(-1);
+            S.push(x);
+            show(i, o.length ? `\`${o.join(" ")}\` must be done before \`${x}\`, so it goes to the output first.` : `\`${x}\` waits${top && top !== "(" ? `, because it binds tighter than \`${top}\` below it` : ""}.`);
+        });
+        while (S.length) out.push(S.pop());
+        show(-1, "At the end, pop everything that is left.");
+        show(-1, `!The postfix form is \`${out.join(" ")}\`. It needs no brackets and no precedence rules.`);
+    });
 
     widget("all-t22-ends", "Working at both ends", (f) => {
         const d = [];
@@ -1466,6 +1808,20 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             f(cells(a, { ...range(0, l - 1, "m"), ...range(l, r, "w"), [r]: "a" }), row("max / min", chips([hi, lo])), row("best", chips([best])), `${a[r]} arrives.${l > p ? ` The range was too large, so L moves to ${l}.` : ""} Range \`${hi} - ${lo} = ${hi - lo}\`, length ${r - l + 1}.`);
         }
         f(cells(a, range(2, 5, "d")), row("best", chips([best], { 0: "d" })), "!The longest is `[2, 4, 7, 2]`, length 4. Two deques give the maximum and the minimum in `O(1)`.");
+    });
+    // ---- section animations ----
+    widget("all-t22-monoq", "Maximum of each window of 3", (f) => {
+        const a = [4, 2, 6, 5, 1, 3, 8, 7], q = [], out = [];
+        f(cells(a), row("queue", chips([])), "The queue keeps only values that can still become a maximum.");
+        a.forEach((x, i) => {
+            const gone = [];
+            while (q.length && a[q.at(-1)] <= x) gone.push(a[q.pop()]);
+            q.push(i);
+            const old = q[0] <= i - 3 ? a[q.shift()] : null;
+            if (i >= 2) out.push(a[q[0]]);
+            f(cells(a, { ...range(Math.max(0, i - 2), i, "w"), [i]: "a" }), row("queue", chips(q.map((k) => a[k]), { 0: "d" })), row("maxima", chips(out)), `${gone.length ? `${x} removes ${gone.join(" and ")} from the back: smaller and older, so useless.` : `${x} joins at the back.`}${old !== null ? ` ${old} has left the window, so remove it at the front.` : ""}${i >= 2 ? ` The maximum is ${a[q[0]]}.` : ""}`);
+        });
+        f(row("maxima", chips(out, range(0, out.length - 1, "d"))), "!The maximum is always at the front. Each value enters and leaves once, so the whole pass is `O(N)`.");
     });
 
     widget("all-t23-chain", "Chaining and probing with the same keys", [
@@ -1521,6 +1877,41 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         o = ["b", "c", "a"];
         s(2, "Unlink the node and append it at the end, because it was used just now.");
         f(row("list", list(o, { 0: "o" }, { 0: "oldest", 2: "newest" }, b)), "!b is now the least recently used key. Evicting it is `O(1)`, which gives an LRU cache.");
+    });
+    // ---- section animations ----
+    widget("all-t23-collide", "Insert 12, 5, 19, 26, 8 into 7 slots", [
+        { value: "chain", label: "separate chaining", run: (f) => {
+            const T = Array.from({ length: 7 }, () => []);
+            const show = (i, note) => f(kv(T.map((c, k) => [k, c.join(" -> ") || "empty"]), i < 0 ? {} : { [i]: "a" }), note);
+            show(-1, "The slot of a key is `key % 7`. Each slot holds a small list.");
+            [12, 5, 19, 26, 8].forEach((k) => { const i = k % 7, n = T[i].length; T[i].push(k); show(i, `\`${k} % 7 = ${i}\`. ${n ? `The slot already holds ${n} key${n > 1 ? "s" : ""}, so ${k} is linked behind.` : "The slot is empty."}`); });
+            show(5, "Search 26: go to slot 5 and compare 12, 5, 19, 26. That is 4 comparisons.");
+            T[5].splice(1, 1); show(5, "Delete 5: simply take it out of the list.");
+            show(-1, "!Chaining is simple. The cost of a search is the length of one chain.");
+        } },
+        { value: "probe", label: "open addressing", run: (f) => {
+            const T = Array(7).fill("");
+            f(cells(T), "All keys live in the array itself. If a slot is taken, try the next one.");
+            [12, 5, 19, 26, 8].forEach((k) => {
+                let i = k % 7; const p = [];
+                while (T[i] !== "") { p.push(i); f(cells(T, { [i]: "o" }), `\`${k} % 7 = ${k % 7}\`. Slot ${i} is taken by ${T[i]}, so go on to slot ${(i + 1) % 7}.`); i = (i + 1) % 7; }
+                T[i] = k; f(cells(T, { [i]: "a" }), `Put ${k} into slot ${i}${p.length ? ` after ${p.length} step${p.length > 1 ? "s" : ""}` : ", its own slot"}.`);
+            });
+            T[5] = T[5] === 12 ? "x" : T[5]; f(cells(T, { 5: "c" }), "Delete 12: leave a marker. With an empty slot here, a search for 19 would stop too early.");
+            f(cells(T), "!Open addressing uses no extra lists, but long runs of full slots make it slow. Keep the table at most about 70% full.");
+        } },
+    ]);
+    widget("all-t23-load", "The table doubles before it gets crowded", (f) => {
+        let C = 4, n = 0, moved = 0;
+        let T = Array.from({ length: C }, () => []);
+        const show = (note) => f(row("keys per slot", cells(T.map((c) => c.length), Object.fromEntries(T.map((c, i) => [i, c.length ? "d" : ""])))), row("keys / slots / load", chips([n, C, (n / C).toFixed(2)], { 2: n / C > 0.75 ? "a" : "d" })), row("moves so far", chips([moved])), note);
+        show("4 slots, no keys. The limit for the load factor is 0.75.");
+        [14, 3, 27, 8, 41, 22, 5, 36, 19, 50, 11, 30, 45].forEach((k) => {
+            T[k % C].push(k); n += 1;
+            show(`Add ${k}: ${n} key${n > 1 ? "s" : ""} in ${C} slots.${n / C > 0.75 ? " That is above the limit." : ""}`);
+            if (n / C > 0.75) { const all = T.flat(); C *= 2; T = Array.from({ length: C }, () => []); all.forEach((x) => T[x % C].push(x)); moved += n; show(`Double to ${C} slots and place all ${n} keys again. The chains are short once more.`); }
+        });
+        show(`!${n} inserts caused only ${moved} moves in total. Rehashing is rare enough that one insert is \`O(1)\` on average.`);
     });
 
     widget("all-t24-search", "Search 6, then insert 7", (f) => {
@@ -1580,6 +1971,20 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         });
         f(list(out, range(0, 4, "d"), { 0: "head" }, b), "!The same five nodes, now a sorted list. Only links changed.");
     });
+    // ---- section animations ----
+    widget("all-t24-more-delete", "Three cases", [["leaf", "no child (delete 1)", 3], ["one", "one child (delete 12)", 2], ["two", "two children (delete 5)", 0]].map(([value, label, at]) => ({ value, label, run: (f) => {
+        const a = [5, 3, 12, 1, 4, 9, null, null, null, null, null, 7, 10];
+        const d = [];
+        let i = 0;
+        f(tree(a), `Delete ${a[at]}. First find it like in a search.`);
+        while (i !== at) { d.push(i); f(tree(a, { ...Object.fromEntries(d.map((k) => [k, "c"])), [i]: "a" }), `\`${a[at]}\` is ${a[at] < a[i] ? "smaller" : "larger"} than ${a[i]}: go ${a[at] < a[i] ? "left" : "right"}.`); i = a[at] < a[i] ? 2 * i + 1 : 2 * i + 2; }
+        f(tree(a, { [at]: "o" }), `Found ${a[at]}. It has ${{ leaf: "no child", one: "one child", two: "two children" }[value]}.`);
+        let b;
+        if (value === "leaf") { b = [...a]; b[3] = null; f(tree(b, { 1: "a" }), "Nothing hangs below it. Cut the link from 3."); }
+        if (value === "one") { b = [5, 3, 9, 1, 4, 7, 10]; f(tree(b, { 0: "c", 2: "a" }), "Its only child 9 moves up, with everything below it. The order is still correct."); }
+        if (value === "two") { f(tree(a, { 0: "a", 2: "c" }), "Look for the next larger value: go right once, to 12."); f(tree(a, { 0: "a", 5: "c" }), "Then left as far as possible: 9, then 7."); f(tree(a, { 0: "a", 11: "c" }), "7 has no left child. It is the inorder successor of 5."); b = [...a]; b[0] = 7; f(tree(b, { 0: "d", 11: "o" }), "Copy 7 into the root. Now 7 exists twice, so delete the lower one."); b = [7, 3, 12, 1, 4, 9, null, null, null, null, null, null, 10]; f(tree(b, { 0: "d" }), "The lower 7 had no left child, so that delete is one of the easy cases."); }
+        f(tree(b), "!Every case ends with one easy cut or one link past a node. The cost is one walk down, `O(h)`.");
+    } })));
 
     widget("all-t25-rotate", "Rotate right around 5", (f) => {
         f(tree([5, 3, 8, 2, 4], { 0: "o" }), "The left side is heavier. We want 3 at the top.");
@@ -1630,6 +2035,47 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         f(cells(a, { 1: "d" }), "`floor(25)`: the last item that is `<= 25` is 20.");
         f(cells(a, { 2: "d" }), "`ceiling(25)`: the first item that is `>= 25` is 30.");
         f(cells(a, { 0: "d", 1: "d" }), "!`count(10, 20)` is the difference of two positions: 2. Every query is one or two binary searches.");
+    });
+    // ---- section animations ----
+    widget("all-t25-avl4", "Which rotation repairs it?", [["ll", "left-left", [30, 20, 10]], ["rr", "right-right", [10, 20, 30]], ["lr", "left-right", [30, 10, 20]], ["rl", "right-left", [10, 30, 20]]].map(([value, label, seq]) => ({ value, label, run: (f) => {
+        let r = null;
+        const ins = (n, v) => (n ? (v < n.v ? { ...n, l: ins(n.l, v) } : { ...n, r: ins(n.r, v) }) : { v });
+        const arr = (n) => { const o = []; const go = (x, i) => { if (!x) return; o[i] = x.v; go(x.l, 2 * i + 1); go(x.r, 2 * i + 2); }; go(n, 0); return Array.from(o, (x) => x ?? null); };
+        const h = (n) => (n ? 1 + Math.max(h(n.l), h(n.r)) : 0), bal = (n) => h(n.l) - h(n.r);
+        const subs = (n) => { const o = {}; const go = (x, i) => { if (!x) return; o[i] = `balance ${bal(x)}`; go(x.l, 2 * i + 1); go(x.r, 2 * i + 2); }; go(n, 0); return o; };
+        const R = (n) => ({ ...n.l, r: { ...n, l: n.l.r } }), L = (n) => ({ ...n.r, l: { ...n, r: n.r.l } });
+        seq.forEach((v, i) => { r = ins(r, v); f(tree(arr(r), { [arr(r).indexOf(v)]: "a" }, subs(r)), i ? `Insert ${v}.${Math.abs(bal(r)) > 1 ? ` The balance of ${r.v} is now ${bal(r)}. It needs a repair.` : ""}` : `Insert ${v} into the empty tree.`); });
+        if (value === "lr") { r = { ...r, l: L(r.l) }; f(tree(arr(r), { 1: "a", 3: "c" }, subs(r)), "The path bends. First rotate the left child to the left, so that it becomes straight."); }
+        if (value === "rl") { r = { ...r, r: R(r.r) }; f(tree(arr(r), { 2: "a", 6: "c" }, subs(r)), "The path bends. First rotate the right child to the right, so that it becomes straight."); }
+        const left = value[0] === "l";
+        f(tree(arr(r), { 0: "a", [left ? 1 : 2]: "c" }, subs(r)), `Now rotate ${r.v} to the ${left ? "right" : "left"}: ${left ? r.l.v : r.r.v} moves up and ${r.v} becomes its child.`);
+        r = left ? R(r) : L(r);
+        f(tree(arr(r), { 0: "d", 1: "d", 2: "d" }, subs(r)), `!All four cases end in the same balanced shape: 20 on top, 10 and 30 below. ${value === "lr" || value === "rl" ? "A bent path needs two rotations." : "A straight path needs one rotation."}`);
+    } })));
+    widget("all-t25-more-btree", "B-tree with at most 3 keys per node", (f) => {
+        let root = { k: [], c: [] };
+        const M = 3;
+        const pic = (n, hot) => ({ t: n.k.join(" ") || "-", s: n === hot ? "a" : "", c: n.c.map((x) => pic(x, hot)) });
+        const show = (hot, note) => f(ntree(pic(root, hot), 640, 74, 30), note);
+        const split = (p, i) => { const n = p.c[i], mid = n.k[1]; const R = { k: n.k.slice(2), c: n.c.slice(2) }; const L = { k: n.k.slice(0, 1), c: n.c.slice(0, 2) }; p.k.splice(i, 0, mid); p.c.splice(i, 1, L, R); return mid; };
+        show(root, "One empty node. Keys inside a node stay sorted.");
+        [10, 20, 30, 40, 50, 60, 70, 80, 90, 25].forEach((v) => {
+            if (root.k.length === M) { root = { k: [], c: [root] }; const m = split(root, 0); show(root, `Before adding ${v}, the root is full. Split it: the middle key ${m} becomes a new root. The tree grows at the **top**.`); }
+            let n = root;
+            while (n.c.length) { let i = n.k.filter((x) => x < v).length; if (n.c[i].k.length === M) { const m = split(n, i); show(n, `On the way down to ${v}, a full node splits and ${m} moves up into its parent.`); if (v > m) i += 1; } n = n.c[i]; }
+            n.k = [...n.k, v].sort((a, b) => a - b); show(n, `Add ${v} to the leaf where it belongs.`);
+        });
+        show(root, "!All leaves are on the same level, without any rotation. A B+ tree works the same way, but keeps all records in the leaves and links the leaves in a row.");
+    });
+    widget("all-t25-redblack", "Repairing two reds in a row", (f) => {
+        const col = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v === "R" ? "red" : "black"]));
+        f(tree([20, 10, 30], { 1: "c", 2: "c" }, col({ 0: "B", 1: "R", 2: "R" })), "A small valid tree. Every way down passes one black node.");
+        f(tree([20, 10, 30, 5], { 3: "a", 1: "c" }, col({ 0: "B", 1: "R", 2: "R", 3: "R" })), "Insert 5 as a **red** leaf. The number of black nodes per path is unchanged, but red 10 now has a red child.");
+        f(tree([20, 10, 30, 5], { 1: "a", 2: "a", 0: "a" }, col({ 0: "R", 1: "B", 2: "B", 3: "R" })), "The uncle 30 is red too: recolour. Parent and uncle turn black, the grandparent turns red.");
+        f(tree([20, 10, 30, 5], { 0: "a" }, col({ 0: "B", 1: "B", 2: "B", 3: "R" })), "The root must be black. Now all rules hold again, and nothing was rotated.");
+        f(tree([20, 10, 30, 5, null, null, null, 2], { 7: "a", 3: "c" }, col({ 0: "B", 1: "B", 2: "B", 3: "R", 7: "R" })), "Insert 2, again red. Its parent 5 is red, and this time the uncle of 2 is an empty spot, which counts as black.");
+        f(tree([20, 5, 30, 2, 10], { 1: "a", 3: "c", 4: "c" }, col({ 0: "B", 1: "B", 2: "B", 3: "R", 4: "R" })), "Black uncle: rotate 10 to the right and swap the colours of 5 and 10.");
+        f(tree([20, 5, 30, 2, 10], range(0, 4, "d"), col({ 0: "B", 1: "B", 2: "B", 3: "R", 4: "R" })), "!A few colour changes and at most two rotations repair an insert. The height stays `O(log N)`.");
     });
 
     widget("all-t26-ops", "Push 1, then pop", (f) => {
@@ -1684,6 +2130,20 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             p[b] += 1;
         }
         s(-1, "!Eight values, and the heap never held more than three: `O(N log K)`.");
+    });
+    // ---- section animations ----
+    widget("all-t26-heapify", "Building a min-heap from 15 numbers", (f) => {
+        const a = [9, 7, 8, 5, 6, 3, 4, 1, 2, 10, 11, 12, 13, 14, 15], m = {};
+        let sw = 0;
+        for (let i = 7; i < 15; i += 1) m[i] = "d";
+        f(tree(a, m), "The 8 leaves are already small heaps of size one. No work for more than half of the nodes.");
+        for (let s = 6; s >= 0; s -= 1) {
+            let i = s, k = 0; const v = a[s];
+            for (;;) { let b = i; for (const c of [2 * i + 1, 2 * i + 2]) if (c < 15 && a[c] < a[b]) b = c; if (b === i) break; [a[i], a[b]] = [a[b], a[i]]; i = b; k += 1; }
+            sw += k; m[s] = "d";
+            f(tree(a, { ...m, [i]: "a" }), row("swaps so far", chips([sw])), `Sift ${v} down from position ${s}: ${k ? `${k} swap${k > 1 ? "s" : ""}` : "it is already the smallest here"}. It can fall at most ${3 - Math.floor(Math.log2(s + 1))} level${s < 3 ? "s" : ""}.`);
+        }
+        f(tree(a, m), row("swaps", chips([sw, "limit: 4*1 + 2*2 + 1*3 = 11"], { 0: "d" })), `!Only ${sw} swaps for 15 numbers. Many nodes can fall a little and few can fall far, so the sum stays below \`N\`.`);
     });
 
     const trieOf = (words, marks = {}, subs = {}) => {
@@ -1747,6 +2207,28 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             f(g({ ...m }), row("5", cells(x, { [i]: "a" })), row("xor", chips([v])), `Bit ${x[i]} of 5: we want ${w}. ${ok ? "It exists, so the result gets a 1." : "It does not exist, so take the same bit and get a 0."}`);
         }
         f(g(m), "!The path leads to 25, and `5 XOR 25 = 28`. Five steps found the best partner.");
+    });
+    // ---- section animations ----
+    widget("all-t27-pass", "Counting and deleting words", (f) => {
+        const T = { ch: "·", n: 0, e: 0, c: {} };
+        const pic = (x, on) => ({ t: x.ch, s: on.has(x) ? "a" : x.e ? "d" : "", sub: x === T ? "" : `${x.n}`, c: Object.values(x.c).map((y) => pic(y, on)) });
+        const show = (on, note) => f(ntree(pic(T, new Set(on)), 520, 60, 17), note);
+        show([], "Each node counts how many words pass through it. The number stands below the letter.");
+        const add = (w) => { let x = T; const p = []; for (const ch of w) { x = x.c[ch] ||= { ch, n: 0, e: 0, c: {} }; x.n += 1; p.push(x); } x.e = 1; show(p, `Add \`${w}\`: every node on its path counts one more.`); };
+        ["car", "cart", "cat", "dog"].forEach(add);
+        show([T.c.c, T.c.c.c.a], "How many words start with `ca`? Walk to that node and read its counter: 3.");
+        let x = T; const p = []; for (const ch of "cart") { x = x.c[ch]; x.n -= 1; p.push(x); } x.e = 0;
+        show(p, "Delete `cart`: walk the path again and subtract one everywhere.");
+        delete T.c.c.c.a.c.r.c.t; show([], "The last `t` dropped to 0, so nobody uses it. Remove it.");
+        show([], "!The counters answer prefix questions at once and tell exactly which nodes may be deleted.");
+    });
+    widget("all-t27-bits", "Best partner for 5 among 3, 10, 12", (f) => {
+        const T = { t: "·", c: {} }, B = (x) => x.toString(2).padStart(4, "0");
+        const pic = (n, on) => ({ t: n.t, s: on.has(n) ? "a" : "", sub: n.v ? String(n.v) : "", c: Object.values(n.c).map((y) => pic(y, on)) });
+        [3, 10, 12].forEach((x) => { let n = T; const p = []; for (const b of B(x)) { n = n.c[b] ||= { t: b, c: {} }; p.push(n); } n.v = x; f(ntree(pic(T, new Set(p)), 460, 56, 16), `Store ${x} as the path \`${B(x)}\`.`); });
+        let n = T, got = ""; const p = [];
+        Array.from(B(5)).forEach((b, i) => { const want = b === "0" ? "1" : "0", hit = !!n.c[want]; n = n.c[hit ? want : b]; p.push(n); got += hit ? "1" : "0"; f(ntree(pic(T, new Set(p)), 460, 56, 16), row("5 / XOR so far", chips([B(5), got], { 1: "d" })), `Bit ${3 - i} of 5 is ${b}, so ${want} would be best. ${hit ? "It exists: this bit of the result is 1." : `It does not exist, so take ${b}. This bit is 0.`}`); });
+        f(ntree(pic(T, new Set(p)), 460, 56, 16), row("best", chips([`5 ^ ${n.v} = ${5 ^ n.v}`], { 0: "d" })), `!The partner is ${n.v}. It took 4 steps, one per bit, however many numbers are stored.`);
     });
 
     widget("all-t28-blocks", "Which blocks cover 1 to 7?", (f) => {
@@ -1865,6 +2347,35 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         s({ 1: "c", 3: "a", 4: "a" }, "Push the note down: the leaves become 11 and 12.");
         s({ 4: "d", 2: "d" }, "!`12 + 17 = 29`. Work on index 0 and 1 was postponed until somebody needed it.");
     });
+    // ---- section animations ----
+    widget("all-t29-cases", "Sum of positions 1 to 5", (f) => {
+        const a = [3, 1, 4, 1, 5, 9, 2, 6], t = [];
+        const seg = {};
+        const mk = (i, l, r) => { seg[i] = [l, r]; t[i] = l === r ? a[l] : mk(2 * i + 1, l, (l + r) >> 1) + mk(2 * i + 2, ((l + r) >> 1) + 1, r); return t[i]; };
+        mk(0, 0, 7);
+        const m = {}, subs = Object.fromEntries(Object.entries(seg).map(([k, [l, r]]) => [k, `${l}-${r}`])), got = [];
+        f(tree(t, {}, subs, 620), row("array", cells(a, range(1, 5, "w"))), "Every node stores the sum of its segment. The segment stands below the node.");
+        const go = (i, l, r) => {
+            if (r < 1 || l > 5) { m[i] = "o"; f(tree(t, m, subs, 620), row("sum", chips(got)), `Segment ${l}-${r} is **outside**. Return 0.`); return; }
+            if (l >= 1 && r <= 5) { m[i] = "d"; got.push(t[i]); f(tree(t, m, subs, 620), row("sum", chips(got, { [got.length - 1]: "d" })), `Segment ${l}-${r} is completely **inside**. Take ${t[i]} and do not go deeper.`); return; }
+            m[i] = "c"; f(tree(t, { ...m, [i]: "a" }, subs, 620), row("sum", chips(got)), `Segment ${l}-${r} overlaps **partly**. Ask both children.`);
+            const k = (l + r) >> 1; go(2 * i + 1, l, k); go(2 * i + 2, k + 1, r);
+        };
+        go(0, 0, 7);
+        f(tree(t, m, subs, 620), row("sum", chips([`${got.join(" + ")} = ${got.reduce((x, y) => x + y)}`], { 0: "d" })), "!Three stored sums were enough. On each level at most two nodes are cut by the border, so a query is `O(log N)`.");
+    });
+    widget("all-t29-more-lazy", "Add 5 to positions 0 to 3, then ask for position 2", (f) => {
+        const t = [20, 8, 12, 3, 5, 7, 5, 1, 2, 4, 1, 3, 4, 2, 3], z = {}, S = ["0-7", "0-3", "4-7", "0-1", "2-3", "4-5", "6-7", "0", "1", "2", "3", "4", "5", "6", "7"];
+        const show = (m, note) => f(tree(t, m, Object.fromEntries(S.map((s, i) => [i, z[i] ? `owes +${z[i]}` : s])), 620), note);
+        show({}, "Sums per segment. The number below a node is its segment.");
+        show({ 0: "a" }, "Add 5 to 0-3. The root is only partly covered, so go down.");
+        t[1] += 20; z[1] = 5; show({ 1: "d" }, "Segment 0-3 is completely covered: add `4 * 5 = 20` here, and leave the note `+5`. The 6 nodes below stay untouched.");
+        t[0] += 20; show({ 0: "a", 1: "d" }, "Update the sums on the way back: the root is 40.");
+        show({ 0: "c", 1: "a" }, "Now ask for position 2. The way leads through 0-3, which still owes `+5` to its children.");
+        t[3] += 10; t[4] += 10; z[3] = 5; z[4] = 5; delete z[1]; show({ 3: "a", 4: "a" }, "Push the note down one level: each child adds `2 * 5 = 10` and remembers `+5` for its own children.");
+        t[9] += 5; t[10] += 5; delete z[4]; show({ 9: "a", 10: "a", 3: "m" }, "Go to 2-3 and push again. The left side keeps its note, because nobody needs it.");
+        show({ 9: "d" }, "!Position 2 is `4 + 5 = 9`. Work that nobody asked for was never done, so range updates are `O(log N)`.");
+    });
 
     const forest = (p, m = {}, W = 460) => {
         const kids = p.map(() => []);
@@ -1930,6 +2441,19 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }));
         f(panes([["Ann", ["a", "b", "c"], range(0, 2, "d")], ["Bob", ["d"], { 0: "d" }]]), "!Accounts 0 and 1 share a root, so their addresses belong together. No pair of accounts was ever compared.");
     });
+    // ---- section animations ----
+    widget("all-t30-compress", "find(5) flattens the path", (f) => {
+        const par = { 1: 1, 2: 1, 3: 2, 4: 3, 5: 4, 6: 4 };
+        const pic = (v, on) => ({ t: v, s: on[v] || "", c: Object.keys(par).map(Number).filter((x) => x !== v && par[x] === v).map((x) => pic(x, on)) });
+        const show = (on, note) => f(ntree(pic(1, on), 460, 54, 17), row("parent", kv(par)), note);
+        show({}, "A long chain, as it can appear without union by size.");
+        const path = []; let v = 5;
+        while (par[v] !== v) { path.push(v); show({ ...Object.fromEntries(path.map((x) => [x, "c"])), [v]: "a" }, `\`find(5)\`: ${v} is not a root. Go up to ${par[v]}.`); v = par[v]; }
+        show({ 1: "d" }, `1 is the root. This took ${path.length} steps.`);
+        path.forEach((x) => { par[x] = 1; }); show({ 1: "d", ...Object.fromEntries(path.map((x) => [x, "a"])) }, "On the way back, hang every node of the path directly below the root.");
+        show({ 5: "a", 1: "d" }, "The next `find(5)` takes one step. Even 6 became faster, because its parent 4 moved up.");
+        show({ 1: "d" }, "!Each slow search makes later ones fast. Together with union by size, the average cost is below 5 steps for any real input.");
+    });
 
     const cacheRun = (f, cap, ops, end) => {
         let q = [];
@@ -1989,6 +2513,21 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         });
         f(row("hits", chips([h], { 0: "d" })), p === "LRU" ? "!LRU lost A every time two other keys came in between: only 2 hits." : "!LFU kept A the whole time: 5 hits. If the favourite changes, LFU is the slower one to adapt.");
     } })));
+    // ---- section animations ----
+    widget("all-t31-policies", "Cache with 3 places, requests A B C A D A E B", ["FIFO", "LRU", "LFU"].map((value) => ({ value, label: value, run: (f) => {
+        const q = Array.from("ABCADAEB"), C = [];
+        let hit = 0;
+        f(cells(q), row("cache", chips([])), { FIFO: "FIFO throws out the entry that came in first.", LRU: "LRU throws out the entry that was unused for the longest time.", LFU: "LFU throws out the entry with the fewest uses. On a tie, the one that was unused for longer goes." }[value]);
+        q.forEach((k, t) => {
+            const e = C.find((x) => x.k === k); let out = null;
+            if (e) { hit += 1; e.last = t; e.n += 1; } else {
+                if (C.length === 3) { const key = { FIFO: (x) => x.in, LRU: (x) => x.last, LFU: (x) => x.n * 100 + x.last }[value]; out = C.reduce((a, b) => (key(b) < key(a) ? b : a)); C.splice(C.indexOf(out), 1); }
+                C.push({ k, in: t, last: t, n: 1 });
+            }
+            f(cells(q, { ...range(0, t - 1, "m"), [t]: e ? "d" : "a" }), row("cache", chips(C.map((x) => ({ FIFO: `${x.k} since ${x.in}`, LRU: `${x.k} used at ${x.last}`, LFU: `${x.k} used ${x.n}x` })[value]), { [C.findIndex((x) => x.k === k)]: e ? "d" : "a" })), row("hits", chips([hit])), e ? `${k} is in the cache: a hit.` : `${k} is missing.${out ? ` The cache is full, so ${out.k} has to go.` : " There is room."}`);
+        });
+        f(row("hits", chips([`${hit} of 8`], { 0: "d" })), `!${value} got ${hit} hit${hit > 1 ? "s" : ""} on this sequence. Which policy is best depends on how the data is used.`);
+    } })));
 
     widget("all-t32-combine", "Matching operations to structures", (f) => {
         const s = ["hash map", "linked list", "heap", "sorted history"];
@@ -2037,6 +2576,17 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(row("feed", chips(out, range(0, 4, "d"))), "!Newest first, and we could have stopped after any number of tweets.");
     });
+    // ---- section animations ----
+    widget("all-t32-more-iterator", "An inorder iterator that pauses", (f) => {
+        const a = [8, 4, 12, 2, 6, 10, 14], S = [], out = [], m = {};
+        const push = (i) => { while (i < 7) { S.push(i); m[i] = "c"; i = 2 * i + 1; } };
+        const show = (note, hot) => f(tree(a, hot === undefined ? m : { ...m, [hot]: "a" }), row("saved stack", chips(S.map((i) => a[i]), { [S.length - 1]: "a" })), row("handed out", chips(out)), note);
+        show("The iterator keeps its own stack, so it can stop between two values.");
+        push(0); show("Start: push the path to the leftmost node.");
+        for (let k = 0; k < 5; k += 1) { const i = S.pop(); out.push(a[i]); m[i] = "d"; push(2 * i + 2); show(`\`next()\` hands out ${a[i]}.${2 * i + 2 < 7 ? ` Then push the left path of its right side.` : " It has no right side."} Now pause.`, i); }
+        show("The caller stops here. 12 and 14 were never handed out.");
+        show("!The state of the walk is one small stack. Each `next()` costs `O(1)` on average, and unused values cost nothing.");
+    });
 
     widget("all-t33-tree", "Work per level for N = 8", [["merge", "2T(N/2) + N", 2, (n) => n], ["one", "1T(N/2) + N", 1, (n) => n], ["visit", "2T(N/2) + 1", 2, () => 1]].map(([value, label, a, w]) => ({ value, label, run: (f) => {
         const mk = (n, d, D) => ({ t: w(n), s: d === D ? "a" : d < D ? "d" : "", c: n > 1 ? Array.from({ length: a }, () => mk(n / 2, d + 1, D)) : [] });
@@ -2079,6 +2629,32 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             f(panes([["call stack", s, range(0, 7, "o"), true]]), "!Depth 8 for 8 elements. A million elements would need a million frames and overflow the stack.");
         } },
     ]);
+    // ---- section animations ----
+    widget("all-t33-more-master", "Work per level for N = 16", [["leaves", "8T(N/2) + N^2", 8, 2], ["equal", "2T(N/2) + N", 2, 1], ["root", "2T(N/2) + N^2", 2, 2]].map(([value, label, a, d]) => ({ value, label, run: (f) => {
+        const W = [], C = []; let n = 16, c = 1;
+        const all = []; for (let x = 16, k = 1; x >= 1; x /= 2, k *= a) all.push(k * x ** d);
+        f(row("work per level", bars(all.map(() => 0))), `\`${label}\`: \`a = ${a}\`, \`b = 2\`, \`d = ${d}\`. Add up the work of each level.`);
+        for (let l = 0; n >= 1; l += 1) { W.push(c * n ** d); C.push(`${c} x ${n ** d}`); f(row("work per level", bars(W, { [l]: "a" })), row("calls x work", chips(C, { [l]: "a" })), `Level ${l}: ${c} call${c > 1 ? "s" : ""} of size ${n}, each with \`${n}^${d} = ${n ** d}\` ${n ** d === 1 ? "step" : "steps"}. Together ${W[l]}.`); n /= 2; c *= a; }
+        const big = value === "leaves" ? { [W.length - 1]: "d" } : value === "root" ? { 0: "d" } : range(0, W.length - 1, "d");
+        f(row("work per level", bars(W, big)), `Compare \`d = ${d}\` with \`log2(${a}) = ${Math.log2(a)}\`.`);
+        f(row("work per level", bars(W, big)), { leaves: "!`d` is smaller, so the last level dominates: `O(N^3)`, the number of leaves.", equal: "!Both are equal, so every level costs the same: `N` per level times `log N` levels, `O(N log N)`.", root: "!`d` is larger, so the first level dominates: `O(N^2)`." }[value]);
+    } })));
+    widget("all-t33-subtract", "T(N) = 2T(N - 1) + 1, starting at 4", (f) => {
+        const rows = []; let total = 0;
+        f(chips(["size 4"]), "Halving gives only a few levels. Subtracting 1 gives as many levels as `N`.");
+        for (let l = 0; l <= 4; l += 1) { const c = 2 ** l; total += c; rows.push(c); f(row("calls per level", bars(rows, { [l]: "a" })), row("total calls", chips([total])), `Level ${l}: ${c} call${c > 1 ? "s" : ""} of size ${4 - l}.`); }
+        f(row("N", chips([4, 10, 20, 30])), row("calls", chips([31, 2047, "2 million", "2 billion"], { 3: "a" })), "The number of calls doubles with every extra element.");
+        f(row("calls per level", bars(rows, { 4: "d" })), "!31 calls for `N = 4`, in general `2^(N + 1) - 1`. That is `O(2^N)`, although each call does almost nothing.");
+    });
+    widget("all-t33-memory", "add(list, 7) followed by a return", (f) => {
+        const show = (S, H, note, m = {}) => f(panes([["stack", S, m, true], ["heap", H, { [H.length - 1]: "a" }]]), note);
+        show(["main: x = 3"], ["(empty)"], "`main` runs. The number 3 fits into its frame.");
+        show(["main: x = 3, list = #1"], ["#1 [4, 5]"], "Create a list. The list itself lies on the heap. The frame holds only a reference, `#1`.");
+        show(["main: x = 3, list = #1", "add: a = #1, v = 7"], ["#1 [4, 5]"], "Call `add(list, 7)`. The new frame copies the **reference**, not the list.", { 1: "a" });
+        show(["main: x = 3, list = #1", "add: a = #1, v = 7"], ["#1 [4, 5, 7]"], "`add` appends 7. There is only one list, so `main` sees the change too.", { 1: "a" });
+        show(["main: x = 3, list = #1"], ["#1 [4, 5, 7]"], "`add` returns and its frame is gone. The list stays, because `main` still refers to it.");
+        show(["main: x = 3, list = #1"], ["#1 [4, 5, 7]"], "!Frames live as long as their call. Heap objects live as long as somebody refers to them.");
+    });
 
     widget("all-t34-gcd", "gcd(252, 105)", (f) => {
         let a = 252, b = 105;
@@ -2134,6 +2710,26 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         });
         f(row("count", chips([c], { 0: "d" })), "!7 subarrays. Equal remainders cancel out, which leaves a multiple of 5 in between.");
     });
+    // ---- section animations ----
+    widget("all-t34-clock", "Remainders behave like a clock with 7 hours", (f) => {
+        const c = Array.from({ length: 7 }, (_, i) => i);
+        const show = (m, t, note) => f(cells(c, m, t), note);
+        show({}, {}, "Modulo 7 there are only the numbers 0 to 6. After 6 comes 0 again.");
+        show({ 5: "a" }, { 5: "19 % 7" }, "`19 % 7 = 5`: go around twice and stop at 5.");
+        show({ 4: "a" }, { 4: "25 % 7" }, "`25 % 7 = 4`.");
+        show({ 5: "c", 4: "c", 2: "d" }, { 2: "sum" }, "Add the remainders: `5 + 4 = 9`, and `9 % 7 = 2`. The direct way gives the same: `44 % 7 = 2`.");
+        show({ 5: "c", 4: "c", 6: "d" }, { 6: "product" }, "Multiply: `5 * 4 = 20`, and `20 % 7 = 6`. The direct way: `475 % 7 = 6`.");
+        show({ 4: "c", 5: "c", 6: "d" }, { 6: "difference" }, "Subtract: `4 - 5 = -1`. Add 7 to come back into the range: 6.");
+        show({}, {}, "!Take the remainder after every step. The numbers stay small and the result is still correct. Only division needs an extra tool, the inverse.");
+    });
+    widget("all-t34-more-power", "3 to the power of 13", (f) => {
+        let b = 3, e = 13, r = 1; const bits = Array.from("1101");
+        let i = 3;
+        f(row("13 in binary", cells(bits)), row("result / square", chips([1, 3])), "`13 = 8 + 4 + 1`, so `3^13 = 3^8 * 3^4 * 3^1`.");
+        let p = 1;
+        while (e) { const on = e & 1; if (on) r *= b; f(row("13 in binary", cells(bits, { ...range(i + 1, 3, "m"), [i]: on ? "a" : "c" })), row("result / square", chips([r, b], on ? { 0: "d" } : {})), on ? `The bit is 1: multiply \`3^${p} = ${b}\` into the result.` : `The bit is 0: skip \`3^${p}\`.`); e >>= 1; i -= 1; if (e) { const o = b; b *= b; p *= 2; f(row("13 in binary", cells(bits, { ...range(i + 1, 3, "m"), [i]: "c" })), row("result / square", chips([r, b], { 1: "a" })), `Square: \`${o} * ${o} = ${b}\`, which is \`3^${p}\`.`); } }
+        f(row("result", chips([r], { 0: "d" })), `!\`3^13 = ${r}\` with 4 rounds instead of 12 multiplications. An exponent of a billion needs only 30 rounds.`);
+    });
 
     const sieveGrid = (n, m) => { const r = []; for (let i = 0; i < n; i += 10) r.push(Array.from({ length: 10 }, (_, j) => i + j)); const k = {}; Object.entries(m).forEach(([x, v]) => { k[`${Math.floor(x / 10)},${x % 10}`] = v; }); return grid(r, k); };
     widget("all-t35-sieve", "Crossing out multiples up to 29", (f) => {
@@ -2185,6 +2781,15 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             f(g({ ...Object.fromEntries(R[n].map((_, k) => [`${n},${k}`, "d"])), [`${n},${j}`]: "a", [`${n - 1},${j}`]: "c", ...(j ? { [`${n - 1},${j - 1}`]: "c" } : {}) }), j ? `\`${n}C1 = ${R[n - 1][0]} + ${R[n - 1][1]} = ${R[n][1]}\`: the last item is chosen or it is not.` : "Row 1: choose the single item, or not.");
         }
         f(g({ "4,2": "d" }), "!`4C2 = 3 + 3 = 6`. Every value is the sum of the two above it, so no division is needed.");
+    });
+    // ---- section animations ----
+    widget("all-t35-more-pascal", "Pascal's rule", (f) => {
+        const R = [[1]];
+        const pic = (m) => grid(R.map((r) => [...r, ...Array(6 - r.length).fill("")]), m, [R.map((_, i) => `n=${i}`), [0, 1, 2, 3, 4, 5].map((x) => `r=${x}`)]);
+        f(pic({ "0,0": "a" }), "There is one way to choose nothing from nothing.");
+        for (let n = 1; n <= 5; n += 1) { const p = R.at(-1); R.push([1, ...p.slice(1).map((x, i) => x + p[i]), 1]); const k = Math.max(1, n >> 1); f(pic({ [`${n},${k}`]: "a", [`${n - 1},${k - 1}`]: "c", ...(k < n ? { [`${n - 1},${k}`]: "c" } : {}) }), n === 1 ? "From one item, choose none or choose it." : `Choose ${k} of ${n}: either the last item is in (${p[k - 1]}) or it is not (${p[k]}). Together ${R[n][k]}.`); }
+        f(pic({ "5,0": "d", "5,1": "d", "5,2": "d", "5,3": "d", "5,4": "d", "5,5": "d" }), "The last row adds up to `32 = 2^5`, the number of all subsets of 5 items.");
+        f(pic({ "5,2": "d" }), "!`5C2 = 10`. The table needs only additions, so there are no huge factorials.");
     });
 
     const bitsOf = (x, n = 4) => (x >>> 0).toString(2).padStart(n, "0").slice(-n);
@@ -2243,6 +2848,28 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(row("subsets", chips(o, range(0, 7, "d"))), "!All 8 subsets, each exactly once. The mask can also be used as an array index.");
     });
+    // ---- section animations ----
+    widget("all-t36-lowbit", "Counting the 1 bits of 44", (f) => {
+        let x = 44, n = 0; const B = (v) => (v >>> 0).toString(2).padStart(8, "0").slice(-8);
+        f(row("x", bitRow(B(x))), "`x & (x - 1)` removes the lowest 1. Repeat it until nothing is left.");
+        while (x) { const y = x - 1, z = x & y, hot = B(x).lastIndexOf("1"); f(row(`x = ${x}`, bitRow(B(x), { [hot]: "a" })), row(`x - 1 = ${y}`, bitRow(B(y))), "Subtracting 1 turns the lowest 1 into 0 and every 0 behind it into 1."); n += 1; f(row("x & (x - 1)", bitRow(B(z), { [hot]: "d" })), row("count", chips([n], { 0: "d" })), `Both together: only the lowest 1 disappeared. \`x\` is now ${z}.`); x = z; }
+        f(row("count", chips([n], { 0: "d" })), `!44 has ${n} one bits, and the loop ran exactly ${n} times. A number is a power of two when one round is enough.`);
+    });
+    widget("all-t36-more-xor", "Pairs cancel: 6 3 5 3 6", (f) => {
+        const a = [6, 3, 5, 3, 6]; let x = 0; const B = (v) => v.toString(2).padStart(3, "0");
+        f(cells(a), row("x = 0", bitRow(B(0))), "Start with 0 and XOR every number into it.");
+        a.forEach((v, i) => { const o = x; x ^= v; const d = {}; Array.from(B(v)).forEach((b, k) => { if (b === "1") d[k] = "a"; }); f(cells(a, { ...range(0, i - 1, "m"), [i]: "a" }), row(`${v}`, bitRow(B(v))), row(`x = ${x}`, bitRow(B(x), d)), `\`${o} ^ ${v} = ${x}\`. Each 1 in ${v} flips one bit of \`x\`.`); });
+        f(cells(a, { 0: "m", 1: "m", 2: "d", 3: "m", 4: "m" }), row("x", chips([x], { 0: "d" })), "!Both 6s and both 3s flipped their bits twice, so they are gone. Only the 5 is left, whatever the order.");
+    });
+    widget("all-t36-maskset", "Sets as bits: A = {0, 2, 3}, B = {1, 2}", (f) => {
+        const N = ["pen", "cup", "key", "map"], A = 13, C = 6; const B = (v) => (v & 15).toString(2).padStart(4, "0");
+        const names = (v) => N.filter((_, i) => (v >> i) & 1);
+        const show = (l, v, note, m = "a") => { const d = {}; Array.from(B(v)).forEach((b, k) => { if (b === "1") d[k] = m; }); f(row("item", cells([...N].reverse())), row("A", bitRow(B(A))), row("B", bitRow(B(C))), row(l, bitRow(B(v), d)), row("means", chips(names(v))), note); };
+        f(row("item", cells([...N].reverse())), row("A", bitRow(B(A))), row("B", bitRow(B(C))), "Bit 0 stands on the right. A 1 means that the item is in the set.");
+        show("A | B", A | C, "Union: a bit is 1 if it is 1 in either set."); show("A & B", A & C, "Intersection: 1 only where both have a 1."); show("A & ~B", A & ~C, "Difference: in A but not in B."); show("A ^ B", A ^ C, "In exactly one of the two sets.");
+        show("A | 1<<1", A | 2, "Add item 1 to A: `A | (1 << 1)`.");
+        show("all", 15, "!Whole sets are combined with one machine instruction. With 4 items there are `2^4 = 16` masks, one for every subset.", "d");
+    });
 
     const kadane = (f, a, end) => {
         let c = a[0], b = a[0], s = 0, L = 0, R = 0;
@@ -2298,6 +2925,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(cells(a, range(0, 4, "d")), row("best", chips([b], { 0: "d" })), "!The product is 48. Without the low value -48 we would have missed it at the last step.");
     });
+    // ---- section animations ----
+    widget("all-t37-ring", "Largest sum on a circle: 5 -3 4 -6 3 6", (f) => {
+        const a = [5, -3, 4, -6, 3, 6]; let c = 0, best = -99, d = 0, low = 99, t = 0;
+        f(cells(a), "The array is a ring: a subarray may run over the end and continue at the start.");
+        a.forEach((x, i) => { c = Math.max(x, c + x); best = Math.max(best, c); d = Math.min(x, d + x); low = Math.min(low, d); t += x; f(cells(a, { ...range(0, i - 1, "m"), [i]: "a" }), row("largest / smallest / total", chips([best, low, t])), `Read ${x}. The largest run ending here is ${c}, the smallest is ${d}.`); });
+        f(cells(a, { ...range(0, 5, "d"), 1: "d", 3: "o" }), row("total - smallest", chips([`${t} - (${low}) = ${t - low}`], { 0: "d" })), "A wrapping subarray is everything **except** a middle part. So leave out the smallest run.");
+        f(row("answer", chips([`max(${best}, ${t - low}) = ${Math.max(best, t - low)}`], { 0: "d" })), "!Without wrapping the best is 9, with wrapping it is 15. Two runs of the same scan solve the circular version. (If all values are negative, only the first one counts.)");
+    });
 
     widget("all-t38-contribution", "In how many subarrays is each element?", (f) => {
         const a = ["A", "B", "C", "D"];
@@ -2338,6 +2973,27 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         a.forEach((v, i) => { let l = i, r = i; while (l > 0 && a[l - 1] > v) l -= 1; while (r < 3 && a[r + 1] >= v) r += 1; const k = (i - l + 1) * (r - i + 1); t += v * k; f(cells(a, range(l, r, "w", { [i]: "a" })), row("total", chips([t], { 0: "c" })), `${v} is the minimum in \`${i - l + 1} * ${r - i + 1} = ${k}\` subarray(s), which adds ${v * k}.`); });
         f(row("total", chips([t], { 0: "d" })), "!The total is 17. The stack finds all borders in one pass.");
     });
+    // ---- section animations ----
+    widget("all-t38-more-diff", "Add +3 to 1..4 and +2 to 3..6", (f) => {
+        const D = Array(9).fill(0), A = Array(8).fill(0);
+        f(row("D", cells(D)), "An array of 8 zeros. Instead of the values, store only the **changes** between neighbours.");
+        [[1, 4, 3], [3, 6, 2]].forEach(([l, r, v]) => { D[l] += v; f(row("D", cells(D, { [l]: "a" })), `From index ${l} on, everything is ${v} higher: \`D[${l}] += ${v}\`.`); D[r + 1] -= v; f(row("D", cells(D, { [r + 1]: "a" })), `After index ${r} that ends: \`D[${r + 1}] -= ${v}\`. Two writes for ${r - l + 1} elements.`); });
+        let s = 0;
+        for (let i = 0; i < 8; i += 1) { s += D[i]; A[i] = s; f(row("D", cells(D, { [i]: "a" })), row("A", cells(A.map((x, k) => (k <= i ? x : "")), { ...range(0, i - 1, "d"), [i]: "a" })), `Running sum: ${D[i] ? `the level changes by ${D[i]} to ${s}` : `no change, still ${s}`}.`); }
+        f(row("A", cells(A, range(0, 7, "d"))), "!Every update cost 2 writes, and one pass at the end builds the array. `Q` updates cost `O(N + Q)`.");
+    });
+    widget("all-t38-rect", "Sum of a rectangle from four corners", (f) => {
+        const g = [[3, 1, 2, 4], [2, 5, 1, 1], [4, 2, 6, 3], [1, 1, 2, 5]], P = Array.from({ length: 5 }, () => Array(5).fill(0));
+        g.forEach((r, i) => r.forEach((v, j) => { P[i + 1][j + 1] = v + P[i][j + 1] + P[i + 1][j] - P[i][j]; }));
+        const area = (r, c, k) => { const m = {}; for (let i = 0; i < r; i += 1) for (let j = 0; j < c; j += 1) m[`${i},${j}`] = k; return m; };
+        const inner = {}; for (const i of [1, 2]) for (const j of [1, 2]) inner[`${i},${j}`] = "a";
+        f(grid(g, inner), "Wanted: the sum of the marked square. `P[r][c]` holds the sum of everything above and to the left.");
+        f(grid(g, area(3, 3, "d")), row("so far", chips([`${P[3][3]}`])), `Take the large rectangle down to its lower right corner: \`P[3][3] = ${P[3][3]}\`.`);
+        f(grid(g, { ...area(3, 3, "d"), ...area(1, 3, "a") }), row("so far", chips([`${P[3][3]} - ${P[1][3]}`])), `Remove the part above: \`P[1][3] = ${P[1][3]}\`.`);
+        f(grid(g, { ...area(3, 3, "d"), ...area(1, 3, "c"), ...area(3, 1, "a") }), row("so far", chips([`${P[3][3]} - ${P[1][3]} - ${P[3][1]}`])), `Remove the part on the left: \`P[3][1] = ${P[3][1]}\`.`);
+        f(grid(g, { ...area(3, 3, "d"), ...area(1, 3, "c"), ...area(3, 1, "c"), "0,0": "a" }), row("so far", chips([`${P[3][3]} - ${P[1][3]} - ${P[3][1]} + ${P[1][1]}`])), `The corner was removed twice, so add it back once: \`P[1][1] = ${P[1][1]}\`.`);
+        f(grid(g, Object.fromEntries(Object.keys(inner).map((k) => [k, "d"]))), row("sum", chips([P[3][3] - P[1][3] - P[3][1] + P[1][1]], { 0: "d" })), "!`5 + 1 + 2 + 6 = 14`, read from only four numbers. This is `O(1)` for a rectangle of any size.");
+    });
 
     const voting = (f, a, end) => {
         let c = "-", n = 0;
@@ -2375,6 +3031,21 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             f(cells(a, range(i, 4, "d")), `Swap it to index ${i}. That position is final.`);
         }
         f(cells(a, range(0, 4, "d")), "!`5 * 4 * 3 * 2 = 120` equally likely sequences of picks, one for each of the 120 orders.");
+    });
+    // ---- section animations ----
+    widget("all-t39-more-marking", "Which numbers of 1..6 are missing?", (f) => {
+        const a = [4, 3, 6, 3, 1, 4], m = () => Object.fromEntries(a.map((x, i) => [i, x < 0 ? "d" : ""]));
+        f(cells(a), "Value `v` belongs to index `v - 1`. A minus sign there means: `v` was seen.");
+        for (let i = 0; i < 6; i += 1) { const v = Math.abs(a[i]), was = a[v - 1] < 0; a[v - 1] = -Math.abs(a[v - 1]); f(cells(a, { ...m(), [v - 1]: "a" }, { [i]: "i" }), `Read ${v} (without its sign). ${was ? `Index ${v - 1} is already negative, so ${v} is a **duplicate**.` : `Make the number at index ${v - 1} negative.`}`); }
+        const miss = a.map((x, i) => (x > 0 ? i + 1 : 0)).filter(Boolean);
+        f(cells(a, Object.fromEntries(a.map((x, i) => [i, x > 0 ? "a" : "m"]))), row("missing", chips(miss, range(0, miss.length - 1, "d"))), `Index ${miss.map((x) => x - 1).join(" and ")} stayed positive.`);
+        f(row("missing", chips(miss, range(0, miss.length - 1, "d"))), "!The array itself served as the set of seen numbers. No extra memory was needed.");
+    });
+    widget("all-t39-more-shuffle", "Shuffling six cards", (f) => {
+        const a = Array.from("ABCDEF"), pick = { 5: 2, 4: 4, 3: 0, 2: 1, 1: 0 };
+        f(cells(a), "Walk from the last card to the front. The random numbers of this run are fixed, so that you can follow them.");
+        for (let i = 5; i > 0; i -= 1) { const j = pick[i]; f(cells(a, { ...range(i + 1, 5, "d"), ...range(0, i, "c"), [j]: "a" }, { [i]: "i", ...(j !== i ? { [j]: "j" } : {}) }), `Choose one of the ${i + 1} cards that are left: index ${j}, card \`${a[j]}\`.`); [a[i], a[j]] = [a[j], a[i]]; f(cells(a, { ...range(i, 5, "d") }), j === i ? "It stays where it is. That must be possible too." : `Swap it to position ${i}. This place is final.`); }
+        f(cells(a, range(0, 5, "d")), "!`6 * 5 * 4 * 3 * 2 = 720` equally likely runs for 720 possible orders. So each order has the same chance.");
     });
 
     widget("all-t40-transpose", "Rows become columns", (f) => {
@@ -2434,6 +3105,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         m[1][2] = 0;
         f(grid(m, { "1,2": "a", "1,0": "c" }), "Row 1 has a note, so (1, 2) becomes zero.");
         f(grid(m, { "0,1": "d", "1,0": "d", "1,1": "d", "1,2": "d", "2,1": "d" }), "!Row 1 and column 1 are zero. The matrix stored its own notes: `O(1)` extra memory.");
+    });
+    // ---- section animations ----
+    widget("all-t40-inplace", "Rotate by a quarter turn, without a second matrix", (f) => {
+        const g = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+        f(grid(g), "Two simple steps give a rotation: mirror on the diagonal, then reverse each row.");
+        for (let r = 0; r < 3; r += 1) for (let c = r + 1; c < 3; c += 1) { [g[r][c], g[c][r]] = [g[c][r], g[r][c]]; f(grid(g, { [`${r},${c}`]: "a", [`${c},${r}`]: "a", "0,0": "d", "1,1": "d", "2,2": "d" }), `Swap (${r}, ${c}) with (${c}, ${r}). Only cells above the diagonal start a swap.`); }
+        for (let r = 0; r < 3; r += 1) { g[r].reverse(); f(grid(g, { [`${r},0`]: "a", [`${r},2`]: "a" }), `Reverse row ${r}.`); }
+        f(grid(g, Object.fromEntries([0, 1, 2].map((i) => [`${i},2`, "d"]))), "!The first row `1 2 3` is now the last column. Every step was a swap, so the extra memory is `O(1)`.");
     });
 
     widget("all-t41-overlap", "When do two intervals overlap?", (f) => {
@@ -2497,6 +3176,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(row("both free", chips(o, range(0, 3, "d"))), "!Each step finished one interval for good, so the time is `O(N + M)`.");
     });
+    // ---- section animations ----
+    widget("all-t41-touch", "Rooms for 1-4, 4-6 and 2-5", [["no", "touching is free (end first)"], ["yes", "touching overlaps (start first)"]].map(([value, label]) => ({ value, label, run: (f) => {
+        const I = [[1, 4], [2, 5], [4, 6]], E = I.flatMap(([s, e]) => [[s, 1], [e, -1]]).sort((a, b) => a[0] - b[0] || (value === "no" ? a[1] - b[1] : b[1] - a[1]));
+        let n = 0, best = 0; const m = {};
+        f(spans(I, {}, 8), row("events", chips(E.map(([t, d]) => `${t}${d > 0 ? "+" : "-"}`))), `Turn each interval into a start (+) and an end (-). At time 4 the ${value === "no" ? "end" : "start"} comes first.`);
+        E.forEach(([t, d], k) => { n += d; best = Math.max(best, n); I.forEach(([s, e], i) => { if (d > 0 && s === t) m[i] = "a"; if (d < 0 && e === t) m[i] = "d"; }); f(spans(I, m, 8, t), row("events", chips(E.map(([x, y]) => `${x}${y > 0 ? "+" : "-"}`), { ...range(0, k - 1, "m"), [k]: "a" })), row("open / most", chips([n, best])), d > 0 ? `Time ${t}: one starts, ${n} open.` : `Time ${t}: one ends, ${n} open.`); });
+        f(row("most", chips([best], { 0: "d" })), `!${best} rooms. ${value === "no" ? "The room of 1-4 was free again exactly at 4." : "At time 4 both intervals counted, so one more is needed."} Only the order of equal times differs.`);
+    } })));
 
     widget("all-t42-halves", "One half is always sorted", (f) => {
         const A = [1, 2, 3, 4, 5, 6, 7];
@@ -2567,6 +3254,23 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             f(row("A", chips(a, { 10: "d" })), "!Found with the first check. On uneven data the guess can be bad, and the worst case is `O(N)`.");
         } },
     ]);
+    // ---- section animations ----
+    widget("all-t42-more-jump", "Find 43 with jumps of 4", (f) => {
+        const a = Array.from({ length: 16 }, (_, i) => 3 + 4 * i), T = 43; let p = 0, n = 0;
+        f(cells(a), "16 sorted values, so jump by `sqrt(16) = 4`.");
+        while (p + 3 < 16 && a[p + 3] < T) { n += 1; f(cells(a, { ...range(0, p - 1, "m"), ...range(p, p + 2, "w"), [p + 3]: "a" }), `Look at the end of the block: ${a[p + 3]} is smaller than 43. Jump over the whole block.`); p += 4; }
+        n += 1; f(cells(a, { ...range(0, p - 1, "m"), ...range(p, p + 2, "w"), [p + 3]: "a" }), `${a[p + 3]} is not smaller. If 43 exists, it is in this block.`);
+        while (a[p] < T) { n += 1; f(cells(a, { ...range(0, p - 1, "m"), [p]: "a" }), `Scan the block: ${a[p]} is not it.`); p += 1; }
+        f(cells(a, { [p]: "d" }), `Found 43 at index ${p}.`);
+        f(cells(a, { [p]: "d" }), "!At most 4 jumps and 4 steps, `O(sqrt(N))`. It went backward only once, at the start of the block.");
+    });
+    widget("all-t42-guess", "Guessing the position", [["even", "even values, find 74", [2, 11, 19, 28, 38, 47, 56, 65, 74, 83, 91, 100], 74], ["uneven", "uneven values, find 64", [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048], 64]].map(([value, label, a, T]) => ({ value, label, run: (f) => {
+        let lo = 0, hi = a.length - 1, n = 0;
+        f(cells(a), `Estimate where ${T} should lie between the first and the last value, as you do in a dictionary.`);
+        for (;;) { const p = lo + Math.floor(((T - a[lo]) * (hi - lo)) / (a[hi] - a[lo])); n += 1; const m = { ...range(0, lo - 1, "m"), ...range(hi + 1, a.length - 1, "m"), [p]: "a" }; if (a[p] === T) { f(cells(a, { [p]: "d" }), `Guess ${n}: index ${p}. Found ${T}.`); break; } f(cells(a, m), `Guess ${n}: \`${lo} + (${T} - ${a[lo]}) * ${hi - lo} / (${a[hi]} - ${a[lo]})\` gives index ${p}, value ${a[p]}. Too ${a[p] < T ? "small" : "large"}.`); if (a[p] < T) lo = p + 1; else hi = p - 1; }
+        f(row("range left", chips([`${lo} to ${hi}`])), value === "even" ? "The values grow evenly, so the first guess is already almost right." : "The last value is huge, so every guess lands at the very left and removes one element only.");
+        f(row("guesses", chips([n], { 0: "d" })), value === "even" ? "!On even data the guess is excellent: about `log log N` steps." : `!${n} guesses, where binary search needs at most 4. On uneven data it falls back to \`O(N)\`.`);
+    } })));
 
     const answerSearch = (f, lo, hi, works, say, first, end) => {
         const A = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i), L0 = lo;
@@ -2625,6 +3329,15 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(grid(m, { "1,2": "d", "2,1": "d" }), "!The answer is 13. The count only rises at values that exist, so the search ends on a real cell value.");
     });
+    // ---- section animations ----
+    widget("all-t43-minmax", "Search on the answer", [
+        { value: "min", label: "smallest that works", run: (f) => { const ok = (x) => x >= 6; let lo = 1, hi = 10; const v = Array.from({ length: 10 }, (_, i) => i + 1); f(cells(v), row("works?", cells(v.map((x) => (ok(x) ? "yes" : "no")))), "Small answers fail, large ones work. We want the first yes.");
+            while (lo < hi) { const m = (lo + hi) >> 1; f(cells(v, { ...range(0, lo - 2, "m"), ...range(hi, 9, "m"), [m - 1]: "a" }, { [m - 1]: "mid" }), row("lo / hi", chips([lo, hi])), `${m} ${ok(m) ? `works. Maybe a smaller one works too: \`hi = ${m}\`` : `fails. The answer is larger: \`lo = ${m + 1}\``}.`); if (ok(m)) hi = m; else lo = m + 1; }
+            f(cells(v, { [lo - 1]: "d" }), `\`lo\` and \`hi\` meet at ${lo}.`); f(cells(v, { [lo - 1]: "d" }), "!Smallest that works: on yes `hi = mid`, on no `lo = mid + 1`, with the lower middle."); } },
+        { value: "max", label: "largest that works", run: (f) => { const ok = (x) => x <= 6; let lo = 1, hi = 10; const v = Array.from({ length: 10 }, (_, i) => i + 1); f(cells(v), row("works?", cells(v.map((x) => (ok(x) ? "yes" : "no")))), "Small answers work, large ones fail. We want the last yes.");
+            while (lo < hi) { const m = (lo + hi + 1) >> 1; f(cells(v, { ...range(0, lo - 2, "m"), ...range(hi, 9, "m"), [m - 1]: "a" }, { [m - 1]: "mid" }), row("lo / hi", chips([lo, hi])), `${m} ${ok(m) ? `works. Maybe a larger one works too: \`lo = ${m}\`` : `fails. The answer is smaller: \`hi = ${m - 1}\``}.`); if (ok(m)) lo = m; else hi = m - 1; }
+            f(row("lo / hi", chips([6, 7])), "Why the `+ 1`? With `lo = 6` and `hi = 7`, the lower middle is 6 again. `lo = mid` would change nothing, and the loop would never end."); f(cells(v, { [lo - 1]: "d" }), "!Largest that works: on yes `lo = mid`, on no `hi = mid - 1`, with the **upper** middle."); } },
+    ]);
 
     widget("all-t44-sort", "Splitting and merging [5, 2, 4, 1]", (f) => {
         const mk = (a) => ({ a, t: a.join(" "), c: a.length > 1 ? [mk(a.slice(0, a.length / 2)), mk(a.slice(a.length / 2))] : [] });
@@ -2674,6 +3387,27 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         f(list([2, 4, 1, 3], range(0, 3, "c"), {}, { 1: "x" }), "Merge the pairs by relinking: `2 -> 4` and `1 -> 3`.");
         f(list([1, 2, 3, 4], range(0, 3, "a")), "Merge the two halves.");
         f(list([1, 2, 3, 4], range(0, 3, "d")), "!No index and no buffer were needed. For linked lists merge sort is the natural choice.");
+    });
+    // ---- section animations ----
+    widget("all-t44-more-inversions", "Counting while merging 2 5 8 and 1 4 9", (f) => {
+        const A = [2, 5, 8], B = [1, 4, 9], out = []; let i = 0, j = 0, n = 0;
+        const show = (m, k, note) => f(row("left", cells(A, { ...range(0, i - 1, "m"), ...m })), row("right", cells(B, { ...range(0, j - 1, "m"), ...k })), row("merged", chips(out)), row("inversions", chips([n], { 0: "a" })), note);
+        show({}, {}, "Both halves are sorted. All left elements stood before all right elements in the array.");
+        while (i < 3 && j < 3) {
+            if (A[i] <= B[j]) { out.push(A[i]); i += 1; show({}, { [j]: "c" }, `${A[i - 1]} is not larger than ${B[j]}. Take it. No inversion.`); }
+            else { const k = 3 - i; n += k; show(range(i, 2, "a"), { [j]: "a" }, `${B[j]} is smaller than ${A[i]}, and so smaller than all ${k} remaining left elements. Add ${k} at once.`); out.push(B[j]); j += 1; }
+        }
+        while (i < 3) { out.push(A[i]); i += 1; } while (j < 3) { out.push(B[j]); j += 1; }
+        show({}, {}, "Copy what is left. That adds no inversions.");
+        show({}, {}, `!${n} inversions across the two halves: (2,1), (5,1), (8,1), (5,4), (8,4). The merge found them in \`O(N)\` steps.`);
+    });
+    widget("all-t44-external", "Sorting a file that does not fit in memory", (f) => {
+        const D = [9, 4, 7, 1, 8, 3, 6, 2, 5], R = [], out = [];
+        f(row("file", cells(D)), "Nine numbers on disk, but the memory holds only three.");
+        for (let k = 0; k < 9; k += 3) { const r = D.slice(k, k + 3).sort((a, b) => a - b); R.push(r); f(row("file", cells(D, { ...range(0, k - 1, "m"), ...range(k, k + 2, "a") })), row("sorted parts", chips(R.map((x) => x.join(" ")), { [R.length - 1]: "d" })), `Load three numbers, sort them in memory and write \`${r.join(" ")}\` back as a part.`); }
+        const p = [0, 0, 0];
+        while (out.length < 9) { let b = -1; R.forEach((r, i) => { if (p[i] < 3 && (b < 0 || r[p[i]] < R[b][p[b]])) b = i; }); const v = R[b][p[b]]; out.push(v); p[b] += 1; f(panes(R.map((r, i) => [`part ${i + 1}`, r, { ...range(0, p[i] - 1, "m"), ...(i === b ? { [p[i] - 1]: "a" } : {}) }])), row("output", chips(out)), `Compare only the front of each part. The smallest is ${v}, from part ${b + 1}.`); }
+        f(row("output", cells(out, range(0, 8, "d"))), "!Merging reads every part from front to back and needs only one number per part in memory.");
     });
 
     const lomuto = (f, a, lo, hi, done, more = "") => {
@@ -2743,6 +3477,32 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             if (b < 4) { for (let i = lo; i <= b; i += 1) out[i] = "o"; lo = b + 1; } else { for (let i = b; i <= hi; i += 1) out[i] = "o"; hi = b - 1; }
         }
     });
+    // ---- section animations ----
+    widget("all-t45-hoare", "Two pointers moving inward, pivot 5", (f) => {
+        const a = [5, 9, 1, 8, 2, 7, 3, 6]; let i = -1, j = 8, sw = 0; const P = 5;
+        f(cells(a, { 0: "c" }), "Hoare's scheme: one pointer comes from each end. The pivot value is 5.");
+        for (;;) {
+            do i += 1; while (a[i] < P); do j -= 1; while (a[j] > P);
+            f(cells(a, { ...range(0, i - 1, "d"), ...range(j + 1, 7, "w"), [i]: "a", [j]: "a" }, i === j ? { [i]: "i=j" } : { [i]: "i", [j]: "j" }), `\`i\` stops at ${a[i]}, which is not smaller than 5. \`j\` stops at ${a[j]}, which is not larger.${i >= j ? " The pointers have met." : " Both are on the wrong side."}`);
+            if (i >= j) break;
+            [a[i], a[j]] = [a[j], a[i]]; sw += 1;
+            f(cells(a, { ...range(0, i, "d"), ...range(j, 7, "w") }), `Swap them. ${a[i]} belongs to the left part, ${a[j]} to the right part.`);
+        }
+        f(cells(a, { ...range(0, j, "d"), ...range(j + 1, 7, "w") }), row("border / swaps", chips([j, sw])), `The border is index ${j}. Left of it nothing is larger than 5, right of it nothing is smaller.`);
+        f(cells(a, { ...range(0, j, "d"), ...range(j + 1, 7, "w") }), `!Only ${sw} swaps for 8 numbers. Note that the pivot need not stand at the border, so recurse on both parts **including** index ${j}.`);
+    });
+    widget("all-t45-more-select", "The 4th smallest of 8 numbers", (f) => {
+        const a = [7, 2, 9, 4, 11, 6, 1, 8]; const K = 3; let lo = 0, hi = 7, work = 0;
+        f(cells(a), "Wanted: the value that would stand at index 3 in sorted order.");
+        for (;;) {
+            const p = a[hi]; let w = lo; f(cells(a, { ...range(0, lo - 1, "m"), ...range(hi + 1, 7, "m"), [hi]: "c" }, { [hi]: "pivot" }), row("steps", chips([work])), `Partition ${hi - lo + 1} values around the pivot ${p}.`); work += hi - lo + 1;
+            for (let r = lo; r < hi; r += 1) if (a[r] < p) { [a[r], a[w]] = [a[w], a[r]]; w += 1; }
+            [a[w], a[hi]] = [a[hi], a[w]];
+            f(cells(a, { ...range(0, lo - 1, "m"), ...range(hi + 1, 7, "m"), [w]: "d" }), row("steps", chips([work])), w === K ? `${p} lands on index ${w}. That is the answer.` : `${p} lands on index ${w}. Index 3 is ${K < w ? "left" : "right"} of it, so forget the other side.`);
+            if (w === K) break; if (K < w) hi = w - 1; else lo = w + 1;
+        }
+        f(cells(a, { [K]: "d" }), row("steps", chips([work], { 0: "d" })), `!The 4th smallest is ${a[K]}. Only one side is searched each time, so the average work is \`N + N/2 + N/4 + ...\`, which is \`O(N)\`.`);
+    });
 
     const shell = (f, a, end) => {
         f(bars(a), "Large values at the front would take many small steps to reach the end.");
@@ -2788,6 +3548,15 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         f(row("runs", chips(["1 2 5 9", "3 4 8", "7"], { 0: "a", 1: "a" })), "Merge the first two runs.");
         f(row("runs", chips(["1 2 3 4 5 8 9", "7"], { 0: "a", 1: "a" })), "Merge the result with the last run.");
         f(cells([1, 2, 3, 4, 5, 7, 8, 9], range(0, 7, "d")), "!Two merges instead of the seven that plain merge sort makes. Sorted input would need none.");
+    });
+    // ---- section animations ----
+    widget("all-t46-more-largest", "Join 3 30 34 5 9 to the largest number", (f) => {
+        const a = ["3", "30", "34", "5", "9"];
+        f(cells(a), "Normal order gives a poor result. Define your own rule: `x` comes before `y` if `xy` is larger than `yx`.");
+        for (let i = 1; i < 5; i += 1) { let j = i; const x = a[i]; f(cells(a, { ...range(0, i - 1, "d"), [i]: "a" }), `Insert \`${x}\` into the sorted part on its left.`);
+            while (j > 0) { const y = a[j - 1], A = x + y, B = y + x, up = A > B; f(cells(a, { [j]: "a", [j - 1]: "c" }), row("compare", chips([A, B], { [up ? 0 : 1]: "d" })), `\`${A}\` or \`${B}\`? ${up ? `\`${x}\` should come first: swap` : "The order is right: stop"}.`); if (!up) break; [a[j], a[j - 1]] = [a[j - 1], a[j]]; j -= 1; } }
+        f(cells(a, range(0, 4, "d")), "The array is sorted by our own rule.");
+        f(row("joined", chips([a.join("")], { 0: "d" })), "!`9534330`. Any sort works with any rule, as long as the rule never contradicts itself.");
     });
 
     widget("all-t47-counting", "Counting values from 0 to 4", (f) => {
@@ -2840,6 +3609,15 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             f(cells(a, { 0: "d", 1: "o", 2: "d", 3: "d" }), "!Index 1 does not hold 2, so the first missing positive is 2.");
         } },
     ]);
+    // ---- section animations ----
+    widget("all-t47-stable", "Sort 2a 0a 2b 1a 0b by the digit", (f) => {
+        const a = ["2a", "0a", "2b", "1a", "0b"], C = [0, 0, 0], out = Array(5).fill("");
+        f(cells(a), row("count", kv([[0, 0], [1, 0], [2, 0]])), "The letters show which of two equal digits came first.");
+        a.forEach((x) => { C[x[0]] += 1; }); f(cells(a), row("count", kv(C.map((x, i) => [i, x]))), "Count: two 0s, one 1 and two 2s.");
+        for (let i = 1; i < 3; i += 1) C[i] += C[i - 1]; f(cells(a), row("block ends", kv(C.map((x, i) => [i, x]))), "Prefix sums: the 0s end before index 2, the 1s before index 3, the 2s before index 5.");
+        for (let i = 4; i >= 0; i -= 1) { const d = a[i][0]; C[d] -= 1; out[C[d]] = a[i]; f(row("input", cells(a, { ...range(i + 1, 4, "m"), [i]: "a" })), row("block ends", kv(C.map((x, k) => [k, x]), { [d]: "a" })), row("output", cells(out, { [C[d]]: "a" })), `From right to left: \`${a[i]}\` goes to the last free place of the ${d}s, index ${C[d]}.`); }
+        f(row("output", cells(out, range(0, 4, "d"))), "!Every a still stands before its b, so the sort is stable. Radix sort relies on exactly this.");
+    });
 
     const grow = (f, s, l, r, onHit) => {
         const m = {};
@@ -2903,6 +3681,19 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         f(cells(s, { ...m, [r]: "m", ...range(l, r - 1, ok(B) ? "d" : "c") }), `Without the right letter \`${B}\` remains: ${ok(B) ? "a palindrome" : "not a palindrome"}.`);
         f(cells(s, ok(A) || ok(B) ? range(0, s.length - 1, "d") : {}), ok(A) || ok(B) ? "!Yes. After the first mismatch only two checks are needed." : "!No. Neither removal helps, so one deletion is not enough.");
     } })));
+    // ---- section animations ----
+    widget("all-t48-manacher", "Radii for #a#b#a#b#a#", (f) => {
+        const t = Array.from("#a#b#a#b#a#"), n = t.length, p = Array(n).fill(0); let C = 0, R = 0;
+        f(cells(t), "Separators make every palindrome odd. `C` is the centre of the palindrome that reaches furthest right, `R` its border.");
+        for (let i = 0; i < n; i += 1) {
+            const mir = 2 * C - i, got = i < R ? Math.min(R - i, p[mir]) : 0; p[i] = got; let more = 0;
+            while (i - p[i] - 1 >= 0 && i + p[i] + 1 < n && t[i - p[i] - 1] === t[i + p[i] + 1]) { p[i] += 1; more += 1; }
+            f(cells(t, { ...range(i - p[i], i + p[i], "w"), [i]: "a", ...(got ? { [mir]: "c" } : {}) }, got ? { [i]: "i", [mir]: "mirror" } : { [i]: "i" }), row("radius", cells(p.map((x, k) => (k <= i ? x : "")), { [i]: "a" })), `${got ? `The mirror position already gives ${got} for free.` : "No help from the mirror."} ${more ? `Compare further: ${more} more step${more > 1 ? "s" : ""}.` : "It does not grow."} Radius ${p[i]}.`);
+            if (i + p[i] > R) { C = i; R = i + p[i]; }
+        }
+        const b = p.indexOf(Math.max(...p));
+        f(cells(t, { ...range(b - p[b], b + p[b], "d") }), `!The largest radius is ${p[b]}, so the longest palindrome has ${p[b]} letters. \`R\` only moves right, so the total work is \`O(N)\`.`);
+    });
 
     const under = (t, p, at, m, pm) => grid([[...t], Array.from(t, (_, i) => p[i - at] ?? "")], { ...Object.fromEntries(Object.entries(m).map(([k, v]) => [`0,${k}`, v])), ...Object.fromEntries(Object.entries(pm).map(([k, v]) => [`1,${+k + at}`, v])) });
     widget("all-t49-naive", "The simple search repeats itself", (f) => {
@@ -2951,6 +3742,28 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         f(cells(s, { ...range(0, 2, "a") }), "The period is `9 - 6 = 3`, so the unit is `abc`.");
         f(cells(s, { ...range(0, 2, "a"), ...range(3, 5, "c"), ...range(6, 8, "d") }), "3 divides 9, so the unit repeats exactly.");
         f(cells(s, range(0, 8, "d")), "!`abc` three times. For `aba` the period is 2, but 2 does not divide 3, so there is no repetition.");
+    });
+    // ---- section animations ----
+    widget("all-t49-more-rolling", "Looking for 314 in 2731415, base 10, modulo 13", (f) => {
+        const s = "2731415", P = 314 % 13; let h = 273 % 13, x = 273;
+        f(cells(s), row("wanted", chips([`314 % 13 = ${P}`])), "Read three digits as one number and compare only the remainder.");
+        for (let i = 0; i + 3 <= s.length; i += 1) {
+            if (i) { const o = +s[i - 1], c = +s[i + 2]; x = (x - o * 100) * 10 + c; h = ((((h - o * 9) * 10 + c) % 13) + 13) % 13; f(cells(s, { [i - 1]: "o", ...range(i, i + 1, "w"), [i + 2]: "a" }), row("hash", chips([h], { 0: "a" })), `Slide: remove \`${o} * 100\`, multiply by 10, add ${c}. The new hash is ${h}.`); }
+            const hit = h === P; f(cells(s, range(i, i + 2, hit ? "a" : "w")), row("hash / wanted", chips([h, P], hit ? { 0: "d", 1: "d" } : {})), hit ? `The hashes agree. Compare the digits \`${s.slice(i, i + 3)}\` with \`314\`: ${s.slice(i, i + 3) === "314" ? "**a real match**" : "different, so this was only a collision"}.` : `${h} is not ${P}, so these digits cannot match. No letter was compared.`);
+            if (hit && s.slice(i, i + 3) === "314") break;
+        }
+        f(cells(s, range(2, 4, "d")), "!Each slide costs the same few operations, for any pattern length. Letters are compared only when the hashes agree.");
+    });
+    widget("all-t49-lps", "Building the table for ababaca", (f) => {
+        const p = "ababaca", L = [0]; let j = 0;
+        const show = (i, m, note) => f(row("pattern", cells(p, m, j === i ? {} : { [i]: "i", [j]: "j" })), row("lps", cells(Array.from(p, (_, k) => (L[k] ?? "")), { [L.length - 1]: "a" })), note);
+        show(0, {}, "`lps[0]` is always 0. `j` is the length of the prefix that currently matches.");
+        for (let i = 1; i < p.length; i += 1) {
+            while (j && p[i] !== p[j]) { const o = j; show(i, { [i]: "a", [j]: "o", ...range(0, j - 1, "w") }, `\`${p[i]}\` differs from \`${p[j]}\`. Do not start over: fall back to \`lps[${o - 1}] = ${L[o - 1]}\`.`); j = L[j - 1]; }
+            const hit = p[i] === p[j]; const k = j; if (hit) j += 1; L[i] = j;
+            show(i, hit ? { ...range(0, k, "d"), ...range(i - k, i, "c"), [i]: "a" } : { [i]: "a" }, hit ? `\`${p[i]}\` equals \`p[${k}]\`. The matching prefix grows to ${j}: \`${p.slice(0, j)}\`.` : `\`${p[i]}\` matches nothing, so \`lps[${i}] = 0\`.`);
+        }
+        f(row("pattern", cells(p)), row("lps", cells(L, range(0, 6, "d"))), "!After a mismatch the search jumps to the next useful prefix instead of moving back in the text.");
     });
 
     widget("all-t50-flow", "Summing [3, 1, 4] in two directions", [
@@ -3007,6 +3820,36 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         show(-1, "`expression` gets its right side.", "d");
         f(ntree({ t: "+", s: "d", c: [{ t: "2" }, { t: "*", s: "d", c: [{ t: "3" }, { t: "-", s: "d", c: [{ t: "4" }, { t: "1" }] }] }] }, 420), "!The tree holds the precedence: lower nodes are computed first. The value is 11.");
     });
+    // ---- section animations ----
+    widget("all-t50-more-reroot", "Sum of distances from every node", (f) => {
+        const E = [["A", "B"], ["A", "C"], ["C", "D"], ["C", "E"]], G = { at: { A: [200, 30], B: [100, 100], C: [300, 100], D: [230, 180], E: [370, 180] }, edges: E, w: 460, h: 220 };
+        const size = { A: 5, B: 1, C: 3, D: 1, E: 1 }, ans = {}, sub = () => Object.fromEntries("ABCDE".split("").map((v) => [v, ans[v] !== undefined ? `sum ${ans[v]}` : `size ${size[v]}`]));
+        f(graph(G), "How far is it from each node to all others together? One DFS per node would cost `O(N^2)`.");
+        f(graph(G, { D: "d", E: "d", B: "d" }, {}, { D: "size 1", E: "size 1", B: "size 1" }), "First pass, from the leaves up: count the nodes in each subtree.");
+        f(graph(G, { C: "a", D: "d", E: "d", B: "d" }, {}, { C: "size 3", D: "size 1", E: "size 1", B: "size 1" }), "C has itself and two leaves: size 3.");
+        ans.A = 6; f(graph(G, { A: "a" }, {}, sub()), "For the root A the distances are `1 + 1 + 2 + 2 = 6`.");
+        [["A", "B"], ["A", "C"], ["C", "D"], ["C", "E"]].forEach(([p, c]) => { const s = size[c]; ans[c] = ans[p] - s + (5 - s); f(graph(G, { [p]: "c", [c]: "a" }, { [`${p}-${c}`]: "a" }, sub()), `Move from ${p} to ${c}: ${s} node${s > 1 ? "s" : ""} ${s > 1 ? "get" : "gets"} closer by 1, and ${5 - s} get further away. \`${ans[p]} - ${s} + ${5 - s} = ${ans[c]}\`.`); });
+        f(graph(G, { A: "d", B: "d", C: "d", D: "d", E: "d" }, {}, sub()), "!Two passes give all five answers. Each answer follows from its neighbour in constant time.");
+    });
+    widget("all-t50-more-parse", "Reading 2 + 3 * ( 4 - 1 )", (f) => {
+        const t = "2 + 3 * ( 4 - 1 )".split(" "), S = []; let p = 0;
+        const show = (note) => f(cells(t, { ...range(0, p - 1, "m"), ...(p < t.length ? { [p]: "a" } : {}) }), row("open calls", chips(S, { [S.length - 1]: "a" })), note);
+        show("One function per rule. The open calls always show where we are in the text.");
+        const call = (n, g) => { S.push(n); const r = g(); S.pop(); return r; };
+        const factor = () => call("factor", () => { if (t[p] === "(") { show("`factor` sees a bracket. It starts a new `expression` for the inside."); p += 1; const v = expr(); p += 1; show(`The closing bracket ends that part. Its value is ${v}.`); return v; } const v = +t[p]; show(`\`factor\` reads the number ${v}.`); p += 1; return v; });
+        const term = () => call("term", () => { let v = factor(); while (t[p] === "*") { show("`term` sees `*` and wants another factor **before** it returns. That is precedence."); p += 1; const w = factor(); show(`\`term\` computes \`${v} * ${w} = ${v * w}\`.`); v *= w; } return v; });
+        const expr = () => call("expression", () => { let v = term(); while (t[p] === "+" || t[p] === "-") { const o = t[p]; show(`\`expression\` sees \`${o}\` and asks for the next term.`); p += 1; const w = term(), r = o === "+" ? v + w : v - w; show(`\`expression\` computes \`${v} ${o} ${w} = ${r}\`.`); v = r; } return v; });
+        const r = expr();
+        show(`!The result is ${r}. Nobody compared precedences: the nesting of the functions did it.`);
+    });
+    widget("all-t50-fold", "Fold: many values become one", (f) => {
+        const a = [4, 7, 2, 9, 5]; let s = 0, m = -99;
+        f(cells(a), row("sum / max", chips([0, "-"])), "A fold starts with a neutral value and takes in one element at a time.");
+        a.forEach((x, i) => { const o = s; s += x; m = Math.max(m, x); f(cells(a, { ...range(0, i - 1, "m"), [i]: "a" }), row("sum / max", chips([s, m], { 0: "a" })), `\`${o} + ${x} = ${s}\`, and the largest so far is ${m}.`); });
+        let n = 27; const d = []; f(row("seed", chips([n])), "An **unfold** goes the other way: one seed grows into many values. Here are the digits of 27 in base 2.");
+        while (n) { const b = n % 2, o = n; n = (n - b) / 2; d.unshift(b); f(row("seed", chips([n], { 0: "a" })), row("grown", chips(d, { 0: "d" })), `\`${o}\` gives the digit ${b} and leaves ${n}.`); }
+        f(row("fold", chips(["list -> value"], { 0: "d" })), row("unfold", chips(["value -> list"], { 0: "d" })), "!Many recursive functions are one of these two patterns, or an unfold followed by a fold.");
+    });
 
     widget("all-t51-tail", "Frames for sum(4)", [
         { value: "normal", label: "Normal recursion", run: (f) => {
@@ -3052,6 +3895,22 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             if (d) { h[i] = 1 + Math.max(0, ...k.map((x) => h[x])); m[i] = "d"; s(`\`${t[i]}\` is marked done, so its children have their heights: ${h[i]}.`); } else { st.push([i, 1]); k.forEach((x) => st.push([x, 0])); m[i] = "c"; s(`First visit to \`${t[i]}\`: push it as done${k.length ? `, then its children ${k.map((x) => t[x]).join(" and ")}` : ""}.`); }
         }
         s("!Height 3. The mark \"done\" plays the role of the return address.");
+    });
+    // ---- section animations ----
+    widget("all-t51-more-trampoline", "sum(4) on a trampoline", (f) => {
+        const show = (S, B, note) => f(panes([["call stack", S, { [S.length - 1]: "a" }, true], ["returned to the loop", B, { [B.length - 1]: "d" }]]), note);
+        show(["loop"], [], "The loop calls the function. The function never calls itself; it only hands back the next step.");
+        let acc = 0; const B = [];
+        for (let n = 4; n > 0; n -= 1) { show(["loop", `sum(${n}, ${acc})`], B, `Run \`sum(${n}, ${acc})\`. It does not call \`sum(${n - 1}, ${acc + n})\`.`); acc += n; B.push(`do sum(${n - 1}, ${acc})`); show(["loop"], B, "It returns a small function instead. Its frame is gone **before** the next step begins."); }
+        show(["loop", `sum(0, ${acc})`], B, `\`sum(0, ${acc})\` returns the number ${acc}, not a function. So the loop stops.`);
+        show(["loop"], [String(acc)], "!The stack was never higher than two frames. With `sum(1,000,000)` it would be just the same.");
+    });
+    widget("all-t51-own-stack", "Postorder with your own stack", (f) => {
+        const a = [1, 2, 3, 4, 5], S = [[0, "enter"]], out = [], m = {};
+        const show = (note, i) => f(tree(a, i === undefined ? m : { ...m, [i]: "a" }), row("stack", chips(S.map(([k, s]) => `${a[k]} ${s}`), { [S.length - 1]: "a" })), row("output", chips(out)), note);
+        show("Each entry stores a node **and** a state: just entered, or children finished.");
+        while (S.length) { const [i, s] = S.pop(); if (s === "enter") { S.push([i, "done"]); const kids = [2 * i + 2, 2 * i + 1].filter((k) => k < 5); kids.forEach((k) => S.push([k, "enter"])); m[i] = "c"; show(kids.length ? `Enter ${a[i]}: put it back as \`done\`, and its children on top. The right one goes first, so the left one comes out first.` : `Enter ${a[i]}: it has no children, so only \`done\` goes back.`, i); } else { out.push(a[i]); show(`${a[i]} comes back as \`done\`: both children are finished. Write it down.`, i); m[i] = "d"; } }
+        show("!`4 5 2 3 1` is postorder. The state replaces the place in the code where a recursive call would have continued.");
     });
 
     /* draws a decision tree while a depth-first search walks through it */
@@ -3113,6 +3972,32 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         const { show } = walkTree(f, root, 420, 66, 21, (n) => { if (n.leaf) o.push(n.v); return [n === root ? "Choose where the first part ends." : n.bad ? `\`${n.t}\` is not a palindrome. Prune this branch.` : n.leaf ? `The end is reached: \`${n.v}\`.` : `\`${n.t}\` is a palindrome. Continue with the rest.`, [row("results", chips(o))]]; });
         show("!Two ways. Checking each part immediately removed the useless branches.", row("results", chips(o, { 0: "d", 1: "d" })));
     });
+    // ---- section animations ----
+    widget("all-t52-two-trees", "Subsets of 1, 2, 3", [
+        { value: "include", label: "include or exclude", run: (f) => { const done = new Set(); let hot = "", got = [];
+            const pic = (p) => ({ t: p === "" ? "{}" : [...p].map((b, i) => (b === "1" ? i + 1 : "")).join("") || "{}", s: p === hot ? "a" : done.has(p) ? "d" : "", c: p.length < 3 && (done.has(p) || p === hot) ? [pic(p + "1"), pic(p + "0")] : [] });
+            f(ntree({ t: "{}", s: "a" }, 640, 62, 17), "One level per element. Left means take it, right means leave it.");
+            const go = (p) => { hot = p; done.add(p); if (p.length === 3) got.push([...p].map((b, i) => (b === "1" ? i + 1 : "")).join("") || "{}"); f(ntree(pic(""), 640, 62, 17), row("subsets", chips(got)), p.length === 3 ? "All three decisions are made: this **leaf** is a subset." : `${p.length ? `Element ${p.length} is ${p.at(-1) === "1" ? "in" : "out"}. ` : ""}Decide about element ${p.length + 1}.`); if (p.length < 3) { go(p + "1"); go(p + "0"); } };
+            go(""); f(row("subsets", chips(got, range(0, 7, "d"))), "!8 leaves, 8 subsets. The 7 inner nodes are only stations on the way."); } },
+        { value: "pick", label: "pick the next element", run: (f) => { const N = []; let hot = "x"; const pic = (p) => ({ t: p || "{}", s: p === hot ? "a" : "d", c: N.filter((q) => q.length === p.length + 1 && q.startsWith(p)).map(pic) });
+            f(ntree({ t: "{}", s: "" }, 560, 62, 17), "Every node is a result. A loop chooses the next element, always to the right of the last one.");
+            const go = (p, s) => { hot = p; N.push(p); f(ntree(pic(""), 560, 62, 17), row("subsets", chips(N.map((x) => x || "{}"), { [N.length - 1]: "a" })), `Record \`${p || "{}"}\`. ${s > 3 ? "Nothing stands to the right, so go back." : `The loop may now pick ${[1, 2, 3].slice(s - 1).join(" or ")}.`}`); for (let i = s; i <= 3; i += 1) go(p + i, i + 1); };
+            go("", 1); f(ntree(pic("x" === hot ? "" : ""), 560, 62, 17), "!8 nodes, 8 subsets, and no node is wasted. This shape also makes it easy to skip duplicates."); } },
+    ]);
+    widget("all-t52-dups", "Subsets of 1, 2, 2", (f) => {
+        const a = [1, 2, 2], N = [], X = []; let hot = "";
+        const pic = (p) => ({ t: p.v, s: p.k === hot ? "a" : p.x ? "o" : "d", c: N.filter((q) => q.up === p.k).map(pic) }); const root = { v: "{}", k: "r" };
+        const show = (note) => f(row("sorted", cells(a)), ntree(pic(root), 560, 62, 17), note);
+        hot = "r"; show("Sort first, so that equal values stand next to each other.");
+        let id = 0; const go = (up, p, s) => { for (let i = s; i < 3; i += 1) { id += 1; const k = `n${id}`, dup = i > s && a[i] === a[i - 1]; N.push({ v: [...p, a[i]].join(""), k, up, x: dup }); hot = k; if (dup) { X.push(k); show(`On this level a 2 was already tried. A second one would repeat the same subsets, so **skip** it.`); hot = ""; continue; } show(`Pick \`${a[i]}\`: the new subset is \`${[...p, a[i]].join(" ")}\`.${p.at(-1) === a[i] ? " The same value is fine on a deeper level: it is the other copy." : ""}`); go(k, [...p, a[i]], i + 1); } };
+        go("r", [], 0); hot = "";
+        show("!6 different subsets, each found once. `i > start` is the important part: it skips only on the same level.");
+    });
+    widget("all-t52-start", "Pairs from 1, 2, 3", [["i + 1", "combinations", (i) => i + 1, false], ["i", "with reuse", (i) => i, false], ["0", "permutations", () => 0, true]].map(([value, label, st, used]) => ({ value: label, label: `${label}: ${value}`, run: (f) => {
+        const a = [1, 2, 3], out = []; f(cells(a), `After picking index \`i\`, the next loop starts at \`${value}\`${used ? " and skips used elements" : ""}.`);
+        for (let i = 0; i < 3; i += 1) { const s = st(i); f(cells(a, { ...(used ? {} : range(0, s - 1, "m")), ...range(s, 2, "c"), [i]: used ? "o" : s <= i ? "c" : "a" }, { [i]: "first" }), row("pairs", chips(out)), `First pick: ${a[i]}. Allowed for the second pick: ${a.filter((_, j) => j >= s && !(used && j === i)).join(", ") || "nothing"}.`); const n = out.length; for (let j = s; j < 3; j += 1) if (!(used && j === i)) out.push(`${a[i]}${a[j]}`); if (out.length > n) f(row("pairs", chips(out, range(n, out.length - 1, "a"))), `This gives ${out.slice(n).join(", ")}.`); }
+        f(row("pairs", chips(out, range(0, out.length - 1, "d"))), `!${out.length} results. ${label === "combinations" ? "Each pair appears once, and no element twice." : label === "with reuse" ? "An element may follow itself, but the order never repeats." : "The order matters, so 12 and 21 both appear."}`);
+    } })));
 
     widget("all-t53-prune", "How much does an early check save?", (f) => {
         const n = 4;
@@ -3168,6 +4053,23 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         };
         for (let r = 0; r < 3 && !done; r += 1) for (let c = 0; c < 4 && !done; c += 1) go(r, c, 0);
         f(grid(g, Object.fromEntries(Object.keys(m).map((k) => [k, "d"]))), row("word", cells(w, range(0, 2, "d"))), "!Found. Marks were removed on every way back, so other paths could use those cells.");
+    });
+    // ---- section animations ----
+    widget("all-t53-more-sudoku", "Fill the cell with the fewest choices first", (f) => {
+        const g = [[1, "", "", 4], ["", 4, 1, ""], ["", 1, 4, ""], [4, "", "", 1]];
+        const opt = (r, c) => [1, 2, 3, 4].filter((d) => { for (let k = 0; k < 4; k += 1) if (g[r][k] === d || g[k][c] === d) return false; const R = r & 2, C = c & 2; return ![g[R][C], g[R][C + 1], g[R + 1][C], g[R + 1][C + 1]].includes(d); });
+        f(grid(g), "A small Sudoku: each row, column and 2 x 2 box holds the digits 1 to 4.");
+        let first = true;
+        for (;;) { const E = []; g.forEach((r, i) => r.forEach((v, j) => { if (v === "") E.push([i, j, opt(i, j)]); })); if (!E.length) break; E.sort((a, b) => a[2].length - b[2].length); const [r, c, o] = E[0]; const m = Object.fromEntries(E.map((e) => [`${e[0]},${e[1]}`, "c"])); f(grid(g, { ...m, [`${r},${c}`]: "a" }), row("choices here", chips(o)), `${E.length} cell${E.length > 1 ? "s are" : " is"} empty. Cell (${r}, ${c}) has the fewest choices: ${o.join(" or ")}.`); g[r][c] = first ? 2 : o[0]; f(grid(g, { [`${r},${c}`]: "d" }), first ? "Try 2. This one guess decides the rest." : `Only ${o[0]} is possible. No guess needed.`); first = false; }
+        f(grid(g, Object.fromEntries(g.flatMap((r, i) => r.map((_, j) => [`${i},${j}`, "d"])))), "!One guess instead of up to two at every cell. Fewer choices near the top of the tree cut away whole branches.");
+    });
+    widget("all-t53-wordgrid", "Searching CODE in a grid", (f) => {
+        const g = ["COT", "OAX", "DEB"].map((r) => Array.from(r)), W = "CODE", on = [];
+        const show = (r, c, k, note) => f(grid(g, { ...Object.fromEntries(on.map((x) => [x, "d"])), [`${r},${c}`]: k }), row("path", chips(on.map((x) => { const [i, j] = x.split(","); return g[i][j]; }))), note);
+        f(grid(g), "Start at a C and move to neighbouring cells. No cell may be used twice in one path.");
+        const go = (r, c, i) => { if (g[r]?.[c] === undefined || on.includes(`${r},${c}`)) return false; if (g[r][c] !== W[i]) return false; on.push(`${r},${c}`); show(r, c, "a", `(${r}, ${c}) is \`${W[i]}\`, letter ${i + 1}. Mark it as used.`); if (i === 3) return true; for (const [a, b] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) if (go(r + a, c + b, i + 1)) return true; on.pop(); show(r, c, "c", `No neighbour gives \`${W[i + 1]}\`. **Remove the mark** at (${r}, ${c}) and go back.`); return false; };
+        go(0, 0, 0);
+        f(grid(g, Object.fromEntries(on.map((x) => [x, "d"]))), "!Found. In a flood fill the marks would stay, but here a cell must become free again for other paths.");
     });
 
     const pickIv = (f, v, max, intro, end) => {
@@ -3231,6 +4133,21 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         f(ntree(h[0], 460, 58, 17), "Left adds a 0 and right adds a 1.");
         f(ntree(h[0], 460, 58, 17), "!`a` needs 1 bit, `b` 2 bits, and `c` and `d` 3 bits: `5 + 4 + 3 + 3 = 15` bits instead of 18 with two bits each.");
     });
+    // ---- section animations ----
+    widget("all-t54-coins", "Amount 6 with coins 1, 3, 4", (f) => {
+        let r = 6; const G = [];
+        f(row("coins", chips([4, 3, 1])), "Greedy: always take the largest coin that fits.");
+        [4, 1, 1].forEach((c) => { G.push(c); r -= c; f(row("greedy", chips(G, { [G.length - 1]: "a" })), row("still to pay", chips([r])), `Take ${c}. ${r} is left.`); });
+        const d = [0]; f(row("fewest coins", cells(["0", "", "", "", "", "", ""], { 0: "d" })), "Greedy needs 3 coins. Now dynamic programming: find the best for every smaller amount first.");
+        for (let a = 1; a <= 6; a += 1) { const o = [1, 3, 4].filter((c) => c <= a).map((c) => [d[a - c] + 1, c]); const [b, c] = o.reduce((x, y) => (y[0] < x[0] ? y : x)); d[a] = b; f(row("fewest coins", cells(Array.from({ length: 7 }, (_, i) => d[i] ?? ""), { [a]: "a", [a - c]: "c" })), `Amount ${a}: the last coin is ${o.map((x) => x[1]).join(" or ")}. Best is ${c}, on top of amount ${a - c}: ${b} coin${b > 1 ? "s" : ""}.`); }
+        f(row("greedy", chips([4, 1, 1], range(0, 2, "o"))), row("best", chips([3, 3], range(0, 1, "d"))), "!`3 + 3` beats `4 + 1 + 1`. One counterexample is enough: greedy is wrong for these coins.");
+    });
+    widget("all-t54-reach", "Farthest reach: 2 4 1 1 3 1 0", (f) => {
+        const a = [2, 4, 1, 1, 3, 1, 0]; let far = 0, end = 0, j = 0;
+        f(cells(a), "Each number tells how far you may jump from there. How many jumps to the end?");
+        for (let i = 0; i < 6; i += 1) { const up = i + a[i] > far; far = Math.max(far, i + a[i]); f(cells(a, { ...range(0, i - 1, "m"), ...range(i, Math.min(far, 6), "w"), [i]: "a" }), row("reach / jumps", chips([Math.min(far, 6), j])), `From index ${i} you reach index ${i + a[i]}. ${up ? "That is further than before." : "No improvement."}`); if (i === end) { j += 1; end = far; f(cells(a, { ...range(0, i, "m"), ...range(i + 1, Math.min(end, 6), "c") }), row("reach / jumps", chips([Math.min(far, 6), j], { 1: "a" })), `This was the last index of the current jump. Count jump ${j}; it covers everything up to ${Math.min(end, 6)}.`); if (end >= 6) break; } }
+        f(row("jumps", chips([j], { 0: "d" })), "!Only the farthest reach matters, never which cell gave it. That is why greedy is safe here.");
+    });
 
     widget("all-t55-topk", "The three largest of a stream", (f) => {
         const a = [5, 9, 2, 7, 8, 1, 10];
@@ -3287,6 +4204,17 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             f(row("remaining", kv(c)), row("time line", chips(out, { [t - 1]: a ? "a" : "o" })), a ? `Time ${t}: run ${a}. It may run again at time ${t + 3}.` : `Time ${t}: everything left is cooling, so wait.`);
         }
         f(row("time line", chips(out, Object.fromEntries(out.map((x, i) => [i, x === "A" ? "d" : x === "idle" ? "o" : "c"])))), "!Seven units. A forms the frame: `(3 - 1) * 3 + 1 = 7`.");
+    });
+    // ---- section animations ----
+    widget("all-t55-lazy", "Deleting 3 and 5 from a heap, later", (f) => {
+        let h = [2, 3, 5, 8, 9]; const gone = new Set();
+        const show = (note, m = {}) => f(tree(h, { ...Object.fromEntries(h.map((x, i) => [i, gone.has(x) ? "o" : ""]).filter((x) => x[1])), ...m }, {}, 380), row("deleted, but still inside", chips(gone)), note);
+        const pop = () => { const v = h[0]; h = h.slice(1).sort((a, b) => a - b); return v; };
+        show("A heap knows only its smallest value. Finding 5 inside would mean searching everything.");
+        gone.add(5); show("Delete 5: just write it down. The heap stays as it is."); gone.add(3); show("Delete 3: the same. Both operations cost `O(1)`.");
+        pop(); show("Pop the smallest value: 2 is valid, so return it."); show("Pop again: 3 is on top, but it is on the list of deleted values.", { 0: "a" });
+        pop(); gone.delete(3); show("Throw it away and look again. 5 is on top and also deleted.", { 0: "a" }); pop(); gone.delete(5); show("Throw it away too. Now 8 is on top, which is valid.", { 0: "d" });
+        show("!Each outdated entry is thrown away once, when it reaches the top. So the extra cost is `O(log N)` per delete.");
     });
 
     widget("all-t56-bend", "What is returned, what is recorded", (f) => {
@@ -3359,6 +4287,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         go(0);
         f(tree(t, { 5: "d", 2: "d", 6: "d" }, s), row("best", chips([b], { 0: "d" })), "!The best path is 15 - 20 - 7 with sum 42. The root made it worse, so it is not part of it.");
     });
+    // ---- section animations ----
+    widget("all-t56-thread", "Inorder without a stack", (f) => {
+        const V = [4, 2, 6, 1, 3], L = { 4: 2, 2: 1 }, R = { 4: 6, 2: 3 }, th = {}, out = []; const at = { 4: [230, 30], 2: [130, 100], 6: [330, 100], 1: [70, 175], 3: [200, 175] };
+        const show = (c, note, p) => { const m = Object.fromEntries(out.map((x) => [x, "d"])); if (p) m[p] = "c"; if (c) m[c] = "a"; f(graph({ at, edges: [[4, 2], [4, 6], [2, 1], [2, 3], ...Object.entries(th).map(([a, b]) => [a, String(b)])], directed: true, w: 420, h: 215 }, m, Object.fromEntries(Object.entries(th).map(([a, b]) => [`${a}-${b}`, "a"]))), row("output", chips(out)), note); };
+        show(4, "Start at 4. The highlighted links are threads: temporary ways back up."); let c = 4;
+        while (c) { if (!L[c]) { out.push(c); const n = R[c] || th[c]; show(c, `${c} has no left child. Write it, then go right${th[c] ? " over the thread" : ""}.`); c = n; } else { let p = L[c]; while (R[p]) p = R[p]; if (!th[p]) { th[p] = c; show(c, `The rightmost node of the left side of ${c} is ${p}. Put a thread from ${p} back to ${c}, then go left.`, p); c = L[c]; } else { delete th[p]; out.push(c); show(c, `We came back to ${c} over the thread from ${p}. Remove it, write ${c} and go right.`, p); c = R[c]; } } }
+        show(0, "!`1 2 3 4 6` with two pointers and no stack. All threads are gone, so the tree is as it was.");
+    });
 
     const rebuild = (f, post) => {
         const pre = [3, 9, 20, 15, 7], ino = [9, 3, 15, 20, 7], po = [9, 15, 7, 20, 3];
@@ -3420,6 +4356,15 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             f(tree(t, { 2: "d" }), "!One path down and no recursion: `O(H)` time and `O(1)` memory.");
         } },
     ]);
+    // ---- section animations ----
+    widget("all-t57-more-lca", "Where do the ways to the two nodes part?", [
+        { value: "tree", label: "binary tree: 6 and 4", run: (f) => { const a = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], m = {}, subs = {}; f(tree(a), "Ask every node: did you find 6 or 4 below you?");
+            const go = (i) => { if (i >= a.length || a[i] === null) return null; if (a[i] === 6 || a[i] === 4) { m[i] = "d"; subs[i] = `found ${a[i]}`; f(tree(a, m, subs), `Node ${a[i]} is one of the two. Report it upward.`); return a[i]; } const l = go(2 * i + 1), r = go(2 * i + 2); const v = l !== null && r !== null ? a[i] : l ?? r; m[i] = l !== null && r !== null ? "a" : v !== null ? "c" : "m"; subs[i] = v === null ? "nothing" : `sends ${v}`; f(tree(a, m, subs), l !== null && r !== null ? `Both sides of ${a[i]} report something. So ${a[i]} is the LCA.` : v !== null ? `Only one side of ${a[i]} reports ${v}. Pass it on.` : `Nothing below ${a[i]}.`); return v; };
+            go(0); f(tree(a, { 1: "d", 3: "c", 10: "c" }), "!The LCA of 6 and 4 is 5. Each node was asked once: `O(N)`."); } },
+        { value: "bst", label: "search tree: 10 and 14", run: (f) => { const a = [20, 8, 22, 4, 12, null, null, null, null, 10, 14], m = {}; let i = 0; f(tree(a), "In a search tree the values themselves show the way.");
+            for (;;) { const v = a[i]; if (v > 14) { m[i] = "c"; f(tree(a, { ...m, [i]: "a" }), `10 and 14 are both smaller than ${v}. Go left.`); i = 2 * i + 1; } else if (v < 10) { m[i] = "c"; f(tree(a, { ...m, [i]: "a" }), `Both are larger than ${v}. Go right.`); i = 2 * i + 2; } else break; }
+            f(tree(a, { ...m, [i]: "a", 9: "c", 10: "c" }), `10 is smaller than ${a[i]} and 14 is larger. The ways part here.`); f(tree(a, { [i]: "d" }), "!The LCA is 12, found on one walk down: `O(h)` and no extra memory."); } },
+    ]);
 
     const wave = (f, open, src, intro, end, say) => {
         const d = open.map((r) => r.map((x) => (x ? "" : "#"))), m = {};
@@ -3479,6 +4424,15 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         f(graph(g, { hit: "d", hot: "d", dot: "d", dog: "d", cog: "d" }, { "hit-hot": "d", "hot-dot": "d", "dot-dog": "d", "dog-cog": "d" }), "`dot` has the neighbour `dog`, which belongs to the other wave. They meet.");
         f(graph(g, { hit: "d", hot: "d", dot: "d", dog: "d", cog: "d" }, { "hit-hot": "d", "hot-dot": "d", "dot-dog": "d", "dog-cog": "d" }), "!A chain of 5 words. Two short waves visit far fewer words than one long wave.");
     });
+    // ---- section animations ----
+    widget("all-t58-two-waves", "One wave against two waves", [["one", "one wave"], ["two", "two waves"]].map(([value, label]) => ({ value, label, run: (f) => {
+        const R = 7, C = 11, S = [3, 2], T = [3, 8], m = {}; let A = [S], B = [T]; const sa = new Set([S.join()]), sb = new Set([T.join()]); const g = Array.from({ length: R }, () => Array(C).fill("")); g[3][2] = "S"; g[3][8] = "T";
+        const paint = () => { sa.forEach((k) => (m[k] = "d")); if (value === "two") sb.forEach((k) => (m[k] = "c")); m[S.join()] = "a"; m[T.join()] = "a"; };
+        const wave = (F, s) => { const n = []; F.forEach(([r, c]) => [[0, 1], [1, 0], [0, -1], [-1, 0]].forEach(([a, b]) => { const k = [r + a, c + b]; if (k[0] >= 0 && k[0] < R && k[1] >= 0 && k[1] < C && !s.has(k.join())) { s.add(k.join()); n.push(k); } })); return n; };
+        paint(); f(grid(g, { ...m }), "Find the shortest way from S to T. They are 6 steps apart.");
+        for (let k = 1; k <= 6; k += 1) { if (value === "one" || k % 2) A = wave(A, sa); else B = wave(B, sb); paint(); const n = sa.size + (value === "two" ? sb.size : 0); f(grid(g, { ...m }), row("cells visited", chips([n], { 0: "a" })), value === "one" ? `Wave ${k} from S.` : `Wave ${Math.ceil(k / 2)} from ${k % 2 ? "S" : "T"}.`); if ([...sa].some((x) => sb.has(x))) break; }
+        f(grid(g, { ...m }), row("cells visited", chips([sa.size + (value === "two" ? sb.size : 0)], { 0: "d" })), value === "one" ? "!The circle must grow until it reaches T, so it covers most of the grid." : "!Two small circles meet in the middle and cover clearly fewer cells. With many neighbours per vertex the difference is enormous.");
+    } })));
 
     const dfsCycle = (f, g, start, intro, yes, no) => {
         const N = {}, m = {}, e = {}, sub = () => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v === "a" ? "grey" : v === "d" ? "black" : ""]));
@@ -3547,6 +4501,20 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         ["E", "A", "B", "C", "D"].forEach((u) => { const t = N[u].map((v) => m[v]); const c = K.find((k) => !t.includes(k)); const n = K.indexOf(c); m[u] = c; f(graph(g, m), n ? `${u}: ${n} colour(s) are used by its neighbours. Take colour ${n + 1}.` : `${u}: the first colour is free.`); });
         f(graph(g, m), "!Three colours are enough. Two are not, because A, B and E form a triangle.");
     });
+    // ---- section animations ----
+    widget("all-t59-more-bipartite", "Colouring with two colours", [["even", "even cycle", ["A", "B", "C", "D"]], ["odd", "odd cycle", ["A", "B", "C", "D", "E"]]].map(([value, label, V]) => ({ value, label, run: (f) => {
+        const n = V.length, G = { at: Object.fromEntries(V.map((v, i) => [v, [180 + 110 * Math.sin((2 * Math.PI * i) / n), 125 - 90 * Math.cos((2 * Math.PI * i) / n)]])), edges: V.map((v, i) => [v, V[(i + 1) % n]]), w: 360, h: 255 }; const col = { A: "blue" }, q = ["A"];
+        const M = () => Object.fromEntries(Object.entries(col).map(([k, c]) => [k, c === "blue" ? "c" : "d"])); f(graph(G, M(), {}, { ...col }), "Give A the first colour. Every neighbour must get the other one."); let bad = null;
+        while (q.length && !bad) { const u = q.shift(), i = V.indexOf(u); for (const v of [V[(i + 1) % n], V[(i + n - 1) % n]]) { if (!col[v]) { col[v] = col[u] === "blue" ? "green" : "blue"; q.push(v); f(graph(G, { ...M() }, { [`${u}-${v}`]: "a" }, { ...col }), `${u} is ${col[u]}, so ${v} becomes ${col[v]}.`); } else if (col[v] === col[u]) { bad = [u, v]; f(graph(G, { ...M(), [u]: "a", [v]: "a" }, { [`${u}-${v}`]: "a" }, { ...col }), `${u} and ${v} are neighbours, but both are ${col[u]}. Conflict!`); break; } else f(graph(G, { ...M() }, { [`${u}-${v}`]: "d" }, { ...col }), `${u} and ${v} already have different colours. Fine.`); } }
+        f(graph(G, M(), {}, { ...col }), bad ? "!Five vertices in a circle: the colours alternate and must collide. An odd cycle is never bipartite." : "!Every edge joins two different colours, so the graph is bipartite.");
+    } })));
+    widget("all-t59-kahn", "Taking what no longer waits for anything", (f) => {
+        const E = [["A", "C"], ["B", "C"], ["B", "D"], ["C", "E"], ["D", "E"], ["E", "F"]], V = Array.from("ABCDEF"), d = Object.fromEntries(V.map((v) => [v, E.filter((e) => e[1] === v).length])), G = { at: { A: [50, 50], B: [50, 160], C: [180, 50], D: [180, 160], E: [310, 105], F: [430, 105] }, edges: E, directed: true, w: 480, h: 205 }; const q = V.filter((v) => !d[v]), out = [], em = {};
+        const show = (note, hot) => f(graph(G, { ...Object.fromEntries(q.map((v) => [v, "c"])), ...Object.fromEntries(out.map((v) => [v, "d"])), ...(hot ? { [hot]: "a" } : {}) }, em, Object.fromEntries(V.map((v) => [v, out.includes(v) ? "" : `waits: ${d[v]}`]))), row("ready", chips(q)), row("order", chips(out)), note);
+        show("Below each vertex: how many arrows still point at it. A and B wait for nothing.");
+        while (q.length) { const u = q.shift(); out.push(u); const fr = []; E.filter((e) => e[0] === u).forEach(([a, b]) => { d[b] -= 1; em[`${a}-${b}`] = "d"; if (!d[b]) { q.push(b); fr.push(b); } }); show(`Take ${u} and remove its arrows.${fr.length ? ` ${fr.join(" and ")} ${fr.length > 1 ? "are" : "is"} ready now.` : " Nothing new becomes ready."}`, u); }
+        show("!All 6 vertices are lined up, so there is no cycle. In a cycle every vertex would wait for another one, and the queue would run empty too early.");
+    });
 
     const INF = "∞";
     widget("all-t60-relax", "Relaxing one edge", (f) => {
@@ -3600,6 +4568,27 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         for (let k = 0; k < 3; k += 1) { let n = 0; for (let i = 0; i < 3; i += 1) for (let j = 0; j < 3; j += 1) if (d[i][k] + d[k][j] < d[i][j]) { const o = d[i][j]; d[i][j] = d[i][k] + d[k][j]; n += 1; f(g({ [`${i},${j}`]: "a", [`${i},${k}`]: "c", [`${k},${j}`]: "c" }), `Stop ${k} allowed: \`${i} -> ${k} -> ${j}\` costs ${d[i][j]}, better than ${o === Infinity ? "no route" : o}.`); } if (!n) f(g(), `Stop ${k} improves nothing.`); }
         f(g({ "0,2": "d", "1,0": "d", "2,1": "d" }), "!All pairs are ready after three rounds. The diagonal is still 0, so there is no negative cycle.");
     });
+    // ---- section animations ----
+    widget("all-t60-negative", "A negative edge breaks the promise", (f) => {
+        const G = { at: { A: [60, 110], B: [230, 40], C: [230, 180], D: [400, 110] }, edges: [["A", "B", 2], ["A", "C", 5], ["C", "B", -4], ["B", "D", 3]], directed: true, w: 460, h: 230 };
+        const show = (m, s, note, e = {}) => f(graph(G, m, e, s), note);
+        show({ A: "a" }, { A: "0" }, "Start at A. One edge, C to B, has the weight -4."); show({ A: "d", B: "c", C: "c" }, { A: "0", B: "2", C: "5" }, "From A: B costs 2 and C costs 5.", { "A-B": "a", "A-C": "a" });
+        show({ A: "d", B: "a", C: "c" }, { A: "0", B: "2 final", C: "5" }, "B has the smallest open distance, so Dijkstra declares it final. The idea: any other way to B is already longer."); show({ A: "d", B: "d", D: "c", C: "c" }, { A: "0", B: "2 final", C: "5", D: "5" }, "Go on from B: D costs `2 + 3 = 5`.", { "B-D": "a" });
+        show({ A: "d", B: "o", D: "c", C: "a" }, { A: "0", B: "2 final", C: "5", D: "5" }, "Now C: the way over C to B costs `5 - 4 = 1`. That is **less** than the final 2.", { "C-B": "a" }); show({ A: "d", B: "o", C: "d", D: "o" }, { A: "0", B: "should be 1", C: "5", D: "should be 4" }, "B was finished too early, and the error travels on to D.");
+        show({}, {}, "!The greedy choice is correct only when edges cannot make a path shorter. With negative weights, use Bellman-Ford.");
+    });
+    widget("all-t60-more-bellman", "Relax every edge, V - 1 times", (f) => {
+        const E = [["C", "D", 2], ["B", "C", -3], ["A", "C", 5], ["A", "B", 4]], V = Array.from("ABCD"), G = { at: { A: [60, 110], B: [210, 35], C: [280, 180], D: [420, 110] }, edges: E, directed: true, w: 480, h: 230 }, d = { A: 0 };
+        const s = () => Object.fromEntries(V.map((v) => [v, d[v] ?? "∞"])); f(graph(G, { A: "a" }, {}, s()), row("edge order", chips(E.map((e) => `${e[0]}${e[1]}`))), "The edges are in an unlucky order, so that you can see why several rounds are needed.");
+        for (let r = 1; r <= 4; r += 1) { let ch = 0; E.forEach(([a, b, w], i) => { const n = d[a] === undefined ? Infinity : d[a] + w, up = n < (d[b] ?? Infinity); if (up) { d[b] = n; ch += 1; } if (r < 3 || up) f(graph(G, { [a]: "c", [b]: up ? "a" : "c" }, { [`${a}-${b}`]: "a" }, s()), row("round / edge", chips([r, `${a}${b}`])), n === Infinity ? `Round ${r}: ${a} is not reached yet, so this edge cannot help.` : up ? `Round ${r}: over ${a}, ${b} costs \`${d[a]} + ${w} = ${n}\`. Improved.` : `Round ${r}: ${n} is no better than ${d[b]}.`); }); if (!ch) { f(graph(G, {}, {}, s()), `Round ${r} changed nothing, so we may stop.`); break; } }
+        f(graph(G, Object.fromEntries(V.map((v) => [v, "d"])), {}, s()), "!After round `k`, all paths with at most `k` edges are right. If round `V` still improves something, there is a negative cycle.");
+    });
+    widget("all-t60-more-floyd", "Allowing one more stop at a time", (f) => {
+        const I = Infinity, V = Array.from("ABCD"), D = [[0, 3, I, 7], [8, 0, 2, I], [5, I, 0, 1], [2, I, I, 0]]; const T = () => D.map((r) => r.map((x) => (x === I ? "∞" : x)));
+        f(grid(T(), {}, [V, V]), "The table holds the direct edges. ∞ means that there is no edge.");
+        V.forEach((k, K) => { const m = {}, t = []; for (let x = 0; x < 4; x += 1) { m[`${K},${x}`] = "c"; m[`${x},${K}`] = "c"; } f(grid(T(), m, [V, V]), `Now ${k} may be used as a stop. Only its row and column are needed.`); for (let i = 0; i < 4; i += 1) for (let j = 0; j < 4; j += 1) if (D[i][K] + D[K][j] < D[i][j]) { t.push(`${V[i]}${V[j]}: ${D[i][K]} + ${D[K][j]} = ${D[i][K] + D[K][j]}`); D[i][j] = D[i][K] + D[K][j]; m[`${i},${j}`] = "a"; } f(grid(T(), m, [V, V]), row("improved", chips(t)), t.length ? `${t.length} pair${t.length > 1 ? "s" : ""} became shorter over ${k}.` : `Nothing becomes shorter over ${k}.`); });
+        f(grid(T(), Object.fromEntries(V.flatMap((_, i) => V.map((__, j) => [`${i},${j}`, "d"]))), [V, V]), "!All pairs at once, with three short loops: `O(V^3)`. The stop `k` must be the outermost loop.");
+    });
 
     const MG = { at: { 0: [50, 110], 1: [190, 40], 2: [190, 180], 3: [340, 40], 4: [340, 180] }, w: 400, h: 230, edges: [["0", "1", 4], ["0", "2", 1], ["1", "2", 2], ["1", "3", 5], ["2", "4", 8], ["3", "4", 3], ["2", "3", 7]] };
     widget("all-t61-cut", "The cut property", (f) => {
@@ -3652,6 +4641,16 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(graph({ at, w: 400, h: 265, edges: E }, m, Object.fromEntries(E.map(([x, y]) => [`${x}-${y}`, "d"]))), row("total", chips([t], { 0: "d" })), "!The total is 20. One array of distances replaced a sorted list of all edges.");
     });
+    // ---- section animations ----
+    widget("all-t61-mst-vs", "Two trees of the same graph", (f) => {
+        const E = [["A", "B", 2], ["B", "C", 2], ["C", "D", 2], ["A", "D", 3]], G = { at: { A: [70, 50], B: [290, 50], C: [290, 180], D: [70, 180] }, edges: E, w: 360, h: 225 };
+        f(graph(G), "Four vertices in a square."); const m = {};
+        E.slice(0, 3).forEach(([a, b, w]) => { m[`${a}-${b}`] = "a"; f(graph(G, {}, { ...m }), `Kruskal takes ${a}-${b} with weight ${w}.`); m[`${a}-${b}`] = "d"; });
+        f(graph(G, {}, m), row("sum", chips(["2 + 2 + 2 = 6"], { 0: "d" })), "The MST is complete. A-D would close a cycle, so it is left out.");
+        f(graph(G, { A: "a", D: "a" }, m), row("A to D inside the MST", chips(["2 + 2 + 2 = 6"], { 0: "a" })), "But inside this tree, A and D are 6 apart, although they are direct neighbours with weight 3.");
+        f(graph(G, { A: "a" }, { "A-B": "d", "B-C": "d", "A-D": "d" }, { A: "0", B: "2", C: "4", D: "3" }), row("sum", chips(["2 + 2 + 3 = 7"], { 0: "a" })), "The shortest path tree from A uses A-D. Each distance is best, but the sum of the edges is 7.");
+        f(graph(G), "!The MST is the cheapest **network**. Dijkstra gives the shortest **ways from one start**. These are different questions.");
+    });
 
     const FN = (E, F) => ({ at: { s: [50, 110], a: [190, 40], b: [190, 180], t: [330, 110] }, w: 390, h: 230, directed: true, edges: E.map(([u, v, c]) => [u, v, `${F[u + v] || 0}/${c}`]) });
     const flowRun = (f, E, paths, intro, end) => {
@@ -3696,6 +4695,22 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         f(graph(g, { Cid: "a", j1: "c" }, { "Bob-j0": "d", "Ann-j1": "d", "Cid-j1": "a" }), "Cid asks for job 1. Ann would need job 0, Bob would need another job, but there is none.");
         f(graph(g, { Cid: "a", j2: "d" }, { "Bob-j0": "d", "Ann-j1": "d", "Cid-j2": "d" }), "Cid takes job 2 instead.");
         f(graph(g, { Ann: "d", Bob: "d", Cid: "d", j0: "d", j1: "d", j2: "d" }, { "Bob-j0": "d", "Ann-j1": "d", "Cid-j2": "d" }), "!All three jobs are filled. A simple \"first come, first served\" would have left Bob without a job.");
+    });
+    // ---- section animations ----
+    widget("all-t62-undo", "Sending a unit back", (f) => {
+        const G = { at: { s: [50, 110], a: [200, 35], b: [200, 185], t: [350, 110] }, edges: [["s", "a", "0/1"], ["s", "b", "0/1"], ["a", "b", "0/1"], ["a", "t", "0/1"], ["b", "t", "0/1"]], directed: true, w: 410, h: 230 }; const F = {};
+        const show = (m, e, note, x = 0) => f(graph({ ...G, edges: G.edges.map(([a, b]) => [a, b, `${F[a + b] || 0}/1`]) }, m, e), row("flow", chips([x])), note);
+        show({}, {}, "Every pipe can carry 1 unit. The best possible flow is 2: one unit above and one below."); show({ s: "a", a: "a", b: "a", t: "a" }, { "s-a": "a", "a-b": "a", "b-t": "a" }, "An unlucky first path: s, a, b, t."); F.sa = F.ab = F.bt = 1; show({}, { "s-a": "d", "a-b": "d", "b-t": "d" }, "Send 1 unit. Now s-a and b-t are full.", 1);
+        show({ s: "a", b: "a" }, { "s-b": "a" }, "From s only b can be reached, and b-t is full. Without backward edges we would stop here with 1.", 1); show({ s: "c", b: "a", a: "a" }, { "s-b": "a", "a-b": "a" }, "But a-b carries a unit, so there is a **backward edge** from b to a: we may take that unit back.", 1);
+        show({ s: "a", b: "a", a: "a", t: "a" }, { "s-b": "a", "a-b": "a", "a-t": "a" }, "The second path is s, b, a, t.", 1); F.sb = F.at = 1; F.ab = 0; show({}, { "s-a": "d", "a-t": "d", "s-b": "d", "b-t": "d" }, "The unit on a-b is cancelled. The first unit now leaves over a-t, the second one over b-t.", 2);
+        show({ t: "d" }, { "s-a": "d", "a-t": "d", "s-b": "d", "b-t": "d" }, "!The flow is 2. Backward edges let later paths correct earlier mistakes, so the order of the paths does not matter.", 2);
+    });
+    widget("all-t62-mincut", "Finding the narrowest place", (f) => {
+        const E = [["s", "a", "4/9"], ["s", "b", "3/3"], ["a", "b", "0/2"], ["a", "t", "4/4"], ["b", "t", "3/6"]], G = { at: { s: [50, 110], a: [210, 35], b: [210, 185], t: [370, 110] }, edges: E, directed: true, w: 430, h: 230 };
+        G.edges = [["s", "a", "6/9"], ["s", "b", "3/3"], ["a", "b", "2/2"], ["a", "t", "4/4"], ["b", "t", "5/6"]];
+        f(graph(G), row("flow", chips([9])), "The maximum flow is found: `6 + 3 = 9` leaves s. Which pipes limit it?"); f(graph(G, { s: "a" }), row("reachable", chips(["s"])), "Start at s and follow only pipes that still have room."); f(graph(G, { s: "d", a: "a" }, { "s-a": "a" }), row("reachable", chips(["s", "a"])), "s-a has 3 units of room, so a is reachable. s-b is full.");
+        f(graph(G, { s: "d", a: "d", b: "o", t: "o" }), row("reachable", chips(["s", "a"], { 0: "d", 1: "d" })), "From a, both a-b and a-t are full. The search ends: s and a on one side, b and t on the other."); f(graph(G, { s: "d", a: "d", b: "c", t: "c" }, { "s-b": "a", "a-b": "a", "a-t": "a" }), row("cut", chips(["s-b 3", "a-b 2", "a-t 4"], range(0, 2, "a"))), "The full pipes between the two sides form the cut: `3 + 2 + 4 = 9`.");
+        f(graph(G, { s: "d", a: "d", b: "c", t: "c" }, { "s-b": "a", "a-b": "a", "a-t": "a" }), "!The cut has exactly the size of the flow. No flow can be larger, because everything must pass through these pipes.");
     });
 
     widget("all-t63-ways", "ways(5) in three styles", [
@@ -3750,6 +4765,11 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         for (let a = 1; a < 7; a += 1) { const o = [1, 3, 4].filter((c) => c <= a).map((c) => [t[a - c] + 1, c]); const b = o.reduce((x, y) => (y[0] < x[0] ? y : x)); t[a] = b[0]; from[a] = b[1]; f(row("fewest", cells(t, { ...Object.fromEntries(o.map(([, c]) => [a - c, "c"])), [a]: "a" })), `Amount ${a}: ${o.map(([n, c]) => `last coin ${c} gives ${n}`).join(", ")}. The best is ${b[0]}.`); }
         f(row("fewest", cells(t, { 6: "d", 3: "d", 0: "d" })), "!Two coins, 3 + 3. Greedy would take the 4 first and need three coins.");
     });
+    // ---- section animations ----
+    widget("all-t63-directions", "Ways to climb 6 steps, 1 or 2 at a time", [
+        { value: "top", label: "top-down", run: (f) => { const M = Array(7).fill(""), S = []; const show = (n, k, note) => f(row("memo", cells(M, { ...Object.fromEntries(M.map((x, i) => [i, x === "" ? "" : "d"])), [n]: k })), row("open calls", chips(S, { [S.length - 1]: "a" })), note); show(6, "c", "Ask for `ways(6)`. The memo is empty."); const go = (n) => { S.push(`ways(${n})`); if (M[n] !== "") { show(n, "a", `\`ways(${n})\` is already stored: ${M[n]}. Return at once.`); S.pop(); return M[n]; } if (n < 2) { M[n] = 1; show(n, "a", `\`ways(${n})\` is a base case: 1.`); S.pop(); return 1; } show(n, "a", `\`ways(${n})\` is unknown. Ask for \`ways(${n - 1})\` first.`); const v = go(n - 1) + go(n - 2); M[n] = v; show(n, "a", `\`ways(${n}) = ways(${n - 1}) + ways(${n - 2}) = ${v}\`. Store it.`); S.pop(); return v; }; go(6); show(6, "d", "!Top-down starts with the question and works only on what it needs. Each value is computed once."); } },
+        { value: "bottom", label: "bottom-up", run: (f) => { const M = Array(7).fill(""); M[0] = M[1] = 1; f(row("table", cells(M, { 0: "d", 1: "d" })), "Start with the base cases."); for (let i = 2; i < 7; i += 1) { M[i] = M[i - 1] + M[i - 2]; f(row("table", cells(M, { ...range(0, i - 1, "d"), [i - 1]: "c", [i - 2]: "c", [i]: "a" })), `\`ways[${i}] = ${M[i - 1]} + ${M[i - 2]} = ${M[i]}\`.`); } f(row("only two values are needed", chips([M[5], M[6]], { 1: "d" })), "Each value uses only the two before it, so two variables are enough."); f(row("table", cells(M, range(0, 6, "d"))), "!Bottom-up fills the same table in the other direction, without recursion."); } },
+    ]);
 
     const patience = (f, a, intro, end) => {
         const t = [];
@@ -3783,6 +4803,12 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         const t = [];
         e.forEach(([w, h], i) => { let k = t.findIndex((x) => x >= h); const n = k < 0; if (n) k = t.length; t[k] = h; f(row("sorted", chips(e.map((x) => x.join(" x ")), { [i]: "a" })), row("tails (heights)", chips(t, { [k]: n ? "d" : "a" })), n ? `Height ${h} extends the chain to ${t.length}.` : `Height ${h} does not extend the chain. This is why \`6 x 7\` and \`6 x 4\` are not nested.`); });
         f(row("nested", chips(["2 x 3", "5 x 4", "6 x 7"], range(0, 2, "d"))), "!Three envelopes. Sorting reduced a two-dimensional question to the ordinary LIS.");
+    });
+    // ---- section animations ----
+    widget("all-t64-why-tails", "Smaller ends are better: 5 8 9 3 4 6 7", (f) => {
+        const a = [5, 8, 9, 3, 4, 6, 7], T = []; f(cells(a), "`tails[k]` is the smallest last value of all increasing subsequences of length `k + 1`.");
+        a.forEach((x, i) => { let k = T.findIndex((t) => t >= x); const old = k < 0 ? 0 : T[k]; if (k < 0) { k = T.length; T.push(x); } else T[k] = x; f(cells(a, { ...range(0, i - 1, "m"), [i]: "a" }), row("length", cells(T.map((_, j) => j + 1), { [k]: "a" })), row("tails", cells(T, { [k]: "a" })), old ? `${x} replaces ${old}. Length ${k + 1} is possible with a smaller end, so more values can follow.` : `${x} is larger than every tail. It extends the longest one to length ${T.length}.`); });
+        f(row("tails", cells(T, range(0, T.length - 1, "d"))), "`3 4 6 7` replaced `5 8 9` step by step. The early replacements looked useless, but they made length 4 possible."); f(row("length", chips([T.length], { 0: "d" })), "!Replacing never shortens anything, and `tails` stays sorted. So binary search finds the place: `O(N log N)`.");
     });
 
     const blank = (R, C) => Array.from({ length: R }, () => Array(C).fill(""));
@@ -3827,6 +4853,18 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         for (let n = 1; n < 6; n += 1) { const p = Array.from({ length: n }, (_, i) => `${C[i]}*${C[n - 1 - i]}`); C.push(Array.from({ length: n }, (_, i) => C[i] * C[n - 1 - i]).reduce((a, b) => a + b)); f(row("left * right", chips(p)), row("C", cells(C, { [n]: "a" })), `n = ${n}: one product for each choice of the root. The sum is ${C[n]}.`); }
         f(row("C", cells(C, range(0, 5, "d"))), "!1, 1, 2, 5, 14, 42: the Catalan numbers. They count every structure that splits into a left and a right part.");
     });
+    // ---- section animations ----
+    widget("all-t65-walkers", "Two walkers collect the most", (f) => {
+        const g = [[1, 3, 0], [2, 1, 4], [0, 5, 1]]; const A = [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2]], B = [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2]]; let s = 0; const seen = {};
+        f(grid(g), "Walk from the top left to the bottom right **twice** and collect each cell only once.");
+        A.forEach((p, k) => { const q = B[k], same = p.join() === q.join(), v = g[p[0]][p[1]] + (same ? 0 : g[q[0]][q[1]]); s += v; f(grid(g, { ...seen, [p.join()]: "a", [q.join()]: same ? "a" : "c" }), row("steps / collected", chips([k, s])), same ? `Step ${k}: both stand on (${p.join(", ")}). Its value ${v} counts once.` : `Step ${k}: walker 1 on (${p.join(", ")}), walker 2 on (${q.join(", ")}). For both, row + column = ${k}.`); seen[p.join()] = "d"; seen[q.join()] = "d"; });
+        f(grid(g, seen), row("collected", chips([s], { 0: "d" })), "!Because both have made the same number of steps, `(r1, c1, r2)` is enough: `c2 = r1 + c1 - r2`. The state has 3 numbers instead of 4.");
+    });
+    widget("all-t65-more-catalan", "How many search trees with n keys?", (f) => {
+        const C = [1]; f(row("C", cells([1, "", "", "", "", ""], { 0: "d" })), "There is one empty tree, so `C(0) = 1`.");
+        for (let n = 1; n <= 5; n += 1) { const t = []; let s = 0; for (let i = 0; i < n; i += 1) { s += C[i] * C[n - 1 - i]; t.push(`${C[i]}*${C[n - 1 - i]}`); if (n <= 3) f(row("C", cells(Array.from({ length: 6 }, (_, k) => C[k] ?? ""), { [i]: "c", [n - 1 - i]: "c", [n]: "a" })), row("sum", chips(t, { [i]: "a" })), `${n} key${n > 1 ? "s" : ""}, key ${i + 1} on top: ${i} on the left and ${n - 1 - i} on the right. \`${C[i]} * ${C[n - 1 - i]}\` trees.`); } C[n] = s; f(row("C", cells(Array.from({ length: 6 }, (_, k) => C[k] ?? ""), { [n]: "a" })), row("sum", chips(t)), `\`C(${n}) = ${s}\`.`); }
+        f(row("C", cells(C, range(0, 5, "d"))), "!Choose the root, then multiply the possibilities of both sides. The same sum counts bracket strings and many other split structures.");
+    });
 
     widget("all-t66-table", "Take it or leave it", (f) => {
         const it = [[2, 3], [3, 4], [4, 6]], W = 5, T = [[0, 0, 0, 0, 0, 0]];
@@ -3860,6 +4898,17 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         s("The total is 22, so we look for a subset with sum 11. At first only sum 0 is possible.");
         a.forEach((x) => { const m = {}; for (let i = 11; i >= x; i -= 1) if (!p[i] && p[i - x]) { p[i] = 1; m[i] = "a"; } s(`With ${x}: ${Object.keys(m).length ? `new sum(s) ${Object.keys(m).join(", ")}` : "no new sum"}.`, m); });
         s("!Sum 11 is possible, so the other half is 11 as well. The answer is yes.", { 11: "a" });
+    });
+    // ---- section animations ----
+    widget("all-t66-loop-dir", "One item: weight 2, value 5, capacity 6", [["down", "high to low (0/1)"], ["up", "low to high (unbounded)"]].map(([value, label]) => ({ value, label, run: (f) => {
+        const b = Array(7).fill(0), done = {}; f(row("best", cells(b)), "The row before this item: nothing packed yet, so all zeros."); const O = value === "down" ? [6, 5, 4, 3, 2] : [2, 3, 4, 5, 6];
+        O.forEach((w) => { const from = b[w - 2]; b[w] = Math.max(b[w], from + 5); f(row("best", cells(b, { ...done, [w]: "a", [w - 2]: "c" })), `\`best[${w}] = best[${w - 2}] + 5 = ${b[w]}\`. ${from ? `\`best[${w - 2}]\` already contains this item, so it is packed again.` : `\`best[${w - 2}]\` does not contain this item yet.`}`); done[w] = "d"; });
+        f(row("best", cells(b, done)), value === "down" ? "Every place got the item at most once: 5." : "Capacity 4 holds it twice and capacity 6 three times: 15."); f(row("best[6]", chips([b[6]], { 0: "d" })), value === "down" ? "!High to low reads only values of the **old** row. Use it when each item exists once." : "!Low to high reads values of the **new** row. Use it when an item may be repeated.");
+    } })));
+    widget("all-t66-more-subset", "Can 1 5 11 5 be split into equal halves?", (f) => {
+        const a = [1, 5, 11, 5]; const b = [true, ...Array(11).fill(false)]; const T = () => b.map((x) => (x ? "yes" : "")); f(cells(a), row("sum", chips([22])), "Half of 22 is 11. So the question is: is there a subset with the sum 11?"); f(row("sum", cells(b.map((_, i) => i))), row("possible", cells(T(), { 0: "d" })), "The sum 0 is always possible: take nothing.");
+        a.forEach((x, i) => { const n = []; for (let s = 11; s >= x; s -= 1) if (b[s - x] && !b[s]) { b[s] = true; n.push(s); } f(cells(a, { ...range(0, i - 1, "m"), [i]: "a" }), row("sum", cells(b.map((_, k) => k))), row("possible", cells(T(), { ...Object.fromEntries(b.map((y, k) => [k, y ? "d" : ""])), ...Object.fromEntries(n.map((k) => [k, "a"])) })), n.length ? `With ${x}, the sum${n.length > 1 ? "s" : ""} ${[...n].reverse().join(", ")} become${n.length > 1 ? "" : "s"} possible.` : `${x} adds nothing new.`); });
+        f(row("one side", chips([1, 5, 5], range(0, 2, "d"))), row("other side", chips([11], { 0: "d" })), "!11 is possible, so the split works. This is a knapsack with yes or no instead of values.");
     });
 
     /* fills a two-string table row by row; cell(i, j, T) returns [value, sources, note] */
@@ -3907,6 +4956,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         const a = "adceb", b = "*a*b", Y = (x) => (x ? "T" : "."), is = (x) => x === "T";
         strTable(f, a, b, (i, j) => Y(!i && [...b.slice(0, j)].every((c) => c === "*")), (i, j, T) => { const p = b[j - 1]; if (p === "*") return [Y(is(T[i][j - 1]) || is(T[i - 1][j])), [], ""]; return [Y(is(T[i - 1][j - 1]) && (p === "?" || p === a[i - 1])), [], ""]; }, "`T` means that the parts match. A star at the beginning matches the empty string.", (g) => { f(g({ "0,0": "d", "0,1": "d", "1,2": "d", "2,3": "d", "3,3": "d", "4,3": "d", "5,4": "d" }), "One successful way: the first star matches nothing, `a` matches `a`, the second star matches `dce`, `b` matches `b`."); f(g({ "5,4": "d" }), "!The last cell is true. A star can go left (match nothing) or up (match one more letter)."); });
     });
+    // ---- section animations ----
+    widget("all-t67-palsub", "Longest palindromic subsequence of bbabcb", (f) => {
+        const s = "bbabcb", n = 6, D = s.split("").map(() => Array(n).fill("")); const L = Array.from(s); f(cells(s), "`best[i][j]` is the answer for the part from `i` to `j`. Start with single letters.");
+        for (let i = 0; i < n; i += 1) D[i][i] = 1; f(grid(D, Object.fromEntries(L.map((_, i) => [`${i},${i}`, "d"])), [L, L]), "Every single letter is a palindrome of length 1.");
+        for (let len = 2; len <= n; len += 1) for (let i = 0; i + len <= n; i += 1) { const j = i + len - 1, eq = s[i] === s[j]; D[i][j] = eq ? (len > 2 ? D[i + 1][j - 1] : 0) + 2 : Math.max(D[i + 1][j], D[i][j - 1]); f(cells(s, { ...range(i, j, "w"), [i]: "a", [j]: "a" }), grid(D, { [`${i},${j}`]: "a", ...(eq ? (len > 2 ? { [`${i + 1},${j - 1}`]: "c" } : {}) : { [`${i + 1},${j}`]: "c", [`${i},${j - 1}`]: "c" }) }, [L, L]), eq ? `Both ends are \`${s[i]}\`: 2 plus the inside, ${D[i][j]}.` : `\`${s[i]}\` and \`${s[j]}\` differ: drop one end and keep the better result, ${D[i][j]}.`); }
+        f(grid(D, { "0,5": "d" }, [L, L]), "!The longest one has 5 letters, `bbabb`. So `6 - 5 = 1` insertion would make the whole string a palindrome.");
+    });
 
     /* triangular table of intervals between positions; val(i, k, j) is the cost of choosing k */
     const ivTable = (f, at, val, best, names, intro, end) => {
@@ -3940,6 +4996,18 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         f(cells(s, { 0: "d", ...range(1, 4, "c") }), row("cuts", cells(c, { 5: "d" })), "!One cut is enough: `a | abba`. Every palindrome was used once as a possible last part.");
     });
     widget("all-t68-chain", "Multiplying four matrices", (f) => { const s = [40, 20, 30, 10, 30]; ivTable(f, s, (i, k, j) => s[i] * s[k] * s[j], (x, y) => x < y, ["40", "20", "30", "10", "30'"], "The names are the sizes. The cell (40, 30) is the first two matrices together. A single matrix costs nothing.", "26000 multiplications for `((A(BC))D)`. The worst order would need far more."); });
+    // ---- section animations ----
+    widget("all-t68-burst", "Balloons 3 1 5: which one is last?", (f) => {
+        const v = [1, 3, 1, 5, 1]; f(cells(v, { 0: "m", 4: "m" }, { 0: "wall", 4: "wall" }), "Bursting a balloon earns it times its two neighbours. Add a wall of 1 on each side.");
+        f(cells([1, 3, 5, 1], { 1: "a", 2: "a" }), "If we decide which one bursts **first**, say 1, then 3 and 5 become neighbours. The two sides now influence each other."); f(cells(v, { 0: "m", 4: "m", 2: "a" }), "So decide which one bursts **last**. Until then it stands as a wall between left and right.");
+        const R = []; [[1, "left empty, right: 1 and 5", 1 * 3 * 1 + Math.max(3 * 1 * 5 + 3 * 5 * 1, 1 * 5 * 1 + 3 * 1 * 1)], [2, "left: 3, right: 5", 1 * 1 * 1 + 1 * 3 * 1 + 1 * 5 * 1], [3, "left: 3 and 1, right empty", 1 * 5 * 1 + Math.max(1 * 3 * 1 + 1 * 1 * 5, 3 * 1 * 5 + 1 * 3 * 5)]].forEach(([i, t, s]) => { R.push(`${v[i]} last: ${s}`); f(cells(v, { 0: "m", 4: "m", [i]: "a", ...Object.fromEntries([1, 2, 3].filter((k) => k !== i).map((k) => [k, "c"])) }), row("results", chips(R, { [R.length - 1]: "a" })), `${v[i]} is last (${t}). Both sides are solved on their own, then add \`1 * ${v[i]} * 1\`. Together ${s}.`); });
+        f(row("results", chips(R, { 2: "d", 0: R[0].endsWith("35") ? "d" : "" })), "!Choosing the last decision makes the two parts independent. That is what interval DP needs.");
+    });
+    widget("all-t68-prefix", "Fewest square numbers in a row: cut 1 6 4 9 1 6", (f) => {
+        const s = "164916", ok = (x) => { const q = Math.sqrt(+x); return x[0] !== "0" && Number.isInteger(q); }, d = [0], fr = [0]; f(cells(s), "Cut the digits into as few square numbers as possible. `parts[j]` is the best for the first `j` digits.");
+        for (let j = 1; j <= 6; j += 1) { let b = 99, at = -1; const c = []; for (let i = 0; i < j; i += 1) if (ok(s.slice(i, j)) && d[i] < 99) { c.push(`${s.slice(i, j)} after ${i}`); if (d[i] + 1 < b) { b = d[i] + 1; at = i; } } d[j] = b; fr[j] = at; f(cells(s, at < 0 ? { [j - 1]: "o" } : { ...range(0, at - 1, "m"), ...range(at, j - 1, "a") }), row("parts", cells(Array.from({ length: 7 }, (_, k) => (d[k] === undefined ? "" : d[k] === 99 ? "-" : d[k])), { [j]: "a", ...(at >= 0 ? { [at]: "c" } : {}) })), c.length ? `Prefix of length ${j}. Possible last pieces: ${c.join(", ")}. Best: \`parts[${j}] = ${b}\`.` : `No square number ends at digit ${j}, so this prefix is impossible.`); }
+        const P = []; for (let j = 6; j; j = fr[j]) P.unshift(s.slice(fr[j], j)); f(row("pieces", chips(P, range(0, P.length - 1, "d"))), `!${P.length} pieces: ${P.join(", ")}. Only the last piece is chosen, so \`N\` states are enough: \`O(N^2)\`.`);
+    });
 
     const robTree = (f, t, intro, end) => {
         const s = {}, m = {};
@@ -3978,6 +5046,12 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         s("Number of walks from A that end at each vertex. After 0 steps we are at A.", { A: "a" });
         for (let k = 1; k <= 5; k += 1) { const n = { A: 0, B: 0, C: 0 }; E.forEach(([u, v]) => { n[v] += w[u]; }); w = n; s(`After ${k} step(s): every vertex sums up the values of its predecessors. C has ${w.C}.`, Object.fromEntries(Object.entries(w).filter(([, v]) => v).map(([x]) => [x, "c"]))); }
         s("!The graph has cycles, but the step counter always goes forward, so the DP has a clear order.");
+    });
+    // ---- section animations ----
+    widget("all-t69-states", "Take a node, or skip it", (f) => {
+        const a = [10, 4, 5, 6, 3, null, 9], m = {}, sub = {}; f(tree(a, {}, {}, 480), "Choose nodes with the largest sum, but never a parent together with its child. Each node reports two numbers.");
+        const go = (i) => { if (i >= 7 || a[i] === null) return [0, 0]; const L = go(2 * i + 1), R = go(2 * i + 2), t = a[i] + L[1] + R[1], s = Math.max(...L) + Math.max(...R), leaf = i > 2; m[i] = "d"; sub[i] = `${t} | ${s}`; f(tree(a, { ...m, [i]: "a" }, { ...sub }, 480), leaf ? `Leaf ${a[i]}: take gives ${t}, skip gives 0.` : `Node ${a[i]}: take = \`${a[i]} + ${L[1] + R[1]}\` (children skipped) = ${t}. Skip = best of each child = ${s}.`); return [t, s]; };
+        const r = go(0); f(tree(a, { 0: "d", 3: "d", 4: "d", 6: "d" }, sub, 480), row("answer", chips([Math.max(...r)], { 0: "d" })), `!The root reports ${r[0]} with it and ${r[1]} without it. Two numbers per node are the whole state, so one pass is enough.`);
     });
 
     widget("all-t70-tight", "Counting numbers from 0 to 347", (f) => {
@@ -4036,6 +5110,13 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         f(graph(g, { 0: "a", 1: "c", 2: "c", 3: "c" }), row("with the way home", chips([1, 2, 3].map((l) => `${B[`15,${l}`]} + ${D[l][0]} = ${B[`15,${l}`] + D[l][0]}`))), "All cities are visited. Add the distance back to city 0.");
         f(graph(g, { 0: "d", 1: "d", 2: "d", 3: "d" }, { "0-1": "d", "1-3": "d", "2-3": "d", "0-2": "d" }), "!The shortest tour is 80: 0, 1, 3, 2, 0. `2^N` sets replaced `N!` orders.");
     });
+    // ---- section animations ----
+    widget("all-t70-mask", "3 people, 3 jobs, smallest cost", (f) => {
+        const c = [[9, 2, 7], [6, 4, 3], [5, 8, 1]], D = [0, ...Array(7).fill(99)], B = (x) => x.toString(2).padStart(3, "0"); const T = (m) => grid([D.map((x) => (x === 99 ? "" : x))], m, [["cost"], D.map((_, i) => B(i))]);
+        f(grid(c, {}, [["P1", "P2", "P3"], ["job 0", "job 1", "job 2"]]), "The mask tells which jobs are taken. Bit 0 stands on the right."); f(T({ "0,0": "d" }), "`000`: nothing is taken and nothing is paid.");
+        for (let m = 0; m < 7; m += 1) { const p = B(m).split("1").length - 1, n = []; const mk = { [`0,${m}`]: "a" }; for (let j = 0; j < 3; j += 1) if (!((m >> j) & 1)) { const t = m | (1 << j), v = D[m] + c[p][j]; const up = v < D[t]; if (up) D[t] = v; mk[`0,${t}`] = up ? "d" : "c"; n.push(`job ${j}: ${v}`); } f(T(mk), row(`person ${p + 1}`, chips(n)), `From \`${B(m)}\` with cost ${D[m]}: ${p} job${p === 1 ? " is" : "s are"} taken, so person ${p + 1} chooses.`); }
+        f(T({ "0,7": "d" }), `!All jobs are taken in \`111\` for a cost of ${D[7]}. 8 masks replace 6 orders here; for 15 people it is 32,768 instead of more than a trillion.`);
+    });
 
     const mmTree = () => ({ t: "MAX", c: [{ t: "MIN", c: [{ t: 3, c: [] }, { t: 5, c: [] }] }, { t: "MIN", c: [{ t: 2, c: [] }, { t: 9, c: [] }] }, { t: "MIN", c: [{ t: 4, c: [] }, { t: 6, c: [] }] }] });
     widget("all-t71-minimax", "Values travel upward", [
@@ -4093,6 +5174,18 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         s([1, 4, 2], { "2,3": "c" }, "The opponent must move, and any move makes the XOR non-zero. For example 5 becomes 2.");
         s([1, 3, 2], { "1,3": "d" }, "Answer by restoring 0: reduce 4 to `4 ^ 7 = 3`.");
         s([0, 0, 0], { "0,3": "d", "1,3": "d", "2,3": "d" }, "!Whoever always leaves XOR 0 behind also takes the last stone.");
+    });
+    // ---- section animations ----
+    widget("all-t71-more-alphabeta", "Skipping what cannot matter", (f) => {
+        const L = [[3, 5], [2, 9], [6, 7]], done = {}; const pic = (r, m, k) => ntree({ t: r, s: "a", sub: "max", c: L.map((x, i) => ({ t: m[i] ?? "?", s: k === i ? "a" : m[i] !== undefined ? "d" : "", sub: "min", c: x.map((v, j) => ({ t: v, s: done[`${i}${j}`] || "" })) })) }, 560, 74, 19); const m = []; let a = "-";
+        f(pic("?", m), "You move at the top and want a large number. The opponent moves below and picks the smaller one."); done["00"] = "c"; f(pic("?", m, 0), "First move: the opponent sees 3."); done["01"] = "c"; m[0] = 3; a = 3; f(pic(3, m, 0), row("alpha", chips([a], { 0: "d" })), "Then 5. The opponent takes 3, so you are sure of at least 3. That is **alpha**.");
+        done["10"] = "c"; f(pic(3, m, 1), row("alpha", chips([a])), "Second move: the opponent sees 2 and can hold you to 2 or less."); done["11"] = "o"; m[1] = "<=2"; f(pic(3, m, 1), row("alpha", chips([a])), "You already have 3. Whatever comes next, this move is worse. **Cut**: the 9 is never looked at.");
+        done["20"] = "c"; f(pic(3, m, 2), row("alpha", chips([a])), "Third move: 6. This could be better than 3, so go on."); done["21"] = "c"; m[2] = 6; f(pic(6, m, 2), row("alpha", chips([6], { 0: "d" })), "Then 7. The opponent takes 6. Your new best is 6."); f(pic(6, m), "!The result is 6, exactly as without cutting. One of six leaves was skipped; in large trees it is most of them.");
+    });
+    widget("all-t71-winlose", "Take 1, 3 or 4 stones; the last one wins", (f) => {
+        const W = ["L"], M = [1, 3, 4]; const T = () => Array.from({ length: 11 }, (_, i) => W[i] ?? ""); const col = () => Object.fromEntries(W.map((x, i) => [i, x === "W" ? "d" : "o"])); f(row("stones", cells(T().map((_, i) => i))), row("result", cells(T(), { 0: "o" })), "With 0 stones you cannot move: you have **lost** (L).");
+        for (let n = 1; n <= 10; n += 1) { const o = M.filter((x) => x <= n), w = o.find((x) => W[n - x] === "L"); W[n] = w ? "W" : "L"; f(row("stones", cells(T().map((_, i) => i))), row("result", cells(T(), { ...col(), ...Object.fromEntries(o.map((x) => [n - x, "c"])), [n]: "a" })), w ? `${n} stone${n > 1 ? "s" : ""}: take ${w} and leave ${n - w}, which is lost for the opponent. **Win**.` : `${n} stones: you can leave ${o.map((x) => n - x).join(", ")}. All are wins for the opponent. **Lose**.`); }
+        f(row("stones", cells(T().map((_, i) => i))), row("result", cells(T(), col())), "!Lost positions are 0, 2, 7 and 9, and the pattern repeats every 7 stones. Small tables often reveal such a rule.");
     });
 
     widget("all-t72-decide", "One question, four conditions", (f) => {
@@ -4166,6 +5259,23 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         [["Longest part of the array with at most two different values.", 0, "Contiguous, with a rule that breaks as the window grows."], ["Number of subarrays with sum 0, negative numbers allowed.", 1, "A window would fail because of the negative numbers."], ["Smallest speed with which the work is finished in 8 hours.", 2, "Checking a speed is easy, and faster is never worse."], ["The 10 cheapest offers of a running stream.", 3, "Only 10 have to be remembered."], ["Fewest moves of a knight on a chessboard.", 4, "Equal steps in an implicit graph."], ["In how many ways can 50 euros be paid?", 5, "Counting with choices and repeated subproblems."], ["Print all ways to place 6 queens.", 6, "**All** solutions, not only their number."], ["Are these two computers connected? New cables are added all the time.", 7, "Groups that only ever merge."]].forEach(([q, i, w]) => f(row("technique", chips(t, { [i]: "d" })), `${q} **${t[i]}**. ${w}`));
         f(row("technique", chips(t, range(0, 7, "d"))), "!Look for the signal words: contiguous, count, smallest that works, top K, fewest steps, ways, all, connected.");
     });
+    // ---- section animations ----
+    widget("all-t73-speedup", "Next larger value in 6 3 5 2 8, twice", (f) => {
+        const a = [6, 3, 5, 2, 8]; let c = 0; f(cells(a), "For every value, find the next larger one. The first idea: search to the right each time.");
+        a.forEach((x, i) => { let j = i + 1; while (j < 5 && a[j] <= x) j += 1; const k = Math.min(j, 4) - i; c += k; if (i < 4) f(cells(a, { [i]: "a", ...range(i + 1, Math.min(j, 4), "c") }), row("comparisons", chips([c])), `${x} looks at ${k} value${k > 1 ? "s" : ""}.`); }); f(cells(a, { 1: "a", 2: "a", 3: "a", 4: "c" }), "The repeated work: 8 is looked at again and again. **An inner loop that searches for a larger value** points to a monotonic stack.");
+        const S = []; let k = 0; a.forEach((x, i) => { const p = []; while (S.length && S.at(-1) < x) { p.push(S.pop()); k += 1; } S.push(x); k += 1; f(cells(a, { ...range(0, i - 1, "m"), [i]: "a" }), row("still waiting", chips(S)), row("pushes and pops", chips([k])), p.length ? `${x} answers ${p.join(", ")}.` : `${x} waits.`); });
+        f(row("cost", chips(["O(N^2)", "O(N)"], { 0: "o", 1: "d" })), "!Find the work that is repeated, and add the structure that remembers it.");
+    });
+    widget("all-t73-smaller", "Solve it for N = 1, 2, 3 first", (f) => {
+        const W = { 1: ["|"], 2: ["||", "="] }; f(row("question", chips(["Fill a 2 x N strip with 2 x 1 tiles. How many ways?"])), "Nothing comes to mind? Make it smaller."); f(row("N = 1", chips(W[1])), "One column: one standing tile. 1 way."); f(row("N = 1", chips(W[1])), row("N = 2", chips(W[2])), "Two columns: two standing tiles, or two lying ones. 2 ways.");
+        W[3] = [...W[2].map((x) => `${x}|`), ...W[1].map((x) => `${x}=`)]; f(row("N = 3", chips(W[3], { 0: "a", 1: "a", 2: "c" })), "Three columns: how does the **right end** look? A standing tile after any N = 2 picture, or a lying pair after any N = 1 picture. `2 + 1 = 3`."); W[4] = [...W[3].map((x) => `${x}|`), ...W[2].map((x) => `${x}=`)]; f(row("N = 4", chips(W[4], { ...range(0, 2, "a"), ...range(3, 4, "c") })), "Test the step: `3 + 2 = 5`. Counting by hand gives 5 too.");
+        f(row("ways", chips([1, 2, 3, 5, 8, 13], range(0, 5, "d"))), "!The small cases revealed the rule `ways(N) = ways(N - 1) + ways(N - 2)`. Now the program is easy.");
+    });
+    widget("all-t73-doubling", "What happens when N doubles?", (f) => {
+        const R = [["O(log N)", (n) => Math.round(Math.log2(n))], ["O(N)", (n) => n], ["O(N log N)", (n) => Math.round(n * Math.log2(n))], ["O(N^2)", (n) => n * n], ["O(2^N)", (n) => 2 ** n]], N = [4, 8, 16, 32]; const T = R.map(() => ["", "", "", ""]); f(grid(T, {}, [R.map((r) => r[0]), N.map((n) => `N=${n}`)]), "Fill in the number of steps for growing inputs.");
+        R.forEach(([n, g], i) => { N.forEach((x, j) => { const v = g(x); T[i][j] = v > 1e6 ? "4 billion" : v; }); f(grid(T, Object.fromEntries(N.map((_, j) => [`${i},${j}`, "a"])), [R.map((r) => r[0]), N.map((x) => `N=${x}`)]), [`\`${n}\`: doubling adds **one** step.`, `\`${n}\`: doubling doubles the work.`, `\`${n}\`: a little more than double.`, `\`${n}\`: four times the work.`, `\`${n}\`: the work is **squared**. This is hopeless beyond about 25.`][i]); });
+        f(grid(T, { "4,3": "a", "0,3": "d" }, [R.map((r) => r[0]), N.map((x) => `N=${x}`)]), "!The limits of a problem tell you which rows are possible, before you have any idea for the solution.");
+    });
 
     widget("all-t74-window", "One change breaks the picture", (f) => {
         const a = [2, 3, 1, 4], b = [5, -4, 3, 1];
@@ -4204,6 +5314,40 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         }
         f(graph(g, m), row("order", chips(o, range(0, 4, "d"))), `!Order ${o.join(", ")}. Only the container of the border changed; the rest of the code stays the same.`);
     } })));
+    // ---- section animations ----
+    widget("all-t74-corridor", "The corridor for the sum 13", (f) => {
+        const a = [1, 4, 6, 7, 9, 11]; let l = 0, r = 5; f(cells(a), "Picture the row as a corridor. Everything outside the two fingers is ruled out for good."); while (l < r) { const s = a[l] + a[r]; f(cells(a, { ...range(0, l - 1, "o"), ...range(r + 1, 5, "o"), ...range(l, r, "w"), [l]: "a", [r]: "a" }, { [l]: "L", [r]: "R" }), `\`${a[l]} + ${a[r]} = ${s}\`. ${s === 13 ? "Found." : s < 13 ? "Too small: the left wall moves in." : "Too large: the right wall moves in."}`); if (s === 13) break; if (s < 13) l += 1; else r -= 1; }
+        f(cells(a, { [l]: "d", [r]: "d" }), row("pair", chips([a[l], a[r]], { 0: "d", 1: "d" })), "The corridor became narrower with every step."); f(cells(a, { [l]: "d", [r]: "d" }), "!If you can say why the part outside is finished, the solution is correct.");
+    });
+    widget("all-t74-switch", "Where does no turn into yes?", (f) => {
+        const n = 12, b = 7, K = Array(n).fill("?"); let lo = 0, hi = n, q = 0; f(cells(K), "Twelve closed boxes. Behind them: first only no, then only yes."); while (lo < hi) { const m = (lo + hi) >> 1, y = m >= b; q += 1; for (let i = 0; i < n; i += 1) { if (y && i >= m) K[i] = "yes"; if (!y && i <= m) K[i] = "no"; } if (y) hi = m; else lo = m + 1; f(cells(K, { ...Object.fromEntries(K.map((x, i) => [i, x === "yes" ? "d" : x === "no" ? "o" : ""])), [m]: "a" }, { [m]: "open" }), row("opened", chips([q])), y ? `Box ${m} says yes. Then every box to the right says yes too.` : `Box ${m} says no. Then every box to the left says no too.`); }
+        f(cells(K, { [lo]: "d" }, { [lo]: "switch" }), `Only one place is left for the switch: index ${lo}.`); f(cells(K, { ...range(0, lo - 1, "o"), ...range(lo, n - 1, "d") }), `!${q} opened boxes decided about 12. Before you use binary search, name the question that has this no-to-yes shape.`);
+    });
+    widget("all-t74-pile", "Sheets that wait for an answer", (f) => {
+        const s = "{[()]}", S = [], P = { ")": "(", "]": "[", "}": "{" }; f(cells(s), "Each opening bracket is an open question: who closes me?"); Array.from(s).forEach((c, i) => { let t; if (P[c]) { const o = S.pop(); t = `\`${c}\` answers the sheet on top, \`${o}\`. Take it away.`; } else { S.push(c); t = `\`${c}\` is a new question. Put its sheet on top.`; } f(cells(s, { ...range(0, i - 1, "m"), [i]: "a" }), panes([["open questions", S, { [S.length - 1]: "a" }, true]]), t); });
+        f(panes([["open questions", [], {}, true]]), "!The pile is empty: every question got its answer. A stack fits whenever the **newest** question must be answered first.");
+    });
+    widget("all-t74-calls", "The first levels of fib(5)", (f) => {
+        const seen = {}; let hot = null; const pic = (n, d, D) => ({ t: `${n}`, s: seen[n] > 1 && d <= D ? "a" : "", c: d < D && n > 1 ? [pic(n - 1, d + 1, D), pic(n - 2, d + 1, D)] : [] }); for (let D = 0; D <= 4; D += 1) { Object.keys(seen).forEach((k) => delete seen[k]); const go = (n, d) => { seen[n] = (seen[n] || 0) + 1; if (d < D && n > 1) { go(n - 1, d + 1); go(n - 2, d + 1); } }; go(5, 0); hot = Object.entries(seen).filter((x) => x[1] > 1).map(([k, c]) => `fib(${k}): ${c}x`); f(ntree(pic(5, 0, D), 600, 56, 16), row("repeated", chips(hot)), D === 0 ? "Draw the first call: `fib(5)`." : D === 1 ? "It calls `fib(4)` and `fib(3)`." : hot.length ? "The same arguments appear in several places." : "Go one level deeper."); }
+        f(ntree({ t: 5, s: "d", c: [{ t: 4, s: "d", c: [{ t: 3, s: "d", c: [{ t: 2, s: "d", c: [{ t: 1, s: "d" }, { t: 0, s: "d" }] }, { t: 1, s: "c" }] }, { t: 2, s: "c" }] }, { t: 3, s: "c" }] }, 420, 56, 16), "With stored results, every repeated node becomes a leaf. The tree shrinks to one path."); f(row("calls", chips(["15 without memory", "9 with memory"], { 0: "o", 1: "d" })), "!Draw two or three levels before you write code. Equal nodes in the picture mean: store the results.");
+    });
+    widget("all-t74-maze", "Following the thread through a maze", (f) => {
+        const g = ["S.#.", "#..#", "..#.", "#..E"].map((r) => Array.from(r)), P = [], X = {}; const show = (note, h) => f(grid(g.map((r) => r.map((c) => (c === "." ? "" : c))), { ...X, ...Object.fromEntries(P.map((x) => [x, "d"])), ...(h ? { [h]: "a" } : {}) }), row("thread", chips(P)), note); show("Unroll a thread while you walk. At a dead end, wind it back to the last fork.");
+        const V = new Set(); const go = (r, c) => { const k = `${r},${c}`; if (!g[r]?.[c] || g[r][c] === "#" || V.has(k)) return false; V.add(k); P.push(k); if (g[r][c] === "E") { show("The exit!", k); return true; } show(`Step to (${r}, ${c}).`, k); for (const [a, b] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) if (go(r + a, c + b)) return true; P.pop(); X[k] = "c"; show(`Dead end at (${r}, ${c}). Wind the thread back one step.`, k); return false; };
+        go(0, 0); show("!The thread shows exactly the current way, never the dead ends. After going back, everything is as it was before.");
+    });
+    widget("all-t74-letters", "Each child sends its height", (f) => {
+        const a = [1, 2, 3, 4, 5, null, 6, null, null, 7], m = {}, s = {}; let best = 0; f(tree(a), "Every node writes a letter to its parent: how deep is the tree below me?"); const go = (i) => { if (i >= a.length || a[i] === null) return 0; const l = go(2 * i + 1), r = go(2 * i + 2); best = Math.max(best, l + r); m[i] = "d"; s[i] = `sends ${1 + Math.max(l, r)}`; f(tree(a, { ...m, [i]: "a" }, { ...s }), row("longest path through a node", chips([best])), l || r ? `Node ${a[i]} got ${l} from the left and ${r} from the right. It sends the larger one plus 1.` : `Node ${a[i]} has no children. It sends 1.`); return 1 + Math.max(l, r); }; go(0);
+        f(tree(a, m, s), row("diameter", chips([best], { 0: "d" })), `!The letter describes the whole subtree, so nobody looks down twice. Adding both letters at each node even gives the diameter, ${best}.`);
+    });
+    widget("all-t74-bars", "A line sweeps over the bars", (f) => {
+        const I = [[1, 5], [2, 8], [6, 9], [4, 7]].sort((a, b) => a[0] - b[0]); let best = 0, at = 0; f(spans(I, {}, 10), "Draw each interval as a bar, sorted by start."); for (let t = 1; t <= 9; t += 1) { const on = I.map(([s, e]) => s <= t && t < e), n = on.filter(Boolean).length; if (n > best) { best = n; at = t; } f(spans(I, Object.fromEntries(I.map(([, e], i) => [i, on[i] ? "a" : e <= t ? "d" : ""])), 10, t), row("touched / most", chips([n, best])), `At time ${t} the line touches ${n} bar${n === 1 ? "" : "s"}.${n === best && at === t ? " A new maximum." : ""}`); }
+        f(spans(I, range(0, 3, "d"), 10), `!At most ${best} bars at the same time. The number only changes at starts and ends, so a program looks at those moments only.`);
+    });
+    widget("all-t74-switches", "Look at one column at a time", (f) => {
+        const a = [6, 5, 6, 3, 6], B = a.map((x) => Array.from(x.toString(2).padStart(3, "0"))), C = ["", "", ""], N = ["4s", "2s", "1s"]; f(grid(B, {}, [a, N]), "Write the numbers in binary, one below the other. Which value appears three times?"); for (let c = 0; c < 3; c += 1) { const n = B.filter((r) => r[c] === "1").length; C[c] = n > 2 ? 1 : 0; f(grid([...B, C], { ...Object.fromEntries(a.map((_, r) => [`${r},${c}`, B[r][c] === "1" ? "a" : "c"])), [`5,${c}`]: "d" }, [[...a, "majority"], N]), `Column ${N[c]}: ${n} of 5 numbers have a 1. The majority says ${C[c]}.`); }
+        f(grid([C], { "0,0": "d", "0,1": "d", "0,2": "d" }, [["majority"], N]), `Read the last row: \`${C.join("")}\` is ${parseInt(C.join(""), 2)}.`); f(row("answer", chips([6], { 0: "d" })), "!The columns do not influence each other. That is why many bit questions fall apart into small, easy ones.");
+    });
 
     widget("all-t75-growth", "How large may N be in one second?", (f) => {
         const t = [["O(N!)", 11], ["O(2^N)", 26], ["O(N^3)", 460], ["O(N^2)", 10000], ["O(N log N)", 4500000], ["O(N)", 100000000]];
@@ -4236,6 +5380,12 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             f(row("results", chips(["[1, 2]", "[1, 3]"], { 0: "d", 1: "d" })), "!Store a copy: `path[:]` in Python and `[...path]` in JavaScript.");
         } },
     ]);
+    // ---- section animations ----
+    widget("all-t75-ranges", "Half-open and closed ranges", (f) => {
+        const a = [10, 20, 30, 40, 50, 60]; f(cells(a, range(2, 4, "w"), { 2: "lo", 5: "hi" }), "Half-open `[2, 5)`: `lo` is included, `hi` is not. The length is `5 - 2 = 3`."); f(cells(a, range(2, 4, "w"), { 2: "l", 4: "r" }), "Closed `[2, 4]`: the same three elements. The length is `4 - 2 + 1 = 3`.");
+        f(cells(a, { ...range(0, 2, "w"), ...range(3, 5, "d") }, { 0: "lo", 3: "mid" }), "Split at `mid = 3`: `[0, 3)` and `[3, 6)`. Both share the border, and nothing is lost or doubled."); f(cells(a, { ...range(0, 3, "w"), ...range(4, 5, "d"), 3: "o" }, { 3: "mid" }), "With closed ranges you must write `[0, 3]` and `[4, 5]`. Writing `[3, 5]` would count index 3 twice.");
+        f(cells(a, {}, { 2: "lo=hi" }), "The empty range: `[2, 2)` is natural. A closed one needs the strange `[2, 1]`."); f(cells([10, 20, 30, 40, 50, 60, "end"], { 6: "o" }, { 6: "hi" }), "`hi = 6` as a border is fine. Reading `A[6]` is not, because the last index is `N - 1 = 5`."); f(cells(a, range(0, 5, "d")), "!Choose one style per function and stay with it. Then check the smallest case by hand: one element.");
+    });
 
     widget("all-t76-tour", "The course in one minute", (f) => {
         const u = ["arrays & strings", "lists & stacks", "hashing", "trees & graphs", "heaps & tries", "sorting & search", "recursion", "greedy", "graph algorithms", "DP"];

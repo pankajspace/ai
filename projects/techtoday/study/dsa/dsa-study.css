@@ -174,6 +174,211 @@ body.is-all .topic-section.is-collapsed {
     content-visibility: visible;
 }
 
+/* code walkthroughs: live data next to the running line */
+.viz[data-walk] {
+    container-type: inline-size;
+}
+
+.walk-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin: 2px 0 8px;
+}
+
+.walk-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.walk-tabs button {
+    padding: 4px 10px;
+    color: #9fb3c8;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.walk-tabs button:hover {
+    color: #f1f5f9;
+    border-color: rgba(224, 175, 104, 0.4);
+}
+
+.walk-tabs button.is-on {
+    color: #f2c98a;
+    background: rgba(224, 175, 104, 0.12);
+    border-color: rgba(224, 175, 104, 0.45);
+}
+
+.viz[data-walk] .viz-note {
+    min-height: 46px;
+    margin: 0 0 8px;
+}
+
+.walk-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+}
+
+.walk-grid .viz-stage {
+    max-height: 620px;
+    overflow: auto;
+}
+
+.walk-grid .viz-stage svg {
+    overflow: visible;
+}
+
+.walk-grid .viz-stage .cells {
+    gap: 4px;
+}
+
+.walk-grid .viz-stage .cell-box {
+    min-width: 34px;
+    height: 38px;
+    padding: 0 5px;
+    font-size: 14px;
+}
+
+.walk-code {
+    position: relative;
+    max-height: 620px;
+    overflow: auto;
+    background: #090c10;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 8px;
+}
+
+.walk-code:focus-visible {
+    outline: 2px solid rgba(56, 189, 248, 0.6);
+}
+
+.walk-grid .walk-code ol {
+    min-width: max-content;
+    margin: 0;
+    padding: 8px 0;
+    list-style: none;
+    counter-reset: walk-line;
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.walk-grid .walk-code li {
+    margin: 0;
+    padding: 0 12px 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #d4dde7;
+    white-space: pre;
+    border-left: 3px solid transparent;
+    counter-increment: walk-line;
+}
+
+.walk-code li::before {
+    content: counter(walk-line);
+    display: inline-block;
+    width: 30px;
+    margin-right: 10px;
+    color: #56616d;
+    text-align: right;
+    user-select: none;
+}
+
+.walk-code li.is-on {
+    background: rgba(224, 175, 104, 0.2);
+    border-left-color: #e0af68;
+}
+
+.walk-code li.is-on::before {
+    color: #f2c98a;
+}
+
+.walk-vars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+}
+
+.walk-var {
+    padding: 3px 9px;
+    color: #d4dde7;
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 12px;
+}
+
+.walk-var b {
+    margin-right: 7px;
+    color: #8c9ba8;
+    font-weight: 600;
+}
+
+.walk-var.is-new {
+    color: #0b0d10;
+    background: var(--green);
+    border-color: var(--green);
+}
+
+.walk-var.is-new b {
+    color: rgba(11, 13, 16, 0.7);
+}
+
+.walk-calls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin: -10px 4px 12px;
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 11px;
+    color: #8c9ba8;
+}
+
+.walk-calls span {
+    padding: 2px 7px;
+    border: 1px solid rgba(167, 139, 250, 0.25);
+    border-radius: 5px;
+}
+
+.walk-calls span.is-top {
+    color: #ede9fe;
+    background: rgba(167, 139, 250, 0.2);
+    border-color: rgba(167, 139, 250, 0.5);
+}
+
+.walk-calls i {
+    font-style: normal;
+    opacity: 0.6;
+}
+
+.walk-empty {
+    margin: 4px 0;
+    color: #6b7785;
+    font-size: 13px;
+    text-align: center;
+}
+
+@container (max-width: 820px) {
+    .walk-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .walk-code {
+        max-height: 250px;
+    }
+}
+
 body.is-advanced .study>h1:first-child::before,
 body.is-crash.is-advanced .study>h1:first-child::before {
     content: "DSA my all course";
