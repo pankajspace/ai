@@ -2079,4 +2079,422 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             f(panes([["call stack", s, range(0, 7, "o"), true]]), "!Depth 8 for 8 elements. A million elements would need a million frames and overflow the stack.");
         } },
     ]);
+
+    widget("all-t34-gcd", "gcd(252, 105)", (f) => {
+        let a = 252, b = 105;
+        const h = [];
+        f(row("a, b", chips([a, b])), "Replace `(a, b)` by `(b, a % b)` until the second number is 0.");
+        while (b) {
+            const q = Math.floor(a / b), r = a % b;
+            h.push(`${a} = ${q} * ${b} + ${r}`);
+            f(row("a, b", chips([a, b], { 0: "a", 1: "c" })), row("steps", chips(h, { [h.length - 1]: "a" })), `${a} divided by ${b} leaves ${r}.`);
+            [a, b] = [b, r];
+        }
+        f(row("a, b", chips([a, b], { 0: "d" })), "The remainder is 0, so the last divisor is the answer.");
+        f(row("gcd", chips([a], { 0: "d" })), "!`gcd = 21` after three divisions. Every step keeps the set of common divisors unchanged.");
+    });
+    widget("all-t34-tiles", "Tiling a 48 x 18 rectangle", (f) => {
+        const K = 9;
+        let x = 0, y = 0, w = 48, h = 18, body = "";
+        const s = (n) => f(svgHTML(460, 180, boxHTML(6, 6, 48 * K, 18 * K, "", "n-idle") + body), n);
+        s("Fill the rectangle with squares that are as large as possible.");
+        const st = ["n-act", "n-cmp", "n-done"];
+        let k = 0;
+        while (w && h) {
+            const e = Math.min(w, h), n = Math.floor(Math.max(w, h) / e);
+            for (let i = 0; i < n; i += 1) { body += boxHTML(6 + x * K, 6 + y * K, e * K, e * K, e, st[k]); if (w >= h) { x += e; w -= e; } else { y += e; h -= e; } }
+            s(`${n} square(s) with side ${e}. ${w && h ? `A strip of ${w} x ${h} is left.` : "Nothing is left over."}`);
+            k += 1;
+        }
+        s("!The last square has side 6. Squares of side 6 can tile the whole rectangle, so `gcd(48, 18) = 6`.");
+    });
+    widget("all-t34-power", "3^13 mod 7", (f) => {
+        let r = 1, x = 3, n = 13, e = 1;
+        f(row("exponent", bitRow("1101")), "13 is `1101` in binary: `3^13 = 3^8 * 3^4 * 3^1`.");
+        for (let i = 3; i >= 0; i -= 1) {
+            const b = n & 1, p = r;
+            if (b) r = (r * x) % 7;
+            f(row("exponent", bitRow("1101", { [i]: "a" })), row("square", chips([`3^${e} = ${x}`])), row("result", chips([r], b ? { 0: "d" } : {})), b ? `The bit is 1: \`${p} * ${x} % 7 = ${r}\`.` : "The bit is 0, so the result stays the same.");
+            x = (x * x) % 7;
+            e *= 2;
+            n >>= 1;
+        }
+        f(row("result", chips([r], { 0: "d" })), "!`3^13 % 7 = 3` in four steps. For an exponent of `10^18` it takes about 60 steps.");
+    });
+    widget("all-t34-remainders", "Remainders of prefix sums, k = 5", (f) => {
+        const a = [4, 5, 0, -2, -3, 1], s = [1, 0, 0, 0, 0];
+        let p = 0, c = 0;
+        f(cells(a), row("seen by remainder", cells(s)), row("count", chips([0])), "The empty prefix has remainder 0.");
+        a.forEach((v, i) => {
+            p = (((p + v) % 5) + 5) % 5;
+            c += s[p];
+            const o = s[p];
+            s[p] += 1;
+            f(cells(a, { [i]: "a" }), row("seen by remainder", cells(s, { [p]: "a" })), row("count", chips([c], o ? { 0: "c" } : {})), `The prefix now has remainder ${p}. It appeared ${o} time(s) before, so add ${o}.`);
+        });
+        f(row("count", chips([c], { 0: "d" })), "!7 subarrays. Equal remainders cancel out, which leaves a multiple of 5 in between.");
+    });
+
+    const sieveGrid = (n, m) => { const r = []; for (let i = 0; i < n; i += 10) r.push(Array.from({ length: 10 }, (_, j) => i + j)); const k = {}; Object.entries(m).forEach(([x, v]) => { k[`${Math.floor(x / 10)},${x % 10}`] = v; }); return grid(r, k); };
+    widget("all-t35-sieve", "Crossing out multiples up to 29", (f) => {
+        const m = { 0: "m", 1: "m" };
+        f(sieveGrid(30, m), "0 and 1 are not primes. All others might be.");
+        [2, 3, 5].forEach((p) => {
+            m[p] = "d";
+            const h = [];
+            for (let x = p * p; x < 30; x += p) if (!m[x]) h.push(x);
+            f(sieveGrid(30, { ...m, [p]: "a", ...Object.fromEntries(h.map((x) => [x, "c"])) }), `${p} is still there, so it is prime. Cross out its multiples from \`${p} * ${p} = ${p * p}\`.`);
+            h.forEach((x) => { m[x] = "m"; });
+        });
+        for (let x = 2; x < 30; x += 1) if (!m[x]) m[x] = "d";
+        f(sieveGrid(30, m), "`7 * 7 = 49` is beyond the table, so we are finished.");
+        f(sieveGrid(30, m), "!Ten primes remain. Only 2, 3 and 5 had to do any work.");
+    });
+    widget("all-t35-sieve-marks", "Two ways to find primes below 20", [
+        { value: "sieve", label: "Sieve", run: (f) => {
+            const m = { 0: "m", 1: "m" };
+            let w = 0;
+            f(sieveGrid(20, m), row("steps", chips([0])), "Count every crossing-out as one step.");
+            [2, 3].forEach((p) => { for (let x = p * p; x < 20; x += p) { w += 1; const a = m[x]; m[x] = "m"; if (x % (p * 2) === 0 || p === 3) f(sieveGrid(20, { ...m, [p]: "a", [x]: "c" }), row("steps", chips([w])), a ? `${x} was crossed out before.` : `Cross out ${x}, a multiple of ${p}.`); } });
+            for (let x = 2; x < 20; x += 1) if (!m[x]) m[x] = "d";
+            f(sieveGrid(20, m), row("steps", chips([w], { 0: "d" })), `!Only ${w} steps. The number of steps grows almost like N.`);
+        } },
+        { value: "trial", label: "Trial division", run: (f) => {
+            const m = { 0: "m", 1: "m" };
+            let w = 0;
+            f(sieveGrid(20, m), row("steps", chips([0])), "Every division counts as one step.");
+            for (let x = 2; x < 20; x += 1) { let ok = true; for (let d = 2; d * d <= x; d += 1) { w += 1; if (x % d === 0) { ok = false; break; } } m[x] = ok ? "d" : "m"; if (x > 8) f(sieveGrid(20, { ...m, [x]: ok ? "d" : "o" }), row("steps", chips([w])), `${x} is ${ok ? "prime: every divisor up to its square root failed" : "not prime"}.`); }
+            f(sieveGrid(20, m), row("steps", chips([w], { 0: "c" })), `!${w} steps. Primes are the expensive ones, because all divisors must be tried.`);
+        } },
+    ]);
+    widget("all-t35-spf", "Factorising 60 with the table", (f) => {
+        let x = 60;
+        const S = { 60: 2, 30: 2, 15: 3, 5: 5 }, o = [];
+        f(row("smallest prime factor", kv(S)), "The table stores one prime factor for each number.");
+        while (x > 1) { const p = S[x]; o.push(p); f(row("smallest prime factor", kv(S, { [Object.keys(S).indexOf(String(x))]: "a" })), row("factors", chips(o, { [o.length - 1]: "d" })), `\`spf[${x}] = ${p}\`, so divide: \`${x} / ${p} = ${x / p}\`.`); x /= p; }
+        f(row("divisors", chips(["2: 0 to 2", "3: 0 to 1", "5: 0 to 1"])), "`60 = 2^2 * 3 * 5`. A divisor picks one exponent for each prime.");
+        f(row("divisors", chips(["3 * 2 * 2 = 12"], { 0: "d" })), "!Four look-ups gave the factors, and the exponents gave the 12 divisors without listing them.");
+    });
+    widget("all-t35-pascal", "Pascal's triangle", (f) => {
+        const R = [[1]];
+        const g = (m) => { const w = 5; return grid(R.map((r) => [...r, ...Array(w - r.length).fill("")]), m, [R.map((_, i) => `n=${i}`), [0, 1, 2, 3, 4].map((i) => `r=${i}`)]); };
+        f(g({ "0,0": "a" }), "There is one way to choose nothing from nothing.");
+        for (let n = 1; n < 5; n += 1) {
+            R.push(Array.from({ length: n + 1 }, (_, j) => (R[n - 1][j - 1] || 0) + (R[n - 1][j] || 0)));
+            const j = n > 1 ? 1 : 0;
+            f(g({ ...Object.fromEntries(R[n].map((_, k) => [`${n},${k}`, "d"])), [`${n},${j}`]: "a", [`${n - 1},${j}`]: "c", ...(j ? { [`${n - 1},${j - 1}`]: "c" } : {}) }), j ? `\`${n}C1 = ${R[n - 1][0]} + ${R[n - 1][1]} = ${R[n][1]}\`: the last item is chosen or it is not.` : "Row 1: choose the single item, or not.");
+        }
+        f(g({ "4,2": "d" }), "!`4C2 = 3 + 3 = 6`. Every value is the sum of the two above it, so no division is needed.");
+    });
+
+    const bitsOf = (x, n = 4) => (x >>> 0).toString(2).padStart(n, "0").slice(-n);
+    const bitRow = (s, m = {}) => grid([Array.from(s)], Object.fromEntries(Object.entries(m).map(([k, v]) => [`0,${k}`, v])));
+    widget("all-t36-ops", "Basic operations on 10 = 1010", (f) => {
+        const x = 10;
+        f(row("x", bitRow(bitsOf(x))), "Bits are numbered from the right: bit 0 is the last one.");
+        [["Set bit 0", "|", 1, x | 1], ["Clear bit 1", "& ~", 2, x & ~2], ["Toggle bit 3", "^", 8, x ^ 8], ["Lowest set bit", "& -x", 0, x & -x], ["Drop the lowest set bit", "& (x - 1)", 0, x & (x - 1)]].forEach(([n, o, m, r]) => {
+            const a = bitsOf(x), b = bitsOf(r), d = {};
+            for (let i = 0; i < 4; i += 1) if (a[i] !== b[i]) d[i] = "a";
+            f(row("x", bitRow(a)), ...(m ? [row(`mask`, bitRow(bitsOf(m)))] : []), row("result", bitRow(b, d)), `${n}: \`x ${o}${m ? ` ${m}` : ""}\` gives ${r}.`);
+        });
+        f(row("x", bitRow(bitsOf(x), range(0, 3, "d"))), "!Each operation touches all bits in one step. A mask chooses which ones matter.");
+    });
+    widget("all-t36-xor", "XOR of [4, 1, 2, 1, 2]", (f) => {
+        const a = [4, 1, 2, 1, 2];
+        let x = 0;
+        f(cells(a), row("xor", bitRow(bitsOf(0, 3))), "Start with 0.");
+        a.forEach((v, i) => {
+            const p = x;
+            x ^= v;
+            f(cells(a, { ...range(0, i - 1, "m"), [i]: "a" }), row("value", bitRow(bitsOf(v, 3))), row("xor", bitRow(bitsOf(x, 3))), `\`${p} ^ ${v} = ${x}\`${i > 2 ? `. The pair of ${v}s has cancelled` : ""}.`);
+        });
+        f(cells(a, { 0: "d" }), row("xor", chips([x], { 0: "d" })), "!Only 4 has no partner. The order of the elements does not matter.");
+    });
+    widget("all-t36-two", "Two single numbers in [1, 2, 1, 3, 2, 5]", (f) => {
+        const a = [1, 2, 1, 3, 2, 5];
+        f(cells(a), "XOR of all elements: pairs cancel and `3 ^ 5` remains.");
+        f(cells(a), row("3 ^ 5", bitRow(bitsOf(6, 3))), "`011 ^ 101 = 110`. The two numbers differ in bits 1 and 2.");
+        f(cells(a), row("3 ^ 5", bitRow(bitsOf(6, 3), { 1: "a" })), "Take the lowest set bit: bit 1.");
+        f(cells(a, { 1: "a", 3: "a", 4: "a", 0: "c", 2: "c", 5: "c" }), "Split: 2, 3, 2 have bit 1 set, and 1, 1, 5 do not. Pairs always stay together.");
+        f(row("bit set", chips([2, 3, 2], { 1: "d" })), row("bit clear", chips([1, 1, 5], { 2: "d" })), "XOR each group separately: `2 ^ 3 ^ 2 = 3` and `1 ^ 1 ^ 5 = 5`.");
+        f(row("answer", chips([3, 5], { 0: "d", 1: "d" })), "!One differing bit turned the problem into two copies of the easy one.");
+    });
+    widget("all-t36-kernighan", "Counting the ones in 44", (f) => {
+        let x = 44, c = 0;
+        f(row("x", bitRow(bitsOf(x, 6))), row("count", chips([0])), "44 is `101100`.");
+        while (x) {
+            const y = x & (x - 1);
+            const a = bitsOf(x, 6), b = bitsOf(y, 6);
+            c += 1;
+            f(row("x", bitRow(a, { [[...a].findIndex((q, i) => q !== b[i])]: "a" })), row("x - 1", bitRow(bitsOf(x - 1, 6))), row("x & (x - 1)", bitRow(b)), row("count", chips([c])), `The lowest 1 of ${x} disappears, which leaves ${y}.`);
+            x = y;
+        }
+        f(row("count", chips([c], { 0: "d" })), "Now x is 0, so stop.");
+        f(row("count", chips([c], { 0: "d" })), "!Three rounds for three set bits. The zeros cost nothing.");
+    });
+    widget("all-t36-masks", "Counting through the subsets of {a, b, c}", (f) => {
+        const o = [];
+        f(row("mask c b a", bitRow("000")), "Three elements, so count from 0 to 7.");
+        for (let m = 0; m < 8; m += 1) {
+            const s = ["a", "b", "c"].filter((_, i) => (m >> i) & 1).join("") || "{}";
+            o.push(s);
+            const b = bitsOf(m, 3);
+            f(row("mask c b a", bitRow(b, Object.fromEntries([...b].map((x, i) => [i, x === "1" ? "a" : ""])))), row("subsets", chips(o, { [m]: "a" })), `${m} is \`${b}\`: ${s === "{}" ? "the empty set" : `the subset ${s}`}.`);
+        }
+        f(row("subsets", chips(o, range(0, 7, "d"))), "!All 8 subsets, each exactly once. The mask can also be used as an array index.");
+    });
+
+    const kadane = (f, a, end) => {
+        let c = a[0], b = a[0], s = 0, L = 0, R = 0;
+        f(cells(a, { 0: "a" }), row("current / best", chips([c, b])), "Start with the first element.");
+        for (let i = 1; i < a.length; i += 1) {
+            const p = c, r = c < 0;
+            if (r) { c = a[i]; s = i; } else c += a[i];
+            const u = c > b;
+            if (u) { b = c; L = s; R = i; }
+            f(cells(a, { ...range(s, i, "w"), [i]: "a" }), row("current / best", chips([c, b], u ? { 1: "d" } : {})), `${r ? `The sum ${p} is negative, so drop it and restart at ${a[i]}` : `Extend: \`${p} ${a[i] < 0 ? "-" : "+"} ${Math.abs(a[i])} = ${c}\``}.${u ? " A new best." : ""}`);
+        }
+        f(cells(a, range(L, R, "d")), row("best", chips([b], { 0: "d" })), `!${end}`);
+    };
+    widget("all-t37-classic", "Extend or restart", (f) => kadane(f, [3, -5, 4, -1, 2], "The best subarray is `[4, -1, 2]` with sum 5. After -5 the old sum was a burden, so it was dropped."));
+    widget("all-t37-max", "Kadane on nine numbers", (f) => kadane(f, [-2, 1, -3, 4, -1, 2, 1, -5, 4], "The best sum is 6, from index 3 to 6. Every element was looked at once."));
+    widget("all-t37-flip", "Flip one segment of 1001011", (f) => {
+        const s = "1001011", v = [...s].map((c) => (c === "0" ? 1 : -1));
+        let c = 0, g = 0, st = 0, L = 0, R = -1;
+        f(row("bits", cells(s)), row("gain", cells(v)), "Flipping a 0 gains 1, and flipping a 1 loses 1. There are 4 ones now.");
+        v.forEach((x, i) => {
+            c += x;
+            const z = c < 0;
+            if (z) c = 0;
+            if (c > g) { g = c; L = st; R = i; }
+            f(row("bits", cells(s, z ? { [i]: "o" } : range(st, i, "w", { [i]: "a" }))), row("current / best gain", chips([c, g])), z ? "The gain fell below 0, so start again after this bit." : `The gain of this segment is ${c}.`);
+            if (z) st = i + 1;
+        });
+        f(row("bits", cells([...s].map((b, i) => (i >= L && i <= R ? 1 - b : b)), range(L, R, "d"))), row("ones", chips([4 + g], { 0: "d" })), "!Flipping index 1 to 2 gains 2: `4 + 2 = 6` ones.");
+    });
+    widget("all-t37-run", "Longest increasing run", (f) => {
+        const a = [5, 3, 4, 7, 6, 8];
+        let c = 1, b = 1;
+        f(cells(a, { 0: "a" }), row("current / best", chips([1, 1])), "A single element is a run of length 1.");
+        for (let i = 1; i < 6; i += 1) {
+            const k = a[i] > a[i - 1];
+            c = k ? c + 1 : 1;
+            b = Math.max(b, c);
+            f(cells(a, { ...range(i - c + 1, i, "w"), [i]: k ? "a" : "o" }), row("current / best", chips([c, b])), k ? `\`${a[i]} > ${a[i - 1]}\`: extend to length ${c}.` : `\`${a[i]} < ${a[i - 1]}\`: the run breaks, so restart with length 1.`);
+        }
+        f(cells(a, range(1, 3, "d")), row("best", chips([b], { 0: "d" })), "!The longest run is `[3, 4, 7]`. Change the comparison and the same loop answers another question.");
+    });
+    widget("all-t37-product", "Largest and smallest product", (f) => {
+        const a = [2, 3, -2, 4, -1];
+        let h = 2, l = 2, b = 2;
+        f(cells(a, { 0: "a" }), row("high / low / best", chips([2, 2, 2])), "Keep the largest and the smallest product that end here.");
+        for (let i = 1; i < 5; i += 1) {
+            const o = [a[i], h * a[i], l * a[i]];
+            h = Math.max(...o);
+            l = Math.min(...o);
+            const u = h > b;
+            b = Math.max(b, h);
+            f(cells(a, { [i]: "a" }), row("alone / high * x / low * x", chips(o)), row("high / low / best", chips([h, l, b], u ? { 2: "d" } : {})), `${a[i] < 0 ? "A negative value swaps the extremes. " : ""}High is ${h} and low is ${l}.`);
+        }
+        f(cells(a, range(0, 4, "d")), row("best", chips([b], { 0: "d" })), "!The product is 48. Without the low value -48 we would have missed it at the last step.");
+    });
+
+    widget("all-t38-contribution", "In how many subarrays is each element?", (f) => {
+        const a = ["A", "B", "C", "D"];
+        f(cells(a), "Four elements and 10 subarrays. Count per element, not per subarray.");
+        a.forEach((x, i) => f(cells(a, { ...range(0, i - 1, "c"), ...range(i + 1, 3, "w"), [i]: "a" }), row("starts * ends", chips([`${i + 1} * ${4 - i} = ${(i + 1) * (4 - i)}`])), `${x} is included when the start is in \`0..${i}\` and the end is in \`${i}..3\`.`));
+        f(row("appearances", chips([4, 6, 6, 4], range(0, 3, "d"))), "!Middle elements appear most often. Multiplying replaces listing all subarrays.");
+    });
+    widget("all-t38-total", "Sum of all subarray sums of [5, -2, 4, 1]", (f) => {
+        const a = [5, -2, 4, 1];
+        let t = 0;
+        f(cells(a), row("total", chips([0])), "Each element adds its value times its number of appearances.");
+        a.forEach((v, i) => { const k = (i + 1) * (4 - i); t += v * k; f(cells(a, { [i]: "a" }), row("appearances", chips([`${i + 1} * ${4 - i} = ${k}`])), row("total", chips([t], { 0: "c" })), `\`${v} * ${k} = ${v * k}\`, and the total is ${t}.`); });
+        f(cells(a, range(0, 3, "d")), row("total", chips([t], { 0: "d" })), "!Four multiplications instead of ten subarrays.");
+    });
+    widget("all-t38-diff", "Three updates on five zeros", (f) => {
+        const d = [0, 0, 0, 0, 0, 0];
+        f(row("marks", cells(d)), "Six slots: one more than the array.");
+        [[1, 3, 2], [2, 4, 3], [0, 2, -2]].forEach(([l, r, v]) => { d[l] += v; d[r + 1] -= v; f(row("marks", cells(d, { [l]: "a", [r + 1]: "o" })), `Add ${v} to ${l}..${r}: \`${v}\` at index ${l} and \`${-v}\` at index ${r + 1}.`); });
+        const o = [];
+        let s = 0;
+        for (let i = 0; i < 5; i += 1) { s += d[i]; o.push(s); f(row("marks", cells(d, { [i]: "a" })), row("array", cells([...o, ...Array(5 - o.length).fill("")], { [i]: "d" })), `The running sum is ${s}.`); }
+        f(row("array", cells(o, range(0, 4, "d"))), "!The result is `[-2, 0, 3, 5, 3]`. Each update cost two marks, no matter how wide it was.");
+    });
+    widget("all-t38-rectangle", "Rectangle (1,1) to (2,2)", (f) => {
+        const g = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+        const R = (a, b, c, d, m) => { const o = {}; for (let i = a; i <= c; i += 1) for (let j = b; j <= d; j += 1) o[`${i},${j}`] = m; return o; };
+        f(grid(g, R(1, 1, 2, 2, "a")), "We want the sum of the four marked cells.");
+        f(grid(g, R(0, 0, 2, 2, "c")), row("sum", chips([45])), "Start with the whole rectangle: 45.");
+        f(grid(g, { ...R(1, 0, 2, 2, "c"), ...R(0, 0, 0, 2, "o") }), row("sum", chips([39])), "Remove the part above: `45 - 6 = 39`.");
+        f(grid(g, { ...R(1, 1, 2, 2, "c"), ...R(0, 0, 0, 2, "m"), ...R(0, 0, 2, 0, "o") }), row("sum", chips([27])), "Remove the part on the left: `39 - 12 = 27`.");
+        f(grid(g, { ...R(1, 1, 2, 2, "c"), "0,0": "a" }), row("sum", chips([28])), "Cell (0,0) was removed twice, so add it back: `27 + 1 = 28`.");
+        f(grid(g, R(1, 1, 2, 2, "d")), row("sum", chips([28], { 0: "d" })), "!`5 + 6 + 8 + 9 = 28`. Four look-ups answer a rectangle of any size.");
+    });
+    widget("all-t38-minimums", "Where is each element the minimum?", (f) => {
+        const a = [3, 1, 2, 4];
+        let t = 0;
+        f(cells(a), row("total", chips([0])), "Each element reaches left and right until it meets a smaller one.");
+        a.forEach((v, i) => { let l = i, r = i; while (l > 0 && a[l - 1] > v) l -= 1; while (r < 3 && a[r + 1] >= v) r += 1; const k = (i - l + 1) * (r - i + 1); t += v * k; f(cells(a, range(l, r, "w", { [i]: "a" })), row("total", chips([t], { 0: "c" })), `${v} is the minimum in \`${i - l + 1} * ${r - i + 1} = ${k}\` subarray(s), which adds ${v * k}.`); });
+        f(row("total", chips([t], { 0: "d" })), "!The total is 17. The stack finds all borders in one pass.");
+    });
+
+    const voting = (f, a, end) => {
+        let c = "-", n = 0;
+        f(cells(a), row("candidate / count", chips([c, n])), "No candidate yet.");
+        a.forEach((v, i) => {
+            const nw = !n;
+            if (nw) c = v;
+            const s = v === c;
+            n += s ? 1 : -1;
+            f(cells(a, { ...range(0, i - 1, "m"), [i]: s ? "a" : "o" }), row("candidate / count", chips([c, n], { 0: "c" })), nw ? `The count was 0, so ${v} becomes the candidate.` : s ? `${v} supports the candidate: ${n}.` : `${v} cancels one vote: ${n}.`);
+        });
+        f(row("majority", chips([c], { 0: "d" })), `!${end}`);
+    };
+    widget("all-t39-vote", "Votes cancel in pairs", (f) => voting(f, ["A", "B", "A", "C", "A"], "A survives. Two other votes can cancel only two of its three votes."));
+    widget("all-t39-majority", "Majority of [2, 2, 1, 1, 1, 2, 2]", (f) => voting(f, [2, 2, 1, 1, 1, 2, 2], "2 is the majority. The candidate changed twice, but the element with more than half of the votes always wins."));
+    widget("all-t39-marking", "Signs as a visited list", (f) => {
+        const a = [4, 3, 2, 7, 8, 2, 3, 1], d = [];
+        f(cells(a), "Value `v` marks index `v - 1` by making it negative.");
+        for (let k = 0; k < 8; k += 1) {
+            const i = Math.abs(a[k]) - 1;
+            const s = a[i] < 0;
+            if (s) d.push(i + 1); else a[i] = -a[i];
+            f(cells(a, { [k]: "c", [i]: s ? "o" : "a" }), row("duplicates", chips(d)), s ? `Value ${i + 1}: index ${i} is already negative, so ${i + 1} is a duplicate.` : `Value ${i + 1}: mark index ${i}.`);
+        }
+        f(cells(a, { 4: "d", 5: "d" }), row("missing", chips([5, 6], { 0: "d", 1: "d" })), "Indexes 4 and 5 are still positive: nobody pointed to them.");
+        f(cells(a.map(Math.abs)), row("duplicates", chips(d)), row("missing", chips([5, 6])), "!Duplicates 2 and 3, missing 5 and 6. The signs replaced a visited set.");
+    });
+    widget("all-t39-shuffle", "Fisher-Yates with example picks 1, 0, 2, 0", (f) => {
+        const a = ["A", "B", "C", "D", "E"], p = { 4: 1, 3: 0, 2: 2, 1: 0 };
+        f(cells(a), "Draw one of the remaining elements and place it at the end.");
+        for (let i = 4; i > 0; i -= 1) {
+            const j = p[i];
+            f(cells(a, { ...range(0, i, "w"), ...range(i + 1, 4, "d"), [j]: "a" }), `Pick a random index from 0 to ${i}. In this example it is ${j}.`);
+            [a[i], a[j]] = [a[j], a[i]];
+            f(cells(a, range(i, 4, "d")), `Swap it to index ${i}. That position is final.`);
+        }
+        f(cells(a, range(0, 4, "d")), "!`5 * 4 * 3 * 2 = 120` equally likely sequences of picks, one for each of the 120 orders.");
+    });
+
+    widget("all-t40-transpose", "Rows become columns", (f) => {
+        const m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+        f(grid(m, { "0,0": "d", "1,1": "d", "2,2": "d" }), "The diagonal stays where it is.");
+        [[0, 1], [0, 2], [1, 2]].forEach(([r, c]) => {
+            f(grid(m, { [`${r},${c}`]: "a", [`${c},${r}`]: "a" }), `Swap \`(${r}, ${c})\` with \`(${c}, ${r})\`.`);
+            [m[r][c], m[c][r]] = [m[c][r], m[r][c]];
+        });
+        f(grid(m), "!Three swaps, one for each cell above the diagonal. Visiting all cells would swap everything back.");
+    });
+    widget("all-t40-rotate", "A quarter turn", [
+        { value: "two", label: "Transpose, then reverse rows", run: (f) => {
+            const m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+            f(grid(m, { "0,0": "a", "0,1": "a", "0,2": "a" }), "The top row must end up as the right column.");
+            const t = m[0].map((_, c) => m.map((r) => r[c]));
+            f(grid(t, { "0,0": "a", "1,0": "a", "2,0": "a" }), "After the transpose it is the left column.");
+            t.forEach((r, i) => { r.reverse(); f(grid(t, { [`${i},0`]: "c", [`${i},1`]: "c", [`${i},2`]: "a" }), `Reverse row ${i}.`); });
+            f(grid(t, { "0,2": "d", "1,2": "d", "2,2": "d" }), "!1, 2, 3 is now the right column. Two easy steps replaced one tricky formula.");
+        } },
+        { value: "four", label: "Four cells at a time", run: (f) => {
+            const m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]], d = {};
+            f(grid(m), "Cells move in cycles of four.");
+            [0, 1].forEach((c) => {
+                const p = [[0, c], [c, 2], [2, 2 - c], [2 - c, 0]];
+                f(grid(m, { ...d, ...Object.fromEntries(p.map((x) => [x.join(","), "a"])) }), `Cycle ${c + 1}: ${p.map(([r, k]) => m[r][k]).join(" -> ")} -> back.`);
+                const v = p.map(([r, k]) => m[r][k]);
+                p.forEach(([r, k], i) => { m[r][k] = v[(i + 3) % 4]; d[`${r},${k}`] = "d"; });
+                f(grid(m, d), "Each value moved one place along the cycle.");
+            });
+            f(grid(m, { ...d, "1,1": "d" }), "!Two cycles moved eight cells, and the centre stays. Every cell was written once.");
+        } },
+    ]);
+    widget("all-t40-spiral", "Spiral order", (f) => {
+        const m = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], d = {}, o = [];
+        let t = 0, b = 2, l = 0, r = 3;
+        f(grid(m), "Four borders: top, right, bottom and left.");
+        const w = (p, n) => { const a = {}; p.forEach(([i, j]) => { o.push(m[i][j]); a[`${i},${j}`] = "a"; }); f(grid(m, { ...d, ...a }), row("read", chips(o)), n); p.forEach((x) => { d[x.join(",")] = "m"; }); };
+        const R = (x, y) => Array.from({ length: Math.abs(y - x) + 1 }, (_, i) => (x < y ? x + i : x - i));
+        while (t <= b && l <= r) {
+            w(R(l, r).map((j) => [t, j]), "Read the top row, then move the top border down."); t += 1;
+            if (t <= b) w(R(t, b).map((i) => [i, r]), "Read the right column, then move the right border left."); r -= 1;
+            if (t <= b && l <= r) { w(R(r, l).map((j) => [b, j]), "Read the bottom row backward, then move the bottom border up."); b -= 1; }
+            if (l <= r && t <= b) { w(R(b, t).map((i) => [i, l]), "Read the left column upward, then move the left border right."); l += 1; }
+        }
+        f(grid(m, d), row("read", chips(o, range(0, 11, "d"))), "!The borders crossed, so all 12 cells were read exactly once.");
+    });
+    widget("all-t40-zeroes", "Notes in the first row and column", (f) => {
+        const m = [[1, 2, 3], [4, 0, 6], [7, 8, 9]];
+        f(grid(m, { "1,1": "a" }), "Cell (1, 1) is zero. Its row and column must become zero.");
+        f(grid([["", 0, ""], [0, 0, ""], ["", "", ""]], { "1,1": "o", "0,1": "o", "1,0": "o" }), "Writing zeros at once is dangerous: they would look like original zeros later.");
+        m[1][0] = 0;
+        m[0][1] = 0;
+        f(grid(m, { "1,1": "a", "1,0": "c", "0,1": "c" }), "Instead write two notes: `(1, 0)` for the row and `(0, 1)` for the column.");
+        m[2][1] = 0;
+        f(grid(m, { "2,1": "a", "0,1": "c" }), "Second pass from the bottom right: column 1 has a note, so (2, 1) becomes zero.");
+        m[1][2] = 0;
+        f(grid(m, { "1,2": "a", "1,0": "c" }), "Row 1 has a note, so (1, 2) becomes zero.");
+        f(grid(m, { "0,1": "d", "1,0": "d", "1,1": "d", "1,2": "d", "2,1": "d" }), "!Row 1 and column 1 are zero. The matrix stored its own notes: `O(1)` extra memory.");
+    });
+
+    widget("all-t41-overlap", "When do two intervals overlap?", (f) => {
+        const A = [3, 6];
+        [[[0, 2], "ends before A starts: **no overlap**"], [[1, 4], "covers the start of A: they overlap in `[3, 4]`"], [[4, 5], "lies inside A: they overlap in `[4, 5]`"], [[5, 9], "covers the end of A: they overlap in `[5, 6]`"], [[6, 8], "touches A at 6. The problem statement decides"], [[7, 9], "starts after A ends: **no overlap**"]].forEach(([b, t]) => {
+            const s = Math.max(3, b[0]), e = Math.min(6, b[1]), k = s < e;
+            f(spans([[...A, "A"], [...b, "B"], ...(k ? [[s, e, "both"]] : [])], { 0: "c", 1: k ? "a" : "o", 2: "d" }, 10), `B is \`[${b}]\`: it ${t}.`);
+        });
+        f(spans([[3, 6, "A"], [1, 4, "B"], [3, 4, "both"]], { 2: "d" }, 10), "!They overlap when each one starts before the other ends. The common part is `[max(starts), min(ends)]`.");
+    });
+    widget("all-t41-merge", "Merging four intervals", (f) => {
+        const v = [[1, 3], [2, 6], [8, 10], [9, 14]], o = [];
+        f(spans(v, {}, 16), "Sorted by start. Compare each one only with the last merged interval.");
+        v.forEach(([s, e], i) => {
+            const l = o.at(-1), k = l && s <= l[1];
+            if (k) l[1] = Math.max(l[1], e); else o.push([s, e]);
+            f(spans(v, { ...range(0, i - 1, "d"), [i]: "a" }, 16), row("merged", chips(o.map((x) => `[${x}]`), { [o.length - 1]: k ? "c" : "d" })), k ? `\`${s} <= ${l[1] === e ? v[i - 1][1] : l[1]}\`: overlap, so the end becomes ${l[1]}.` : "No overlap with the last one, so start a new group.");
+        });
+        f(spans(o, range(0, 1, "d"), 16), "!Two intervals remain. After sorting, one comparison per interval is enough.");
+    });
+    widget("all-t41-insert", "Insert [4, 8]", (f) => {
+        const v = [[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]];
+        let s = 4, e = 8;
+        const m = {};
+        f(spans([...v, [s, e, "new"]], { 5: "a" }, 16), "The list is sorted and has no overlaps.");
+        v.forEach((x, i) => {
+            let t;
+            if (x[1] < s) { m[i] = "d"; t = `\`[${x}]\` ends before ${s}: keep it.`; } else if (x[0] <= e) { s = Math.min(s, x[0]); e = Math.max(e, x[1]); m[i] = "o"; t = `\`[${x}]\` overlaps: the new interval grows to \`[${s},${e}]\`.`; } else { m[i] = "d"; t = `\`[${x}]\` starts after ${e}: keep it.`; }
+            f(spans([...v, [s, e, "new"]], { ...m, 5: "a" }, 16), t);
+        });
+        f(spans([[1, 2], [3, 10], [12, 16]], { 0: "d", 1: "a", 2: "d" }, 16), "!Three phases in one pass: before, absorbed, after.");
+    });
+    widget("all-t41-rooms", "Meeting rooms", [
+        { value: "sweep", label: "Sweep line", run: (f) => {
+            const v = [[0, 12], [2, 5], [4, 8], [8, 10]];
+            const ev = v.flatMap(([s, e], i) => [[s, 1, i], [e, -1, i]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+            let c = 0, p = 0;
+            const m = {};
+            f(spans(v, {}, 12, 0), row("running / peak", chips([0, 0])), "A vertical line moves through time.");
+            ev.forEach(([t, d, i]) => { c += d; p = Math.max(p, c); m[i] = d > 0 ? "a" : "d"; f(spans(v, { ...m }, 12, t), row("running / peak", chips([c, p], { [d > 0 && c === p ? 1 : 0]: "c" })), `Time ${t}: a meeting ${d > 0 ? "starts" : "ends"}. ${c} running.`); });
+            f(spans(v, range(0, 3, "d"), 12), row("rooms", chips([p], { 0: "d" })), "!The peak is 3 rooms. At time 8 a meeting ended before the next one started, so no fourth room was needed.");
+        } },
+        { value: "heap", label: "Heap of end times", run: (f) => {
+            const v = [[0, 12], [2, 5], [4, 8], [8, 10]];
+            let h = [];
+            f(spans(v, {}, 12), row("end times", chips(h)), "Handle the meetings in order of start.");
+            v.forEach(([s, e], i) => { const r = h.length && h[0] <= s, o = h[0]; if (r) h.shift(); h = [...h, e].sort((a, b) => a - b); f(spans(v, { ...range(0, i - 1, "d"), [i]: "a" }, 12, s), row("end times", chips(h, { [h.indexOf(e)]: "a" })), r ? `The earliest room is free at ${o}, so reuse it.` : i ? `The earliest room is busy until ${o}. Open a new one.` : "Open the first room."); });
+            f(spans(v, range(0, 3, "d"), 12), row("rooms", chips([h.length], { 0: "d" })), "!Three rooms. Only the earliest end time ever matters, and the heap has it on top.");
+        } },
+    ]);
+    widget("all-t41-intersect", "When are both free?", (f) => {
+        const a = [[0, 2], [5, 10], [13, 23]], b = [[1, 5], [8, 12], [15, 24]], o = [];
+        let i = 0, j = 0;
+        f(spans([...a, ...b], {}, 24), "The first three bars belong to A and the last three to B.");
+        while (i < 3 && j < 3) {
+            const s = Math.max(a[i][0], b[j][0]), e = Math.min(a[i][1], b[j][1]);
+            if (s <= e) o.push(`[${s},${e}]`);
+            const x = a[i][1] < b[j][1];
+            f(spans([...a, ...b], { [i]: "a", [3 + j]: "c" }, 24), row("both free", chips(o)), `\`[${a[i]}]\` and \`[${b[j]}]\`: ${s <= e ? `common part \`[${s},${e}]\`` : "no common part"}. ${x ? "A" : "B"} ends first, so move ${x ? "A" : "B"}.`);
+            if (x) i += 1; else j += 1;
+        }
+        f(row("both free", chips(o, range(0, 3, "d"))), "!Each step finished one interval for good, so the time is `O(N + M)`.");
+    });
 });

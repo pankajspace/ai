@@ -10703,6 +10703,850 @@ console.log(total(Array.from({ length: 100_000 }, (_, i) =&gt; i)));  // [ 49999
     </div>
 </section>
 
+<!-- ====== 34: Modular Arithmetic, GCD &amp; Exponentiation ====== -->
+<section class="topic-section is-collapsed" id="sec-34-modular-arithmetic-gcd-exponentiation" data-topic="34-modular-arithmetic-gcd-exponentiation">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-34-modular-arithmetic-gcd-exponentiation">
+        <div class="topic-header-main">
+            <span class="topic-badge">34</span>
+            <h2 id="34-modular-arithmetic-gcd-exponentiation" class="topic-title">Modular Arithmetic, GCD &amp; Exponentiation<a class="headerlink" href="#34-modular-arithmetic-gcd-exponentiation" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-34-modular-arithmetic-gcd-exponentiation">
+        <div class="part-section is-collapsed" id="34-modular-arithmetic-gcd-exponentiation-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-34-modular-arithmetic-gcd-exponentiation-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#34-modular-arithmetic-gcd-exponentiation-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-34-modular-arithmetic-gcd-exponentiation-theory">
+                <ul class="meta-strip">
+                    <li><b>GCD</b> <code class="big-o o-great">O(log min(a, b))</code></li>
+                    <li><b>Power</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Modular inverse</b> <code class="big-o o-great">O(log M)</code></li>
+                </ul>
+                <p>These three tools appear in hashing, counting problems and cryptography. <strong>Modular arithmetic</strong> keeps numbers small, the <strong>Euclidean algorithm</strong> finds common divisors, and <strong>binary exponentiation</strong> computes huge powers in a few steps.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong><code>a % m</code></strong> is the remainder after dividing by <code>m</code>. Two numbers with the same remainder behave the same modulo <code>m</code>.</li>
+                    <li><strong>Reduce early.</strong> For <code>+</code>, <code>-</code> and <code>*</code> you may apply <code>% m</code> at any time without changing the final result.</li>
+                    <li><strong>GCD</strong>: the largest number that divides both. <code>gcd(a, b) = gcd(b, a % b)</code>, until <code>b = 0</code>.</li>
+                    <li><strong>LCM</strong>: the smallest common multiple. <code>lcm(a, b) = a / gcd(a, b) * b</code>. Divide first to keep the numbers small.</li>
+                </ol>
+                <div class="viz" data-viz="all-t34-gcd"></div>
+                <h4 id="34-modular-arithmetic-gcd-exponentiation-rules-for-modular-arithmetic" class="theory-subheading">Rules for modular arithmetic<a class="headerlink" href="#34-modular-arithmetic-gcd-exponentiation-rules-for-modular-arithmetic" title="Permanent link">#</a></h4>
+                <div class="ascii">(a + b) % m = ((a % m) + (b % m)) % m
+(a * b) % m = ((a % m) * (b % m)) % m
+(a - b) % m = ((a % m) - (b % m) + m) % m      + m avoids a negative result
+(a / b) % m = a * inverse(b) % m                division needs an inverse</div>
+                <ol class="theory-ordered-list">
+                    <li><strong>Division does not follow the pattern.</strong> Multiply by the <strong>modular inverse</strong> of <code>b</code> instead: the number <code>x</code> with <code>b * x % m = 1</code>.</li>
+                    <li>If <code>m</code> is prime, <code>inverse(b) = b^(m - 2) % m</code>. This is Fermat's little theorem.</li>
+                    <li>The famous modulus <code>10^9 + 7</code> is prime and fits in 32 bits.</li>
+                </ol>
+                <h4 id="34-modular-arithmetic-gcd-exponentiation-fast-powers" class="theory-subheading">Fast powers<a class="headerlink" href="#34-modular-arithmetic-gcd-exponentiation-fast-powers" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><code>x^13 = x^8 * x^4 * x^1</code>, because 13 is <code>1101</code> in binary.</li>
+                    <li>Square <code>x</code> repeatedly to get <code>x^1, x^2, x^4, x^8</code>, and multiply the ones whose bit is set.</li>
+                    <li>The number of steps is the number of bits of the exponent.</li>
+                </ol>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+from math import gcd, lcm
+
+print(gcd(48, 18), lcm(4, 6), pow(3, 200, 13))  # 6 12 9
+print(-7 % 5)                  # Python: the result is never negative  # 3
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+const gcd = (a, b) =&gt; (b ? gcd(b, a % b) : a);
+const lcm = (a, b) =&gt; (a / gcd(a, b)) * b;
+
+console.log(gcd(48, 18), lcm(4, 6), Number(3n ** 200n % 13n));  // 6 12 9
+console.log(((-7 % 5) + 5) % 5);       // JavaScript: -7 % 5 is -2, so add 5  // 3
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🕐</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a clock</b><p>Nine hours after 8 o'clock it is 5 o'clock, not 17: the clock works modulo 12. You may drop full turns whenever you like, and the hand still ends in the same place.</p></div>
+                </div>
+                <h4 id="34-modular-arithmetic-gcd-exponentiation-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#34-modular-arithmetic-gcd-exponentiation-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Return the answer modulo <code>10^9 + 7</code>": reduce after every multiplication.</li>
+                    <li>"Divisible by K" for subarrays: compare the remainders of prefix sums.</li>
+                    <li>"Repeat every A and every B days": LCM.</li>
+                    <li>A huge exponent, or a recurrence for a huge <code>N</code>: binary exponentiation, also with matrices.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Exact and tiny.</b> No rounding, and even gigantic powers take about 60 steps.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Division is special.</b> A plain <code>/</code> inside a modulus gives wrong results.</li>
+                </ul>
+                <div class="callout callout-warn"><p>In JavaScript the product of two numbers near <code>10^9</code> exceeds <code>2^53</code> and loses digits. Use <code>BigInt</code> for modular multiplication.</p></div>
+                <div class="callout callout-interview"><p>Explain why <code>gcd(a, b) = gcd(b, a % b)</code>: any number that divides <code>a</code> and <code>b</code> also divides <code>a - k * b</code>, so the common divisors do not change.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="34-modular-arithmetic-gcd-exponentiation-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-34-modular-arithmetic-gcd-exponentiation-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#34-modular-arithmetic-gcd-exponentiation-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-34-modular-arithmetic-gcd-exponentiation-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Greatest common divisor</p>
+                    <p>Return the GCD and the LCM of two positive integers.</p>
+                    <div class="ascii">48, 18  -&gt;  gcd 6, lcm 144</div>
+                    <h4 id="34-modular-arithmetic-gcd-exponentiation-q1-euclids-algorithm" class="theory-subheading">Euclid's algorithm <span class="sol-complexity">T(log min(a, b)), S(1)</span><a class="headerlink" href="#34-modular-arithmetic-gcd-exponentiation-q1-euclids-algorithm" title="Permanent link">#</a></h4>
+                    <p>Replace the pair by the smaller number and the remainder. The remainder at least halves every two steps, so even huge numbers finish quickly. Picture a rectangle tiled with the largest possible squares: what is left over is tiled again.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Euclid's algorithm
+def gcd(a, b):
+    while b:
+        a, b = b, a % b
+    return a
+
+def lcm(a, b):
+    return a // gcd(a, b) * b
+
+print(gcd(48, 18), lcm(48, 18), gcd(17, 5))  # 6 144 1
+
+# Time Complexity: O(log min(a, b)) - the numbers shrink quickly
+# Space Complexity: O(1) - two numbers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Euclid's algorithm
+function gcd(a, b) {
+    while (b) [a, b] = [b, a % b];
+    return a;
+}
+
+const lcm = (a, b) =&gt; (a / gcd(a, b)) * b;
+
+console.log(gcd(48, 18), lcm(48, 18), gcd(17, 5));  // 6 144 1
+
+// Time Complexity: O(log min(a, b)) - the numbers shrink quickly
+// Space Complexity: O(1) - two numbers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t34-tiles"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Power modulo M</p>
+                    <p>Return <code>x^n % m</code> for very large <code>n</code>.</p>
+                    <div class="ascii">3^13 % 7 = 3</div>
+                    <h4 id="34-modular-arithmetic-gcd-exponentiation-q2-repeated-squaring" class="theory-subheading">Repeated squaring <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#34-modular-arithmetic-gcd-exponentiation-q2-repeated-squaring" title="Permanent link">#</a></h4>
+                    <p>Read the exponent bit by bit from the right. The base is squared at each step, and it joins the result when the bit is 1. Reduce after every multiplication so the numbers never grow.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Repeated squaring
+def power(x, n, m):
+    result, x = 1, x % m
+    while n:
+        if n &amp; 1:                     # this bit belongs to the exponent
+            result = result * x % m
+        x = x * x % m                 # x, x^2, x^4, x^8, ...
+        n &gt;&gt;= 1
+    return result
+
+print(power(3, 13, 7), power(2, 10**18, 10**9 + 7))  # 3 719476260
+
+# Time Complexity: O(log N) - one step per bit of the exponent
+# Space Complexity: O(1) - two numbers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Repeated squaring
+function power(x, n, m) {             // BigInt keeps every digit
+    let result = 1n;
+    x %= m;
+    while (n) {
+        if (n &amp; 1n) result = (result * x) % m;    // this bit belongs to the exponent
+        x = (x * x) % m;                          // x, x^2, x^4, x^8, ...
+        n &gt;&gt;= 1n;
+    }
+    return result;
+}
+
+console.log(String(power(3n, 13n, 7n)), String(power(2n, 10n ** 18n, 10n ** 9n + 7n)));  // 3 719476260
+
+// Time Complexity: O(log N) - one step per bit of the exponent
+// Space Complexity: O(1) - two numbers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t34-power"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Count subarrays divisible by K</p>
+                    <div class="ascii">[4, 5, 0, -2, -3, 1], k = 5  -&gt;  7</div>
+                    <h4 id="34-modular-arithmetic-gcd-exponentiation-q3-remainders-of-prefix-sums" class="theory-subheading">Remainders of prefix sums <span class="sol-complexity">T(N), S(K)</span><a class="headerlink" href="#34-modular-arithmetic-gcd-exponentiation-q3-remainders-of-prefix-sums" title="Permanent link">#</a></h4>
+                    <p>A subarray sum is <code>P[j] - P[i]</code>. It is divisible by <code>k</code> exactly when both prefixes have the <strong>same remainder</strong>. So count how often each remainder has appeared, just like "subarray sum equals K" in topic 11. <strong>Watch out:</strong> negative sums need a remainder that is not negative.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Remainders of prefix sums
+def divisible_subarrays(nums, k):
+    seen = [0] * k
+    seen[0] = 1                       # the empty prefix
+    prefix = count = 0
+    for value in nums:
+        prefix = (prefix + value) % k
+        count += seen[prefix]         # earlier prefixes with the same remainder
+        seen[prefix] += 1
+    return count
+
+print(divisible_subarrays([4, 5, 0, -2, -3, 1], 5))  # 7
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(K) - one counter per remainder
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Remainders of prefix sums
+function divisibleSubarrays(nums, k) {
+    const seen = Array(k).fill(0);
+    seen[0] = 1;                      // the empty prefix
+    let prefix = 0, count = 0;
+    for (const value of nums) {
+        prefix = (((prefix + value) % k) + k) % k;    // never negative
+        count += seen[prefix]++;      // earlier prefixes with the same remainder
+    }
+    return count;
+}
+
+console.log(divisibleSubarrays([4, 5, 0, -2, -3, 1], 5));  // 7
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(K) - one counter per remainder
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t34-remainders"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 35: Primes, Sieves &amp; Combinatorics ====== -->
+<section class="topic-section is-collapsed" id="sec-35-primes-sieves-combinatorics" data-topic="35-primes-sieves-combinatorics">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-35-primes-sieves-combinatorics">
+        <div class="topic-header-main">
+            <span class="topic-badge">35</span>
+            <h2 id="35-primes-sieves-combinatorics" class="topic-title">Primes, Sieves &amp; Combinatorics<a class="headerlink" href="#35-primes-sieves-combinatorics" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-35-primes-sieves-combinatorics">
+        <div class="part-section is-collapsed" id="35-primes-sieves-combinatorics-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-35-primes-sieves-combinatorics-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#35-primes-sieves-combinatorics-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-35-primes-sieves-combinatorics-theory">
+                <ul class="meta-strip">
+                    <li><b>Prime test</b> <code class="big-o o-good">O(sqrt N)</code></li>
+                    <li><b>Sieve up to N</b> <code class="big-o o-great">O(N log log N)</code></li>
+                    <li><b>Factorise with a sieve</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>nCr after setup</b> <code class="big-o o-great">O(1)</code></li>
+                </ul>
+                <p>A <strong>prime</strong> has exactly two divisors, 1 and itself. Every larger whole number is a product of primes in exactly one way. <strong>Combinatorics</strong> counts arrangements without listing them.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Divisors come in pairs.</strong> If <code>d</code> divides <code>N</code>, so does <code>N / d</code>, and one of them is at most <code>sqrt(N)</code>. So trial division can stop at <code>sqrt(N)</code>.</li>
+                    <li><strong>Sieve of Eratosthenes</strong>: write down all numbers and cross out the multiples of each prime. What remains is prime.</li>
+                    <li><strong>Smallest prime factor (SPF)</strong>: store the first prime that crosses out each number. Then any number can be factorised by looking up and dividing.</li>
+                    <li><strong>Start at <code>p * p</code>.</strong> Smaller multiples of <code>p</code> were already crossed out by smaller primes.</li>
+                </ol>
+                <div class="viz" data-viz="all-t35-sieve"></div>
+                <h4 id="35-primes-sieves-combinatorics-counting" class="theory-subheading">Counting<a class="headerlink" href="#35-primes-sieves-combinatorics-counting" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Product rule</strong>: 3 shirts and 4 trousers give <code>3 * 4 = 12</code> outfits.</li>
+                    <li><strong>Permutations</strong>: ordered choices. <code>nPr = n! / (n - r)!</code>.</li>
+                    <li><strong>Combinations</strong>: unordered choices. <code>nCr = n! / (r! * (n - r)!)</code>.</li>
+                    <li><strong>Pascal's rule</strong>: <code>nCr = (n-1)C(r-1) + (n-1)Cr</code>. Either the last item is chosen or it is not.</li>
+                    <li><strong>Repeated letters</strong>: divide by the factorial of each count. "AAB" has <code>3! / 2! = 3</code> arrangements.</li>
+                </ol>
+                <div class="ascii">Number of divisors       60 = 2^2 * 3 * 5   -&gt;  (2+1)(1+1)(1+1) = 12
+Grid paths, 3 x 7        6 rights and 2 downs: 8C2 = 28</div>
+                <div class="analogy">
+                    <span class="analogy-icon">🧱</span>
+                    <div class="analogy-body"><b>Picture it &mdash; atoms and molecules</b><p>Primes are atoms and all other numbers are molecules made of them. Knowing the atoms of a number tells you its divisors, its GCD with another number and much more.</p></div>
+                </div>
+                <h4 id="35-primes-sieves-combinatorics-which-method-to-choose" class="theory-subheading">Which method to choose<a class="headerlink" href="#35-primes-sieves-combinatorics-which-method-to-choose" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>One number</strong>: trial division up to the square root.</li>
+                    <li><strong>Many numbers up to about <code>10^7</code></strong>: a sieve.</li>
+                    <li><strong>Many factorisations</strong>: a sieve with smallest prime factors.</li>
+                    <li><strong>Many <code>nCr</code> values modulo a prime</strong>: precompute factorials and inverse factorials.</li>
+                    <li><strong>Small <code>n</code> without a prime modulus</strong>: Pascal's triangle.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Prepare once, answer instantly.</b> A sieve or a factorial table turns each query into a look-up.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Memory bound.</b> A sieve needs an array up to the maximum value, so <code>10^12</code> is out of reach.</li>
+                </ul>
+                <div class="callout callout-warn"><p>1 is not a prime. Also stop the trial division with <code>d * d &lt;= n</code>; computing <code>sqrt</code> in floating point can be off by one.</p></div>
+                <div class="callout callout-interview"><p>For counting problems, first ask "does order matter?" and "may items repeat?". The two answers select the formula.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="35-primes-sieves-combinatorics-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-35-primes-sieves-combinatorics-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#35-primes-sieves-combinatorics-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-35-primes-sieves-combinatorics-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">All primes below N</p>
+                    <div class="ascii">30  -&gt;  2, 3, 5, 7, 11, 13, 17, 19, 23, 29</div>
+                    <h4 id="35-primes-sieves-combinatorics-q1-test-each-number" class="theory-subheading">1. Test each number <span class="sol-complexity">T(N * sqrt N), S(1)</span><a class="headerlink" href="#35-primes-sieves-combinatorics-q1-test-each-number" title="Permanent link">#</a></h4>
+                    <p>Try divisors up to the square root of every number. Fine for one number, wasteful for a whole range.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Test each number
+def primes_below(n):
+    def is_prime(x):
+        d = 2
+        while d * d &lt;= x:
+            if x % d == 0:
+                return False
+            d += 1
+        return x &gt; 1
+    return [x for x in range(n) if is_prime(x)]
+
+print(primes_below(30))  # [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+print(len(primes_below(1000)))  # 168
+
+# Time Complexity: O(N * sqrt N) - a trial division per number
+# Space Complexity: O(1) - not counting the output
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Test each number
+function primesBelow(n) {
+    const isPrime = (x) =&gt; {
+        for (let d = 2; d * d &lt;= x; d++) if (x % d === 0) return false;
+        return x &gt; 1;
+    };
+    return Array.from({ length: n }, (_, x) =&gt; x).filter(isPrime);
+}
+
+console.log(JSON.stringify(primesBelow(30)));  // [2,3,5,7,11,13,17,19,23,29]
+console.log(primesBelow(1000).length);  // 168
+
+// Time Complexity: O(N * sqrt N) - a trial division per number
+// Space Complexity: O(1) - not counting the output
+</code></pre></div>
+                    </div>
+                    <h4 id="35-primes-sieves-combinatorics-q1-sieve-of-eratosthenes" class="theory-subheading">2. Sieve of Eratosthenes <span class="sol-complexity">T(N log log N), S(N)</span><a class="headerlink" href="#35-primes-sieves-combinatorics-q1-sieve-of-eratosthenes" title="Permanent link">#</a></h4>
+                    <p>Instead of asking each number for its divisors, let each prime cross out its multiples. A number is crossed out once per distinct prime factor, which explains the tiny <code>log log N</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Sieve of Eratosthenes
+def primes_below(n):
+    prime = [False, False] + [True] * (n - 2)
+    p = 2
+    while p * p &lt; n:
+        if prime[p]:
+            for multiple in range(p * p, n, p):    # smaller ones are done already
+                prime[multiple] = False
+        p += 1
+    return [x for x in range(n) if prime[x]]
+
+print(primes_below(30))  # [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+print(len(primes_below(1000)))  # 168
+
+# Time Complexity: O(N log log N) - almost linear
+# Space Complexity: O(N) - one flag per number
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Sieve of Eratosthenes
+function primesBelow(n) {
+    const prime = Array(n).fill(true);
+    prime[0] = prime[1] = false;
+    for (let p = 2; p * p &lt; n; p++) {
+        if (!prime[p]) continue;
+        for (let m = p * p; m &lt; n; m += p) prime[m] = false;   // smaller ones are done already
+    }
+    return prime.flatMap((ok, x) =&gt; (ok ? [x] : []));
+}
+
+console.log(JSON.stringify(primesBelow(30)));  // [2,3,5,7,11,13,17,19,23,29]
+console.log(primesBelow(1000).length);  // 168
+
+// Time Complexity: O(N log log N) - almost linear
+// Space Complexity: O(N) - one flag per number
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t35-sieve-marks"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Factorise many numbers and count divisors</p>
+                    <p>Answer many queries with the prime factorisation and the number of divisors.</p>
+                    <div class="ascii">60  -&gt;  2^2 * 3 * 5, 12 divisors</div>
+                    <h4 id="35-primes-sieves-combinatorics-q2-smallest-prime-factor-table" class="theory-subheading">Smallest prime factor table <span class="sol-complexity">T(N log log N), S(N)</span><a class="headerlink" href="#35-primes-sieves-combinatorics-q2-smallest-prime-factor-table" title="Permanent link">#</a></h4>
+                    <p>Build a sieve that stores the smallest prime factor. To factorise, look up the factor, divide and repeat. Every division at least halves the number. A divisor chooses an exponent from 0 to <code>e</code> for each prime, so the count is the product of <code>e + 1</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Smallest prime factor table
+def spf_table(n):
+    spf = list(range(n + 1))
+    for p in range(2, int(n ** 0.5) + 1):
+        if spf[p] == p:                          # p is prime
+            for m in range(p * p, n + 1, p):
+                if spf[m] == m:
+                    spf[m] = p                   # first prime to reach m
+    return spf
+
+def factorise(x, spf):
+    factors = {}
+    while x &gt; 1:
+        factors[spf[x]] = factors.get(spf[x], 0) + 1
+        x //= spf[x]
+    return factors
+
+def divisor_count(factors):
+    count = 1
+    for exponent in factors.values():
+        count *= exponent + 1
+    return count
+
+spf = spf_table(100)
+for_60 = factorise(60, spf)
+print(list(for_60.items()), divisor_count(for_60))  # [(2, 2), (3, 1), (5, 1)] 12
+print(list(factorise(97, spf).items()))  # [(97, 1)]
+
+# Time Complexity: O(N log log N) - the table, then O(log N) per query
+# Space Complexity: O(N) - the table
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Smallest prime factor table
+function spfTable(n) {
+    const spf = Array.from({ length: n + 1 }, (_, i) =&gt; i);
+    for (let p = 2; p * p &lt;= n; p++) {
+        if (spf[p] !== p) continue;              // not a prime
+        for (let m = p * p; m &lt;= n; m += p) {
+            if (spf[m] === m) spf[m] = p;        // first prime to reach m
+        }
+    }
+    return spf;
+}
+
+function factorise(x, spf) {
+    const factors = new Map();
+    while (x &gt; 1) {
+        factors.set(spf[x], (factors.get(spf[x]) ?? 0) + 1);
+        x /= spf[x];
+    }
+    return factors;
+}
+
+const divisorCount = (factors) =&gt; [...factors.values()].reduce((count, e) =&gt; count * (e + 1), 1);
+
+const spf = spfTable(100);
+const for60 = factorise(60, spf);
+console.log([...for60], divisorCount(for60));  // [ [ 2, 2 ], [ 3, 1 ], [ 5, 1 ] ] 12
+console.log([...factorise(97, spf)]);  // [ [ 97, 1 ] ]
+
+// Time Complexity: O(N log log N) - the table, then O(log N) per query
+// Space Complexity: O(N) - the table
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t35-spf"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Many combinations modulo a prime</p>
+                    <p>Answer many queries <code>nCr % (10^9 + 7)</code>.</p>
+                    <div class="ascii">5C2 = 10      100C50 % (10^9 + 7) = 538992043</div>
+                    <h4 id="35-primes-sieves-combinatorics-q3-factorials-and-inverse-factorials" class="theory-subheading">1. Factorials and inverse factorials <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#35-primes-sieves-combinatorics-q3-factorials-and-inverse-factorials" title="Permanent link">#</a></h4>
+                    <p>The formula divides, so use modular inverses (topic 34). Compute all factorials once, invert only the largest one with Fermat, and get the others by walking down: <code>1/(i-1)! = 1/i! * i</code>. Every query is then two multiplications.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Factorials and inverse factorials
+MOD = 10**9 + 7
+
+class Combinations:
+    def __init__(self, n):
+        self.fact = [1] * (n + 1)
+        for i in range(1, n + 1):
+            self.fact[i] = self.fact[i - 1] * i % MOD
+        self.inv = [1] * (n + 1)
+        self.inv[n] = pow(self.fact[n], MOD - 2, MOD)     # Fermat
+        for i in range(n, 0, -1):
+            self.inv[i - 1] = self.inv[i] * i % MOD
+
+    def choose(self, n, r):
+        if r &lt; 0 or r &gt; n:
+            return 0
+        return self.fact[n] * self.inv[r] % MOD * self.inv[n - r] % MOD
+
+c = Combinations(100)
+print(c.choose(5, 2), c.choose(100, 50), c.choose(3, 5))  # 10 538992043 0
+
+# Time Complexity: O(N) - setup, then O(1) per query
+# Space Complexity: O(N) - two tables
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Factorials and inverse factorials
+const MOD = 10n ** 9n + 7n;
+
+function power(x, n) {
+    let result = 1n;
+    for (; n; n &gt;&gt;= 1n, x = (x * x) % MOD) if (n &amp; 1n) result = (result * x) % MOD;
+    return result;
+}
+
+class Combinations {
+    constructor(n) {
+        this.fact = [1n];
+        for (let i = 1; i &lt;= n; i++) this.fact.push((this.fact[i - 1] * BigInt(i)) % MOD);
+        this.inv = Array(n + 1).fill(1n);
+        this.inv[n] = power(this.fact[n], MOD - 2n);      // Fermat
+        for (let i = n; i &gt; 0; i--) this.inv[i - 1] = (this.inv[i] * BigInt(i)) % MOD;
+    }
+
+    choose(n, r) {
+        if (r &lt; 0 || r &gt; n) return 0;
+        return Number((((this.fact[n] * this.inv[r]) % MOD) * this.inv[n - r]) % MOD);
+    }
+}
+
+const c = new Combinations(100);
+console.log(c.choose(5, 2), c.choose(100, 50), c.choose(3, 5));  // 10 538992043 0
+
+// Time Complexity: O(N) - setup, then O(1) per query
+// Space Complexity: O(N) - two tables
+</code></pre></div>
+                    </div>
+                    <h4 id="35-primes-sieves-combinatorics-q3-pascals-triangle" class="theory-subheading">2. Pascal's triangle <span class="sol-complexity">T(N^2), S(N^2)</span><a class="headerlink" href="#35-primes-sieves-combinatorics-q3-pascals-triangle" title="Permanent link">#</a></h4>
+                    <p>Each entry is the sum of the two above it. No division is needed, so it works for any modulus, but only for small <code>n</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Pascal's triangle
+MOD = 10**9 + 7
+
+def pascal(n):
+    rows = [[1]]
+    for i in range(1, n + 1):
+        above = [0] + rows[-1] + [0]
+        rows.append([(above[j] + above[j + 1]) % MOD for j in range(i + 1)])
+    return rows
+
+rows = pascal(100)
+print(rows[5][2], rows[100][50])  # 10 538992043
+print(rows[4])  # [1, 4, 6, 4, 1]
+
+# Time Complexity: O(N^2) - the whole triangle
+# Space Complexity: O(N^2) - the whole triangle
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Pascal's triangle
+const MOD = 1e9 + 7;
+
+function pascal(n) {
+    const rows = [[1]];
+    for (let i = 1; i &lt;= n; i++) {
+        const above = [0, ...rows.at(-1), 0];
+        rows.push(Array.from({ length: i + 1 }, (_, j) =&gt; (above[j] + above[j + 1]) % MOD));
+    }
+    return rows;
+}
+
+const rows = pascal(100);
+console.log(rows[5][2], rows[100][50]);  // 10 538992043
+console.log(rows[4]);  // [ 1, 4, 6, 4, 1 ]
+
+// Time Complexity: O(N^2) - the whole triangle
+// Space Complexity: O(N^2) - the whole triangle
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t35-pascal"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 36: Bit Manipulation ====== -->
+<section class="topic-section is-collapsed" id="sec-36-bit-manipulation" data-topic="36-bit-manipulation">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-36-bit-manipulation">
+        <div class="topic-header-main">
+            <span class="topic-badge">36</span>
+            <h2 id="36-bit-manipulation" class="topic-title">Bit Manipulation<a class="headerlink" href="#36-bit-manipulation" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-36-bit-manipulation">
+        <div class="part-section is-collapsed" id="36-bit-manipulation-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-36-bit-manipulation-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#36-bit-manipulation-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-36-bit-manipulation-theory">
+                <ul class="meta-strip">
+                    <li><b>Any bit operation</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Count set bits</b> <code class="big-o o-great">O(set bits)</code></li>
+                    <li><b>All subsets of N</b> <code class="big-o o-bad">O(2^N)</code></li>
+                </ul>
+                <p>Computers store integers as bits. Bit operations work on all bits at once, so a single integer can act as a compact set of yes/no flags.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>AND <code>&amp;</code></strong>: 1 if both bits are 1. Use it to test or clear.</li>
+                    <li><strong>OR <code>|</code></strong>: 1 if at least one bit is 1. Use it to set.</li>
+                    <li><strong>XOR <code>^</code></strong>: 1 if the bits differ. Use it to toggle or cancel.</li>
+                    <li><strong>NOT <code>~</code></strong>: flips every bit. <code>~x = -x - 1</code>.</li>
+                    <li><strong>Shifts</strong>: <code>x &lt;&lt; k</code> multiplies by <code>2^k</code>, and <code>x &gt;&gt; k</code> divides by <code>2^k</code>, rounding down.</li>
+                </ol>
+                <div class="viz" data-viz="all-t36-ops"></div>
+                <h4 id="36-bit-manipulation-idioms-worth-memorising" class="theory-subheading">Idioms worth memorising<a class="headerlink" href="#36-bit-manipulation-idioms-worth-memorising" title="Permanent link">#</a></h4>
+                <div class="ascii">Test bit k        x &gt;&gt; k &amp; 1
+Set bit k         x | (1 &lt;&lt; k)
+Clear bit k       x &amp; ~(1 &lt;&lt; k)
+Toggle bit k      x ^ (1 &lt;&lt; k)
+Lowest set bit    x &amp; -x             12 = 1100  -&gt;  4 = 0100
+Drop lowest bit   x &amp; (x - 1)        12 = 1100  -&gt;  8 = 1000
+Power of two      x &gt; 0 and x &amp; (x - 1) == 0</div>
+                <h4 id="36-bit-manipulation-xor-rules" class="theory-subheading">XOR rules<a class="headerlink" href="#36-bit-manipulation-xor-rules" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><code>x ^ x = 0</code> and <code>x ^ 0 = x</code>.</li>
+                    <li>The order does not matter, so pairs cancel wherever they are.</li>
+                    <li>XOR of all elements therefore keeps only what appears an odd number of times.</li>
+                </ol>
+                <h4 id="36-bit-manipulation-a-bitmask-as-a-set" class="theory-subheading">A bitmask as a set<a class="headerlink" href="#36-bit-manipulation-a-bitmask-as-a-set" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Bit <code>i</code> is 1 when element <code>i</code> is in the set. <code>N</code> elements need <code>N</code> bits.</li>
+                    <li>Union is <code>|</code>, intersection is <code>&amp;</code>, and difference is <code>a &amp; ~b</code>.</li>
+                    <li>Counting from <code>0</code> to <code>2^N - 1</code> lists every subset.</li>
+                </ol>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+x = 0b1010
+print(x &gt;&gt; 1 &amp; 1, bin(x | 0b1), bin(x &amp; ~0b10), bin(x ^ 0b11))  # 1 0b1011 0b1000 0b1001
+print(x &amp; -x, x &amp; (x - 1), x.bit_count())  # 2 8 2
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+const x = 0b1010;
+const bin = (n) =&gt; "0b" + n.toString(2);
+console.log((x &gt;&gt; 1) &amp; 1, bin(x | 0b1), bin(x &amp; ~0b10), bin(x ^ 0b11));  // 1 0b1011 0b1000 0b1001
+console.log(x &amp; -x, x &amp; (x - 1), bin(x).replace(/[^1]/g, "").length);  // 2 8 2
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🎛️</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a row of light switches</b><p>OR switches a light on, AND with a mask covers the switches you do not want to see, and XOR flips a switch. Flipping the same switch twice changes nothing, which is why equal numbers cancel under XOR.</p></div>
+                </div>
+                <h4 id="36-bit-manipulation-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#36-bit-manipulation-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Every element appears twice except one": XOR.</li>
+                    <li>"Without extra memory" on a small set of flags: a bitmask.</li>
+                    <li>"All subsets" with <code>N &lt;= 20</code>: enumerate masks.</li>
+                    <li>"Power of two", "number of 1 bits", "Hamming distance": the idioms above.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Fast and compact.</b> 32 flags in one integer, processed by one machine instruction.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Hard to read.</b> Name your masks, and write a comment for every trick.</li>
+                </ul>
+                <div class="callout callout-warn"><p>JavaScript bit operators work on signed 32-bit integers. <code>1 &lt;&lt; 31</code> is negative, and larger values lose bits. Use <code>BigInt</code>, or <code>&gt;&gt;&gt; 0</code> for an unsigned result.</p></div>
+                <div class="callout callout-tip"><p>Bit operators have low precedence. Write <code>(x &amp; 1) == 0</code> in JavaScript, because <code>x &amp; 1 == 0</code> means <code>x &amp; (1 == 0)</code>.</p></div>
+                <div class="callout callout-interview"><p>Say the invariant of the trick. For XOR: "after each step the variable holds the XOR of all unpaired elements".</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="36-bit-manipulation-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-36-bit-manipulation-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#36-bit-manipulation-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-36-bit-manipulation-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Find the single and the missing number</p>
+                    <p><strong>a)</strong> Every element appears twice except one. <strong>b)</strong> An array holds <code>N</code> different numbers from <code>0..N</code>; find the missing one.</p>
+                    <div class="ascii">[4, 1, 2, 1, 2] -&gt; 4          [3, 0, 1] -&gt; 2</div>
+                    <h4 id="36-bit-manipulation-q1-cancel-pairs-with-xor" class="theory-subheading">Cancel pairs with XOR <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#36-bit-manipulation-q1-cancel-pairs-with-xor" title="Permanent link">#</a></h4>
+                    <p>In <strong>a)</strong> all pairs cancel and the single number remains. In <strong>b)</strong> create the pairs yourself: XOR all indexes and all values together. Every number that is present meets its index and disappears.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Cancel pairs with XOR
+def single(nums):
+    left = 0
+    for value in nums:
+        left ^= value
+    return left
+
+def missing(nums):
+    left = len(nums)                 # the index N has no array slot
+    for i, value in enumerate(nums):
+        left ^= i ^ value
+    return left
+
+print(single([4, 1, 2, 1, 2]), missing([3, 0, 1]))  # 4 2
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - one number
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Cancel pairs with XOR
+const single = (nums) =&gt; nums.reduce((left, value) =&gt; left ^ value, 0);
+
+const missing = (nums) =&gt; nums.reduce((left, value, i) =&gt; left ^ i ^ value, nums.length);
+
+console.log(single([4, 1, 2, 1, 2]), missing([3, 0, 1]));  // 4 2
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - one number
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t36-xor"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Two single numbers</p>
+                    <p>Every element appears twice except two different ones. Return both.</p>
+                    <div class="ascii">[1, 2, 1, 3, 2, 5]  -&gt;  3 and 5</div>
+                    <h4 id="36-bit-manipulation-q2-split-by-one-differing-bit" class="theory-subheading">Split by one differing bit <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#36-bit-manipulation-q2-split-by-one-differing-bit" title="Permanent link">#</a></h4>
+                    <p>XOR of everything gives <code>a ^ b</code>, which is not zero. Any 1 bit in it marks a position where <code>a</code> and <code>b</code> differ. Use the lowest one to split the array into two groups: <code>a</code> and <code>b</code> land in different groups, and pairs stay together. Then XOR each group.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Split by one differing bit
+def two_singles(nums):
+    both = 0
+    for value in nums:
+        both ^= value
+    bit = both &amp; -both               # a position where the two differ
+    a = 0
+    for value in nums:
+        if value &amp; bit:
+            a ^= value               # only this half
+    return sorted([a, a ^ both])
+
+print(two_singles([1, 2, 1, 3, 2, 5]))  # [3, 5]
+
+# Time Complexity: O(N) - two passes
+# Space Complexity: O(1) - a few numbers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Split by one differing bit
+function twoSingles(nums) {
+    const both = nums.reduce((x, value) =&gt; x ^ value, 0);
+    const bit = both &amp; -both;        // a position where the two differ
+    const a = nums.reduce((x, value) =&gt; (value &amp; bit ? x ^ value : x), 0);   // only this half
+    return [a, a ^ both].sort((x, y) =&gt; x - y);
+}
+
+console.log(twoSingles([1, 2, 1, 3, 2, 5]));  // [ 3, 5 ]
+
+// Time Complexity: O(N) - two passes
+// Space Complexity: O(1) - a few numbers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t36-two"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Count set bits for one number and for 0..N</p>
+                    <p><strong>a)</strong> Return the number of 1 bits in <code>x</code>. <strong>b)</strong> Return the counts for every number from 0 to <code>n</code>.</p>
+                    <div class="ascii">13 = 1101 -&gt; 3          n = 5 -&gt; [0, 1, 1, 2, 1, 2]</div>
+                    <h4 id="36-bit-manipulation-q3-brian-kernighan-and-a-small-table" class="theory-subheading">Brian Kernighan and a small table <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#36-bit-manipulation-q3-brian-kernighan-and-a-small-table" title="Permanent link">#</a></h4>
+                    <p>For <strong>a)</strong>, <code>x &amp; (x - 1)</code> removes the lowest 1, so the loop runs once per set bit instead of once per position. For <strong>b)</strong>, reuse earlier answers: <code>x &gt;&gt; 1</code> is <code>x</code> without its last bit, so <code>bits[x] = bits[x &gt;&gt; 1] + (x &amp; 1)</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Brian Kernighan and a small table
+def count_bits(x):
+    count = 0
+    while x:
+        x &amp;= x - 1                   # drop the lowest 1
+        count += 1
+    return count
+
+def count_all(n):
+    bits = [0] * (n + 1)
+    for x in range(1, n + 1):
+        bits[x] = bits[x &gt;&gt; 1] + (x &amp; 1)
+    return bits
+
+print(count_bits(13), count_all(5))  # 3 [0, 1, 1, 2, 1, 2]
+
+# Time Complexity: O(N) - for the table; one number costs O(set bits)
+# Space Complexity: O(N) - the table
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Brian Kernighan and a small table
+function countBits(x) {
+    let count = 0;
+    for (; x; x &amp;= x - 1) count++;   // drop the lowest 1
+    return count;
+}
+
+function countAll(n) {
+    const bits = [0];
+    for (let x = 1; x &lt;= n; x++) bits.push(bits[x &gt;&gt; 1] + (x &amp; 1));
+    return bits;
+}
+
+console.log(countBits(13), countAll(5));  // 3 [ 0, 1, 1, 2, 1, 2 ]
+
+// Time Complexity: O(N) - for the table; one number costs O(set bits)
+// Space Complexity: O(N) - the table
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t36-kernighan"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">All subsets with bitmasks</p>
+                    <div class="ascii">[a, b, c]  -&gt;  [] [a] [b] [a,b] [c] [a,c] [b,c] [a,b,c]</div>
+                    <h4 id="36-bit-manipulation-q4-count-from-0-to-2-n-1" class="theory-subheading">Count from 0 to 2^N - 1 <span class="sol-complexity">T(N * 2^N), S(N)</span><a class="headerlink" href="#36-bit-manipulation-q4-count-from-0-to-2-n-1" title="Permanent link">#</a></h4>
+                    <p>Every number is one subset: bit <code>i</code> says whether element <code>i</code> is included. It is simple, has no recursion, and the mask itself can serve as an array index, which bitmask DP uses (topic 70).</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Count from 0 to 2^N - 1
+def subsets(items):
+    n = len(items)
+    return [[items[i] for i in range(n) if mask &gt;&gt; i &amp; 1]
+            for mask in range(1 &lt;&lt; n)]
+
+print(["".join(s) for s in subsets("abc")])  # ['', 'a', 'b', 'ab', 'c', 'ac', 'bc', 'abc']
+
+# Time Complexity: O(N * 2^N) - N bits for each of 2^N masks
+# Space Complexity: O(N) - one subset at a time, not counting the output
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Count from 0 to 2^N - 1
+function subsets(items) {
+    return Array.from({ length: 1 &lt;&lt; items.length }, (_, mask) =&gt;
+        items.filter((_, i) =&gt; (mask &gt;&gt; i) &amp; 1));
+}
+
+console.log(subsets([..."abc"]).map((s) =&gt; s.join("")));
+// [
+//   '',   'a',   'b',
+//   'ab', 'c',   'ac',
+//   'bc', 'abc'
+// ]
+
+// Time Complexity: O(N * 2^N) - N bits for each of 2^N masks
+// Space Complexity: O(N) - one subset at a time, not counting the output
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t36-masks"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
                 <div class="unit-divider" id="unit-16">
                     <div class="unit-divider-badge">Unit 16</div>
                     <div class="unit-divider-text">
@@ -10710,6 +11554,1442 @@ console.log(total(Array.from({ length: 100_000 }, (_, i) =&gt; i)));  // [ 49999
                         <p class="unit-divider-desc">Running state, contribution counting, in-place tricks and interval sweeps.</p>
                     </div>
                 </div>
+
+<!-- ====== 37: Kadane's Algorithm &amp; Variants ====== -->
+<section class="topic-section is-collapsed" id="sec-37-kadanes-algorithm-variants" data-topic="37-kadanes-algorithm-variants">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-37-kadanes-algorithm-variants">
+        <div class="topic-header-main">
+            <span class="topic-badge">37</span>
+            <h2 id="37-kadanes-algorithm-variants" class="topic-title">Kadane's Algorithm &amp; Variants<a class="headerlink" href="#37-kadanes-algorithm-variants" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-37-kadanes-algorithm-variants">
+        <div class="part-section is-collapsed" id="37-kadanes-algorithm-variants-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-37-kadanes-algorithm-variants-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#37-kadanes-algorithm-variants-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-37-kadanes-algorithm-variants-theory">
+                <ul class="meta-strip">
+                    <li><b>Time</b> <code class="big-o o-great">O(N)</code></li>
+                    <li><b>Space</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Brute force</b> <code class="big-o o-bad">O(N^2)</code></li>
+                </ul>
+                <p><strong>Kadane's algorithm</strong> finds the best contiguous subarray in one pass. At each element there are only two choices: <strong>extend</strong> the best subarray that ends just before it, or <strong>restart</strong> at this element.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>State.</strong> <code>current</code> is the best sum of a subarray that <strong>ends exactly here</strong>.</li>
+                    <li><strong>Step.</strong> <code>current = max(value, current + value)</code>.</li>
+                    <li><strong>Answer.</strong> <code>best</code> is the largest <code>current</code> seen anywhere.</li>
+                    <li><strong>Why restarting is safe.</strong> If the sum so far is negative, it can only pull down whatever follows. Dropping it is always better.</li>
+                </ol>
+                <div class="viz" data-viz="all-t37-classic"></div>
+                <h4 id="37-kadanes-algorithm-variants-the-family-of-variants" class="theory-subheading">The family of variants<a class="headerlink" href="#37-kadanes-algorithm-variants-the-family-of-variants" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Transform the values</strong>: turn a counting question into a sum. "Flip a segment to get the most ones" becomes: a 0 is worth <code>+1</code> and a 1 is worth <code>-1</code>.</li>
+                    <li><strong>Restart on a condition</strong>: longest run that satisfies a rule, such as strictly increasing. Extend while the rule holds, otherwise restart with length 1.</li>
+                    <li><strong>Track minimum and maximum</strong>: for products, because a negative number turns the smallest product into the largest.</li>
+                    <li><strong>Circular array</strong>: the best wrapped subarray is the total minus the <strong>worst</strong> middle part.</li>
+                </ol>
+                <div class="ascii">values    -2  1 -3  4 -1  2  1 -5  4
+current   -2  1 -2  4  3  5  6  1  5
+best      -2  1  1  4  4  5  6  6  6       answer 6 = [4, -1, 2, 1]</div>
+                <div class="analogy">
+                    <span class="analogy-icon">🎒</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a hiker with a backpack</b><p>You collect stones, some gold and some lead. Whenever the backpack is worth less than nothing, empty it before you pick up the next stone. You also remember the best value the backpack ever had.</p></div>
+                </div>
+                <h4 id="37-kadanes-algorithm-variants-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#37-kadanes-algorithm-variants-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Maximum or minimum <strong>contiguous</strong> subarray" with <strong>negative</strong> numbers and no fixed size.</li>
+                    <li>"Longest run where ...": the restart variant.</li>
+                    <li>"Best single buy and sell": Kadane on the daily price changes.</li>
+                    <li>If the sum has an exact target, use prefix sums and a map instead.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Minimal.</b> One loop and two variables.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Only contiguous, only extend or restart.</b> An extra limit such as "at most K elements" needs another tool.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Start <code>best</code> with the first element, not with 0. For <code>[-3, -1, -2]</code> the answer is <code>-1</code>.</p></div>
+                <div class="callout callout-interview"><p>Kadane is dynamic programming with one saved state. Saying "best subarray ending here" shows that you understand it and did not only memorise it.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="37-kadanes-algorithm-variants-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-37-kadanes-algorithm-variants-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#37-kadanes-algorithm-variants-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-37-kadanes-algorithm-variants-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Maximum subarray sum and its position</p>
+                    <div class="ascii">[-2, 1, -3, 4, -1, 2, 1, -5, 4]  -&gt;  6, indexes 3 to 6</div>
+                    <h4 id="37-kadanes-algorithm-variants-q1-extend-or-restart" class="theory-subheading">Extend or restart <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#37-kadanes-algorithm-variants-q1-extend-or-restart" title="Permanent link">#</a></h4>
+                    <p>When restarting, remember the new start index. When a new best appears, save both ends.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Extend or restart
+def max_subarray(nums):
+    current = best = nums[0]
+    start = left = right = 0
+    for i in range(1, len(nums)):
+        if current &lt; 0:
+            current, start = nums[i], i          # restart
+        else:
+            current += nums[i]                   # extend
+        if current &gt; best:
+            best, left, right = current, start, i
+    return best, left, right
+
+print(max_subarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]))  # (6, 3, 6)
+print(max_subarray([-3, -1, -2]))  # (-1, 1, 1)
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - a few numbers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Extend or restart
+function maxSubarray(nums) {
+    let current = nums[0], best = nums[0];
+    let start = 0, left = 0, right = 0;
+    for (let i = 1; i &lt; nums.length; i++) {
+        if (current &lt; 0) {
+            current = nums[i];                   // restart
+            start = i;
+        } else {
+            current += nums[i];                  // extend
+        }
+        if (current &gt; best) [best, left, right] = [current, start, i];
+    }
+    return [best, left, right];
+}
+
+console.log(maxSubarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]));  // [ 6, 3, 6 ]
+console.log(maxSubarray([-3, -1, -2]));  // [ -1, 1, 1 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - a few numbers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t37-max"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Most ones after flipping one segment</p>
+                    <p>Flip one contiguous segment of a binary string once (0 becomes 1 and 1 becomes 0). Return the largest possible number of ones.</p>
+                    <div class="ascii">"1001011"  -&gt;  6      flip the zeros at index 1 to 2</div>
+                    <h4 id="37-kadanes-algorithm-variants-q2-transform-the-values" class="theory-subheading">Transform the values <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#37-kadanes-algorithm-variants-q2-transform-the-values" title="Permanent link">#</a></h4>
+                    <p>Flipping a 0 gains one and flipping a 1 loses one. So give zeros the value <code>+1</code> and ones the value <code>-1</code>: the best segment is a maximum subarray. Add its gain to the ones that already exist. The gain is at least 0, because you may flip nothing.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Transform the values
+def most_ones(bits):
+    current = gain = 0
+    for bit in bits:
+        current = max(0, current + (1 if bit == "0" else -1))
+        gain = max(gain, current)
+    return bits.count("1") + gain
+
+print(most_ones("1001011"), most_ones("111"))  # 6 3
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - three numbers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Transform the values
+function mostOnes(bits) {
+    let ones = 0, current = 0, gain = 0;
+    for (const bit of bits) {
+        ones += Number(bit);
+        current = Math.max(0, current + (bit === "0" ? 1 : -1));
+        gain = Math.max(gain, current);
+    }
+    return ones + gain;
+}
+
+console.log(mostOnes("1001011"), mostOnes("111"));  // 6 3
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - three numbers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t37-flip"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Longest strictly increasing subarray</p>
+                    <div class="ascii">[5, 3, 4, 7, 6, 8]  -&gt;  3      [3, 4, 7]</div>
+                    <h4 id="37-kadanes-algorithm-variants-q3-restart-when-the-rule-breaks" class="theory-subheading">Restart when the rule breaks <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#37-kadanes-algorithm-variants-q3-restart-when-the-rule-breaks" title="Permanent link">#</a></h4>
+                    <p>The state is the length of the increasing run that ends here. If the value is larger than its left neighbour, extend; otherwise restart with length 1. The same loop solves "longest run of negatives" or "longest decreasing run" by changing the condition.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Restart when the rule breaks
+def longest_run(nums, keeps_going):
+    current = best = 1
+    for i in range(1, len(nums)):
+        current = current + 1 if keeps_going(nums[i - 1], nums[i]) else 1
+        best = max(best, current)
+    return best
+
+nums = [5, 3, 4, 7, 6, 8]
+print(longest_run(nums, lambda a, b: a &lt; b), longest_run(nums, lambda a, b: a &gt; b))  # 3 2
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two numbers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Restart when the rule breaks
+function longestRun(nums, keepsGoing) {
+    let current = 1, best = 1;
+    for (let i = 1; i &lt; nums.length; i++) {
+        current = keepsGoing(nums[i - 1], nums[i]) ? current + 1 : 1;
+        best = Math.max(best, current);
+    }
+    return best;
+}
+
+const nums = [5, 3, 4, 7, 6, 8];
+console.log(longestRun(nums, (a, b) =&gt; a &lt; b), longestRun(nums, (a, b) =&gt; a &gt; b));  // 3 2
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two numbers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t37-run"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Maximum product subarray</p>
+                    <div class="ascii">[2, 3, -2, 4, -1]  -&gt;  48      (all five numbers)</div>
+                    <h4 id="37-kadanes-algorithm-variants-q4-track-the-largest-and-the-smallest" class="theory-subheading">Track the largest and the smallest <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#37-kadanes-algorithm-variants-q4-track-the-largest-and-the-smallest" title="Permanent link">#</a></h4>
+                    <p>A negative number swaps the roles: the smallest product becomes the largest. So keep both extremes that end here. Each new value can start alone, extend the largest or extend the smallest. A zero resets both.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Track the largest and the smallest
+def max_product(nums):
+    high = low = best = nums[0]
+    for value in nums[1:]:
+        options = (value, high * value, low * value)
+        high, low = max(options), min(options)
+        best = max(best, high)
+    return best
+
+print(max_product([2, 3, -2, 4, -1]), max_product([-2, 0, -1]))  # 48 0
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - three numbers
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Track the largest and the smallest
+function maxProduct(nums) {
+    let high = nums[0], low = nums[0], best = nums[0];
+    for (const value of nums.slice(1)) {
+        const options = [value, high * value, low * value];
+        high = Math.max(...options);
+        low = Math.min(...options);
+        best = Math.max(best, high);
+    }
+    return best;
+}
+
+console.log(maxProduct([2, 3, -2, 4, -1]), maxProduct([-2, 0, -1]));  // 48 0
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - three numbers
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t37-product"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 38: Contribution, Difference Arrays &amp; 2D Prefix Sums ====== -->
+<section class="topic-section is-collapsed" id="sec-38-contribution-difference-arrays-2d-prefix-sums" data-topic="38-contribution-difference-arrays-2d-prefix-sums">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-38-contribution-difference-arrays-2d-prefix-sums">
+        <div class="topic-header-main">
+            <span class="topic-badge">38</span>
+            <h2 id="38-contribution-difference-arrays-2d-prefix-sums" class="topic-title">Contribution, Difference Arrays &amp; 2D Prefix Sums<a class="headerlink" href="#38-contribution-difference-arrays-2d-prefix-sums" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-38-contribution-difference-arrays-2d-prefix-sums">
+        <div class="part-section is-collapsed" id="38-contribution-difference-arrays-2d-prefix-sums-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-38-contribution-difference-arrays-2d-prefix-sums-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#38-contribution-difference-arrays-2d-prefix-sums-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-38-contribution-difference-arrays-2d-prefix-sums-theory">
+                <ul class="meta-strip">
+                    <li><b>Contribution</b> <code class="big-o o-great">O(N)</code></li>
+                    <li><b>K range updates</b> <code class="big-o o-great">O(N + K)</code></li>
+                    <li><b>Submatrix sum</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Build 2D prefix</b> <code class="big-o o-good">O(R * C)</code></li>
+                </ul>
+                <p>Three ideas that all avoid repeated adding. <strong>Contribution</strong> asks how often each element is counted. A <strong>difference array</strong> records only where changes begin and end. A <strong>2D prefix sum</strong> extends range sums to rectangles.</p>
+                <h4 id="38-contribution-difference-arrays-2d-prefix-sums-contribution-technique" class="theory-subheading">Contribution technique<a class="headerlink" href="#38-contribution-difference-arrays-2d-prefix-sums-contribution-technique" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Do not list the subarrays. Ask instead: <strong>in how many subarrays does element <code>i</code> appear?</strong></li>
+                    <li>The start can be any of <code>i + 1</code> positions and the end any of <code>N - i</code> positions. So it appears <code>(i + 1) * (N - i)</code> times.</li>
+                    <li>The sum over all subarrays is the sum of <code>value * appearances</code>.</li>
+                </ol>
+                <div class="ascii">A = [1, 2, 3]        appearances 1*3 = 3, 2*2 = 4, 3*1 = 3
+sum of all subarray sums = 1*3 + 2*4 + 3*3 = 20</div>
+                <div class="viz" data-viz="all-t38-contribution"></div>
+                <h4 id="38-contribution-difference-arrays-2d-prefix-sums-difference-array" class="theory-subheading">Difference array<a class="headerlink" href="#38-contribution-difference-arrays-2d-prefix-sums-difference-array" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><code>D[i] = A[i] - A[i - 1]</code>. The prefix sums of <code>D</code> give back <code>A</code>.</li>
+                    <li>Adding <code>v</code> to the range <code>l..r</code> changes only two entries: <code>D[l] += v</code> and <code>D[r + 1] -= v</code>.</li>
+                    <li>Apply all updates first and take <strong>one</strong> prefix sum at the end. This suits offline problems; if you must read in between, use a Fenwick tree (topic 28).</li>
+                </ol>
+                <h4 id="38-contribution-difference-arrays-2d-prefix-sums-2d-prefix-sums" class="theory-subheading">2D prefix sums<a class="headerlink" href="#38-contribution-difference-arrays-2d-prefix-sums-2d-prefix-sums" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><code>P[r][c]</code> is the sum of the rectangle from the top-left corner to just before row <code>r</code> and column <code>c</code>.</li>
+                    <li><strong>Build</strong>: <code>P[r+1][c+1] = cell + P[r][c+1] + P[r+1][c] - P[r][c]</code>. The overlap was added twice, so subtract it once.</li>
+                    <li><strong>Query</strong>: take the large rectangle, remove the part above and the part on the left, and add the corner back, because it was removed twice.</li>
+                </ol>
+                <div class="ascii">+-----------+-------+
+|  corner   | above |        wanted = whole - above part - left part + corner
++-----------+-------+
+|   left    | WANTED|
++-----------+-------+</div>
+                <div class="analogy">
+                    <span class="analogy-icon">🧾</span>
+                    <div class="analogy-body"><b>Picture it &mdash; counting votes</b><p>To add up what all possible committees cost, do not add each committee. Ask each member how many committees they are in and multiply by their fee. That is contribution: change <strong>who</strong> does the counting.</p></div>
+                </div>
+                <h4 id="38-contribution-difference-arrays-2d-prefix-sums-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#38-contribution-difference-arrays-2d-prefix-sums-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Sum over <strong>all</strong> subarrays (or pairs, or substrings)": contribution.</li>
+                    <li>"Apply many range updates, then print the array": difference array.</li>
+                    <li>"Many sums of rectangles in a fixed grid": 2D prefix sums.</li>
+                    <li>"Sum of minimums over all subarrays": contribution, with the reach found by a monotonic stack (topic 20).</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Loops disappear.</b> Work per element replaces work per subarray.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Fixed data.</b> A changing grid needs a 2D Fenwick tree instead.</li>
+                </ul>
+                <div class="callout callout-warn"><p>Allocate one extra slot in a difference array, because <code>r + 1</code> can equal <code>N</code>.</p></div>
+                <div class="callout callout-interview"><p>Say the switch out loud: "instead of iterating over subarrays, I iterate over elements and count the subarrays that contain them".</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="38-contribution-difference-arrays-2d-prefix-sums-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-38-contribution-difference-arrays-2d-prefix-sums-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#38-contribution-difference-arrays-2d-prefix-sums-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-38-contribution-difference-arrays-2d-prefix-sums-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Sum of all subarray sums</p>
+                    <div class="ascii">[1, 2, 3]  -&gt;  20</div>
+                    <h4 id="38-contribution-difference-arrays-2d-prefix-sums-q1-carry-the-running-sum" class="theory-subheading">1. Carry the running sum <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#38-contribution-difference-arrays-2d-prefix-sums-q1-carry-the-running-sum" title="Permanent link">#</a></h4>
+                    <p>Fix the start and extend the end while carrying the sum. This is already better than three loops.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Carry the running sum
+def total_of_subarrays(nums):
+    total = 0
+    for start in range(len(nums)):
+        running = 0
+        for end in range(start, len(nums)):
+            running += nums[end]
+            total += running
+    return total
+
+print(total_of_subarrays([1, 2, 3]), total_of_subarrays([5, -2, 4, 1]))  # 20 36
+
+# Time Complexity: O(N^2) - all start and end pairs
+# Space Complexity: O(1) - two sums
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Carry the running sum
+function totalOfSubarrays(nums) {
+    let total = 0;
+    for (let start = 0; start &lt; nums.length; start++) {
+        let running = 0;
+        for (let end = start; end &lt; nums.length; end++) {
+            running += nums[end];
+            total += running;
+        }
+    }
+    return total;
+}
+
+console.log(totalOfSubarrays([1, 2, 3]), totalOfSubarrays([5, -2, 4, 1]));  // 20 36
+
+// Time Complexity: O(N^2) - all start and end pairs
+// Space Complexity: O(1) - two sums
+</code></pre></div>
+                    </div>
+                    <h4 id="38-contribution-difference-arrays-2d-prefix-sums-q1-contribution-of-each-element" class="theory-subheading">2. Contribution of each element <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#38-contribution-difference-arrays-2d-prefix-sums-q1-contribution-of-each-element" title="Permanent link">#</a></h4>
+                    <p>Multiply each element by the number of subarrays that contain it: choices for the start times choices for the end.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Contribution of each element
+def total_of_subarrays(nums):
+    n = len(nums)
+    return sum(value * (i + 1) * (n - i) for i, value in enumerate(nums))
+
+print(total_of_subarrays([1, 2, 3]), total_of_subarrays([5, -2, 4, 1]))  # 20 36
+
+# Time Complexity: O(N) - one multiplication per element
+# Space Complexity: O(1) - one sum
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Contribution of each element
+function totalOfSubarrays(nums) {
+    const n = nums.length;
+    return nums.reduce((total, value, i) =&gt; total + value * (i + 1) * (n - i), 0);
+}
+
+console.log(totalOfSubarrays([1, 2, 3]), totalOfSubarrays([5, -2, 4, 1]));  // 20 36
+
+// Time Complexity: O(N) - one multiplication per element
+// Space Complexity: O(1) - one sum
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t38-total"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Apply many range updates</p>
+                    <p>Start with <code>n</code> zeros. Each update <code>(l, r, v)</code> adds <code>v</code> to every element from <code>l</code> to <code>r</code>. Return the final array.</p>
+                    <div class="ascii">n = 5, (1,3,2), (2,4,3), (0,2,-2)  -&gt;  [-2, 0, 3, 5, 3]</div>
+                    <h4 id="38-contribution-difference-arrays-2d-prefix-sums-q2-difference-array" class="theory-subheading">Difference array <span class="sol-complexity">T(N + K), S(N)</span><a class="headerlink" href="#38-contribution-difference-arrays-2d-prefix-sums-q2-difference-array" title="Permanent link">#</a></h4>
+                    <p>Each update leaves two marks: "from here on <code>+v</code>" and "from here on <code>-v</code>". One pass at the end adds the marks up. Picture a tap that is opened at <code>l</code> and closed after <code>r</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Difference array
+from itertools import accumulate
+
+def apply_updates(n, updates):
+    diff = [0] * (n + 1)              # one extra slot for r + 1
+    for l, r, v in updates:
+        diff[l] += v
+        diff[r + 1] -= v
+    return list(accumulate(diff[:n]))
+
+print(apply_updates(5, [(1, 3, 2), (2, 4, 3), (0, 2, -2)]))  # [-2, 0, 3, 5, 3]
+
+# Time Complexity: O(N + K) - two marks per update and one pass
+# Space Complexity: O(N) - the difference array
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Difference array
+function applyUpdates(n, updates) {
+    const diff = Array(n + 1).fill(0);   // one extra slot for r + 1
+    for (const [l, r, v] of updates) {
+        diff[l] += v;
+        diff[r + 1] -= v;
+    }
+    let running = 0;
+    return diff.slice(0, n).map((d) =&gt; (running += d));
+}
+
+console.log(applyUpdates(5, [[1, 3, 2], [2, 4, 3], [0, 2, -2]]));  // [ -2, 0, 3, 5, 3 ]
+
+// Time Complexity: O(N + K) - two marks per update and one pass
+// Space Complexity: O(N) - the difference array
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t38-diff"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Sum of any rectangle</p>
+                    <p>Answer many queries for the sum of the rectangle from <code>(r1, c1)</code> to <code>(r2, c2)</code>.</p>
+                    <div class="ascii">1 2 3
+4 5 6      (1,1) to (2,2)  -&gt;  5 + 6 + 8 + 9 = 28
+7 8 9</div>
+                    <h4 id="38-contribution-difference-arrays-2d-prefix-sums-q3-2d-prefix-sums" class="theory-subheading">2D prefix sums <span class="sol-complexity">T(R * C + Q), S(R * C)</span><a class="headerlink" href="#38-contribution-difference-arrays-2d-prefix-sums-q3-2d-prefix-sums" title="Permanent link">#</a></h4>
+                    <p>Prepare once, then combine four corner values per query. The additional row and column of zeros removes all border cases.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: 2D prefix sums
+class RectangleSum:
+    def __init__(self, grid):
+        rows, cols = len(grid), len(grid[0])
+        self.p = p = [[0] * (cols + 1) for _ in range(rows + 1)]
+        for r in range(rows):
+            for c in range(cols):
+                p[r + 1][c + 1] = grid[r][c] + p[r][c + 1] + p[r + 1][c] - p[r][c]
+
+    def query(self, r1, c1, r2, c2):
+        p = self.p
+        return p[r2 + 1][c2 + 1] - p[r1][c2 + 1] - p[r2 + 1][c1] + p[r1][c1]
+
+s = RectangleSum([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+print(s.query(1, 1, 2, 2), s.query(0, 0, 2, 2), s.query(0, 2, 0, 2))  # 28 45 3
+
+# Time Complexity: O(R * C + Q) - one build, then constant time per query
+# Space Complexity: O(R * C) - the prefix table
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: 2D prefix sums
+class RectangleSum {
+    constructor(grid) {
+        const p = this.p = Array.from({ length: grid.length + 1 }, () =&gt; Array(grid[0].length + 1).fill(0));
+        grid.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+            p[r + 1][c + 1] = value + p[r][c + 1] + p[r + 1][c] - p[r][c];
+        }));
+    }
+
+    query(r1, c1, r2, c2) {
+        const { p } = this;
+        return p[r2 + 1][c2 + 1] - p[r1][c2 + 1] - p[r2 + 1][c1] + p[r1][c1];
+    }
+}
+
+const s = new RectangleSum([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+console.log(s.query(1, 1, 2, 2), s.query(0, 0, 2, 2), s.query(0, 2, 0, 2));  // 28 45 3
+
+// Time Complexity: O(R * C + Q) - one build, then constant time per query
+// Space Complexity: O(R * C) - the prefix table
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t38-rectangle"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Sum of subarray minimums</p>
+                    <p>Return the sum of the minimum of every subarray.</p>
+                    <div class="ascii">[3, 1, 2, 4]  -&gt;  17      3+1+2+4 + 1+1+2 + 1+1 + 1</div>
+                    <h4 id="38-contribution-difference-arrays-2d-prefix-sums-q4-contribution-with-a-monotonic-stack" class="theory-subheading">Contribution with a monotonic stack <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#38-contribution-difference-arrays-2d-prefix-sums-q4-contribution-with-a-monotonic-stack" title="Permanent link">#</a></h4>
+                    <p>Ask each element in how many subarrays it is the minimum. It reaches left and right until a smaller element: <code>left choices * right choices</code>. A monotonic stack finds both borders. <strong>Tip:</strong> treat equal values as smaller on one side only, so that ties are counted once.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Contribution with a monotonic stack
+def sum_of_minimums(nums):
+    total, stack = 0, []
+    for i in range(len(nums) + 1):
+        while stack and (i == len(nums) or nums[stack[-1]] &gt;= nums[i]):
+            mid = stack.pop()                     # nums[i] ends its reach
+            left = stack[-1] if stack else -1
+            total += nums[mid] * (mid - left) * (i - mid)
+        stack.append(i)
+    return total
+
+print(sum_of_minimums([3, 1, 2, 4]), sum_of_minimums([2, 2]))  # 17 6
+
+# Time Complexity: O(N) - each index is pushed and popped once
+# Space Complexity: O(N) - the stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Contribution with a monotonic stack
+function sumOfMinimums(nums) {
+    let total = 0;
+    const stack = [];
+    for (let i = 0; i &lt;= nums.length; i++) {
+        while (stack.length &amp;&amp; (i === nums.length || nums[stack.at(-1)] &gt;= nums[i])) {
+            const mid = stack.pop();              // nums[i] ends its reach
+            const left = stack.at(-1) ?? -1;
+            total += nums[mid] * (mid - left) * (i - mid);
+        }
+        stack.push(i);
+    }
+    return total;
+}
+
+console.log(sumOfMinimums([3, 1, 2, 4]), sumOfMinimums([2, 2]));  // 17 6
+
+// Time Complexity: O(N) - each index is pushed and popped once
+// Space Complexity: O(N) - the stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t38-minimums"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 39: Voting, Index Marking &amp; Shuffling ====== -->
+<section class="topic-section is-collapsed" id="sec-39-voting-index-marking-shuffling" data-topic="39-voting-index-marking-shuffling">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-39-voting-index-marking-shuffling">
+        <div class="topic-header-main">
+            <span class="topic-badge">39</span>
+            <h2 id="39-voting-index-marking-shuffling" class="topic-title">Voting, Index Marking &amp; Shuffling<a class="headerlink" href="#39-voting-index-marking-shuffling" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-39-voting-index-marking-shuffling">
+        <div class="part-section is-collapsed" id="39-voting-index-marking-shuffling-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-39-voting-index-marking-shuffling-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#39-voting-index-marking-shuffling-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-39-voting-index-marking-shuffling-theory">
+                <ul class="meta-strip">
+                    <li><b>Majority vote</b> <code class="big-o o-great">O(N) time, O(1) space</code></li>
+                    <li><b>Index marking</b> <code class="big-o o-great">O(N) time, O(1) space</code></li>
+                    <li><b>Shuffle</b> <code class="big-o o-great">O(N)</code></li>
+                </ul>
+                <p>Three in-place tricks that save the memory of a hash map. Each uses something that is already there: a counter that cancels, the sign of a number, or the positions of the array itself.</p>
+                <h4 id="39-voting-index-marking-shuffling-boyer-moore-voting" class="theory-subheading">Boyer-Moore voting<a class="headerlink" href="#39-voting-index-marking-shuffling-boyer-moore-voting" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>The <strong>majority element</strong> appears more than <code>N / 2</code> times.</li>
+                    <li>Let two different elements cancel each other out. The majority has more votes than all the others together, so it must survive.</li>
+                    <li>Keep one <strong>candidate</strong> and a <strong>count</strong>. An equal element adds one; a different one subtracts one. At zero, the next element becomes the candidate.</li>
+                    <li>If a majority is not guaranteed, verify the candidate in a second pass.</li>
+                </ol>
+                <div class="ascii">[2, 2, 1, 1, 1, 2, 2]
+ 2: 1  2: 2  1: 1  1: 0  1: new candidate 1, count 1  2: 0  2: new candidate 2      -&gt; 2</div>
+                <div class="viz" data-viz="all-t39-vote"></div>
+                <h4 id="39-voting-index-marking-shuffling-index-marking" class="theory-subheading">Index marking<a class="headerlink" href="#39-voting-index-marking-shuffling-index-marking" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>If the values lie in <code>1..N</code>, each value can point to an index: value <code>v</code> belongs to index <code>v - 1</code>.</li>
+                    <li>Mark "value <code>v</code> was seen" by making the number at that index <strong>negative</strong>. The size of the number stays readable with <code>abs</code>.</li>
+                    <li>Afterwards, a positive number at index <code>i</code> means that <code>i + 1</code> never appeared.</li>
+                </ol>
+                <h4 id="39-voting-index-marking-shuffling-fisher-yates-shuffle" class="theory-subheading">Fisher-Yates shuffle<a class="headerlink" href="#39-voting-index-marking-shuffling-fisher-yates-shuffle" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Walk from the last index down. Swap each position <code>i</code> with a random index from <code>0..i</code>.</li>
+                    <li>Each of the <code>N!</code> orders is equally likely, because there are <code>N * (N - 1) * ... * 1</code> equally likely choices.</li>
+                    <li>Swapping every position with a random index from the <strong>whole</strong> array is a common mistake: <code>N^N</code> outcomes cannot be divided evenly among <code>N!</code> orders.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">🗳️</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a duel between voters</b><p>Voters of different parties meet in pairs, and both leave the room. If one party has more than half of the voters, somebody from it is still in the room at the end.</p></div>
+                </div>
+                <h4 id="39-voting-index-marking-shuffling-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#39-voting-index-marking-shuffling-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Appears more than N/2 (or N/3) times" with <code>O(1)</code> memory: voting.</li>
+                    <li>"Numbers from 1 to N", "find duplicates or missing", "no extra space": index marking or cyclic sort (topic 47).</li>
+                    <li>"Random order" or "random sample": Fisher-Yates.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Constant memory.</b> The input itself stores the state.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Destroys or needs special input.</b> Marking changes the signs, and voting needs a real majority.</li>
+                </ul>
+                <div class="callout callout-warn"><p><code>array.sort(() =&gt; Math.random() - 0.5)</code> is not a fair shuffle. Some orders come up far more often than others.</p></div>
+                <div class="callout callout-tip"><p>For "more than N/3", at most two elements can qualify. Keep two candidates and always verify at the end.</p></div>
+                <div class="callout callout-interview"><p>Say whether you are allowed to modify the input. If not, restore the signs in a last pass.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="39-voting-index-marking-shuffling-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-39-voting-index-marking-shuffling-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#39-voting-index-marking-shuffling-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-39-voting-index-marking-shuffling-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Majority element</p>
+                    <p>Return the element that appears more than <code>N / 2</code> times. It is guaranteed to exist.</p>
+                    <div class="ascii">[2, 2, 1, 1, 1, 2, 2]  -&gt;  2</div>
+                    <h4 id="39-voting-index-marking-shuffling-q1-count-with-a-map" class="theory-subheading">1. Count with a map <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#39-voting-index-marking-shuffling-q1-count-with-a-map" title="Permanent link">#</a></h4>
+                    <p>The direct solution. It works for any frequency question, but it needs memory for the counts.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Count with a map
+from collections import Counter
+
+def majority(nums):
+    return Counter(nums).most_common(1)[0][0]
+
+print(majority([2, 2, 1, 1, 1, 2, 2]), majority([3]))  # 2 3
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - the counts
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Count with a map
+function majority(nums) {
+    const counts = new Map();
+    for (const value of nums) {
+        counts.set(value, (counts.get(value) ?? 0) + 1);
+        if (counts.get(value) &gt; nums.length / 2) return value;
+    }
+}
+
+console.log(majority([2, 2, 1, 1, 1, 2, 2]), majority([3]));  // 2 3
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - the counts
+</code></pre></div>
+                    </div>
+                    <h4 id="39-voting-index-marking-shuffling-q1-boyer-moore-voting" class="theory-subheading">2. Boyer-Moore voting <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#39-voting-index-marking-shuffling-q1-boyer-moore-voting" title="Permanent link">#</a></h4>
+                    <p>Different elements cancel in pairs. The count is the current lead of the candidate among the elements not yet cancelled.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Boyer-Moore voting
+def majority(nums):
+    candidate, count = None, 0
+    for value in nums:
+        if count == 0:
+            candidate = value
+        count += 1 if value == candidate else -1
+    return candidate
+
+print(majority([2, 2, 1, 1, 1, 2, 2]), majority([3]))  # 2 3
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - a candidate and a count
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Boyer-Moore voting
+function majority(nums) {
+    let candidate = null, count = 0;
+    for (const value of nums) {
+        if (count === 0) candidate = value;
+        count += value === candidate ? 1 : -1;
+    }
+    return candidate;
+}
+
+console.log(majority([2, 2, 1, 1, 1, 2, 2]), majority([3]));  // 2 3
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - a candidate and a count
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t39-majority"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Duplicates and missing numbers in 1..N</p>
+                    <p>An array of length <code>N</code> contains values from <code>1..N</code>; some appear twice and others are missing. Return the duplicates and the missing values without extra memory.</p>
+                    <div class="ascii">[4, 3, 2, 7, 8, 2, 3, 1]  -&gt;  duplicates [2, 3], missing [5, 6]</div>
+                    <h4 id="39-voting-index-marking-shuffling-q2-sign-flipping" class="theory-subheading">Sign flipping <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#39-voting-index-marking-shuffling-q2-sign-flipping" title="Permanent link">#</a></h4>
+                    <p>For each value go to its index. If the number there is already negative, the value was seen before. Otherwise make it negative. A second pass collects the positive positions and restores the signs.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Sign flipping
+def duplicates_and_missing(nums):
+    duplicates, missing = [], []
+    for value in nums:
+        i = abs(value) - 1
+        if nums[i] &lt; 0:
+            duplicates.append(i + 1)     # this index was marked before
+        else:
+            nums[i] = -nums[i]
+    for i, value in enumerate(nums):
+        if value &gt; 0:
+            missing.append(i + 1)        # nobody pointed here
+        nums[i] = abs(value)             # restore the input
+    return duplicates, missing
+
+print(duplicates_and_missing([4, 3, 2, 7, 8, 2, 3, 1]))  # ([2, 3], [5, 6])
+
+# Time Complexity: O(N) - two passes
+# Space Complexity: O(1) - not counting the output
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Sign flipping
+function duplicatesAndMissing(nums) {
+    const duplicates = [], missing = [];
+    for (const value of nums) {
+        const i = Math.abs(value) - 1;
+        if (nums[i] &lt; 0) duplicates.push(i + 1);    // this index was marked before
+        else nums[i] = -nums[i];
+    }
+    nums.forEach((value, i) =&gt; {
+        if (value &gt; 0) missing.push(i + 1);         // nobody pointed here
+        nums[i] = Math.abs(value);                  // restore the input
+    });
+    return [duplicates, missing];
+}
+
+console.log(duplicatesAndMissing([4, 3, 2, 7, 8, 2, 3, 1]));  // [ [ 2, 3 ], [ 5, 6 ] ]
+
+// Time Complexity: O(N) - two passes
+// Space Complexity: O(1) - not counting the output
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t39-marking"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Fair shuffle</p>
+                    <p>Shuffle an array in place so that every order is equally likely. Then check the fairness by listing all outcomes.</p>
+                    <h4 id="39-voting-index-marking-shuffling-q3-fisher-yates" class="theory-subheading">Fisher-Yates <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#39-voting-index-marking-shuffling-q3-fisher-yates" title="Permanent link">#</a></h4>
+                    <p>Treat the array as a hat: draw one of the remaining elements and place it at the end. To test fairness without randomness, try <strong>every</strong> sequence of choices for three elements and count the results. The correct version reaches each of the 6 orders exactly once; the naive version cannot, because 27 is not divisible by 6.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Fisher-Yates
+from collections import Counter
+from itertools import product
+
+def shuffle(items, pick):               # pick(i) returns an index from 0..i
+    for i in range(len(items) - 1, 0, -1):
+        j = pick(i)
+        items[i], items[j] = items[j], items[i]
+    return items
+
+def naive(items, choices):              # wrong: always picks from the whole array
+    for i, j in enumerate(choices):
+        items[i], items[j] = items[j], items[i]
+    return items
+
+fair = Counter("".join(shuffle(list("abc"), {2: x, 1: y}.get))
+               for x, y in product(range(3), range(2)))
+unfair = Counter("".join(naive(list("abc"), c)) for c in product(range(3), repeat=3))
+print(sorted(fair.values()), sorted(unfair.values()))  # [1, 1, 1, 1, 1, 1] [4, 4, 4, 5, 5, 5]
+# in real code: shuffle(items, lambda i: random.randrange(i + 1))
+
+# Time Complexity: O(N) - one swap per position (for the shuffle itself)
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Fisher-Yates
+function shuffle(items, pick) {         // pick(i) returns an index from 0..i
+    for (let i = items.length - 1; i &gt; 0; i--) {
+        const j = pick(i);
+        [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+}
+
+function naive(items, choices) {        // wrong: always picks from the whole array
+    choices.forEach((j, i) =&gt; {
+        [items[i], items[j]] = [items[j], items[i]];
+    });
+    return items;
+}
+
+function tally(results) {               // how often did each order appear?
+    const counts = {};
+    for (const r of results) counts[r.join("")] = (counts[r.join("")] ?? 0) + 1;
+    return Object.values(counts).sort();
+}
+
+const three = [0, 1, 2];
+const fair = three.flatMap((x) =&gt; [0, 1].map((y) =&gt; shuffle([..."abc"], (i) =&gt; (i === 2 ? x : y))));
+const unfair = three.flatMap((x) =&gt; three.flatMap((y) =&gt; three.map((z) =&gt; naive([..."abc"], [x, y, z]))));
+console.log(tally(fair), tally(unfair));  // [ 1, 1, 1, 1, 1, 1 ] [ 4, 4, 4, 5, 5, 5 ]
+// in real code: shuffle(items, (i) =&gt; Math.floor(Math.random() * (i + 1)))
+
+// Time Complexity: O(N) - one swap per position (for the shuffle itself)
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t39-shuffle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 40: Matrix Transformations ====== -->
+<section class="topic-section is-collapsed" id="sec-40-matrix-transformations" data-topic="40-matrix-transformations">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-40-matrix-transformations">
+        <div class="topic-header-main">
+            <span class="topic-badge">40</span>
+            <h2 id="40-matrix-transformations" class="topic-title">Matrix Transformations<a class="headerlink" href="#40-matrix-transformations" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-40-matrix-transformations">
+        <div class="part-section is-collapsed" id="40-matrix-transformations-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-40-matrix-transformations-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#40-matrix-transformations-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-40-matrix-transformations-theory">
+                <ul class="meta-strip">
+                    <li><b>Transpose</b> <code class="big-o o-good">O(R * C)</code></li>
+                    <li><b>Rotate in place</b> <code class="big-o o-great">O(N^2) time, O(1) space</code></li>
+                    <li><b>Spiral</b> <code class="big-o o-good">O(R * C)</code></li>
+                </ul>
+                <p>Matrix transformations move cells according to an index rule. Once you know where cell <code>(r, c)</code> goes, the code follows directly.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Transpose</strong>: <code>(r, c) -&gt; (c, r)</code>. Rows become columns.</li>
+                    <li><strong>Rotate 90° clockwise</strong>: <code>(r, c) -&gt; (c, N - 1 - r)</code>. This equals transpose, then reverse each row.</li>
+                    <li><strong>Rotate 90° counterclockwise</strong>: transpose, then reverse the order of the rows.</li>
+                    <li><strong>Rotate 180°</strong>: reverse the rows, then reverse each row.</li>
+                    <li><strong>Spiral</strong>: four shrinking borders, walked in turn.</li>
+                </ol>
+                <div class="viz" data-viz="all-t40-transpose"></div>
+                <div class="ascii">1 2 3    transpose    1 4 7    reverse rows    7 4 1
+4 5 6   ----------&gt;   2 5 8   -------------&gt;   8 5 2     90 degrees clockwise
+7 8 9                 3 6 9                    9 6 3</div>
+                <h4 id="40-matrix-transformations-working-in-place" class="theory-subheading">Working in place<a class="headerlink" href="#40-matrix-transformations-working-in-place" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>In a <strong>square</strong> matrix, transpose by swapping <code>(r, c)</code> with <code>(c, r)</code>, but only for <code>c &gt; r</code>. Swapping every cell would undo the work.</li>
+                    <li>A matrix that is not square needs a new one, because its shape changes.</li>
+                    <li>To mark rows and columns without extra memory, store the marks in the first row and the first column.</li>
+                </ol>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+m = [[1, 2, 3], [4, 5, 6]]
+print([list(col) for col in zip(*m)])           # transpose  # [[1, 4], [2, 5], [3, 6]]
+print([list(col)[::-1] for col in zip(*m)])     # clockwise  # [[4, 1], [5, 2], [6, 3]]
+</code></pre></div>
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+const m = [[1, 2, 3], [4, 5, 6]];
+const transpose = (g) =&gt; g[0].map((_, c) =&gt; g.map((row) =&gt; row[c]));
+console.log(JSON.stringify(transpose(m)));  // [[1,4],[2,5],[3,6]]
+console.log(JSON.stringify(transpose(m).map((row) =&gt; row.reverse())));   // clockwise  // [[4,1],[5,2],[6,3]]
+</code></pre></div>
+                </div>
+                <div class="analogy">
+                    <span class="analogy-icon">🖼️</span>
+                    <div class="analogy-body"><b>Picture it &mdash; turning a photo</b><p>Flip a square photo over its diagonal, so that top becomes left, and then mirror it left to right. Two simple flips give a quarter turn. Two flips always make a rotation.</p></div>
+                </div>
+                <h4 id="40-matrix-transformations-how-to-approach-matrix-problems" class="theory-subheading">How to approach matrix problems<a class="headerlink" href="#40-matrix-transformations-how-to-approach-matrix-problems" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Write down where <code>(0, 0)</code>, <code>(0, N - 1)</code> and one middle cell go. Then find the formula.</li>
+                    <li>Look for a <strong>composition</strong> of easy steps instead of one complicated index rule.</li>
+                    <li>For walks such as the spiral, name the four borders and shrink one after each side.</li>
+                    <li>Test with 1 x 1, 1 x N, N x 1 and an even and an odd size.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Mechanical once the rule is known.</b> No clever data structure is needed.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Off-by-one territory.</b> Borders and centres of odd sizes need care.</li>
+                </ul>
+                <div class="callout callout-warn"><p>In the spiral, check again that rows and columns are left before you walk back. Otherwise a single row or column is read twice.</p></div>
+                <div class="callout callout-interview"><p>Offer the two-step rotation first. It is short and easy to verify; mention the four-way cycle as an alternative.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="40-matrix-transformations-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-40-matrix-transformations-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#40-matrix-transformations-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-40-matrix-transformations-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Rotate an image by 90 degrees</p>
+                    <p>Rotate an <code>N x N</code> matrix clockwise, in place.</p>
+                    <h4 id="40-matrix-transformations-q1-transpose-and-reverse" class="theory-subheading">1. Transpose and reverse <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#40-matrix-transformations-q1-transpose-and-reverse" title="Permanent link">#</a></h4>
+                    <p>Two passes with simple swaps. After the transpose, columns read in the original order from left to right; reversing each row puts the last original row first.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Transpose and reverse
+def rotate(m):
+    n = len(m)
+    for r in range(n):
+        for c in range(r + 1, n):        # only above the diagonal
+            m[r][c], m[c][r] = m[c][r], m[r][c]
+    for row in m:
+        row.reverse()
+    return m
+
+print(rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))  # [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
+
+# Time Complexity: O(N^2) - each cell is moved at most twice
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Transpose and reverse
+function rotate(m) {
+    const n = m.length;
+    for (let r = 0; r &lt; n; r++) {
+        for (let c = r + 1; c &lt; n; c++) {            // only above the diagonal
+            [m[r][c], m[c][r]] = [m[c][r], m[r][c]];
+        }
+    }
+    m.forEach((row) =&gt; row.reverse());
+    return m;
+}
+
+console.log(JSON.stringify(rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]])));  // [[7,4,1],[8,5,2],[9,6,3]]
+
+// Time Complexity: O(N^2) - each cell is moved at most twice
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <h4 id="40-matrix-transformations-q1-move-four-cells-at-a-time" class="theory-subheading">2. Move four cells at a time <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#40-matrix-transformations-q1-move-four-cells-at-a-time" title="Permanent link">#</a></h4>
+                    <p>Each cell belongs to a cycle of four positions. Rotate each cycle directly, ring by ring from the outside. Every cell is written once.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Move four cells at a time
+def rotate(m):
+    n = len(m)
+    for r in range(n // 2):
+        for c in range(r, n - 1 - r):
+            saved = m[r][c]
+            m[r][c] = m[n - 1 - c][r]                # left -&gt; top
+            m[n - 1 - c][r] = m[n - 1 - r][n - 1 - c]    # bottom -&gt; left
+            m[n - 1 - r][n - 1 - c] = m[c][n - 1 - r]    # right -&gt; bottom
+            m[c][n - 1 - r] = saved                  # top -&gt; right
+    return m
+
+print(rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))  # [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
+
+# Time Complexity: O(N^2) - each cell is moved once
+# Space Complexity: O(1) - one saved value
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Move four cells at a time
+function rotate(m) {
+    const last = m.length - 1;
+    for (let r = 0; r &lt; m.length &gt;&gt; 1; r++) {
+        for (let c = r; c &lt; last - r; c++) {
+            const saved = m[r][c];
+            m[r][c] = m[last - c][r];                // left -&gt; top
+            m[last - c][r] = m[last - r][last - c];  // bottom -&gt; left
+            m[last - r][last - c] = m[c][last - r];  // right -&gt; bottom
+            m[c][last - r] = saved;                  // top -&gt; right
+        }
+    }
+    return m;
+}
+
+console.log(JSON.stringify(rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]])));  // [[7,4,1],[8,5,2],[9,6,3]]
+
+// Time Complexity: O(N^2) - each cell is moved once
+// Space Complexity: O(1) - one saved value
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t40-rotate"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Read a matrix in spiral order</p>
+                    <div class="ascii">1  2  3  4
+5  6  7  8      -&gt;  1 2 3 4 8 12 11 10 9 5 6 7
+9 10 11 12</div>
+                    <h4 id="40-matrix-transformations-q2-four-shrinking-borders" class="theory-subheading">Four shrinking borders <span class="sol-complexity">T(R * C), S(1)</span><a class="headerlink" href="#40-matrix-transformations-q2-four-shrinking-borders" title="Permanent link">#</a></h4>
+                    <p>Walk the top row, the right column, the bottom row and the left column, and move the border inward after each. Everything outside the borders has been read.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Four shrinking borders
+def spiral(m):
+    out, top, bottom, left, right = [], 0, len(m) - 1, 0, len(m[0]) - 1
+    while top &lt;= bottom and left &lt;= right:
+        out += m[top][left:right + 1]
+        top += 1
+        out += [m[r][right] for r in range(top, bottom + 1)]
+        right -= 1
+        if top &lt;= bottom:                 # a row is still left
+            out += [m[bottom][c] for c in range(right, left - 1, -1)]
+            bottom -= 1
+        if left &lt;= right:                 # a column is still left
+            out += [m[r][left] for r in range(bottom, top - 1, -1)]
+            left += 1
+    return out
+
+print(*spiral([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]))  # 1 2 3 4 8 12 11 10 9 5 6 7
+print(*spiral([[1], [2], [3]]))  # 1 2 3
+
+# Time Complexity: O(R * C) - each cell once
+# Space Complexity: O(1) - four borders, not counting the output
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Four shrinking borders
+function spiral(m) {
+    const out = [];
+    let top = 0, bottom = m.length - 1, left = 0, right = m[0].length - 1;
+    while (top &lt;= bottom &amp;&amp; left &lt;= right) {
+        for (let c = left; c &lt;= right; c++) out.push(m[top][c]);
+        top++;
+        for (let r = top; r &lt;= bottom; r++) out.push(m[r][right]);
+        right--;
+        if (top &lt;= bottom) {              // a row is still left
+            for (let c = right; c &gt;= left; c--) out.push(m[bottom][c]);
+            bottom--;
+        }
+        if (left &lt;= right) {              // a column is still left
+            for (let r = bottom; r &gt;= top; r--) out.push(m[r][left]);
+            left++;
+        }
+    }
+    return out;
+}
+
+console.log(...spiral([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]));  // 1 2 3 4 8 12 11 10 9 5 6 7
+console.log(...spiral([[1], [2], [3]]));  // 1 2 3
+
+// Time Complexity: O(R * C) - each cell once
+// Space Complexity: O(1) - four borders, not counting the output
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t40-spiral"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Set matrix zeroes</p>
+                    <p>If a cell is 0, set its whole row and column to 0. Work in place.</p>
+                    <div class="ascii">1 1 1        1 0 1
+1 0 1   -&gt;   0 0 0
+1 1 1        1 0 1</div>
+                    <h4 id="40-matrix-transformations-q3-first-row-and-column-as-notes" class="theory-subheading">First row and column as notes <span class="sol-complexity">T(R * C), S(1)</span><a class="headerlink" href="#40-matrix-transformations-q3-first-row-and-column-as-notes" title="Permanent link">#</a></h4>
+                    <p>Writing zeros immediately would create new zeros that spread. So first take notes, and let the first row and first column hold them. <strong>Watch out:</strong> the first column needs a separate flag, because cell <code>(0, 0)</code> cannot serve both as a row note and as a column note. In the second pass go backward, so the notes are read before they are overwritten.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: First row and column as notes
+def set_zeroes(m):
+    rows, cols, first_col = len(m), len(m[0]), False
+    for r in range(rows):
+        first_col = first_col or m[r][0] == 0
+        for c in range(1, cols):
+            if m[r][c] == 0:
+                m[r][0] = m[0][c] = 0            # note for the row and the column
+    for r in range(rows - 1, -1, -1):
+        for c in range(cols - 1, 0, -1):
+            if m[r][0] == 0 or m[0][c] == 0:
+                m[r][c] = 0
+        if first_col:
+            m[r][0] = 0
+    return m
+
+print(set_zeroes([[1, 1, 1], [1, 0, 1], [1, 1, 1]]))  # [[1, 0, 1], [0, 0, 0], [1, 0, 1]]
+print(set_zeroes([[0, 1, 2, 0], [3, 4, 5, 2], [1, 3, 1, 5]]))  # [[0, 0, 0, 0], [0, 4, 5, 0], [0, 3, 1, 0]]
+
+# Time Complexity: O(R * C) - two passes
+# Space Complexity: O(1) - one flag
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: First row and column as notes
+function setZeroes(m) {
+    const rows = m.length, cols = m[0].length;
+    let firstCol = false;
+    for (let r = 0; r &lt; rows; r++) {
+        if (m[r][0] === 0) firstCol = true;
+        for (let c = 1; c &lt; cols; c++) {
+            if (m[r][c] === 0) m[r][0] = m[0][c] = 0;     // note for the row and the column
+        }
+    }
+    for (let r = rows - 1; r &gt;= 0; r--) {
+        for (let c = cols - 1; c &gt; 0; c--) {
+            if (m[r][0] === 0 || m[0][c] === 0) m[r][c] = 0;
+        }
+        if (firstCol) m[r][0] = 0;
+    }
+    return m;
+}
+
+console.log(JSON.stringify(setZeroes([[1, 1, 1], [1, 0, 1], [1, 1, 1]])));  // [[1,0,1],[0,0,0],[1,0,1]]
+console.log(JSON.stringify(setZeroes([[0, 1, 2, 0], [3, 4, 5, 2], [1, 3, 1, 5]])));  // [[0,0,0,0],[0,4,5,0],[0,3,1,0]]
+
+// Time Complexity: O(R * C) - two passes
+// Space Complexity: O(1) - one flag
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t40-zeroes"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 41: Intervals &amp; Sweep Line ====== -->
+<section class="topic-section is-collapsed" id="sec-41-intervals-sweep-line" data-topic="41-intervals-sweep-line">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-41-intervals-sweep-line">
+        <div class="topic-header-main">
+            <span class="topic-badge">41</span>
+            <h2 id="41-intervals-sweep-line" class="topic-title">Intervals &amp; Sweep Line<a class="headerlink" href="#41-intervals-sweep-line" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-41-intervals-sweep-line">
+        <div class="part-section is-collapsed" id="41-intervals-sweep-line-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-41-intervals-sweep-line-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#41-intervals-sweep-line-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-41-intervals-sweep-line-theory">
+                <ul class="meta-strip">
+                    <li><b>Sort first</b> <code class="big-o o-good">O(N log N)</code></li>
+                    <li><b>Merge or scan</b> <code class="big-o o-great">O(N)</code></li>
+                    <li><b>Insert into a sorted list</b> <code class="big-o o-good">O(N)</code></li>
+                </ul>
+                <p>An interval has a start and an end, such as a meeting from 9 to 11. Once the intervals are <strong>sorted</strong>, one pass from left to right usually solves the problem, because everything that can still overlap is close by.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Overlap test.</strong> <code>[a, b]</code> and <code>[c, d]</code> overlap when <code>a &lt;= d</code> and <code>c &lt;= b</code>. The easier way to remember it: they do <strong>not</strong> overlap when one ends before the other starts.</li>
+                    <li><strong>Intersection</strong> of two overlapping intervals is <code>[max(starts), min(ends)]</code>. Their union is <code>[min(starts), max(ends)]</code>.</li>
+                    <li><strong>Sort by start</strong> to merge or to insert. <strong>Sort by end</strong> to pick as many as possible (topic 54).</li>
+                    <li><strong>Sweep line.</strong> Turn every interval into two events, <code>+1</code> at the start and <code>-1</code> at the end. Sort the events and keep a running count.</li>
+                </ol>
+                <div class="viz" data-viz="all-t41-overlap"></div>
+                <h4 id="41-intervals-sweep-line-touching-ends" class="theory-subheading">Touching ends<a class="headerlink" href="#41-intervals-sweep-line-touching-ends" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>Does <code>[1, 3]</code> overlap <code>[3, 5]</code>? The problem decides. Merging problems usually say yes; meeting rooms usually say no.</li>
+                    <li>In a sweep line, this is only a question of order. If touching does not count, process ends before starts at the same time.</li>
+                </ol>
+                <div class="ascii">Events for [1,4] [2,5] [7,9]
+time    1   2   4   5   7   9
+change +1  +1  -1  -1  +1  -1
+count   1   2   1   0   1   0        peak = 2</div>
+                <div class="analogy">
+                    <span class="analogy-icon">🚪</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a doorkeeper with a counter</b><p>The doorkeeper does not need to know who is inside. They press plus when somebody enters and minus when somebody leaves. The highest number on the counter is the number of chairs you need.</p></div>
+                </div>
+                <h4 id="41-intervals-sweep-line-how-to-recognise-it" class="theory-subheading">How to recognise it<a class="headerlink" href="#41-intervals-sweep-line-how-to-recognise-it" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"Merge", "insert" or "find gaps": sort by start and keep the last merged interval.</li>
+                    <li>"Maximum at the same time", "how many rooms": sweep line, or a heap of end times.</li>
+                    <li>"Remove as few as possible" or "attend as many as possible": greedy by end.</li>
+                    <li>Two sorted lists of intervals: two pointers.</li>
+                </ol>
+                <ul class="card-grid">
+                    <li class="is-good"><b>Strength &mdash; Sorting does the hard part.</b> After it, each interval only needs to be compared with the last one kept.</li>
+                    <li class="is-bad"><b>Weakness &mdash; Order is essential.</b> On unsorted input, every pair would have to be compared.</li>
+                </ul>
+                <div class="callout callout-warn"><p>When merging, use <code>max</code> for the new end. <code>[1, 10]</code> followed by <code>[2, 3]</code> must stay <code>[1, 10]</code>.</p></div>
+                <div class="callout callout-interview"><p>Ask right away whether touching intervals overlap and whether the input is sorted.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="41-intervals-sweep-line-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-41-intervals-sweep-line-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#41-intervals-sweep-line-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-41-intervals-sweep-line-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Merge overlapping intervals</p>
+                    <div class="ascii">[1,3] [2,6] [8,10] [15,18]  -&gt;  [1,6] [8,10] [15,18]</div>
+                    <h4 id="41-intervals-sweep-line-q1-sort-by-start-and-extend" class="theory-subheading">Sort by start and extend <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#41-intervals-sweep-line-q1-sort-by-start-and-extend" title="Permanent link">#</a></h4>
+                    <p>After sorting, a new interval can only overlap the <strong>last</strong> merged one. Either extend its end or start a new group.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Sort by start and extend
+def merge(intervals):
+    out = []
+    for start, end in sorted(intervals):
+        if out and start &lt;= out[-1][1]:
+            out[-1][1] = max(out[-1][1], end)     # overlap: extend
+        else:
+            out.append([start, end])
+    return out
+
+print(merge([[8, 10], [1, 3], [2, 6], [15, 18]]))  # [[1, 6], [8, 10], [15, 18]]
+print(merge([[1, 10], [2, 3], [10, 11]]))  # [[1, 11]]
+
+# Time Complexity: O(N log N) - sorting dominates
+# Space Complexity: O(N) - the result
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Sort by start and extend
+function merge(intervals) {
+    const out = [];
+    for (const [start, end] of [...intervals].sort((a, b) =&gt; a[0] - b[0])) {
+        const last = out.at(-1);
+        if (last &amp;&amp; start &lt;= last[1]) last[1] = Math.max(last[1], end);   // overlap: extend
+        else out.push([start, end]);
+    }
+    return out;
+}
+
+console.log(merge([[8, 10], [1, 3], [2, 6], [15, 18]]));  // [ [ 1, 6 ], [ 8, 10 ], [ 15, 18 ] ]
+console.log(merge([[1, 10], [2, 3], [10, 11]]));  // [ [ 1, 11 ] ]
+
+// Time Complexity: O(N log N) - sorting dominates
+// Space Complexity: O(N) - the result
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t41-merge"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Insert an interval into a sorted list</p>
+                    <p>The list is sorted and has no overlaps. Insert a new interval and merge where needed.</p>
+                    <div class="ascii">[1,2] [3,5] [6,7] [8,10] [12,16], new [4,8]  -&gt;  [1,2] [3,10] [12,16]</div>
+                    <h4 id="41-intervals-sweep-line-q2-three-phases" class="theory-subheading">Three phases <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#41-intervals-sweep-line-q2-three-phases" title="Permanent link">#</a></h4>
+                    <p>Copy everything that ends before the new interval starts. Absorb everything that overlaps by growing the new interval. Copy the rest. No sorting is needed.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Three phases
+def insert(intervals, new):
+    out, i, n = [], 0, len(intervals)
+    start, end = new
+    while i &lt; n and intervals[i][1] &lt; start:          # completely before
+        out.append(intervals[i])
+        i += 1
+    while i &lt; n and intervals[i][0] &lt;= end:           # overlapping: absorb
+        start = min(start, intervals[i][0])
+        end = max(end, intervals[i][1])
+        i += 1
+    return out + [[start, end]] + intervals[i:]       # completely after
+
+print(insert([[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]], [4, 8]))  # [[1, 2], [3, 10], [12, 16]]
+print(insert([], [5, 7]))  # [[5, 7]]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - the result
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Three phases
+function insert(intervals, [start, end]) {
+    const out = [];
+    let i = 0;
+    while (i &lt; intervals.length &amp;&amp; intervals[i][1] &lt; start) out.push(intervals[i++]);   // before
+    while (i &lt; intervals.length &amp;&amp; intervals[i][0] &lt;= end) {      // overlapping: absorb
+        start = Math.min(start, intervals[i][0]);
+        end = Math.max(end, intervals[i][1]);
+        i++;
+    }
+    return [...out, [start, end], ...intervals.slice(i)];         // completely after
+}
+
+console.log(insert([[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]], [4, 8]));  // [ [ 1, 2 ], [ 3, 10 ], [ 12, 16 ] ]
+console.log(insert([], [5, 7]));  // [ [ 5, 7 ] ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - the result
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t41-insert"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Minimum number of meeting rooms</p>
+                    <p>A room is free again at the moment a meeting ends. Return how many rooms are needed.</p>
+                    <div class="ascii">[0,30] [5,10] [15,20]  -&gt;  2</div>
+                    <h4 id="41-intervals-sweep-line-q3-sweep-line" class="theory-subheading">1. Sweep line <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#41-intervals-sweep-line-q3-sweep-line" title="Permanent link">#</a></h4>
+                    <p>The answer is the largest number of meetings running at once. Sort all events and count. At equal times <code>-1</code> sorts before <code>+1</code>, so a room is released before the next meeting needs it.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Sweep line
+def rooms(meetings):
+    events = sorted([(s, 1) for s, _ in meetings] + [(e, -1) for _, e in meetings])
+    running = peak = 0
+    for _, change in events:
+        running += change
+        peak = max(peak, running)
+    return peak
+
+print(rooms([[0, 30], [5, 10], [15, 20]]), rooms([[7, 10], [2, 4], [4, 7]]))  # 2 1
+
+# Time Complexity: O(N log N) - sorting 2N events
+# Space Complexity: O(N) - the events
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Sweep line
+function rooms(meetings) {
+    const events = meetings.flatMap(([s, e]) =&gt; [[s, 1], [e, -1]]);
+    events.sort((a, b) =&gt; a[0] - b[0] || a[1] - b[1]);      // ends first at equal times
+    let running = 0, peak = 0;
+    for (const [, change] of events) {
+        running += change;
+        peak = Math.max(peak, running);
+    }
+    return peak;
+}
+
+console.log(rooms([[0, 30], [5, 10], [15, 20]]), rooms([[7, 10], [2, 4], [4, 7]]));  // 2 1
+
+// Time Complexity: O(N log N) - sorting 2N events
+// Space Complexity: O(N) - the events
+</code></pre></div>
+                    </div>
+                    <h4 id="41-intervals-sweep-line-q3-min-heap-of-end-times" class="theory-subheading">2. Min-heap of end times <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#41-intervals-sweep-line-q3-min-heap-of-end-times" title="Permanent link">#</a></h4>
+                    <p>Give each meeting a room in order of start. The heap holds the end times of the occupied rooms, so its top is the room that becomes free first. If it is free, reuse it; otherwise open a new one. This version can also tell you <strong>which</strong> room each meeting gets.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Min-heap of end times
+def rooms(meetings):
+    ends = []
+    for start, end in sorted(meetings):
+        if ends and ends[0] &lt;= start:
+            heapq.heapreplace(ends, end)      # reuse the room that is free first
+        else:
+            heapq.heappush(ends, end)         # open a new room
+    return len(ends)
+
+print(rooms([[0, 30], [5, 10], [15, 20]]), rooms([[7, 10], [2, 4], [4, 7]]))  # 2 1
+
+# Time Complexity: O(N log N) - sorting and one heap operation per meeting
+# Space Complexity: O(N) - the heap
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Min-heap of end times
+// Helpers from topic 26: Heap
+function rooms(meetings) {
+    const ends = new Heap();
+    for (const [start, end] of [...meetings].sort((a, b) =&gt; a[0] - b[0])) {
+        if (ends.size &amp;&amp; ends.peek() &lt;= start) ends.pop();   // reuse the room that is free first
+        ends.push(end);
+    }
+    return ends.size;
+}
+
+console.log(rooms([[0, 30], [5, 10], [15, 20]]), rooms([[7, 10], [2, 4], [4, 7]]));  // 2 1
+
+// Time Complexity: O(N log N) - sorting and one heap operation per meeting
+// Space Complexity: O(N) - the heap
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t41-rooms"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Intersection of two schedules</p>
+                    <p>Two people each have a sorted list of free times. Return when both are free.</p>
+                    <div class="ascii">A: [0,2] [5,10] [13,23]     B: [1,5] [8,12] [15,24]
+-&gt; [1,2] [5,5] [8,10] [15,23]</div>
+                    <h4 id="41-intervals-sweep-line-q4-two-pointers" class="theory-subheading">Two pointers <span class="sol-complexity">T(N + M), S(1)</span><a class="headerlink" href="#41-intervals-sweep-line-q4-two-pointers" title="Permanent link">#</a></h4>
+                    <p>Intersect the two front intervals. Then move past the one that ends first, because nothing later can overlap it.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Two pointers
+def intersect(a, b):
+    out, i, j = [], 0, 0
+    while i &lt; len(a) and j &lt; len(b):
+        start = max(a[i][0], b[j][0])
+        end = min(a[i][1], b[j][1])
+        if start &lt;= end:
+            out.append([start, end])
+        if a[i][1] &lt; b[j][1]:
+            i += 1                  # a's interval ends first
+        else:
+            j += 1
+    return out
+
+print(intersect([[0, 2], [5, 10], [13, 23]], [[1, 5], [8, 12], [15, 24]]))  # [[1, 2], [5, 5], [8, 10], [15, 23]]
+
+# Time Complexity: O(N + M) - each step finishes one interval
+# Space Complexity: O(1) - not counting the output
+</code></pre></div>
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Two pointers
+function intersect(a, b) {
+    const out = [];
+    let i = 0, j = 0;
+    while (i &lt; a.length &amp;&amp; j &lt; b.length) {
+        const start = Math.max(a[i][0], b[j][0]);
+        const end = Math.min(a[i][1], b[j][1]);
+        if (start &lt;= end) out.push([start, end]);
+        if (a[i][1] &lt; b[j][1]) i++;     // a's interval ends first
+        else j++;
+    }
+    return out;
+}
+
+console.log(intersect([[0, 2], [5, 10], [13, 23]], [[1, 5], [8, 12], [15, 24]]));  // [ [ 1, 2 ], [ 5, 5 ], [ 8, 10 ], [ 15, 23 ] ]
+
+// Time Complexity: O(N + M) - each step finishes one interval
+// Space Complexity: O(1) - not counting the output
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-viz="all-t41-intersect"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
                 <div class="unit-divider" id="unit-17">
                     <div class="unit-divider-badge">Unit 17</div>

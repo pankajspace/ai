@@ -11019,11 +11019,2418 @@ console.log(total(Array.from({ length: 100_000 }, (_, i) => i)));  // [ 49999500
 
 > **Interactive animation:** `all-t33-depth`
 
+<a id="34-modular-arithmetic-gcd-exponentiation"></a>
+
+## 34. Modular Arithmetic, GCD & Exponentiation
+
+### Theory
+
+- **GCD** `O(log min(a, b))` <!-- great -->
+- **Power** `O(log N)` <!-- great -->
+- **Modular inverse** `O(log M)` <!-- great -->
+
+These three tools appear in hashing, counting problems and cryptography. **Modular arithmetic** keeps numbers small, the **Euclidean algorithm** finds common divisors, and **binary exponentiation** computes huge powers in a few steps.
+
+1. **`a % m`** is the remainder after dividing by `m`. Two numbers with the same remainder behave the same modulo `m`.
+2. **Reduce early.** For `+`, `-` and `*` you may apply `% m` at any time without changing the final result.
+3. **GCD**: the largest number that divides both. `gcd(a, b) = gcd(b, a % b)`, until `b = 0`.
+4. **LCM**: the smallest common multiple. `lcm(a, b) = a / gcd(a, b) * b`. Divide first to keep the numbers small.
+
+> **Interactive animation:** `all-t34-gcd`
+
+<a id="34-modular-arithmetic-gcd-exponentiation-rules-for-modular-arithmetic"></a>
+
+#### Rules for modular arithmetic
+
+```text
+(a + b) % m = ((a % m) + (b % m)) % m
+(a * b) % m = ((a % m) * (b % m)) % m
+(a - b) % m = ((a % m) - (b % m) + m) % m      + m avoids a negative result
+(a / b) % m = a * inverse(b) % m                division needs an inverse
+```
+
+1. **Division does not follow the pattern.** Multiply by the **modular inverse** of `b` instead: the number `x` with `b * x % m = 1`.
+2. If `m` is prime, `inverse(b) = b^(m - 2) % m`. This is Fermat's little theorem.
+3. The famous modulus `10^9 + 7` is prime and fits in 32 bits.
+
+<a id="34-modular-arithmetic-gcd-exponentiation-fast-powers"></a>
+
+#### Fast powers
+
+1. `x^13 = x^8 * x^4 * x^1`, because 13 is `1101` in binary.
+2. Square `x` repeatedly to get `x^1, x^2, x^4, x^8`, and multiply the ones whose bit is set.
+3. The number of steps is the number of bits of the exponent.
+
+```python
+from math import gcd, lcm
+
+print(gcd(48, 18), lcm(4, 6), pow(3, 200, 13))  # 6 12 9
+print(-7 % 5)                  # Python: the result is never negative  # 3
+```
+
+```javascript
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const lcm = (a, b) => (a / gcd(a, b)) * b;
+
+console.log(gcd(48, 18), lcm(4, 6), Number(3n ** 200n % 13n));  // 6 12 9
+console.log(((-7 % 5) + 5) % 5);       // JavaScript: -7 % 5 is -2, so add 5  // 3
+```
+
+> **Analogy** 🕐
+>
+> **Picture it — a clock**
+>
+> Nine hours after 8 o'clock it is 5 o'clock, not 17: the clock works modulo 12. You may drop full turns whenever you like, and the hand still ends in the same place.
+
+<a id="34-modular-arithmetic-gcd-exponentiation-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Return the answer modulo `10^9 + 7`": reduce after every multiplication.
+2. "Divisible by K" for subarrays: compare the remainders of prefix sums.
+3. "Repeat every A and every B days": LCM.
+4. A huge exponent, or a recurrence for a huge `N`: binary exponentiation, also with matrices.
+
+- **Strength — Exact and tiny.** No rounding, and even gigantic powers take about 60 steps.
+- **Weakness — Division is special.** A plain `/` inside a modulus gives wrong results.
+
+> **Warning**
+>
+> In JavaScript the product of two numbers near `10^9` exceeds `2^53` and loses digits. Use `BigInt` for modular multiplication.
+
+> **Interview**
+>
+> Explain why `gcd(a, b) = gcd(b, a % b)`: any number that divides `a` and `b` also divides `a - k * b`, so the common divisors do not change.
+
+### Questions
+
+1. Greatest common divisor
+
+Return the GCD and the LCM of two positive integers.
+
+```text
+48, 18  ->  gcd 6, lcm 144
+```
+
+<a id="34-modular-arithmetic-gcd-exponentiation-q1-euclids-algorithm"></a>
+
+#### Euclid's algorithm **T(log min(a, b)), S(1)**
+
+Replace the pair by the smaller number and the remainder. The remainder at least halves every two steps, so even huge numbers finish quickly. Picture a rectangle tiled with the largest possible squares: what is left over is tiled again.
+
+```python
+# Approach: Euclid's algorithm
+def gcd(a, b):
+    while b:
+        a, b = b, a % b
+    return a
+
+def lcm(a, b):
+    return a // gcd(a, b) * b
+
+print(gcd(48, 18), lcm(48, 18), gcd(17, 5))  # 6 144 1
+
+# Time Complexity: O(log min(a, b)) - the numbers shrink quickly
+# Space Complexity: O(1) - two numbers
+```
+
+```javascript
+// Approach: Euclid's algorithm
+function gcd(a, b) {
+    while (b) [a, b] = [b, a % b];
+    return a;
+}
+
+const lcm = (a, b) => (a / gcd(a, b)) * b;
+
+console.log(gcd(48, 18), lcm(48, 18), gcd(17, 5));  // 6 144 1
+
+// Time Complexity: O(log min(a, b)) - the numbers shrink quickly
+// Space Complexity: O(1) - two numbers
+```
+
+> **Interactive animation:** `all-t34-tiles`
+
+2. Power modulo M
+
+Return `x^n % m` for very large `n`.
+
+```text
+3^13 % 7 = 3
+```
+
+<a id="34-modular-arithmetic-gcd-exponentiation-q2-repeated-squaring"></a>
+
+#### Repeated squaring **T(log N), S(1)**
+
+Read the exponent bit by bit from the right. The base is squared at each step, and it joins the result when the bit is 1. Reduce after every multiplication so the numbers never grow.
+
+```python
+# Approach: Repeated squaring
+def power(x, n, m):
+    result, x = 1, x % m
+    while n:
+        if n & 1:                     # this bit belongs to the exponent
+            result = result * x % m
+        x = x * x % m                 # x, x^2, x^4, x^8, ...
+        n >>= 1
+    return result
+
+print(power(3, 13, 7), power(2, 10**18, 10**9 + 7))  # 3 719476260
+
+# Time Complexity: O(log N) - one step per bit of the exponent
+# Space Complexity: O(1) - two numbers
+```
+
+```javascript
+// Approach: Repeated squaring
+function power(x, n, m) {             // BigInt keeps every digit
+    let result = 1n;
+    x %= m;
+    while (n) {
+        if (n & 1n) result = (result * x) % m;    // this bit belongs to the exponent
+        x = (x * x) % m;                          // x, x^2, x^4, x^8, ...
+        n >>= 1n;
+    }
+    return result;
+}
+
+console.log(String(power(3n, 13n, 7n)), String(power(2n, 10n ** 18n, 10n ** 9n + 7n)));  // 3 719476260
+
+// Time Complexity: O(log N) - one step per bit of the exponent
+// Space Complexity: O(1) - two numbers
+```
+
+> **Interactive animation:** `all-t34-power`
+
+3. Count subarrays divisible by K
+
+```text
+[4, 5, 0, -2, -3, 1], k = 5  ->  7
+```
+
+<a id="34-modular-arithmetic-gcd-exponentiation-q3-remainders-of-prefix-sums"></a>
+
+#### Remainders of prefix sums **T(N), S(K)**
+
+A subarray sum is `P[j] - P[i]`. It is divisible by `k` exactly when both prefixes have the **same remainder**. So count how often each remainder has appeared, just like "subarray sum equals K" in topic 11. **Watch out:** negative sums need a remainder that is not negative.
+
+```python
+# Approach: Remainders of prefix sums
+def divisible_subarrays(nums, k):
+    seen = [0] * k
+    seen[0] = 1                       # the empty prefix
+    prefix = count = 0
+    for value in nums:
+        prefix = (prefix + value) % k
+        count += seen[prefix]         # earlier prefixes with the same remainder
+        seen[prefix] += 1
+    return count
+
+print(divisible_subarrays([4, 5, 0, -2, -3, 1], 5))  # 7
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(K) - one counter per remainder
+```
+
+```javascript
+// Approach: Remainders of prefix sums
+function divisibleSubarrays(nums, k) {
+    const seen = Array(k).fill(0);
+    seen[0] = 1;                      // the empty prefix
+    let prefix = 0, count = 0;
+    for (const value of nums) {
+        prefix = (((prefix + value) % k) + k) % k;    // never negative
+        count += seen[prefix]++;      // earlier prefixes with the same remainder
+    }
+    return count;
+}
+
+console.log(divisibleSubarrays([4, 5, 0, -2, -3, 1], 5));  // 7
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(K) - one counter per remainder
+```
+
+> **Interactive animation:** `all-t34-remainders`
+
+<a id="35-primes-sieves-combinatorics"></a>
+
+## 35. Primes, Sieves & Combinatorics
+
+### Theory
+
+- **Prime test** `O(sqrt N)` <!-- good -->
+- **Sieve up to N** `O(N log log N)` <!-- great -->
+- **Factorise with a sieve** `O(log N)` <!-- great -->
+- **nCr after setup** `O(1)` <!-- great -->
+
+A **prime** has exactly two divisors, 1 and itself. Every larger whole number is a product of primes in exactly one way. **Combinatorics** counts arrangements without listing them.
+
+1. **Divisors come in pairs.** If `d` divides `N`, so does `N / d`, and one of them is at most `sqrt(N)`. So trial division can stop at `sqrt(N)`.
+2. **Sieve of Eratosthenes**: write down all numbers and cross out the multiples of each prime. What remains is prime.
+3. **Smallest prime factor (SPF)**: store the first prime that crosses out each number. Then any number can be factorised by looking up and dividing.
+4. **Start at `p * p`.** Smaller multiples of `p` were already crossed out by smaller primes.
+
+> **Interactive animation:** `all-t35-sieve`
+
+<a id="35-primes-sieves-combinatorics-counting"></a>
+
+#### Counting
+
+1. **Product rule**: 3 shirts and 4 trousers give `3 * 4 = 12` outfits.
+2. **Permutations**: ordered choices. `nPr = n! / (n - r)!`.
+3. **Combinations**: unordered choices. `nCr = n! / (r! * (n - r)!)`.
+4. **Pascal's rule**: `nCr = (n-1)C(r-1) + (n-1)Cr`. Either the last item is chosen or it is not.
+5. **Repeated letters**: divide by the factorial of each count. "AAB" has `3! / 2! = 3` arrangements.
+
+```text
+Number of divisors       60 = 2^2 * 3 * 5   ->  (2+1)(1+1)(1+1) = 12
+Grid paths, 3 x 7        6 rights and 2 downs: 8C2 = 28
+```
+
+> **Analogy** 🧱
+>
+> **Picture it — atoms and molecules**
+>
+> Primes are atoms and all other numbers are molecules made of them. Knowing the atoms of a number tells you its divisors, its GCD with another number and much more.
+
+<a id="35-primes-sieves-combinatorics-which-method-to-choose"></a>
+
+#### Which method to choose
+
+1. **One number**: trial division up to the square root.
+2. **Many numbers up to about `10^7`**: a sieve.
+3. **Many factorisations**: a sieve with smallest prime factors.
+4. **Many `nCr` values modulo a prime**: precompute factorials and inverse factorials.
+5. **Small `n` without a prime modulus**: Pascal's triangle.
+
+- **Strength — Prepare once, answer instantly.** A sieve or a factorial table turns each query into a look-up.
+- **Weakness — Memory bound.** A sieve needs an array up to the maximum value, so `10^12` is out of reach.
+
+> **Warning**
+>
+> 1 is not a prime. Also stop the trial division with `d * d <= n`; computing `sqrt` in floating point can be off by one.
+
+> **Interview**
+>
+> For counting problems, first ask "does order matter?" and "may items repeat?". The two answers select the formula.
+
+### Questions
+
+1. All primes below N
+
+```text
+30  ->  2, 3, 5, 7, 11, 13, 17, 19, 23, 29
+```
+
+<a id="35-primes-sieves-combinatorics-q1-test-each-number"></a>
+
+#### 1. Test each number **T(N * sqrt N), S(1)**
+
+Try divisors up to the square root of every number. Fine for one number, wasteful for a whole range.
+
+```python
+# Approach: Test each number
+def primes_below(n):
+    def is_prime(x):
+        d = 2
+        while d * d <= x:
+            if x % d == 0:
+                return False
+            d += 1
+        return x > 1
+    return [x for x in range(n) if is_prime(x)]
+
+print(primes_below(30))  # [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+print(len(primes_below(1000)))  # 168
+
+# Time Complexity: O(N * sqrt N) - a trial division per number
+# Space Complexity: O(1) - not counting the output
+```
+
+```javascript
+// Approach: Test each number
+function primesBelow(n) {
+    const isPrime = (x) => {
+        for (let d = 2; d * d <= x; d++) if (x % d === 0) return false;
+        return x > 1;
+    };
+    return Array.from({ length: n }, (_, x) => x).filter(isPrime);
+}
+
+console.log(JSON.stringify(primesBelow(30)));  // [2,3,5,7,11,13,17,19,23,29]
+console.log(primesBelow(1000).length);  // 168
+
+// Time Complexity: O(N * sqrt N) - a trial division per number
+// Space Complexity: O(1) - not counting the output
+```
+
+<a id="35-primes-sieves-combinatorics-q1-sieve-of-eratosthenes"></a>
+
+#### 2. Sieve of Eratosthenes **T(N log log N), S(N)**
+
+Instead of asking each number for its divisors, let each prime cross out its multiples. A number is crossed out once per distinct prime factor, which explains the tiny `log log N`.
+
+```python
+# Approach: Sieve of Eratosthenes
+def primes_below(n):
+    prime = [False, False] + [True] * (n - 2)
+    p = 2
+    while p * p < n:
+        if prime[p]:
+            for multiple in range(p * p, n, p):    # smaller ones are done already
+                prime[multiple] = False
+        p += 1
+    return [x for x in range(n) if prime[x]]
+
+print(primes_below(30))  # [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+print(len(primes_below(1000)))  # 168
+
+# Time Complexity: O(N log log N) - almost linear
+# Space Complexity: O(N) - one flag per number
+```
+
+```javascript
+// Approach: Sieve of Eratosthenes
+function primesBelow(n) {
+    const prime = Array(n).fill(true);
+    prime[0] = prime[1] = false;
+    for (let p = 2; p * p < n; p++) {
+        if (!prime[p]) continue;
+        for (let m = p * p; m < n; m += p) prime[m] = false;   // smaller ones are done already
+    }
+    return prime.flatMap((ok, x) => (ok ? [x] : []));
+}
+
+console.log(JSON.stringify(primesBelow(30)));  // [2,3,5,7,11,13,17,19,23,29]
+console.log(primesBelow(1000).length);  // 168
+
+// Time Complexity: O(N log log N) - almost linear
+// Space Complexity: O(N) - one flag per number
+```
+
+> **Interactive animation:** `all-t35-sieve-marks`
+
+2. Factorise many numbers and count divisors
+
+Answer many queries with the prime factorisation and the number of divisors.
+
+```text
+60  ->  2^2 * 3 * 5, 12 divisors
+```
+
+<a id="35-primes-sieves-combinatorics-q2-smallest-prime-factor-table"></a>
+
+#### Smallest prime factor table **T(N log log N), S(N)**
+
+Build a sieve that stores the smallest prime factor. To factorise, look up the factor, divide and repeat. Every division at least halves the number. A divisor chooses an exponent from 0 to `e` for each prime, so the count is the product of `e + 1`.
+
+```python
+# Approach: Smallest prime factor table
+def spf_table(n):
+    spf = list(range(n + 1))
+    for p in range(2, int(n ** 0.5) + 1):
+        if spf[p] == p:                          # p is prime
+            for m in range(p * p, n + 1, p):
+                if spf[m] == m:
+                    spf[m] = p                   # first prime to reach m
+    return spf
+
+def factorise(x, spf):
+    factors = {}
+    while x > 1:
+        factors[spf[x]] = factors.get(spf[x], 0) + 1
+        x //= spf[x]
+    return factors
+
+def divisor_count(factors):
+    count = 1
+    for exponent in factors.values():
+        count *= exponent + 1
+    return count
+
+spf = spf_table(100)
+for_60 = factorise(60, spf)
+print(list(for_60.items()), divisor_count(for_60))  # [(2, 2), (3, 1), (5, 1)] 12
+print(list(factorise(97, spf).items()))  # [(97, 1)]
+
+# Time Complexity: O(N log log N) - the table, then O(log N) per query
+# Space Complexity: O(N) - the table
+```
+
+```javascript
+// Approach: Smallest prime factor table
+function spfTable(n) {
+    const spf = Array.from({ length: n + 1 }, (_, i) => i);
+    for (let p = 2; p * p <= n; p++) {
+        if (spf[p] !== p) continue;              // not a prime
+        for (let m = p * p; m <= n; m += p) {
+            if (spf[m] === m) spf[m] = p;        // first prime to reach m
+        }
+    }
+    return spf;
+}
+
+function factorise(x, spf) {
+    const factors = new Map();
+    while (x > 1) {
+        factors.set(spf[x], (factors.get(spf[x]) ?? 0) + 1);
+        x /= spf[x];
+    }
+    return factors;
+}
+
+const divisorCount = (factors) => [...factors.values()].reduce((count, e) => count * (e + 1), 1);
+
+const spf = spfTable(100);
+const for60 = factorise(60, spf);
+console.log([...for60], divisorCount(for60));  // [ [ 2, 2 ], [ 3, 1 ], [ 5, 1 ] ] 12
+console.log([...factorise(97, spf)]);  // [ [ 97, 1 ] ]
+
+// Time Complexity: O(N log log N) - the table, then O(log N) per query
+// Space Complexity: O(N) - the table
+```
+
+> **Interactive animation:** `all-t35-spf`
+
+3. Many combinations modulo a prime
+
+Answer many queries `nCr % (10^9 + 7)`.
+
+```text
+5C2 = 10      100C50 % (10^9 + 7) = 538992043
+```
+
+<a id="35-primes-sieves-combinatorics-q3-factorials-and-inverse-factorials"></a>
+
+#### 1. Factorials and inverse factorials **T(N), S(N)**
+
+The formula divides, so use modular inverses (topic 34). Compute all factorials once, invert only the largest one with Fermat, and get the others by walking down: `1/(i-1)! = 1/i! * i`. Every query is then two multiplications.
+
+```python
+# Approach: Factorials and inverse factorials
+MOD = 10**9 + 7
+
+class Combinations:
+    def __init__(self, n):
+        self.fact = [1] * (n + 1)
+        for i in range(1, n + 1):
+            self.fact[i] = self.fact[i - 1] * i % MOD
+        self.inv = [1] * (n + 1)
+        self.inv[n] = pow(self.fact[n], MOD - 2, MOD)     # Fermat
+        for i in range(n, 0, -1):
+            self.inv[i - 1] = self.inv[i] * i % MOD
+
+    def choose(self, n, r):
+        if r < 0 or r > n:
+            return 0
+        return self.fact[n] * self.inv[r] % MOD * self.inv[n - r] % MOD
+
+c = Combinations(100)
+print(c.choose(5, 2), c.choose(100, 50), c.choose(3, 5))  # 10 538992043 0
+
+# Time Complexity: O(N) - setup, then O(1) per query
+# Space Complexity: O(N) - two tables
+```
+
+```javascript
+// Approach: Factorials and inverse factorials
+const MOD = 10n ** 9n + 7n;
+
+function power(x, n) {
+    let result = 1n;
+    for (; n; n >>= 1n, x = (x * x) % MOD) if (n & 1n) result = (result * x) % MOD;
+    return result;
+}
+
+class Combinations {
+    constructor(n) {
+        this.fact = [1n];
+        for (let i = 1; i <= n; i++) this.fact.push((this.fact[i - 1] * BigInt(i)) % MOD);
+        this.inv = Array(n + 1).fill(1n);
+        this.inv[n] = power(this.fact[n], MOD - 2n);      // Fermat
+        for (let i = n; i > 0; i--) this.inv[i - 1] = (this.inv[i] * BigInt(i)) % MOD;
+    }
+
+    choose(n, r) {
+        if (r < 0 || r > n) return 0;
+        return Number((((this.fact[n] * this.inv[r]) % MOD) * this.inv[n - r]) % MOD);
+    }
+}
+
+const c = new Combinations(100);
+console.log(c.choose(5, 2), c.choose(100, 50), c.choose(3, 5));  // 10 538992043 0
+
+// Time Complexity: O(N) - setup, then O(1) per query
+// Space Complexity: O(N) - two tables
+```
+
+<a id="35-primes-sieves-combinatorics-q3-pascals-triangle"></a>
+
+#### 2. Pascal's triangle **T(N^2), S(N^2)**
+
+Each entry is the sum of the two above it. No division is needed, so it works for any modulus, but only for small `n`.
+
+```python
+# Approach: Pascal's triangle
+MOD = 10**9 + 7
+
+def pascal(n):
+    rows = [[1]]
+    for i in range(1, n + 1):
+        above = [0] + rows[-1] + [0]
+        rows.append([(above[j] + above[j + 1]) % MOD for j in range(i + 1)])
+    return rows
+
+rows = pascal(100)
+print(rows[5][2], rows[100][50])  # 10 538992043
+print(rows[4])  # [1, 4, 6, 4, 1]
+
+# Time Complexity: O(N^2) - the whole triangle
+# Space Complexity: O(N^2) - the whole triangle
+```
+
+```javascript
+// Approach: Pascal's triangle
+const MOD = 1e9 + 7;
+
+function pascal(n) {
+    const rows = [[1]];
+    for (let i = 1; i <= n; i++) {
+        const above = [0, ...rows.at(-1), 0];
+        rows.push(Array.from({ length: i + 1 }, (_, j) => (above[j] + above[j + 1]) % MOD));
+    }
+    return rows;
+}
+
+const rows = pascal(100);
+console.log(rows[5][2], rows[100][50]);  // 10 538992043
+console.log(rows[4]);  // [ 1, 4, 6, 4, 1 ]
+
+// Time Complexity: O(N^2) - the whole triangle
+// Space Complexity: O(N^2) - the whole triangle
+```
+
+> **Interactive animation:** `all-t35-pascal`
+
+<a id="36-bit-manipulation"></a>
+
+## 36. Bit Manipulation
+
+### Theory
+
+- **Any bit operation** `O(1)` <!-- great -->
+- **Count set bits** `O(set bits)` <!-- great -->
+- **All subsets of N** `O(2^N)` <!-- bad -->
+
+Computers store integers as bits. Bit operations work on all bits at once, so a single integer can act as a compact set of yes/no flags.
+
+1. **AND `&`**: 1 if both bits are 1. Use it to test or clear.
+2. **OR `|`**: 1 if at least one bit is 1. Use it to set.
+3. **XOR `^`**: 1 if the bits differ. Use it to toggle or cancel.
+4. **NOT `~`**: flips every bit. `~x = -x - 1`.
+5. **Shifts**: `x << k` multiplies by `2^k`, and `x >> k` divides by `2^k`, rounding down.
+
+> **Interactive animation:** `all-t36-ops`
+
+<a id="36-bit-manipulation-idioms-worth-memorising"></a>
+
+#### Idioms worth memorising
+
+```text
+Test bit k        x >> k & 1
+Set bit k         x | (1 << k)
+Clear bit k       x & ~(1 << k)
+Toggle bit k      x ^ (1 << k)
+Lowest set bit    x & -x             12 = 1100  ->  4 = 0100
+Drop lowest bit   x & (x - 1)        12 = 1100  ->  8 = 1000
+Power of two      x > 0 and x & (x - 1) == 0
+```
+
+<a id="36-bit-manipulation-xor-rules"></a>
+
+#### XOR rules
+
+1. `x ^ x = 0` and `x ^ 0 = x`.
+2. The order does not matter, so pairs cancel wherever they are.
+3. XOR of all elements therefore keeps only what appears an odd number of times.
+
+<a id="36-bit-manipulation-a-bitmask-as-a-set"></a>
+
+#### A bitmask as a set
+
+1. Bit `i` is 1 when element `i` is in the set. `N` elements need `N` bits.
+2. Union is `|`, intersection is `&`, and difference is `a & ~b`.
+3. Counting from `0` to `2^N - 1` lists every subset.
+
+```python
+x = 0b1010
+print(x >> 1 & 1, bin(x | 0b1), bin(x & ~0b10), bin(x ^ 0b11))  # 1 0b1011 0b1000 0b1001
+print(x & -x, x & (x - 1), x.bit_count())  # 2 8 2
+```
+
+```javascript
+const x = 0b1010;
+const bin = (n) => "0b" + n.toString(2);
+console.log((x >> 1) & 1, bin(x | 0b1), bin(x & ~0b10), bin(x ^ 0b11));  // 1 0b1011 0b1000 0b1001
+console.log(x & -x, x & (x - 1), bin(x).replace(/[^1]/g, "").length);  // 2 8 2
+```
+
+> **Analogy** 🎛️
+>
+> **Picture it — a row of light switches**
+>
+> OR switches a light on, AND with a mask covers the switches you do not want to see, and XOR flips a switch. Flipping the same switch twice changes nothing, which is why equal numbers cancel under XOR.
+
+<a id="36-bit-manipulation-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Every element appears twice except one": XOR.
+2. "Without extra memory" on a small set of flags: a bitmask.
+3. "All subsets" with `N <= 20`: enumerate masks.
+4. "Power of two", "number of 1 bits", "Hamming distance": the idioms above.
+
+- **Strength — Fast and compact.** 32 flags in one integer, processed by one machine instruction.
+- **Weakness — Hard to read.** Name your masks, and write a comment for every trick.
+
+> **Warning**
+>
+> JavaScript bit operators work on signed 32-bit integers. `1 << 31` is negative, and larger values lose bits. Use `BigInt`, or `>>> 0` for an unsigned result.
+
+> **Tip**
+>
+> Bit operators have low precedence. Write `(x & 1) == 0` in JavaScript, because `x & 1 == 0` means `x & (1 == 0)`.
+
+> **Interview**
+>
+> Say the invariant of the trick. For XOR: "after each step the variable holds the XOR of all unpaired elements".
+
+### Questions
+
+1. Find the single and the missing number
+
+**a)** Every element appears twice except one. **b)** An array holds `N` different numbers from `0..N`; find the missing one.
+
+```text
+[4, 1, 2, 1, 2] -> 4          [3, 0, 1] -> 2
+```
+
+<a id="36-bit-manipulation-q1-cancel-pairs-with-xor"></a>
+
+#### Cancel pairs with XOR **T(N), S(1)**
+
+In **a)** all pairs cancel and the single number remains. In **b)** create the pairs yourself: XOR all indexes and all values together. Every number that is present meets its index and disappears.
+
+```python
+# Approach: Cancel pairs with XOR
+def single(nums):
+    left = 0
+    for value in nums:
+        left ^= value
+    return left
+
+def missing(nums):
+    left = len(nums)                 # the index N has no array slot
+    for i, value in enumerate(nums):
+        left ^= i ^ value
+    return left
+
+print(single([4, 1, 2, 1, 2]), missing([3, 0, 1]))  # 4 2
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - one number
+```
+
+```javascript
+// Approach: Cancel pairs with XOR
+const single = (nums) => nums.reduce((left, value) => left ^ value, 0);
+
+const missing = (nums) => nums.reduce((left, value, i) => left ^ i ^ value, nums.length);
+
+console.log(single([4, 1, 2, 1, 2]), missing([3, 0, 1]));  // 4 2
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - one number
+```
+
+> **Interactive animation:** `all-t36-xor`
+
+2. Two single numbers
+
+Every element appears twice except two different ones. Return both.
+
+```text
+[1, 2, 1, 3, 2, 5]  ->  3 and 5
+```
+
+<a id="36-bit-manipulation-q2-split-by-one-differing-bit"></a>
+
+#### Split by one differing bit **T(N), S(1)**
+
+XOR of everything gives `a ^ b`, which is not zero. Any 1 bit in it marks a position where `a` and `b` differ. Use the lowest one to split the array into two groups: `a` and `b` land in different groups, and pairs stay together. Then XOR each group.
+
+```python
+# Approach: Split by one differing bit
+def two_singles(nums):
+    both = 0
+    for value in nums:
+        both ^= value
+    bit = both & -both               # a position where the two differ
+    a = 0
+    for value in nums:
+        if value & bit:
+            a ^= value               # only this half
+    return sorted([a, a ^ both])
+
+print(two_singles([1, 2, 1, 3, 2, 5]))  # [3, 5]
+
+# Time Complexity: O(N) - two passes
+# Space Complexity: O(1) - a few numbers
+```
+
+```javascript
+// Approach: Split by one differing bit
+function twoSingles(nums) {
+    const both = nums.reduce((x, value) => x ^ value, 0);
+    const bit = both & -both;        // a position where the two differ
+    const a = nums.reduce((x, value) => (value & bit ? x ^ value : x), 0);   // only this half
+    return [a, a ^ both].sort((x, y) => x - y);
+}
+
+console.log(twoSingles([1, 2, 1, 3, 2, 5]));  // [ 3, 5 ]
+
+// Time Complexity: O(N) - two passes
+// Space Complexity: O(1) - a few numbers
+```
+
+> **Interactive animation:** `all-t36-two`
+
+3. Count set bits for one number and for 0..N
+
+**a)** Return the number of 1 bits in `x`. **b)** Return the counts for every number from 0 to `n`.
+
+```text
+13 = 1101 -> 3          n = 5 -> [0, 1, 1, 2, 1, 2]
+```
+
+<a id="36-bit-manipulation-q3-brian-kernighan-and-a-small-table"></a>
+
+#### Brian Kernighan and a small table **T(N), S(N)**
+
+For **a)**, `x & (x - 1)` removes the lowest 1, so the loop runs once per set bit instead of once per position. For **b)**, reuse earlier answers: `x >> 1` is `x` without its last bit, so `bits[x] = bits[x >> 1] + (x & 1)`.
+
+```python
+# Approach: Brian Kernighan and a small table
+def count_bits(x):
+    count = 0
+    while x:
+        x &= x - 1                   # drop the lowest 1
+        count += 1
+    return count
+
+def count_all(n):
+    bits = [0] * (n + 1)
+    for x in range(1, n + 1):
+        bits[x] = bits[x >> 1] + (x & 1)
+    return bits
+
+print(count_bits(13), count_all(5))  # 3 [0, 1, 1, 2, 1, 2]
+
+# Time Complexity: O(N) - for the table; one number costs O(set bits)
+# Space Complexity: O(N) - the table
+```
+
+```javascript
+// Approach: Brian Kernighan and a small table
+function countBits(x) {
+    let count = 0;
+    for (; x; x &= x - 1) count++;   // drop the lowest 1
+    return count;
+}
+
+function countAll(n) {
+    const bits = [0];
+    for (let x = 1; x <= n; x++) bits.push(bits[x >> 1] + (x & 1));
+    return bits;
+}
+
+console.log(countBits(13), countAll(5));  // 3 [ 0, 1, 1, 2, 1, 2 ]
+
+// Time Complexity: O(N) - for the table; one number costs O(set bits)
+// Space Complexity: O(N) - the table
+```
+
+> **Interactive animation:** `all-t36-kernighan`
+
+4. All subsets with bitmasks
+
+```text
+[a, b, c]  ->  [] [a] [b] [a,b] [c] [a,c] [b,c] [a,b,c]
+```
+
+<a id="36-bit-manipulation-q4-count-from-0-to-2-n-1"></a>
+
+#### Count from 0 to 2^N - 1 **T(N * 2^N), S(N)**
+
+Every number is one subset: bit `i` says whether element `i` is included. It is simple, has no recursion, and the mask itself can serve as an array index, which bitmask DP uses (topic 70).
+
+```python
+# Approach: Count from 0 to 2^N - 1
+def subsets(items):
+    n = len(items)
+    return [[items[i] for i in range(n) if mask >> i & 1]
+            for mask in range(1 << n)]
+
+print(["".join(s) for s in subsets("abc")])  # ['', 'a', 'b', 'ab', 'c', 'ac', 'bc', 'abc']
+
+# Time Complexity: O(N * 2^N) - N bits for each of 2^N masks
+# Space Complexity: O(N) - one subset at a time, not counting the output
+```
+
+```javascript
+// Approach: Count from 0 to 2^N - 1
+function subsets(items) {
+    return Array.from({ length: 1 << items.length }, (_, mask) =>
+        items.filter((_, i) => (mask >> i) & 1));
+}
+
+console.log(subsets([..."abc"]).map((s) => s.join("")));
+// [
+//   '',   'a',   'b',
+//   'ab', 'c',   'ac',
+//   'bc', 'abc'
+// ]
+
+// Time Complexity: O(N * 2^N) - N bits for each of 2^N masks
+// Space Complexity: O(N) - one subset at a time, not counting the output
+```
+
+> **Interactive animation:** `all-t36-masks`
+
 <a id="unit-16"></a>
 
 ## Unit 16 — Algorithms · Advanced Array Patterns
 
 Running state, contribution counting, in-place tricks and interval sweeps.
+
+<a id="37-kadanes-algorithm-variants"></a>
+
+## 37. Kadane's Algorithm & Variants
+
+### Theory
+
+- **Time** `O(N)` <!-- great -->
+- **Space** `O(1)` <!-- great -->
+- **Brute force** `O(N^2)` <!-- bad -->
+
+**Kadane's algorithm** finds the best contiguous subarray in one pass. At each element there are only two choices: **extend** the best subarray that ends just before it, or **restart** at this element.
+
+1. **State.** `current` is the best sum of a subarray that **ends exactly here**.
+2. **Step.** `current = max(value, current + value)`.
+3. **Answer.** `best` is the largest `current` seen anywhere.
+4. **Why restarting is safe.** If the sum so far is negative, it can only pull down whatever follows. Dropping it is always better.
+
+> **Interactive animation:** `all-t37-classic`
+
+<a id="37-kadanes-algorithm-variants-the-family-of-variants"></a>
+
+#### The family of variants
+
+1. **Transform the values**: turn a counting question into a sum. "Flip a segment to get the most ones" becomes: a 0 is worth `+1` and a 1 is worth `-1`.
+2. **Restart on a condition**: longest run that satisfies a rule, such as strictly increasing. Extend while the rule holds, otherwise restart with length 1.
+3. **Track minimum and maximum**: for products, because a negative number turns the smallest product into the largest.
+4. **Circular array**: the best wrapped subarray is the total minus the **worst** middle part.
+
+```text
+values    -2  1 -3  4 -1  2  1 -5  4
+current   -2  1 -2  4  3  5  6  1  5
+best      -2  1  1  4  4  5  6  6  6       answer 6 = [4, -1, 2, 1]
+```
+
+> **Analogy** 🎒
+>
+> **Picture it — a hiker with a backpack**
+>
+> You collect stones, some gold and some lead. Whenever the backpack is worth less than nothing, empty it before you pick up the next stone. You also remember the best value the backpack ever had.
+
+<a id="37-kadanes-algorithm-variants-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Maximum or minimum **contiguous** subarray" with **negative** numbers and no fixed size.
+2. "Longest run where ...": the restart variant.
+3. "Best single buy and sell": Kadane on the daily price changes.
+4. If the sum has an exact target, use prefix sums and a map instead.
+
+- **Strength — Minimal.** One loop and two variables.
+- **Weakness — Only contiguous, only extend or restart.** An extra limit such as "at most K elements" needs another tool.
+
+> **Warning**
+>
+> Start `best` with the first element, not with 0. For `[-3, -1, -2]` the answer is `-1`.
+
+> **Interview**
+>
+> Kadane is dynamic programming with one saved state. Saying "best subarray ending here" shows that you understand it and did not only memorise it.
+
+### Questions
+
+1. Maximum subarray sum and its position
+
+```text
+[-2, 1, -3, 4, -1, 2, 1, -5, 4]  ->  6, indexes 3 to 6
+```
+
+<a id="37-kadanes-algorithm-variants-q1-extend-or-restart"></a>
+
+#### Extend or restart **T(N), S(1)**
+
+When restarting, remember the new start index. When a new best appears, save both ends.
+
+```python
+# Approach: Extend or restart
+def max_subarray(nums):
+    current = best = nums[0]
+    start = left = right = 0
+    for i in range(1, len(nums)):
+        if current < 0:
+            current, start = nums[i], i          # restart
+        else:
+            current += nums[i]                   # extend
+        if current > best:
+            best, left, right = current, start, i
+    return best, left, right
+
+print(max_subarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]))  # (6, 3, 6)
+print(max_subarray([-3, -1, -2]))  # (-1, 1, 1)
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - a few numbers
+```
+
+```javascript
+// Approach: Extend or restart
+function maxSubarray(nums) {
+    let current = nums[0], best = nums[0];
+    let start = 0, left = 0, right = 0;
+    for (let i = 1; i < nums.length; i++) {
+        if (current < 0) {
+            current = nums[i];                   // restart
+            start = i;
+        } else {
+            current += nums[i];                  // extend
+        }
+        if (current > best) [best, left, right] = [current, start, i];
+    }
+    return [best, left, right];
+}
+
+console.log(maxSubarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]));  // [ 6, 3, 6 ]
+console.log(maxSubarray([-3, -1, -2]));  // [ -1, 1, 1 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - a few numbers
+```
+
+> **Interactive animation:** `all-t37-max`
+
+2. Most ones after flipping one segment
+
+Flip one contiguous segment of a binary string once (0 becomes 1 and 1 becomes 0). Return the largest possible number of ones.
+
+```text
+"1001011"  ->  6      flip the zeros at index 1 to 2
+```
+
+<a id="37-kadanes-algorithm-variants-q2-transform-the-values"></a>
+
+#### Transform the values **T(N), S(1)**
+
+Flipping a 0 gains one and flipping a 1 loses one. So give zeros the value `+1` and ones the value `-1`: the best segment is a maximum subarray. Add its gain to the ones that already exist. The gain is at least 0, because you may flip nothing.
+
+```python
+# Approach: Transform the values
+def most_ones(bits):
+    current = gain = 0
+    for bit in bits:
+        current = max(0, current + (1 if bit == "0" else -1))
+        gain = max(gain, current)
+    return bits.count("1") + gain
+
+print(most_ones("1001011"), most_ones("111"))  # 6 3
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - three numbers
+```
+
+```javascript
+// Approach: Transform the values
+function mostOnes(bits) {
+    let ones = 0, current = 0, gain = 0;
+    for (const bit of bits) {
+        ones += Number(bit);
+        current = Math.max(0, current + (bit === "0" ? 1 : -1));
+        gain = Math.max(gain, current);
+    }
+    return ones + gain;
+}
+
+console.log(mostOnes("1001011"), mostOnes("111"));  // 6 3
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - three numbers
+```
+
+> **Interactive animation:** `all-t37-flip`
+
+3. Longest strictly increasing subarray
+
+```text
+[5, 3, 4, 7, 6, 8]  ->  3      [3, 4, 7]
+```
+
+<a id="37-kadanes-algorithm-variants-q3-restart-when-the-rule-breaks"></a>
+
+#### Restart when the rule breaks **T(N), S(1)**
+
+The state is the length of the increasing run that ends here. If the value is larger than its left neighbour, extend; otherwise restart with length 1. The same loop solves "longest run of negatives" or "longest decreasing run" by changing the condition.
+
+```python
+# Approach: Restart when the rule breaks
+def longest_run(nums, keeps_going):
+    current = best = 1
+    for i in range(1, len(nums)):
+        current = current + 1 if keeps_going(nums[i - 1], nums[i]) else 1
+        best = max(best, current)
+    return best
+
+nums = [5, 3, 4, 7, 6, 8]
+print(longest_run(nums, lambda a, b: a < b), longest_run(nums, lambda a, b: a > b))  # 3 2
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two numbers
+```
+
+```javascript
+// Approach: Restart when the rule breaks
+function longestRun(nums, keepsGoing) {
+    let current = 1, best = 1;
+    for (let i = 1; i < nums.length; i++) {
+        current = keepsGoing(nums[i - 1], nums[i]) ? current + 1 : 1;
+        best = Math.max(best, current);
+    }
+    return best;
+}
+
+const nums = [5, 3, 4, 7, 6, 8];
+console.log(longestRun(nums, (a, b) => a < b), longestRun(nums, (a, b) => a > b));  // 3 2
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two numbers
+```
+
+> **Interactive animation:** `all-t37-run`
+
+4. Maximum product subarray
+
+```text
+[2, 3, -2, 4, -1]  ->  48      (all five numbers)
+```
+
+<a id="37-kadanes-algorithm-variants-q4-track-the-largest-and-the-smallest"></a>
+
+#### Track the largest and the smallest **T(N), S(1)**
+
+A negative number swaps the roles: the smallest product becomes the largest. So keep both extremes that end here. Each new value can start alone, extend the largest or extend the smallest. A zero resets both.
+
+```python
+# Approach: Track the largest and the smallest
+def max_product(nums):
+    high = low = best = nums[0]
+    for value in nums[1:]:
+        options = (value, high * value, low * value)
+        high, low = max(options), min(options)
+        best = max(best, high)
+    return best
+
+print(max_product([2, 3, -2, 4, -1]), max_product([-2, 0, -1]))  # 48 0
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - three numbers
+```
+
+```javascript
+// Approach: Track the largest and the smallest
+function maxProduct(nums) {
+    let high = nums[0], low = nums[0], best = nums[0];
+    for (const value of nums.slice(1)) {
+        const options = [value, high * value, low * value];
+        high = Math.max(...options);
+        low = Math.min(...options);
+        best = Math.max(best, high);
+    }
+    return best;
+}
+
+console.log(maxProduct([2, 3, -2, 4, -1]), maxProduct([-2, 0, -1]));  // 48 0
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - three numbers
+```
+
+> **Interactive animation:** `all-t37-product`
+
+<a id="38-contribution-difference-arrays-2d-prefix-sums"></a>
+
+## 38. Contribution, Difference Arrays & 2D Prefix Sums
+
+### Theory
+
+- **Contribution** `O(N)` <!-- great -->
+- **K range updates** `O(N + K)` <!-- great -->
+- **Submatrix sum** `O(1)` <!-- great -->
+- **Build 2D prefix** `O(R * C)` <!-- good -->
+
+Three ideas that all avoid repeated adding. **Contribution** asks how often each element is counted. A **difference array** records only where changes begin and end. A **2D prefix sum** extends range sums to rectangles.
+
+<a id="38-contribution-difference-arrays-2d-prefix-sums-contribution-technique"></a>
+
+#### Contribution technique
+
+1. Do not list the subarrays. Ask instead: **in how many subarrays does element `i` appear?**
+2. The start can be any of `i + 1` positions and the end any of `N - i` positions. So it appears `(i + 1) * (N - i)` times.
+3. The sum over all subarrays is the sum of `value * appearances`.
+
+```text
+A = [1, 2, 3]        appearances 1*3 = 3, 2*2 = 4, 3*1 = 3
+sum of all subarray sums = 1*3 + 2*4 + 3*3 = 20
+```
+
+> **Interactive animation:** `all-t38-contribution`
+
+<a id="38-contribution-difference-arrays-2d-prefix-sums-difference-array"></a>
+
+#### Difference array
+
+1. `D[i] = A[i] - A[i - 1]`. The prefix sums of `D` give back `A`.
+2. Adding `v` to the range `l..r` changes only two entries: `D[l] += v` and `D[r + 1] -= v`.
+3. Apply all updates first and take **one** prefix sum at the end. This suits offline problems; if you must read in between, use a Fenwick tree (topic 28).
+
+<a id="38-contribution-difference-arrays-2d-prefix-sums-2d-prefix-sums"></a>
+
+#### 2D prefix sums
+
+1. `P[r][c]` is the sum of the rectangle from the top-left corner to just before row `r` and column `c`.
+2. **Build**: `P[r+1][c+1] = cell + P[r][c+1] + P[r+1][c] - P[r][c]`. The overlap was added twice, so subtract it once.
+3. **Query**: take the large rectangle, remove the part above and the part on the left, and add the corner back, because it was removed twice.
+
+```text
++-----------+-------+
+|  corner   | above |        wanted = whole - above part - left part + corner
++-----------+-------+
+|   left    | WANTED|
++-----------+-------+
+```
+
+> **Analogy** 🧾
+>
+> **Picture it — counting votes**
+>
+> To add up what all possible committees cost, do not add each committee. Ask each member how many committees they are in and multiply by their fee. That is contribution: change **who** does the counting.
+
+<a id="38-contribution-difference-arrays-2d-prefix-sums-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Sum over **all** subarrays (or pairs, or substrings)": contribution.
+2. "Apply many range updates, then print the array": difference array.
+3. "Many sums of rectangles in a fixed grid": 2D prefix sums.
+4. "Sum of minimums over all subarrays": contribution, with the reach found by a monotonic stack (topic 20).
+
+- **Strength — Loops disappear.** Work per element replaces work per subarray.
+- **Weakness — Fixed data.** A changing grid needs a 2D Fenwick tree instead.
+
+> **Warning**
+>
+> Allocate one extra slot in a difference array, because `r + 1` can equal `N`.
+
+> **Interview**
+>
+> Say the switch out loud: "instead of iterating over subarrays, I iterate over elements and count the subarrays that contain them".
+
+### Questions
+
+1. Sum of all subarray sums
+
+```text
+[1, 2, 3]  ->  20
+```
+
+<a id="38-contribution-difference-arrays-2d-prefix-sums-q1-carry-the-running-sum"></a>
+
+#### 1. Carry the running sum **T(N^2), S(1)**
+
+Fix the start and extend the end while carrying the sum. This is already better than three loops.
+
+```python
+# Approach: Carry the running sum
+def total_of_subarrays(nums):
+    total = 0
+    for start in range(len(nums)):
+        running = 0
+        for end in range(start, len(nums)):
+            running += nums[end]
+            total += running
+    return total
+
+print(total_of_subarrays([1, 2, 3]), total_of_subarrays([5, -2, 4, 1]))  # 20 36
+
+# Time Complexity: O(N^2) - all start and end pairs
+# Space Complexity: O(1) - two sums
+```
+
+```javascript
+// Approach: Carry the running sum
+function totalOfSubarrays(nums) {
+    let total = 0;
+    for (let start = 0; start < nums.length; start++) {
+        let running = 0;
+        for (let end = start; end < nums.length; end++) {
+            running += nums[end];
+            total += running;
+        }
+    }
+    return total;
+}
+
+console.log(totalOfSubarrays([1, 2, 3]), totalOfSubarrays([5, -2, 4, 1]));  // 20 36
+
+// Time Complexity: O(N^2) - all start and end pairs
+// Space Complexity: O(1) - two sums
+```
+
+<a id="38-contribution-difference-arrays-2d-prefix-sums-q1-contribution-of-each-element"></a>
+
+#### 2. Contribution of each element **T(N), S(1)**
+
+Multiply each element by the number of subarrays that contain it: choices for the start times choices for the end.
+
+```python
+# Approach: Contribution of each element
+def total_of_subarrays(nums):
+    n = len(nums)
+    return sum(value * (i + 1) * (n - i) for i, value in enumerate(nums))
+
+print(total_of_subarrays([1, 2, 3]), total_of_subarrays([5, -2, 4, 1]))  # 20 36
+
+# Time Complexity: O(N) - one multiplication per element
+# Space Complexity: O(1) - one sum
+```
+
+```javascript
+// Approach: Contribution of each element
+function totalOfSubarrays(nums) {
+    const n = nums.length;
+    return nums.reduce((total, value, i) => total + value * (i + 1) * (n - i), 0);
+}
+
+console.log(totalOfSubarrays([1, 2, 3]), totalOfSubarrays([5, -2, 4, 1]));  // 20 36
+
+// Time Complexity: O(N) - one multiplication per element
+// Space Complexity: O(1) - one sum
+```
+
+> **Interactive animation:** `all-t38-total`
+
+2. Apply many range updates
+
+Start with `n` zeros. Each update `(l, r, v)` adds `v` to every element from `l` to `r`. Return the final array.
+
+```text
+n = 5, (1,3,2), (2,4,3), (0,2,-2)  ->  [-2, 0, 3, 5, 3]
+```
+
+<a id="38-contribution-difference-arrays-2d-prefix-sums-q2-difference-array"></a>
+
+#### Difference array **T(N + K), S(N)**
+
+Each update leaves two marks: "from here on `+v`" and "from here on `-v`". One pass at the end adds the marks up. Picture a tap that is opened at `l` and closed after `r`.
+
+```python
+# Approach: Difference array
+from itertools import accumulate
+
+def apply_updates(n, updates):
+    diff = [0] * (n + 1)              # one extra slot for r + 1
+    for l, r, v in updates:
+        diff[l] += v
+        diff[r + 1] -= v
+    return list(accumulate(diff[:n]))
+
+print(apply_updates(5, [(1, 3, 2), (2, 4, 3), (0, 2, -2)]))  # [-2, 0, 3, 5, 3]
+
+# Time Complexity: O(N + K) - two marks per update and one pass
+# Space Complexity: O(N) - the difference array
+```
+
+```javascript
+// Approach: Difference array
+function applyUpdates(n, updates) {
+    const diff = Array(n + 1).fill(0);   // one extra slot for r + 1
+    for (const [l, r, v] of updates) {
+        diff[l] += v;
+        diff[r + 1] -= v;
+    }
+    let running = 0;
+    return diff.slice(0, n).map((d) => (running += d));
+}
+
+console.log(applyUpdates(5, [[1, 3, 2], [2, 4, 3], [0, 2, -2]]));  // [ -2, 0, 3, 5, 3 ]
+
+// Time Complexity: O(N + K) - two marks per update and one pass
+// Space Complexity: O(N) - the difference array
+```
+
+> **Interactive animation:** `all-t38-diff`
+
+3. Sum of any rectangle
+
+Answer many queries for the sum of the rectangle from `(r1, c1)` to `(r2, c2)`.
+
+```text
+1 2 3
+4 5 6      (1,1) to (2,2)  ->  5 + 6 + 8 + 9 = 28
+7 8 9
+```
+
+<a id="38-contribution-difference-arrays-2d-prefix-sums-q3-2d-prefix-sums"></a>
+
+#### 2D prefix sums **T(R * C + Q), S(R * C)**
+
+Prepare once, then combine four corner values per query. The additional row and column of zeros removes all border cases.
+
+```python
+# Approach: 2D prefix sums
+class RectangleSum:
+    def __init__(self, grid):
+        rows, cols = len(grid), len(grid[0])
+        self.p = p = [[0] * (cols + 1) for _ in range(rows + 1)]
+        for r in range(rows):
+            for c in range(cols):
+                p[r + 1][c + 1] = grid[r][c] + p[r][c + 1] + p[r + 1][c] - p[r][c]
+
+    def query(self, r1, c1, r2, c2):
+        p = self.p
+        return p[r2 + 1][c2 + 1] - p[r1][c2 + 1] - p[r2 + 1][c1] + p[r1][c1]
+
+s = RectangleSum([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+print(s.query(1, 1, 2, 2), s.query(0, 0, 2, 2), s.query(0, 2, 0, 2))  # 28 45 3
+
+# Time Complexity: O(R * C + Q) - one build, then constant time per query
+# Space Complexity: O(R * C) - the prefix table
+```
+
+```javascript
+// Approach: 2D prefix sums
+class RectangleSum {
+    constructor(grid) {
+        const p = this.p = Array.from({ length: grid.length + 1 }, () => Array(grid[0].length + 1).fill(0));
+        grid.forEach((row, r) => row.forEach((value, c) => {
+            p[r + 1][c + 1] = value + p[r][c + 1] + p[r + 1][c] - p[r][c];
+        }));
+    }
+
+    query(r1, c1, r2, c2) {
+        const { p } = this;
+        return p[r2 + 1][c2 + 1] - p[r1][c2 + 1] - p[r2 + 1][c1] + p[r1][c1];
+    }
+}
+
+const s = new RectangleSum([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+console.log(s.query(1, 1, 2, 2), s.query(0, 0, 2, 2), s.query(0, 2, 0, 2));  // 28 45 3
+
+// Time Complexity: O(R * C + Q) - one build, then constant time per query
+// Space Complexity: O(R * C) - the prefix table
+```
+
+> **Interactive animation:** `all-t38-rectangle`
+
+4. Sum of subarray minimums
+
+Return the sum of the minimum of every subarray.
+
+```text
+[3, 1, 2, 4]  ->  17      3+1+2+4 + 1+1+2 + 1+1 + 1
+```
+
+<a id="38-contribution-difference-arrays-2d-prefix-sums-q4-contribution-with-a-monotonic-stack"></a>
+
+#### Contribution with a monotonic stack **T(N), S(N)**
+
+Ask each element in how many subarrays it is the minimum. It reaches left and right until a smaller element: `left choices * right choices`. A monotonic stack finds both borders. **Tip:** treat equal values as smaller on one side only, so that ties are counted once.
+
+```python
+# Approach: Contribution with a monotonic stack
+def sum_of_minimums(nums):
+    total, stack = 0, []
+    for i in range(len(nums) + 1):
+        while stack and (i == len(nums) or nums[stack[-1]] >= nums[i]):
+            mid = stack.pop()                     # nums[i] ends its reach
+            left = stack[-1] if stack else -1
+            total += nums[mid] * (mid - left) * (i - mid)
+        stack.append(i)
+    return total
+
+print(sum_of_minimums([3, 1, 2, 4]), sum_of_minimums([2, 2]))  # 17 6
+
+# Time Complexity: O(N) - each index is pushed and popped once
+# Space Complexity: O(N) - the stack
+```
+
+```javascript
+// Approach: Contribution with a monotonic stack
+function sumOfMinimums(nums) {
+    let total = 0;
+    const stack = [];
+    for (let i = 0; i <= nums.length; i++) {
+        while (stack.length && (i === nums.length || nums[stack.at(-1)] >= nums[i])) {
+            const mid = stack.pop();              // nums[i] ends its reach
+            const left = stack.at(-1) ?? -1;
+            total += nums[mid] * (mid - left) * (i - mid);
+        }
+        stack.push(i);
+    }
+    return total;
+}
+
+console.log(sumOfMinimums([3, 1, 2, 4]), sumOfMinimums([2, 2]));  // 17 6
+
+// Time Complexity: O(N) - each index is pushed and popped once
+// Space Complexity: O(N) - the stack
+```
+
+> **Interactive animation:** `all-t38-minimums`
+
+<a id="39-voting-index-marking-shuffling"></a>
+
+## 39. Voting, Index Marking & Shuffling
+
+### Theory
+
+- **Majority vote** `O(N) time, O(1) space` <!-- great -->
+- **Index marking** `O(N) time, O(1) space` <!-- great -->
+- **Shuffle** `O(N)` <!-- great -->
+
+Three in-place tricks that save the memory of a hash map. Each uses something that is already there: a counter that cancels, the sign of a number, or the positions of the array itself.
+
+<a id="39-voting-index-marking-shuffling-boyer-moore-voting"></a>
+
+#### Boyer-Moore voting
+
+1. The **majority element** appears more than `N / 2` times.
+2. Let two different elements cancel each other out. The majority has more votes than all the others together, so it must survive.
+3. Keep one **candidate** and a **count**. An equal element adds one; a different one subtracts one. At zero, the next element becomes the candidate.
+4. If a majority is not guaranteed, verify the candidate in a second pass.
+
+```text
+[2, 2, 1, 1, 1, 2, 2]
+ 2: 1  2: 2  1: 1  1: 0  1: new candidate 1, count 1  2: 0  2: new candidate 2      -> 2
+```
+
+> **Interactive animation:** `all-t39-vote`
+
+<a id="39-voting-index-marking-shuffling-index-marking"></a>
+
+#### Index marking
+
+1. If the values lie in `1..N`, each value can point to an index: value `v` belongs to index `v - 1`.
+2. Mark "value `v` was seen" by making the number at that index **negative**. The size of the number stays readable with `abs`.
+3. Afterwards, a positive number at index `i` means that `i + 1` never appeared.
+
+<a id="39-voting-index-marking-shuffling-fisher-yates-shuffle"></a>
+
+#### Fisher-Yates shuffle
+
+1. Walk from the last index down. Swap each position `i` with a random index from `0..i`.
+2. Each of the `N!` orders is equally likely, because there are `N * (N - 1) * ... * 1` equally likely choices.
+3. Swapping every position with a random index from the **whole** array is a common mistake: `N^N` outcomes cannot be divided evenly among `N!` orders.
+
+> **Analogy** 🗳️
+>
+> **Picture it — a duel between voters**
+>
+> Voters of different parties meet in pairs, and both leave the room. If one party has more than half of the voters, somebody from it is still in the room at the end.
+
+<a id="39-voting-index-marking-shuffling-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Appears more than N/2 (or N/3) times" with `O(1)` memory: voting.
+2. "Numbers from 1 to N", "find duplicates or missing", "no extra space": index marking or cyclic sort (topic 47).
+3. "Random order" or "random sample": Fisher-Yates.
+
+- **Strength — Constant memory.** The input itself stores the state.
+- **Weakness — Destroys or needs special input.** Marking changes the signs, and voting needs a real majority.
+
+> **Warning**
+>
+> `array.sort(() => Math.random() - 0.5)` is not a fair shuffle. Some orders come up far more often than others.
+
+> **Tip**
+>
+> For "more than N/3", at most two elements can qualify. Keep two candidates and always verify at the end.
+
+> **Interview**
+>
+> Say whether you are allowed to modify the input. If not, restore the signs in a last pass.
+
+### Questions
+
+1. Majority element
+
+Return the element that appears more than `N / 2` times. It is guaranteed to exist.
+
+```text
+[2, 2, 1, 1, 1, 2, 2]  ->  2
+```
+
+<a id="39-voting-index-marking-shuffling-q1-count-with-a-map"></a>
+
+#### 1. Count with a map **T(N), S(N)**
+
+The direct solution. It works for any frequency question, but it needs memory for the counts.
+
+```python
+# Approach: Count with a map
+from collections import Counter
+
+def majority(nums):
+    return Counter(nums).most_common(1)[0][0]
+
+print(majority([2, 2, 1, 1, 1, 2, 2]), majority([3]))  # 2 3
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - the counts
+```
+
+```javascript
+// Approach: Count with a map
+function majority(nums) {
+    const counts = new Map();
+    for (const value of nums) {
+        counts.set(value, (counts.get(value) ?? 0) + 1);
+        if (counts.get(value) > nums.length / 2) return value;
+    }
+}
+
+console.log(majority([2, 2, 1, 1, 1, 2, 2]), majority([3]));  // 2 3
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - the counts
+```
+
+<a id="39-voting-index-marking-shuffling-q1-boyer-moore-voting"></a>
+
+#### 2. Boyer-Moore voting **T(N), S(1)**
+
+Different elements cancel in pairs. The count is the current lead of the candidate among the elements not yet cancelled.
+
+```python
+# Approach: Boyer-Moore voting
+def majority(nums):
+    candidate, count = None, 0
+    for value in nums:
+        if count == 0:
+            candidate = value
+        count += 1 if value == candidate else -1
+    return candidate
+
+print(majority([2, 2, 1, 1, 1, 2, 2]), majority([3]))  # 2 3
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - a candidate and a count
+```
+
+```javascript
+// Approach: Boyer-Moore voting
+function majority(nums) {
+    let candidate = null, count = 0;
+    for (const value of nums) {
+        if (count === 0) candidate = value;
+        count += value === candidate ? 1 : -1;
+    }
+    return candidate;
+}
+
+console.log(majority([2, 2, 1, 1, 1, 2, 2]), majority([3]));  // 2 3
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - a candidate and a count
+```
+
+> **Interactive animation:** `all-t39-majority`
+
+2. Duplicates and missing numbers in 1..N
+
+An array of length `N` contains values from `1..N`; some appear twice and others are missing. Return the duplicates and the missing values without extra memory.
+
+```text
+[4, 3, 2, 7, 8, 2, 3, 1]  ->  duplicates [2, 3], missing [5, 6]
+```
+
+<a id="39-voting-index-marking-shuffling-q2-sign-flipping"></a>
+
+#### Sign flipping **T(N), S(1)**
+
+For each value go to its index. If the number there is already negative, the value was seen before. Otherwise make it negative. A second pass collects the positive positions and restores the signs.
+
+```python
+# Approach: Sign flipping
+def duplicates_and_missing(nums):
+    duplicates, missing = [], []
+    for value in nums:
+        i = abs(value) - 1
+        if nums[i] < 0:
+            duplicates.append(i + 1)     # this index was marked before
+        else:
+            nums[i] = -nums[i]
+    for i, value in enumerate(nums):
+        if value > 0:
+            missing.append(i + 1)        # nobody pointed here
+        nums[i] = abs(value)             # restore the input
+    return duplicates, missing
+
+print(duplicates_and_missing([4, 3, 2, 7, 8, 2, 3, 1]))  # ([2, 3], [5, 6])
+
+# Time Complexity: O(N) - two passes
+# Space Complexity: O(1) - not counting the output
+```
+
+```javascript
+// Approach: Sign flipping
+function duplicatesAndMissing(nums) {
+    const duplicates = [], missing = [];
+    for (const value of nums) {
+        const i = Math.abs(value) - 1;
+        if (nums[i] < 0) duplicates.push(i + 1);    // this index was marked before
+        else nums[i] = -nums[i];
+    }
+    nums.forEach((value, i) => {
+        if (value > 0) missing.push(i + 1);         // nobody pointed here
+        nums[i] = Math.abs(value);                  // restore the input
+    });
+    return [duplicates, missing];
+}
+
+console.log(duplicatesAndMissing([4, 3, 2, 7, 8, 2, 3, 1]));  // [ [ 2, 3 ], [ 5, 6 ] ]
+
+// Time Complexity: O(N) - two passes
+// Space Complexity: O(1) - not counting the output
+```
+
+> **Interactive animation:** `all-t39-marking`
+
+3. Fair shuffle
+
+Shuffle an array in place so that every order is equally likely. Then check the fairness by listing all outcomes.
+
+<a id="39-voting-index-marking-shuffling-q3-fisher-yates"></a>
+
+#### Fisher-Yates **T(N), S(1)**
+
+Treat the array as a hat: draw one of the remaining elements and place it at the end. To test fairness without randomness, try **every** sequence of choices for three elements and count the results. The correct version reaches each of the 6 orders exactly once; the naive version cannot, because 27 is not divisible by 6.
+
+```python
+# Approach: Fisher-Yates
+from collections import Counter
+from itertools import product
+
+def shuffle(items, pick):               # pick(i) returns an index from 0..i
+    for i in range(len(items) - 1, 0, -1):
+        j = pick(i)
+        items[i], items[j] = items[j], items[i]
+    return items
+
+def naive(items, choices):              # wrong: always picks from the whole array
+    for i, j in enumerate(choices):
+        items[i], items[j] = items[j], items[i]
+    return items
+
+fair = Counter("".join(shuffle(list("abc"), {2: x, 1: y}.get))
+               for x, y in product(range(3), range(2)))
+unfair = Counter("".join(naive(list("abc"), c)) for c in product(range(3), repeat=3))
+print(sorted(fair.values()), sorted(unfair.values()))  # [1, 1, 1, 1, 1, 1] [4, 4, 4, 5, 5, 5]
+# in real code: shuffle(items, lambda i: random.randrange(i + 1))
+
+# Time Complexity: O(N) - one swap per position (for the shuffle itself)
+# Space Complexity: O(1) - in place
+```
+
+```javascript
+// Approach: Fisher-Yates
+function shuffle(items, pick) {         // pick(i) returns an index from 0..i
+    for (let i = items.length - 1; i > 0; i--) {
+        const j = pick(i);
+        [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+}
+
+function naive(items, choices) {        // wrong: always picks from the whole array
+    choices.forEach((j, i) => {
+        [items[i], items[j]] = [items[j], items[i]];
+    });
+    return items;
+}
+
+function tally(results) {               // how often did each order appear?
+    const counts = {};
+    for (const r of results) counts[r.join("")] = (counts[r.join("")] ?? 0) + 1;
+    return Object.values(counts).sort();
+}
+
+const three = [0, 1, 2];
+const fair = three.flatMap((x) => [0, 1].map((y) => shuffle([..."abc"], (i) => (i === 2 ? x : y))));
+const unfair = three.flatMap((x) => three.flatMap((y) => three.map((z) => naive([..."abc"], [x, y, z]))));
+console.log(tally(fair), tally(unfair));  // [ 1, 1, 1, 1, 1, 1 ] [ 4, 4, 4, 5, 5, 5 ]
+// in real code: shuffle(items, (i) => Math.floor(Math.random() * (i + 1)))
+
+// Time Complexity: O(N) - one swap per position (for the shuffle itself)
+// Space Complexity: O(1) - in place
+```
+
+> **Interactive animation:** `all-t39-shuffle`
+
+<a id="40-matrix-transformations"></a>
+
+## 40. Matrix Transformations
+
+### Theory
+
+- **Transpose** `O(R * C)` <!-- good -->
+- **Rotate in place** `O(N^2) time, O(1) space` <!-- great -->
+- **Spiral** `O(R * C)` <!-- good -->
+
+Matrix transformations move cells according to an index rule. Once you know where cell `(r, c)` goes, the code follows directly.
+
+1. **Transpose**: `(r, c) -> (c, r)`. Rows become columns.
+2. **Rotate 90° clockwise**: `(r, c) -> (c, N - 1 - r)`. This equals transpose, then reverse each row.
+3. **Rotate 90° counterclockwise**: transpose, then reverse the order of the rows.
+4. **Rotate 180°**: reverse the rows, then reverse each row.
+5. **Spiral**: four shrinking borders, walked in turn.
+
+> **Interactive animation:** `all-t40-transpose`
+
+```text
+1 2 3    transpose    1 4 7    reverse rows    7 4 1
+4 5 6   ---------->   2 5 8   ------------->   8 5 2     90 degrees clockwise
+7 8 9                 3 6 9                    9 6 3
+```
+
+<a id="40-matrix-transformations-working-in-place"></a>
+
+#### Working in place
+
+1. In a **square** matrix, transpose by swapping `(r, c)` with `(c, r)`, but only for `c > r`. Swapping every cell would undo the work.
+2. A matrix that is not square needs a new one, because its shape changes.
+3. To mark rows and columns without extra memory, store the marks in the first row and the first column.
+
+```python
+m = [[1, 2, 3], [4, 5, 6]]
+print([list(col) for col in zip(*m)])           # transpose  # [[1, 4], [2, 5], [3, 6]]
+print([list(col)[::-1] for col in zip(*m)])     # clockwise  # [[4, 1], [5, 2], [6, 3]]
+```
+
+```javascript
+const m = [[1, 2, 3], [4, 5, 6]];
+const transpose = (g) => g[0].map((_, c) => g.map((row) => row[c]));
+console.log(JSON.stringify(transpose(m)));  // [[1,4],[2,5],[3,6]]
+console.log(JSON.stringify(transpose(m).map((row) => row.reverse())));   // clockwise  // [[4,1],[5,2],[6,3]]
+```
+
+> **Analogy** 🖼️
+>
+> **Picture it — turning a photo**
+>
+> Flip a square photo over its diagonal, so that top becomes left, and then mirror it left to right. Two simple flips give a quarter turn. Two flips always make a rotation.
+
+<a id="40-matrix-transformations-how-to-approach-matrix-problems"></a>
+
+#### How to approach matrix problems
+
+1. Write down where `(0, 0)`, `(0, N - 1)` and one middle cell go. Then find the formula.
+2. Look for a **composition** of easy steps instead of one complicated index rule.
+3. For walks such as the spiral, name the four borders and shrink one after each side.
+4. Test with 1 x 1, 1 x N, N x 1 and an even and an odd size.
+
+- **Strength — Mechanical once the rule is known.** No clever data structure is needed.
+- **Weakness — Off-by-one territory.** Borders and centres of odd sizes need care.
+
+> **Warning**
+>
+> In the spiral, check again that rows and columns are left before you walk back. Otherwise a single row or column is read twice.
+
+> **Interview**
+>
+> Offer the two-step rotation first. It is short and easy to verify; mention the four-way cycle as an alternative.
+
+### Questions
+
+1. Rotate an image by 90 degrees
+
+Rotate an `N x N` matrix clockwise, in place.
+
+<a id="40-matrix-transformations-q1-transpose-and-reverse"></a>
+
+#### 1. Transpose and reverse **T(N^2), S(1)**
+
+Two passes with simple swaps. After the transpose, columns read in the original order from left to right; reversing each row puts the last original row first.
+
+```python
+# Approach: Transpose and reverse
+def rotate(m):
+    n = len(m)
+    for r in range(n):
+        for c in range(r + 1, n):        # only above the diagonal
+            m[r][c], m[c][r] = m[c][r], m[r][c]
+    for row in m:
+        row.reverse()
+    return m
+
+print(rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))  # [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
+
+# Time Complexity: O(N^2) - each cell is moved at most twice
+# Space Complexity: O(1) - in place
+```
+
+```javascript
+// Approach: Transpose and reverse
+function rotate(m) {
+    const n = m.length;
+    for (let r = 0; r < n; r++) {
+        for (let c = r + 1; c < n; c++) {            // only above the diagonal
+            [m[r][c], m[c][r]] = [m[c][r], m[r][c]];
+        }
+    }
+    m.forEach((row) => row.reverse());
+    return m;
+}
+
+console.log(JSON.stringify(rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]])));  // [[7,4,1],[8,5,2],[9,6,3]]
+
+// Time Complexity: O(N^2) - each cell is moved at most twice
+// Space Complexity: O(1) - in place
+```
+
+<a id="40-matrix-transformations-q1-move-four-cells-at-a-time"></a>
+
+#### 2. Move four cells at a time **T(N^2), S(1)**
+
+Each cell belongs to a cycle of four positions. Rotate each cycle directly, ring by ring from the outside. Every cell is written once.
+
+```python
+# Approach: Move four cells at a time
+def rotate(m):
+    n = len(m)
+    for r in range(n // 2):
+        for c in range(r, n - 1 - r):
+            saved = m[r][c]
+            m[r][c] = m[n - 1 - c][r]                # left -> top
+            m[n - 1 - c][r] = m[n - 1 - r][n - 1 - c]    # bottom -> left
+            m[n - 1 - r][n - 1 - c] = m[c][n - 1 - r]    # right -> bottom
+            m[c][n - 1 - r] = saved                  # top -> right
+    return m
+
+print(rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))  # [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
+
+# Time Complexity: O(N^2) - each cell is moved once
+# Space Complexity: O(1) - one saved value
+```
+
+```javascript
+// Approach: Move four cells at a time
+function rotate(m) {
+    const last = m.length - 1;
+    for (let r = 0; r < m.length >> 1; r++) {
+        for (let c = r; c < last - r; c++) {
+            const saved = m[r][c];
+            m[r][c] = m[last - c][r];                // left -> top
+            m[last - c][r] = m[last - r][last - c];  // bottom -> left
+            m[last - r][last - c] = m[c][last - r];  // right -> bottom
+            m[c][last - r] = saved;                  // top -> right
+        }
+    }
+    return m;
+}
+
+console.log(JSON.stringify(rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]])));  // [[7,4,1],[8,5,2],[9,6,3]]
+
+// Time Complexity: O(N^2) - each cell is moved once
+// Space Complexity: O(1) - one saved value
+```
+
+> **Interactive animation:** `all-t40-rotate`
+
+2. Read a matrix in spiral order
+
+```text
+1  2  3  4
+5  6  7  8      ->  1 2 3 4 8 12 11 10 9 5 6 7
+9 10 11 12
+```
+
+<a id="40-matrix-transformations-q2-four-shrinking-borders"></a>
+
+#### Four shrinking borders **T(R * C), S(1)**
+
+Walk the top row, the right column, the bottom row and the left column, and move the border inward after each. Everything outside the borders has been read.
+
+```python
+# Approach: Four shrinking borders
+def spiral(m):
+    out, top, bottom, left, right = [], 0, len(m) - 1, 0, len(m[0]) - 1
+    while top <= bottom and left <= right:
+        out += m[top][left:right + 1]
+        top += 1
+        out += [m[r][right] for r in range(top, bottom + 1)]
+        right -= 1
+        if top <= bottom:                 # a row is still left
+            out += [m[bottom][c] for c in range(right, left - 1, -1)]
+            bottom -= 1
+        if left <= right:                 # a column is still left
+            out += [m[r][left] for r in range(bottom, top - 1, -1)]
+            left += 1
+    return out
+
+print(*spiral([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]))  # 1 2 3 4 8 12 11 10 9 5 6 7
+print(*spiral([[1], [2], [3]]))  # 1 2 3
+
+# Time Complexity: O(R * C) - each cell once
+# Space Complexity: O(1) - four borders, not counting the output
+```
+
+```javascript
+// Approach: Four shrinking borders
+function spiral(m) {
+    const out = [];
+    let top = 0, bottom = m.length - 1, left = 0, right = m[0].length - 1;
+    while (top <= bottom && left <= right) {
+        for (let c = left; c <= right; c++) out.push(m[top][c]);
+        top++;
+        for (let r = top; r <= bottom; r++) out.push(m[r][right]);
+        right--;
+        if (top <= bottom) {              // a row is still left
+            for (let c = right; c >= left; c--) out.push(m[bottom][c]);
+            bottom--;
+        }
+        if (left <= right) {              // a column is still left
+            for (let r = bottom; r >= top; r--) out.push(m[r][left]);
+            left++;
+        }
+    }
+    return out;
+}
+
+console.log(...spiral([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]));  // 1 2 3 4 8 12 11 10 9 5 6 7
+console.log(...spiral([[1], [2], [3]]));  // 1 2 3
+
+// Time Complexity: O(R * C) - each cell once
+// Space Complexity: O(1) - four borders, not counting the output
+```
+
+> **Interactive animation:** `all-t40-spiral`
+
+3. Set matrix zeroes
+
+If a cell is 0, set its whole row and column to 0. Work in place.
+
+```text
+1 1 1        1 0 1
+1 0 1   ->   0 0 0
+1 1 1        1 0 1
+```
+
+<a id="40-matrix-transformations-q3-first-row-and-column-as-notes"></a>
+
+#### First row and column as notes **T(R * C), S(1)**
+
+Writing zeros immediately would create new zeros that spread. So first take notes, and let the first row and first column hold them. **Watch out:** the first column needs a separate flag, because cell `(0, 0)` cannot serve both as a row note and as a column note. In the second pass go backward, so the notes are read before they are overwritten.
+
+```python
+# Approach: First row and column as notes
+def set_zeroes(m):
+    rows, cols, first_col = len(m), len(m[0]), False
+    for r in range(rows):
+        first_col = first_col or m[r][0] == 0
+        for c in range(1, cols):
+            if m[r][c] == 0:
+                m[r][0] = m[0][c] = 0            # note for the row and the column
+    for r in range(rows - 1, -1, -1):
+        for c in range(cols - 1, 0, -1):
+            if m[r][0] == 0 or m[0][c] == 0:
+                m[r][c] = 0
+        if first_col:
+            m[r][0] = 0
+    return m
+
+print(set_zeroes([[1, 1, 1], [1, 0, 1], [1, 1, 1]]))  # [[1, 0, 1], [0, 0, 0], [1, 0, 1]]
+print(set_zeroes([[0, 1, 2, 0], [3, 4, 5, 2], [1, 3, 1, 5]]))  # [[0, 0, 0, 0], [0, 4, 5, 0], [0, 3, 1, 0]]
+
+# Time Complexity: O(R * C) - two passes
+# Space Complexity: O(1) - one flag
+```
+
+```javascript
+// Approach: First row and column as notes
+function setZeroes(m) {
+    const rows = m.length, cols = m[0].length;
+    let firstCol = false;
+    for (let r = 0; r < rows; r++) {
+        if (m[r][0] === 0) firstCol = true;
+        for (let c = 1; c < cols; c++) {
+            if (m[r][c] === 0) m[r][0] = m[0][c] = 0;     // note for the row and the column
+        }
+    }
+    for (let r = rows - 1; r >= 0; r--) {
+        for (let c = cols - 1; c > 0; c--) {
+            if (m[r][0] === 0 || m[0][c] === 0) m[r][c] = 0;
+        }
+        if (firstCol) m[r][0] = 0;
+    }
+    return m;
+}
+
+console.log(JSON.stringify(setZeroes([[1, 1, 1], [1, 0, 1], [1, 1, 1]])));  // [[1,0,1],[0,0,0],[1,0,1]]
+console.log(JSON.stringify(setZeroes([[0, 1, 2, 0], [3, 4, 5, 2], [1, 3, 1, 5]])));  // [[0,0,0,0],[0,4,5,0],[0,3,1,0]]
+
+// Time Complexity: O(R * C) - two passes
+// Space Complexity: O(1) - one flag
+```
+
+> **Interactive animation:** `all-t40-zeroes`
+
+<a id="41-intervals-sweep-line"></a>
+
+## 41. Intervals & Sweep Line
+
+### Theory
+
+- **Sort first** `O(N log N)` <!-- good -->
+- **Merge or scan** `O(N)` <!-- great -->
+- **Insert into a sorted list** `O(N)` <!-- good -->
+
+An interval has a start and an end, such as a meeting from 9 to 11. Once the intervals are **sorted**, one pass from left to right usually solves the problem, because everything that can still overlap is close by.
+
+1. **Overlap test.** `[a, b]` and `[c, d]` overlap when `a <= d` and `c <= b`. The easier way to remember it: they do **not** overlap when one ends before the other starts.
+2. **Intersection** of two overlapping intervals is `[max(starts), min(ends)]`. Their union is `[min(starts), max(ends)]`.
+3. **Sort by start** to merge or to insert. **Sort by end** to pick as many as possible (topic 54).
+4. **Sweep line.** Turn every interval into two events, `+1` at the start and `-1` at the end. Sort the events and keep a running count.
+
+> **Interactive animation:** `all-t41-overlap`
+
+<a id="41-intervals-sweep-line-touching-ends"></a>
+
+#### Touching ends
+
+1. Does `[1, 3]` overlap `[3, 5]`? The problem decides. Merging problems usually say yes; meeting rooms usually say no.
+2. In a sweep line, this is only a question of order. If touching does not count, process ends before starts at the same time.
+
+```text
+Events for [1,4] [2,5] [7,9]
+time    1   2   4   5   7   9
+change +1  +1  -1  -1  +1  -1
+count   1   2   1   0   1   0        peak = 2
+```
+
+> **Analogy** 🚪
+>
+> **Picture it — a doorkeeper with a counter**
+>
+> The doorkeeper does not need to know who is inside. They press plus when somebody enters and minus when somebody leaves. The highest number on the counter is the number of chairs you need.
+
+<a id="41-intervals-sweep-line-how-to-recognise-it"></a>
+
+#### How to recognise it
+
+1. "Merge", "insert" or "find gaps": sort by start and keep the last merged interval.
+2. "Maximum at the same time", "how many rooms": sweep line, or a heap of end times.
+3. "Remove as few as possible" or "attend as many as possible": greedy by end.
+4. Two sorted lists of intervals: two pointers.
+
+- **Strength — Sorting does the hard part.** After it, each interval only needs to be compared with the last one kept.
+- **Weakness — Order is essential.** On unsorted input, every pair would have to be compared.
+
+> **Warning**
+>
+> When merging, use `max` for the new end. `[1, 10]` followed by `[2, 3]` must stay `[1, 10]`.
+
+> **Interview**
+>
+> Ask right away whether touching intervals overlap and whether the input is sorted.
+
+### Questions
+
+1. Merge overlapping intervals
+
+```text
+[1,3] [2,6] [8,10] [15,18]  ->  [1,6] [8,10] [15,18]
+```
+
+<a id="41-intervals-sweep-line-q1-sort-by-start-and-extend"></a>
+
+#### Sort by start and extend **T(N log N), S(N)**
+
+After sorting, a new interval can only overlap the **last** merged one. Either extend its end or start a new group.
+
+```python
+# Approach: Sort by start and extend
+def merge(intervals):
+    out = []
+    for start, end in sorted(intervals):
+        if out and start <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], end)     # overlap: extend
+        else:
+            out.append([start, end])
+    return out
+
+print(merge([[8, 10], [1, 3], [2, 6], [15, 18]]))  # [[1, 6], [8, 10], [15, 18]]
+print(merge([[1, 10], [2, 3], [10, 11]]))  # [[1, 11]]
+
+# Time Complexity: O(N log N) - sorting dominates
+# Space Complexity: O(N) - the result
+```
+
+```javascript
+// Approach: Sort by start and extend
+function merge(intervals) {
+    const out = [];
+    for (const [start, end] of [...intervals].sort((a, b) => a[0] - b[0])) {
+        const last = out.at(-1);
+        if (last && start <= last[1]) last[1] = Math.max(last[1], end);   // overlap: extend
+        else out.push([start, end]);
+    }
+    return out;
+}
+
+console.log(merge([[8, 10], [1, 3], [2, 6], [15, 18]]));  // [ [ 1, 6 ], [ 8, 10 ], [ 15, 18 ] ]
+console.log(merge([[1, 10], [2, 3], [10, 11]]));  // [ [ 1, 11 ] ]
+
+// Time Complexity: O(N log N) - sorting dominates
+// Space Complexity: O(N) - the result
+```
+
+> **Interactive animation:** `all-t41-merge`
+
+2. Insert an interval into a sorted list
+
+The list is sorted and has no overlaps. Insert a new interval and merge where needed.
+
+```text
+[1,2] [3,5] [6,7] [8,10] [12,16], new [4,8]  ->  [1,2] [3,10] [12,16]
+```
+
+<a id="41-intervals-sweep-line-q2-three-phases"></a>
+
+#### Three phases **T(N), S(N)**
+
+Copy everything that ends before the new interval starts. Absorb everything that overlaps by growing the new interval. Copy the rest. No sorting is needed.
+
+```python
+# Approach: Three phases
+def insert(intervals, new):
+    out, i, n = [], 0, len(intervals)
+    start, end = new
+    while i < n and intervals[i][1] < start:          # completely before
+        out.append(intervals[i])
+        i += 1
+    while i < n and intervals[i][0] <= end:           # overlapping: absorb
+        start = min(start, intervals[i][0])
+        end = max(end, intervals[i][1])
+        i += 1
+    return out + [[start, end]] + intervals[i:]       # completely after
+
+print(insert([[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]], [4, 8]))  # [[1, 2], [3, 10], [12, 16]]
+print(insert([], [5, 7]))  # [[5, 7]]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - the result
+```
+
+```javascript
+// Approach: Three phases
+function insert(intervals, [start, end]) {
+    const out = [];
+    let i = 0;
+    while (i < intervals.length && intervals[i][1] < start) out.push(intervals[i++]);   // before
+    while (i < intervals.length && intervals[i][0] <= end) {      // overlapping: absorb
+        start = Math.min(start, intervals[i][0]);
+        end = Math.max(end, intervals[i][1]);
+        i++;
+    }
+    return [...out, [start, end], ...intervals.slice(i)];         // completely after
+}
+
+console.log(insert([[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]], [4, 8]));  // [ [ 1, 2 ], [ 3, 10 ], [ 12, 16 ] ]
+console.log(insert([], [5, 7]));  // [ [ 5, 7 ] ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - the result
+```
+
+> **Interactive animation:** `all-t41-insert`
+
+3. Minimum number of meeting rooms
+
+A room is free again at the moment a meeting ends. Return how many rooms are needed.
+
+```text
+[0,30] [5,10] [15,20]  ->  2
+```
+
+<a id="41-intervals-sweep-line-q3-sweep-line"></a>
+
+#### 1. Sweep line **T(N log N), S(N)**
+
+The answer is the largest number of meetings running at once. Sort all events and count. At equal times `-1` sorts before `+1`, so a room is released before the next meeting needs it.
+
+```python
+# Approach: Sweep line
+def rooms(meetings):
+    events = sorted([(s, 1) for s, _ in meetings] + [(e, -1) for _, e in meetings])
+    running = peak = 0
+    for _, change in events:
+        running += change
+        peak = max(peak, running)
+    return peak
+
+print(rooms([[0, 30], [5, 10], [15, 20]]), rooms([[7, 10], [2, 4], [4, 7]]))  # 2 1
+
+# Time Complexity: O(N log N) - sorting 2N events
+# Space Complexity: O(N) - the events
+```
+
+```javascript
+// Approach: Sweep line
+function rooms(meetings) {
+    const events = meetings.flatMap(([s, e]) => [[s, 1], [e, -1]]);
+    events.sort((a, b) => a[0] - b[0] || a[1] - b[1]);      // ends first at equal times
+    let running = 0, peak = 0;
+    for (const [, change] of events) {
+        running += change;
+        peak = Math.max(peak, running);
+    }
+    return peak;
+}
+
+console.log(rooms([[0, 30], [5, 10], [15, 20]]), rooms([[7, 10], [2, 4], [4, 7]]));  // 2 1
+
+// Time Complexity: O(N log N) - sorting 2N events
+// Space Complexity: O(N) - the events
+```
+
+<a id="41-intervals-sweep-line-q3-min-heap-of-end-times"></a>
+
+#### 2. Min-heap of end times **T(N log N), S(N)**
+
+Give each meeting a room in order of start. The heap holds the end times of the occupied rooms, so its top is the room that becomes free first. If it is free, reuse it; otherwise open a new one. This version can also tell you **which** room each meeting gets.
+
+```python
+# Approach: Min-heap of end times
+def rooms(meetings):
+    ends = []
+    for start, end in sorted(meetings):
+        if ends and ends[0] <= start:
+            heapq.heapreplace(ends, end)      # reuse the room that is free first
+        else:
+            heapq.heappush(ends, end)         # open a new room
+    return len(ends)
+
+print(rooms([[0, 30], [5, 10], [15, 20]]), rooms([[7, 10], [2, 4], [4, 7]]))  # 2 1
+
+# Time Complexity: O(N log N) - sorting and one heap operation per meeting
+# Space Complexity: O(N) - the heap
+```
+
+```javascript
+// Approach: Min-heap of end times
+// Helpers from topic 26: Heap
+function rooms(meetings) {
+    const ends = new Heap();
+    for (const [start, end] of [...meetings].sort((a, b) => a[0] - b[0])) {
+        if (ends.size && ends.peek() <= start) ends.pop();   // reuse the room that is free first
+        ends.push(end);
+    }
+    return ends.size;
+}
+
+console.log(rooms([[0, 30], [5, 10], [15, 20]]), rooms([[7, 10], [2, 4], [4, 7]]));  // 2 1
+
+// Time Complexity: O(N log N) - sorting and one heap operation per meeting
+// Space Complexity: O(N) - the heap
+```
+
+> **Interactive animation:** `all-t41-rooms`
+
+4. Intersection of two schedules
+
+Two people each have a sorted list of free times. Return when both are free.
+
+```text
+A: [0,2] [5,10] [13,23]     B: [1,5] [8,12] [15,24]
+-> [1,2] [5,5] [8,10] [15,23]
+```
+
+<a id="41-intervals-sweep-line-q4-two-pointers"></a>
+
+#### Two pointers **T(N + M), S(1)**
+
+Intersect the two front intervals. Then move past the one that ends first, because nothing later can overlap it.
+
+```python
+# Approach: Two pointers
+def intersect(a, b):
+    out, i, j = [], 0, 0
+    while i < len(a) and j < len(b):
+        start = max(a[i][0], b[j][0])
+        end = min(a[i][1], b[j][1])
+        if start <= end:
+            out.append([start, end])
+        if a[i][1] < b[j][1]:
+            i += 1                  # a's interval ends first
+        else:
+            j += 1
+    return out
+
+print(intersect([[0, 2], [5, 10], [13, 23]], [[1, 5], [8, 12], [15, 24]]))  # [[1, 2], [5, 5], [8, 10], [15, 23]]
+
+# Time Complexity: O(N + M) - each step finishes one interval
+# Space Complexity: O(1) - not counting the output
+```
+
+```javascript
+// Approach: Two pointers
+function intersect(a, b) {
+    const out = [];
+    let i = 0, j = 0;
+    while (i < a.length && j < b.length) {
+        const start = Math.max(a[i][0], b[j][0]);
+        const end = Math.min(a[i][1], b[j][1]);
+        if (start <= end) out.push([start, end]);
+        if (a[i][1] < b[j][1]) i++;     // a's interval ends first
+        else j++;
+    }
+    return out;
+}
+
+console.log(intersect([[0, 2], [5, 10], [13, 23]], [[1, 5], [8, 12], [15, 24]]));  // [ [ 1, 2 ], [ 5, 5 ], [ 8, 10 ], [ 15, 23 ] ]
+
+// Time Complexity: O(N + M) - each step finishes one interval
+// Space Complexity: O(1) - not counting the output
+```
+
+> **Interactive animation:** `all-t41-intersect`
 
 <a id="unit-17"></a>
 
