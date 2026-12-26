@@ -276,9 +276,9 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         const ids = new Set(G.map((x) => x[0]));
         const E = [];
         for (const [u, x] of G) {
-            const out = x?.M ? x.M.map(([k, w]) => [k, w]) : Array.isArray(x) ? (name === "left" ? x.map((w, i) => [i, w]).filter((p) => p[1]) : x.map((y) => (Array.isArray(y) ? [y[1], y[0]] : [y]))) : null;
+            const out = x?.M ? x.M.map(([k, w]) => [k, w]) : Array.isArray(x) ? (name === "left" ? x.map((w, i) => [i, w]).filter((p) => p[1]) : x.map((y) => (Array.isArray(y) ? [y[0], y[1]] : [y]))) : null;
             if (!out) return null;
-            for (const [t, w] of out) { if (!plain(t) || !ids.has(String(t))) return null; E.push([u, String(t), w]); }
+            for (const [t, w] of out) { if (!plain(t) || !ids.has(String(t)) || String(t) === u) return null; E.push([u, String(t), w]); }
         }
         return [[...ids], E];
     };

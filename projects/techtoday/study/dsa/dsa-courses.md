@@ -41,6 +41,12 @@ Fast-track Scaler DSA curriculum covering 56 topics across 5 units: time complex
 
 [Start learning →](dsa-all-course.html)
 
+### DSA A2Z Course
+
+All 495 items of Striver’s A2Z DSA Sheet in the same order: 20 units, 84 topics and 453 questions with 537 code animations — from loops, patterns, sorting and arrays to linked lists, stacks, trees, heaps, graphs, DP, tries, string algorithms and primes, in JavaScript and Python.
+
+[Start learning →](dsa-a2z-course.html)
+
 ---
 
 © 2026 TechToday.

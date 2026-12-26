@@ -125,7 +125,7 @@ projects/techtoday/
     ├── design-patterns/         ← design-patterns-courses.html catalog + course (Basic + Advanced)
     ├── devops/                  ← devops-courses.html catalog + course (Basic + Advanced)
     ├── distributed-communication-patterns/ ← distributed-communication-patterns-courses.html catalog + course (Basic + Advanced)
-    ├── dsa/                     ← dsa-courses.html catalog + all course (76 topics), course (Basic + Advanced), my and my all courses
+    ├── dsa/                     ← dsa-courses.html catalog + all course (76 topics), A2Z course (84 topics), course (Basic + Advanced), my and my all courses
     │   └── recursion/           ← recursion-course.html (Basic + Advanced, 43 topics, 122 questions, 173 animations)
     ├── fde/                     ← fde-courses.html catalog + course (Basic + Advanced)
     ├── git/                     ← git-courses.html catalog + course (Basic + Advanced)
@@ -150,7 +150,7 @@ projects/techtoday/
 
 1. **Dark theme** — background `#121212`, elevated surfaces `#1e1e1e`, accent `#90caf9` (Material Blue 200), with blue (`#90caf9`) accents and borders on homepage course tiles.
 2. **No frameworks** — zero runtime dependencies; no Node.js, no bundler.
-3. **Hub Tile Grid** — 24 category tiles on the homepage (Operating Systems, Networking, Programming, DSA, Design Patterns, LLD, HLD, Git, DevOps, AWS, Databases, HTML & CSS, React Stack, MERN, Distributed Communication Patterns, Software Architecture, Software Projects, Web Performance, Web Security, AI Engineering, AI Study, AI Demos, AI Bootcamp, Forward Deployed Engineer). Twenty-three are populated with crash/detailed courses, revision guides, or active projects; the rest are placeholders awaiting content.
+3. **Hub Tile Grid** — 23 category tiles on the homepage (Operating Systems, Networking, Programming, DSA, Design Patterns, LLD, HLD, Git, DevOps, AWS, Databases, HTML & CSS, React Stack, MERN, Distributed Communication Patterns, Software Architecture, Software Projects, Web Performance, Web Security, AI Engineering, AI Study, AI Demos, Forward Deployed Engineer). Twenty-two are populated with crash/detailed courses, revision guides, or active projects; the rest are placeholders awaiting content.
 4. **Responsive** — grid reorganizes cleanly from 3 columns on desktop to 2 columns on tablet and 1 column on mobile devices.
 5. **Accessible** — semantic HTML5 landmarks and structured hierarchy.
 
