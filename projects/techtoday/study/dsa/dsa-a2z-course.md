@@ -141,6 +141,32 @@ Follow Striver’s A2Z DSA Sheet from the first loop to graphs, dynamic programm
 69. [Hard Problems II](#69-hard-problems-ii)
 70. [Additional Algorithms](#70-additional-algorithms)
 
+*Unit 17 — Dynamic Programming*
+
+71. [Introduction](#71-introduction)
+72. [1D DP](#72-1d-dp)
+73. [2D DP](#73-2d-dp)
+74. [DP on grids](#74-dp-on-grids)
+75. [DP on stocks](#75-dp-on-stocks)
+76. [DP on subsequences](#76-dp-on-subsequences)
+77. [LIS](#77-lis)
+78. [DP on strings](#78-dp-on-strings)
+79. [MCM DP](#79-mcm-dp)
+
+*Unit 18 — Tries*
+
+80. [Tries: Theory](#80-tries-theory)
+81. [Tries: Problems](#81-tries-problems)
+
+*Unit 19 — Strings (Advanced Algo)*
+
+82. [Strings (Advanced Algo): Medium Problems](#82-strings-advanced-algo-medium-problems)
+83. [Advanced Problems (Less asked)](#83-advanced-problems-less-asked)
+
+*Unit 20 — Maths*
+
+84. [Sieve of Eratosthenes](#84-sieve-of-eratosthenes)
+
 ---
 
 <a id="unit-1"></a>
@@ -35899,3 +35925,6153 @@ print(articulation_points(3, [[0, 1], [1, 2], [2, 0]]))  # [-1]
 ```
 
 > **Interactive animation:** `code 70-q3`
+
+<a id="unit-17"></a>
+
+## Unit 17 — Dynamic Programming
+
+Solve every small problem once and build the large answer from the stored ones.
+
+---
+
+<a id="71-introduction"></a>
+
+## 71. Introduction
+
+### Theory
+
+Dynamic programming (DP) is recursion that never solves the same problem twice. If you can write the recursion, you already have most of the solution.
+
+- **Plain recursion** `O(2^N)` <!-- bad -->
+- **With memory** `states times choices` <!-- good -->
+- **Table** `same time, no call stack` <!-- great -->
+
+<a id="71-introduction-introduction-to-dp"></a>
+
+#### Introduction to DP
+
+1. **When?** The question asks for the number of ways, the best value, or whether something is possible, **and** the same smaller problems return.
+2. **State**: the smallest set of values that describes a subproblem, for example the index, or the index and the remaining sum.
+3. **Transition**: how the answer of a state comes from smaller states. Usually "try all choices, take the best or add them".
+4. **Base case**: the states with an obvious answer.
+5. **Complexity** = number of states times the work per state.
+
+<a id="71-introduction-the-four-steps"></a>
+
+#### The four steps
+
+1. **Recursion**: write the function with all choices.
+2. **Memoization**: store each answer in a table and look there first. This is top-down.
+3. **Tabulation**: fill the table with loops, from the base case on. This is bottom-up.
+4. **Less memory**: keep only the rows or values that the next step needs.
+
+```text
+fib(5) without memory: 15 calls            with memory: every value once
+
+            5                              0 1 2 3 4 5
+        4       3                          0 1 1 2 3 5
+      3   2   2   1                              ^ ^ ^
+     2 1 1 0 1 0                           each cell = sum of the two before it
+```
+
+```javascript
+function fib(n) {
+    const memo = new Map();
+    const f = (i) => {
+        if (i < 2) return i;
+        if (memo.has(i)) return memo.get(i);
+        const value = f(i - 1) + f(i - 2);
+        memo.set(i, value);
+        return value;
+    };
+    return f(n);
+}
+
+console.log(fib(6));  // 8
+```
+
+```python
+def fib(n):
+    memo = {}
+
+    def f(i):
+        if i < 2:
+            return i
+        if i in memo:
+            return memo[i]
+        value = f(i - 1) + f(i - 2)
+        memo[i] = value
+        return value
+
+    return f(n)
+
+print(fib(6))  # 8
+```
+
+> **Interactive animation:** `code 71-c1`
+
+> **Analogy** 🧮
+>
+> **Picture it — a notebook on your desk**
+>
+> Somebody asks you "what is 37 * 24?" You calculate and write the result down. When the same question comes again, you only look. DP is nothing more than this notebook.
+
+> **Tip**
+>
+> Say the state in one sentence: "`dp[i]` is the best value for the first `i` items." If you cannot say it, do not start to code.
+
+> **Warning**
+>
+> If the state misses something that influences the future, the answers are wrong. In stock problems, for example, you must also know whether you own a share.
+
+> **Interview**
+>
+> Show the recursion first, name the repeated subproblems, add the memory, and then offer the table with less memory. This path is worth more than a perfect final formula.
+
+> **Key idea**
+>
+> State, choices, base case. Then store the answers.
+
+---
+
+<a id="72-1d-dp"></a>
+
+## 72. 1D DP
+
+### Theory
+
+One index describes the state. These problems teach the two basic questions of DP: from where can I arrive here, and should I take this item or not?
+
+1. **Arrive from behind**: `dp[i]` depends on `dp[i - 1]`, `dp[i - 2]`, and so on.
+2. **Take or skip**: take the item and jump over its neighbour, or skip it.
+3. **Only the last values matter**, so two variables can replace the whole table.
+4. **Circle**: break it into two straight problems, one without the first item and one without the last.
+
+> **Analogy** 🧮
+>
+> **Picture it — stairs with numbers**
+>
+> On each step stands a number: how many ways lead here. To write the number on the next step, you only look at the last two steps. Nobody has to go back to the start.
+
+```javascript
+function table(n) {
+    const ways = [1, 1];
+    for (let i = 2; i <= n; i++) ways.push(ways[i - 1] + ways[i - 2]);
+    return ways;
+}
+
+console.log(table(5));  // [ 1, 1, 2, 3, 5, 8 ]
+```
+
+```python
+def table(n):
+    ways = [1, 1]
+    for i in range(2, n + 1):
+        ways.append(ways[i - 1] + ways[i - 2])
+    return ways
+
+print(table(5))  # [1, 1, 2, 3, 5, 8]
+```
+
+> **Interactive animation:** `code 72-c1`
+
+> **Tip**
+>
+> Fill the first three or four values by hand. The formula usually shows itself.
+
+> **Key idea**
+>
+> Ways: add the choices. Best: take the minimum or maximum of the choices.
+
+### Questions
+
+1. Climbing stairs (Core)
+
+You climb 1 or 2 steps at a time. Return the number of ways to reach step `n`.
+
+```text
+n = 3 -> 3   (1+1+1, 1+2, 2+1)
+```
+
+<a id="72-1d-dp-q1-recursion-with-memory"></a>
+
+#### 1. Recursion with memory **T(N), S(N)**
+
+You arrive at step `n` either from `n - 1` or from `n - 2`. So the ways add up. Without memory the same steps are calculated again and again.
+
+```javascript
+// Approach: Recursion with memory
+function climb(n) {
+    const memo = new Map();
+    const ways = (i) => {
+        if (i <= 1) return 1;
+        if (!memo.has(i)) memo.set(i, ways(i - 1) + ways(i - 2));
+        return memo.get(i);
+    };
+    return ways(n);
+}
+
+console.log(climb(5));  // 8
+console.log(climb(3));  // 3
+
+// Time Complexity: O(N) - one calculation per step
+// Space Complexity: O(N) - the memory and the call stack
+```
+
+```python
+# Approach: Recursion with memory
+def climb(n):
+    memo = {}
+
+    def ways(i):
+        if i <= 1:
+            return 1
+        if i not in memo:
+            memo[i] = ways(i - 1) + ways(i - 2)
+        return memo[i]
+
+    return ways(n)
+
+print(climb(5))  # 8
+print(climb(3))  # 3
+
+# Time Complexity: O(N) - one calculation per step
+# Space Complexity: O(N) - the memory and the call stack
+```
+
+<a id="72-1d-dp-q1-two-variables"></a>
+
+#### 2. Two variables **T(N), S(1)**
+
+Each value needs only the two before it. Move this pair forward.
+
+```javascript
+// Approach: Two variables
+function climb(n) {
+    let before = 1, now = 1;
+    for (let i = 2; i <= n; i++) {
+        [before, now] = [now, before + now];
+    }
+    return now;
+}
+
+console.log(climb(5));  // 8
+console.log(climb(3));  // 3
+
+// Time Complexity: O(N) - one addition per step
+// Space Complexity: O(1) - two numbers
+```
+
+```python
+# Approach: Two variables
+def climb(n):
+    before = now = 1
+    for _ in range(2, n + 1):
+        before, now = now, before + now
+    return now
+
+print(climb(5))  # 8
+print(climb(3))  # 3
+
+# Time Complexity: O(N) - one addition per step
+# Space Complexity: O(1) - two numbers
+```
+
+> **Interactive animation:** `code 72-q1`
+
+2. Frog Jump (Core)
+
+A frog jumps from stone 0 to the last stone, one or two stones at a time. A jump costs the height difference. Return the smallest total cost.
+
+```text
+[2, 1, 3, 5, 4] -> 2   (0 -> 2 -> 4: |2-3| + |3-4|)
+```
+
+<a id="72-1d-dp-q2-recursion-with-memory"></a>
+
+#### 1. Recursion with memory **T(N), S(N)**
+
+The cheapest way to stone `i` ends with a jump from `i - 1` or from `i - 2`. Take the cheaper one. Always taking the cheapest **next** jump would be greedy, and wrong.
+
+```javascript
+// Approach: Recursion with memory
+function frogJump(heights) {
+    const memo = new Map([[0, 0]]);
+    const cost = (i) => {
+        if (memo.has(i)) return memo.get(i);
+        let best = cost(i - 1) + Math.abs(heights[i] - heights[i - 1]);
+        if (i > 1) best = Math.min(best, cost(i - 2) + Math.abs(heights[i] - heights[i - 2]));
+        memo.set(i, best);
+        return best;
+    };
+    return cost(heights.length - 1);
+}
+
+console.log(frogJump([2, 1, 3, 5, 4]));  // 2
+console.log(frogJump([7]));  // 0
+
+// Time Complexity: O(N) - one calculation per stone
+// Space Complexity: O(N) - the memory and the call stack
+```
+
+```python
+# Approach: Recursion with memory
+def frog_jump(heights):
+    memo = {0: 0}
+
+    def cost(i):
+        if i in memo:
+            return memo[i]
+        best = cost(i - 1) + abs(heights[i] - heights[i - 1])
+        if i > 1:
+            best = min(best, cost(i - 2) + abs(heights[i] - heights[i - 2]))
+        memo[i] = best
+        return best
+
+    return cost(len(heights) - 1)
+
+print(frog_jump([2, 1, 3, 5, 4]))  # 2
+print(frog_jump([7]))  # 0
+
+# Time Complexity: O(N) - one calculation per stone
+# Space Complexity: O(N) - the memory and the call stack
+```
+
+<a id="72-1d-dp-q2-two-variables"></a>
+
+#### 2. Two variables **T(N), S(1)**
+
+Go from left to right and keep the cost of the last two stones.
+
+```javascript
+// Approach: Two variables
+function frogJump(heights) {
+    let two = 0, one = 0;
+    for (let i = 1; i < heights.length; i++) {
+        let cost = one + Math.abs(heights[i] - heights[i - 1]);
+        if (i > 1) cost = Math.min(cost, two + Math.abs(heights[i] - heights[i - 2]));
+        two = one;
+        one = cost;
+    }
+    return one;
+}
+
+console.log(frogJump([2, 1, 3, 5, 4]));  // 2
+console.log(frogJump([7]));  // 0
+
+// Time Complexity: O(N) - two options per stone
+// Space Complexity: O(1) - two numbers
+```
+
+```python
+# Approach: Two variables
+def frog_jump(heights):
+    two = one = 0
+    for i in range(1, len(heights)):
+        cost = one + abs(heights[i] - heights[i - 1])
+        if i > 1:
+            cost = min(cost, two + abs(heights[i] - heights[i - 2]))
+        two = one
+        one = cost
+    return one
+
+print(frog_jump([2, 1, 3, 5, 4]))  # 2
+print(frog_jump([7]))  # 0
+
+# Time Complexity: O(N) - two options per stone
+# Space Complexity: O(1) - two numbers
+```
+
+> **Interactive animation:** `code 72-q2`
+
+3. Frog jump with K distances (Core)
+
+Now the frog may jump up to `k` stones. Return the smallest total cost.
+
+```text
+[10, 5, 20, 0, 15], k = 2 -> 15      [15, 4, 1, 14, 15], k = 3 -> 2
+```
+
+<a id="72-1d-dp-q3-look-back-at-k-stones"></a>
+
+#### 1. Look back at k stones **T(N * K), S(N)**
+
+Two options become `k` options, so use an inner loop. The table must keep the last `k` values.
+
+```javascript
+// Approach: Look back at k stones
+function frogJumpK(heights, k) {
+    const dp = [0];
+    for (let i = 1; i < heights.length; i++) {
+        let best = Infinity;
+        for (let j = Math.max(0, i - k); j < i; j++) {
+            best = Math.min(best, dp[j] + Math.abs(heights[i] - heights[j]));
+        }
+        dp.push(best);
+    }
+    return dp[dp.length - 1];
+}
+
+console.log(frogJumpK([10, 5, 20, 0, 15], 2));  // 15
+console.log(frogJumpK([15, 4, 1, 14, 15], 3));  // 2
+
+// Time Complexity: O(N * K) - k options per stone
+// Space Complexity: O(N) - the table
+```
+
+```python
+# Approach: Look back at k stones
+def frog_jump_k(heights, k):
+    dp = [0]
+    for i in range(1, len(heights)):
+        best = float("inf")
+        for j in range(max(0, i - k), i):
+            best = min(best, dp[j] + abs(heights[i] - heights[j]))
+        dp.append(best)
+    return dp[-1]
+
+print(frog_jump_k([10, 5, 20, 0, 15], 2))  # 15
+print(frog_jump_k([15, 4, 1, 14, 15], 3))  # 2
+
+# Time Complexity: O(N * K) - k options per stone
+# Space Complexity: O(N) - the table
+```
+
+> **Interactive animation:** `code 72-q3`
+
+4. Maximum sum of non adjacent elements (Core)
+
+Choose items so that no two are neighbours. Return the largest sum.
+
+```text
+[2, 1, 4, 9] -> 11   (2 + 9)
+```
+
+<a id="72-1d-dp-q4-take-or-skip-with-memory"></a>
+
+#### 1. Take or skip with memory **T(N), S(N)**
+
+For item `i` there are two choices. Take it: then `i - 1` is forbidden, so add the best for `i - 2`. Skip it: keep the best for `i - 1`.
+
+```javascript
+// Approach: Take or skip with memory
+function maxNonAdjacent(nums) {
+    const memo = new Map();
+    const best = (i) => {
+        if (i < 0) return 0;
+        if (memo.has(i)) return memo.get(i);
+        const take = nums[i] + best(i - 2);
+        const skip = best(i - 1);
+        memo.set(i, Math.max(take, skip));
+        return memo.get(i);
+    };
+    return best(nums.length - 1);
+}
+
+console.log(maxNonAdjacent([2, 1, 4, 9]));  // 11
+console.log(maxNonAdjacent([1, 2, 3, 1]));  // 4
+
+// Time Complexity: O(N) - one calculation per index
+// Space Complexity: O(N) - the memory and the call stack
+```
+
+```python
+# Approach: Take or skip with memory
+def max_non_adjacent(nums):
+    memo = {}
+
+    def best(i):
+        if i < 0:
+            return 0
+        if i in memo:
+            return memo[i]
+        take = nums[i] + best(i - 2)
+        skip = best(i - 1)
+        memo[i] = max(take, skip)
+        return memo[i]
+
+    return best(len(nums) - 1)
+
+print(max_non_adjacent([2, 1, 4, 9]))  # 11
+print(max_non_adjacent([1, 2, 3, 1]))  # 4
+
+# Time Complexity: O(N) - one calculation per index
+# Space Complexity: O(N) - the memory and the call stack
+```
+
+<a id="72-1d-dp-q4-two-variables"></a>
+
+#### 2. Two variables **T(N), S(1)**
+
+`two` is the best up to the item before the last, `one` the best up to the last item.
+
+```javascript
+// Approach: Two variables
+function maxNonAdjacent(nums) {
+    let two = 0, one = 0;
+    for (const x of nums) {
+        [two, one] = [one, Math.max(one, two + x)];
+    }
+    return one;
+}
+
+console.log(maxNonAdjacent([2, 1, 4, 9]));  // 11
+console.log(maxNonAdjacent([1, 2, 3, 1]));  // 4
+
+// Time Complexity: O(N) - one step per item
+// Space Complexity: O(1) - two numbers
+```
+
+```python
+# Approach: Two variables
+def max_non_adjacent(nums):
+    two = one = 0
+    for x in nums:
+        two, one = one, max(one, two + x)
+    return one
+
+print(max_non_adjacent([2, 1, 4, 9]))  # 11
+print(max_non_adjacent([1, 2, 3, 1]))  # 4
+
+# Time Complexity: O(N) - one step per item
+# Space Complexity: O(1) - two numbers
+```
+
+> **Interactive animation:** `code 72-q4`
+
+5. House robber (Core)
+
+The houses stand in a **circle**, so the first and the last one are neighbours. No two neighbours may be robbed. Return the largest amount.
+
+```text
+[2, 1, 4, 9] -> 10   (1 + 9)      [1, 5, 2, 1, 6] -> 11
+```
+
+<a id="72-1d-dp-q5-two-straight-streets"></a>
+
+#### 1. Two straight streets **T(N), S(1)**
+
+The first and the last house cannot both be robbed. So the best plan leaves out at least one of them. Solve the straight problem twice: once without the last house, once without the first, and take the larger result. A single house is a special case.
+
+```javascript
+// Approach: Two straight streets
+function robCircle(money) {
+    if (money.length === 1) return money[0];
+    const robLine = (from, to) => {
+        let two = 0, one = 0;
+        for (let i = from; i <= to; i++) {
+            [two, one] = [one, Math.max(one, two + money[i])];
+        }
+        return one;
+    };
+    return Math.max(robLine(0, money.length - 2), robLine(1, money.length - 1));
+}
+
+console.log(robCircle([2, 1, 4, 9]));  // 10
+console.log(robCircle([1, 5, 2, 1, 6]));  // 11
+console.log(robCircle([5]));  // 5
+
+// Time Complexity: O(N) - two passes
+// Space Complexity: O(1) - two numbers
+```
+
+```python
+# Approach: Two straight streets
+def rob_circle(money):
+    if len(money) == 1:
+        return money[0]
+
+    def rob_line(start, end):
+        two = one = 0
+        for i in range(start, end + 1):
+            two, one = one, max(one, two + money[i])
+        return one
+
+    return max(rob_line(0, len(money) - 2), rob_line(1, len(money) - 1))
+
+print(rob_circle([2, 1, 4, 9]))  # 10
+print(rob_circle([1, 5, 2, 1, 6]))  # 11
+print(rob_circle([5]))  # 5
+
+# Time Complexity: O(N) - two passes
+# Space Complexity: O(1) - two numbers
+```
+
+> **Interactive animation:** `code 72-q5`
+
+---
+
+<a id="73-2d-dp"></a>
+
+## 73. 2D DP
+
+### Theory
+
+Sometimes the index alone does not describe the situation. If the next choice depends on the last one, the last choice belongs into the state.
+
+1. **State**: day **and** the activity of that day.
+2. **Transition**: for each activity, take the best of the other activities of the day before.
+3. **Size of the table**: number of days times number of activities.
+4. **Memory**: a day needs only the day before, so one row is enough.
+
+> **Analogy** 🧮
+>
+> **Picture it — a training diary**
+>
+> You want to write the best total for today. It is not enough to know yesterday's best total. You must also know what you did yesterday, because you may not do it again.
+
+```javascript
+function bestExcept(row) {
+    return row.map((_, skip) => Math.max(...row.filter((_, i) => i !== skip)));
+}
+
+console.log(bestExcept([10, 40, 70]));  // [ 70, 70, 40 ]
+```
+
+```python
+def best_except(row):
+    return [max(x for i, x in enumerate(row) if i != skip) for skip in range(len(row))]
+
+print(best_except([10, 40, 70]))  # [70, 70, 40]
+```
+
+> **Interactive animation:** `code 73-c1`
+
+> **Tip**
+>
+> Test your state with this question: "If I know only this, can I decide what is allowed next?" If not, something is missing.
+
+> **Key idea**
+>
+> Add to the state exactly what the next choice needs to know.
+
+### Questions
+
+1. Ninja's training (Core)
+
+On each day a ninja does one of three activities with different points, but never the same one on two days in a row. Return the largest total.
+
+```text
+day 1 [10, 40, 70], day 2 [20, 50, 80], day 3 [30, 60, 90] -> 210   (70 + 50 + 90)
+```
+
+<a id="73-2d-dp-q1-recursion-with-memory"></a>
+
+#### 1. Recursion with memory **T(N), S(N)**
+
+`best(day, last)` is the best total up to this day, if activity `last` was done on the **next** day. Try all other activities.
+
+```javascript
+// Approach: Recursion with memory
+function ninjaTraining(points) {
+    const memo = new Map();
+    const best = (day, last) => {
+        if (day < 0) return 0;
+        const key = day * 4 + last;
+        if (memo.has(key)) return memo.get(key);
+        let top = 0;
+        for (let task = 0; task < 3; task++) {
+            if (task !== last) top = Math.max(top, points[day][task] + best(day - 1, task));
+        }
+        memo.set(key, top);
+        return top;
+    };
+    return best(points.length - 1, 3);
+}
+
+console.log(ninjaTraining([[10, 40, 70], [20, 50, 80], [30, 60, 90]]));  // 210
+console.log(ninjaTraining([[70, 40, 10], [180, 20, 5], [200, 60, 30]]));  // 290
+
+// Time Complexity: O(N) - n days, 3 activities, 3 choices
+// Space Complexity: O(N) - the memory and the call stack
+```
+
+```python
+# Approach: Recursion with memory
+def ninja_training(points):
+    memo = {}
+
+    def best(day, last):
+        if day < 0:
+            return 0
+        key = day * 4 + last
+        if key in memo:
+            return memo[key]
+        top = 0
+        for task in range(3):
+            if task != last:
+                top = max(top, points[day][task] + best(day - 1, task))
+        memo[key] = top
+        return top
+
+    return best(len(points) - 1, 3)
+
+print(ninja_training([[10, 40, 70], [20, 50, 80], [30, 60, 90]]))  # 210
+print(ninja_training([[70, 40, 10], [180, 20, 5], [200, 60, 30]]))  # 290
+
+# Time Complexity: O(N) - n days, 3 activities, 3 choices
+# Space Complexity: O(N) - the memory and the call stack
+```
+
+<a id="73-2d-dp-q1-one-row-per-day"></a>
+
+#### 2. One row per day **T(N), S(1)**
+
+`row[t]` is the best total if today's activity is `t`. The next row comes from it.
+
+```javascript
+// Approach: One row per day
+function ninjaTraining(points) {
+    let row = [0, 0, 0];
+    for (const [a, b, c] of points) {
+        row = [
+            a + Math.max(row[1], row[2]),
+            b + Math.max(row[0], row[2]),
+            c + Math.max(row[0], row[1]),
+        ];
+    }
+    return Math.max(...row);
+}
+
+console.log(ninjaTraining([[10, 40, 70], [20, 50, 80], [30, 60, 90]]));  // 210
+console.log(ninjaTraining([[70, 40, 10], [180, 20, 5], [200, 60, 30]]));  // 290
+
+// Time Complexity: O(N) - 9 steps per day
+// Space Complexity: O(1) - three numbers
+```
+
+```python
+# Approach: One row per day
+def ninja_training(points):
+    row = [0, 0, 0]
+    for a, b, c in points:
+        row = [
+            a + max(row[1], row[2]),
+            b + max(row[0], row[2]),
+            c + max(row[0], row[1]),
+        ]
+    return max(row)
+
+print(ninja_training([[10, 40, 70], [20, 50, 80], [30, 60, 90]]))  # 210
+print(ninja_training([[70, 40, 10], [180, 20, 5], [200, 60, 30]]))  # 290
+
+# Time Complexity: O(N) - 9 steps per day
+# Space Complexity: O(1) - three numbers
+```
+
+> **Interactive animation:** `code 73-q1`
+
+---
+
+<a id="74-dp-on-grids"></a>
+
+## 74. DP on grids
+
+### Theory
+
+The state is a cell. Its answer comes from the cells from which you can arrive, so the table has the shape of the grid.
+
+1. **Ways**: add the cells above and to the left.
+2. **Cheapest path**: own value plus the smallest value of the possible predecessors.
+3. **Obstacles**: a blocked cell has `0` ways or infinite cost.
+4. **Variable end**: if the path may end anywhere in the last row, take the best of that row.
+5. **Two walkers at the same time**: they are always in the same row, so the state is `(row, column 1, column 2)`.
+
+```text
+number of ways, 3 x 3
+
+1  1  1
+1  2  3       2 = 1 + 1,  3 = 1 + 2,  6 = 3 + 3
+1  3  6
+```
+
+> **Analogy** 🧮
+>
+> **Picture it — writing on the floor**
+>
+> Imagine that every tile already shows the best result for reaching it. To fill in your tile, look at the tiles from which you can step onto it. Working row by row, those are always finished.
+
+```javascript
+function waysTable(rows, cols) {
+    const dp = Array.from({ length: rows }, () => Array(cols).fill(1));
+    for (let r = 1; r < rows; r++) {
+        for (let c = 1; c < cols; c++) dp[r][c] = dp[r - 1][c] + dp[r][c - 1];
+    }
+    return dp;
+}
+
+console.log(waysTable(3, 3));  // [ [ 1, 1, 1 ], [ 1, 2, 3 ], [ 1, 3, 6 ] ]
+```
+
+```python
+def ways_table(rows, cols):
+    dp = [[1] * cols for _ in range(rows)]
+    for r in range(1, rows):
+        for c in range(1, cols):
+            dp[r][c] = dp[r - 1][c] + dp[r][c - 1]
+    return dp
+
+print(ways_table(3, 3))  # [[1, 1, 1], [1, 2, 3], [1, 3, 6]]
+```
+
+> **Interactive animation:** `code 74-c1`
+
+> **Tip**
+>
+> One row is usually enough. Read the old value of the cell as "above" and the value just written as "left".
+
+> **Warning**
+>
+> A greedy path (always the cheapest next cell) can lead into an expensive corner. You need the whole table.
+
+> **Key idea**
+>
+> The table looks like the grid. Fill it so that all predecessors are ready.
+
+### Questions
+
+1. Grid unique paths (Core)
+
+A robot starts in the top left corner and moves only right or down. Return the number of paths to the bottom right corner of an `m` by `n` grid.
+
+```text
+m = 3, n = 3 -> 6      m = 3, n = 7 -> 28
+```
+
+<a id="74-dp-on-grids-q1-one-row-of-the-table"></a>
+
+#### 1. One row of the table **T(M * N), S(N)**
+
+Each cell gets the ways from above plus the ways from the left. In the first row and column there is only one way.
+
+```javascript
+// Approach: One row of the table
+function uniquePaths(m, n) {
+    const row = Array(n).fill(1);
+    for (let r = 1; r < m; r++) {
+        for (let c = 1; c < n; c++) row[c] += row[c - 1];
+    }
+    return row[n - 1];
+}
+
+console.log(uniquePaths(3, 3));  // 6
+console.log(uniquePaths(3, 7));  // 28
+
+// Time Complexity: O(M * N) - one addition per cell
+// Space Complexity: O(N) - one row
+```
+
+```python
+# Approach: One row of the table
+def unique_paths(m, n):
+    row = [1] * n
+    for _ in range(1, m):
+        for c in range(1, n):
+            row[c] += row[c - 1]
+    return row[-1]
+
+print(unique_paths(3, 3))  # 6
+print(unique_paths(3, 7))  # 28
+
+# Time Complexity: O(M * N) - one addition per cell
+# Space Complexity: O(N) - one row
+```
+
+<a id="74-dp-on-grids-q1-combinations"></a>
+
+#### 2. Combinations **T(min(M, N)), S(1)**
+
+Every path has `m + n - 2` moves, and `m - 1` of them go down. So the answer is the number of ways to choose these moves.
+
+```javascript
+// Approach: Combinations
+function uniquePaths(m, n) {
+    const total = m + n - 2;
+    const pick = Math.min(m, n) - 1;
+    let ways = 1;
+    for (let i = 1; i <= pick; i++) {
+        ways = (ways * (total - pick + i)) / i;
+    }
+    return ways;
+}
+
+console.log(uniquePaths(3, 3));  // 6
+console.log(uniquePaths(3, 7));  // 28
+
+// Time Complexity: O(min(M, N)) - one multiplication per step
+// Space Complexity: O(1) - one number
+```
+
+```python
+# Approach: Combinations
+def unique_paths(m, n):
+    total = m + n - 2
+    pick = min(m, n) - 1
+    ways = 1
+    for i in range(1, pick + 1):
+        ways = ways * (total - pick + i) // i
+    return ways
+
+print(unique_paths(3, 3))  # 6
+print(unique_paths(3, 7))  # 28
+
+# Time Complexity: O(min(M, N)) - one multiplication per step
+# Space Complexity: O(1) - one number
+```
+
+> **Interactive animation:** `code 74-q1`
+
+2. Unique paths II (Pro)
+
+The same robot, but cells with `1` are blocked.
+
+```text
+0 0 0
+0 1 0     -> 2
+0 0 0
+```
+
+<a id="74-dp-on-grids-q2-blocked-cells-have-zero-ways"></a>
+
+#### 1. Blocked cells have zero ways **T(M * N), S(N)**
+
+Set a blocked cell to `0`. Everything else stays the same, and the zeros spread by themselves. Start the row with one way "above" the first cell.
+
+```javascript
+// Approach: Blocked cells have zero ways
+function uniquePathsWithWalls(grid) {
+    const n = grid[0].length;
+    const row = Array(n).fill(0);
+    row[0] = 1;
+    for (const line of grid) {
+        for (let c = 0; c < n; c++) {
+            if (line[c] === 1) row[c] = 0;
+            else if (c > 0) row[c] += row[c - 1];
+        }
+    }
+    return row[n - 1];
+}
+
+console.log(uniquePathsWithWalls([[0, 0, 0], [0, 1, 0], [0, 0, 0]]));  // 2
+console.log(uniquePathsWithWalls([[1, 0]]));  // 0
+
+// Time Complexity: O(M * N) - one step per cell
+// Space Complexity: O(N) - one row
+```
+
+```python
+# Approach: Blocked cells have zero ways
+def unique_paths_with_walls(grid):
+    n = len(grid[0])
+    row = [0] * n
+    row[0] = 1
+    for line in grid:
+        for c in range(n):
+            if line[c] == 1:
+                row[c] = 0
+            elif c > 0:
+                row[c] += row[c - 1]
+    return row[-1]
+
+print(unique_paths_with_walls([[0, 0, 0], [0, 1, 0], [0, 0, 0]]))  # 2
+print(unique_paths_with_walls([[1, 0]]))  # 0
+
+# Time Complexity: O(M * N) - one step per cell
+# Space Complexity: O(N) - one row
+```
+
+> **Interactive animation:** `code 74-q2`
+
+3. Minimum Falling Path Sum (Core)
+
+Start at any cell in the first row and go down. Each step goes to the cell below, or diagonally below to the left or right. Return the smallest sum.
+
+```text
+2 1 3
+6 5 4     -> 13   (1 + 5 + 7 or 1 + 4 + 8)
+7 8 9
+```
+
+<a id="74-dp-on-grids-q3-best-of-the-three-cells-above"></a>
+
+#### 1. Best of the three cells above **T(N * M), S(M)**
+
+The cheapest way to a cell comes from one of up to three cells above it. The path may end anywhere, so take the smallest value of the last row.
+
+```javascript
+// Approach: Best of the three cells above
+function minFallingPath(matrix) {
+    let row = matrix[0];
+    for (let r = 1; r < matrix.length; r++) {
+        const next = [];
+        for (let c = 0; c < row.length; c++) {
+            const above = Math.min(row[c], row[c - 1] ?? Infinity, row[c + 1] ?? Infinity);
+            next.push(matrix[r][c] + above);
+        }
+        row = next;
+    }
+    return Math.min(...row);
+}
+
+console.log(minFallingPath([[2, 1, 3], [6, 5, 4], [7, 8, 9]]));  // 13
+
+// Time Complexity: O(N * M) - three options per cell
+// Space Complexity: O(M) - one row
+```
+
+```python
+# Approach: Best of the three cells above
+def min_falling_path(matrix):
+    row = matrix[0]
+    for r in range(1, len(matrix)):
+        following = []
+        for c in range(len(row)):
+            above = row[c]
+            if c > 0:
+                above = min(above, row[c - 1])
+            if c + 1 < len(row):
+                above = min(above, row[c + 1])
+            following.append(matrix[r][c] + above)
+        row = following
+    return min(row)
+
+print(min_falling_path([[2, 1, 3], [6, 5, 4], [7, 8, 9]]))  # 13
+
+# Time Complexity: O(N * M) - three options per cell
+# Space Complexity: O(M) - one row
+```
+
+> **Interactive animation:** `code 74-q3`
+
+4. Triangle (Core)
+
+From the top of the triangle go down to one of the two neighbours below. Return the smallest path sum.
+
+```text
+   2
+  3 4
+ 6 5 7      -> 11   (2 + 3 + 5 + 1)
+4 1 8 3
+```
+
+<a id="74-dp-on-grids-q4-work-from-the-bottom-to-the-top"></a>
+
+#### 1. Work from the bottom to the top **T(N^2), S(N)**
+
+From above, the path could end at many places. From below there is only one end: the top. Each number adds the smaller of its two neighbours below. The last value left is the answer, and no border needs a special case.
+
+```javascript
+// Approach: Work from the bottom to the top
+function minTriangle(triangle) {
+    const row = [...triangle[triangle.length - 1]];
+    for (let r = triangle.length - 2; r >= 0; r--) {
+        for (let c = 0; c <= r; c++) {
+            row[c] = triangle[r][c] + Math.min(row[c], row[c + 1]);
+        }
+    }
+    return row[0];
+}
+
+console.log(minTriangle([[2], [3, 4], [6, 5, 7], [4, 1, 8, 3]]));  // 11
+
+// Time Complexity: O(N^2) - one step per number
+// Space Complexity: O(N) - one row
+```
+
+```python
+# Approach: Work from the bottom to the top
+def min_triangle(triangle):
+    row = triangle[-1][:]
+    for r in range(len(triangle) - 2, -1, -1):
+        for c in range(r + 1):
+            row[c] = triangle[r][c] + min(row[c], row[c + 1])
+    return row[0]
+
+print(min_triangle([[2], [3, 4], [6, 5, 7], [4, 1, 8, 3]]))  # 11
+
+# Time Complexity: O(N^2) - one step per number
+# Space Complexity: O(N) - one row
+```
+
+> **Interactive animation:** `code 74-q4`
+
+5. Cherry pickup II (Pro)
+
+Two robots start in the top left and top right corner. In each step both go one row down, to the column below or one column to the left or right. They collect the cherries of their cells; a shared cell counts once. Return the most cherries.
+
+```text
+3 1 1
+2 5 1     -> 24   (left 3+2+5+2 = 12, right 1+5+5+1 = 12)
+1 5 5
+2 1 1
+```
+
+<a id="74-dp-on-grids-q5-state-with-both-columns"></a>
+
+#### 1. State with both columns **T(N * M^2), S(M^2)**
+
+Moving the robots one after another is wrong, because they compete for the same cells. Move them together: they are always in the same row, so the state is the pair of columns. For each pair, try all nine combinations of moves.
+
+```javascript
+// Approach: State with both columns
+function cherryPickup(grid) {
+    const m = grid[0].length;
+    let best = new Map([[`0,${m - 1}`, grid[0][0] + grid[0][m - 1]]]);
+    for (let r = 1; r < grid.length; r++) {
+        const next = new Map();
+        for (const [key, sum] of best) {
+            const [a, b] = key.split(",").map(Number);
+            for (const x of [a - 1, a, a + 1]) {
+                for (const y of [b - 1, b, b + 1]) {
+                    if (x < 0 || y < 0 || x >= m || y >= m) continue;
+                    const got = sum + grid[r][x] + (x === y ? 0 : grid[r][y]);
+                    next.set(`${x},${y}`, Math.max(next.get(`${x},${y}`) ?? 0, got));
+                }
+            }
+        }
+        best = next;
+    }
+    return Math.max(...best.values());
+}
+
+console.log(cherryPickup([[3, 1, 1], [2, 5, 1], [1, 5, 5], [2, 1, 1]]));  // 24
+
+// Time Complexity: O(N * M^2) - nine moves for each pair of columns
+// Space Complexity: O(M^2) - one table for the current row
+```
+
+```python
+# Approach: State with both columns
+def cherry_pickup(grid):
+    m = len(grid[0])
+    best = {(0, m - 1): grid[0][0] + grid[0][m - 1]}
+    for r in range(1, len(grid)):
+        following = {}
+        for (a, b), total in best.items():
+            for x in (a - 1, a, a + 1):
+                for y in (b - 1, b, b + 1):
+                    if x < 0 or y < 0 or x >= m or y >= m:
+                        continue
+                    got = total + grid[r][x] + (0 if x == y else grid[r][y])
+                    following[(x, y)] = max(following.get((x, y), 0), got)
+        best = following
+    return max(best.values())
+
+print(cherry_pickup([[3, 1, 1], [2, 5, 1], [1, 5, 5], [2, 1, 1]]))  # 24
+
+# Time Complexity: O(N * M^2) - nine moves for each pair of columns
+# Space Complexity: O(M^2) - one table for the current row
+```
+
+> **Interactive animation:** `code 74-q5`
+
+6. Count Square Submatrices with All Ones (Pro)
+
+Return how many squares of any size consist of ones only.
+
+```text
+0 1 1 1
+1 1 1 1     -> 15
+0 1 1 1
+```
+
+<a id="74-dp-on-grids-q6-largest-square-that-ends-here"></a>
+
+#### 1. Largest square that ends here **T(N * M), S(M)**
+
+Let `dp` be the side length of the largest square whose bottom right corner is this cell. It is limited by the squares above, left, and diagonally above left: `1 + min` of the three. A cell with side length 3 is the corner of three squares (3, 2 and 1), so simply add up all values.
+
+```javascript
+// Approach: Largest square that ends here
+function countSquares(matrix) {
+    const m = matrix[0].length;
+    let above = Array(m + 1).fill(0), total = 0;
+    for (const line of matrix) {
+        const row = [0];
+        for (let c = 0; c < m; c++) {
+            const side = line[c] === 0 ? 0 : 1 + Math.min(above[c], above[c + 1], row[c]);
+            row.push(side);
+            total += side;
+        }
+        above = row;
+    }
+    return total;
+}
+
+console.log(countSquares([[0, 1, 1, 1], [1, 1, 1, 1], [0, 1, 1, 1]]));  // 15
+
+// Time Complexity: O(N * M) - one step per cell
+// Space Complexity: O(M) - one row
+```
+
+```python
+# Approach: Largest square that ends here
+def count_squares(matrix):
+    m = len(matrix[0])
+    above, total = [0] * (m + 1), 0
+    for line in matrix:
+        row = [0]
+        for c in range(m):
+            side = 0 if line[c] == 0 else 1 + min(above[c], above[c + 1], row[c])
+            row.append(side)
+            total += side
+        above = row
+    return total
+
+print(count_squares([[0, 1, 1, 1], [1, 1, 1, 1], [0, 1, 1, 1]]))  # 15
+
+# Time Complexity: O(N * M) - one step per cell
+# Space Complexity: O(M) - one row
+```
+
+> **Interactive animation:** `code 74-q6`
+
+---
+
+<a id="75-dp-on-stocks"></a>
+
+## 75. DP on stocks
+
+### Theory
+
+All stock problems are one problem with different limits. On each day you are in one of two situations: you own a share, or you do not.
+
+1. **States**: `hold` = most money while you own a share, `free` = most money while you own none.
+2. **Transitions**: buy (`free -> hold`, minus the price), sell (`hold -> free`, plus the price), or do nothing.
+3. **Limits** become an extra part of the state: the number of trades left, or a day of rest.
+4. **Fee**: subtract it once per trade, for example when selling.
+
+```text
+          buy: - price
+   free  -------------->  hold
+    ^  \                  /  |
+    |   \  nothing       /   | nothing
+    |    ------          -----
+    +--------------------+
+          sell: + price
+```
+
+> **Analogy** 🧮
+>
+> **Picture it — your bank account**
+>
+> Every evening you write down two numbers: "money if I own the share tonight" and "money if I do not". Tomorrow's two numbers follow from today's two and the new price.
+
+```javascript
+function dailyStates(prices) {
+    let free = 0, hold = -Infinity;
+    const log = [];
+    for (const p of prices) {
+        [free, hold] = [Math.max(free, hold + p), Math.max(hold, free - p)];
+        log.push([free, hold]);
+    }
+    return log;
+}
+
+console.log(dailyStates([5, 1, 4]));  // [ [ 0, -5 ], [ 0, -1 ], [ 3, -1 ] ]
+```
+
+```python
+def daily_states(prices):
+    free, hold = 0, float("-inf")
+    log = []
+    for p in prices:
+        free, hold = max(free, hold + p), max(hold, free - p)
+        log.append([free, hold])
+    return log
+
+print(daily_states([5, 1, 4]))  # [[0, -5], [0, -1], [3, -1]]
+```
+
+> **Interactive animation:** `code 75-c1`
+
+> **Tip**
+>
+> Learn the version with `hold` and `free`. Then each new stock problem is a change of one line.
+
+> **Warning**
+>
+> Start `hold` with minus infinity. Starting with `0` would mean that you own a share that you never paid for.
+
+> **Key idea**
+>
+> Two states per day, plus whatever the limit needs.
+
+### Questions
+
+1. Best time to buy and sell stock (Core)
+
+Buy once and sell once later. Return the largest profit, or `0`.
+
+```text
+[10, 7, 5, 8, 11, 9] -> 6   (buy at 5, sell at 11)
+```
+
+<a id="75-dp-on-stocks-q1-cheapest-price-so-far"></a>
+
+#### 1. Cheapest price so far **T(N), S(1)**
+
+If you sell today, the best day to buy was the cheapest day before. Keep this price and compare the profit of every day.
+
+```javascript
+// Approach: Cheapest price so far
+function maxProfit(prices) {
+    let cheapest = Infinity, best = 0;
+    for (const p of prices) {
+        cheapest = Math.min(cheapest, p);
+        best = Math.max(best, p - cheapest);
+    }
+    return best;
+}
+
+console.log(maxProfit([10, 7, 5, 8, 11, 9]));  // 6
+console.log(maxProfit([5, 4, 3]));  // 0
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two numbers
+```
+
+```python
+# Approach: Cheapest price so far
+def max_profit(prices):
+    cheapest, best = float("inf"), 0
+    for p in prices:
+        cheapest = min(cheapest, p)
+        best = max(best, p - cheapest)
+    return best
+
+print(max_profit([10, 7, 5, 8, 11, 9]))  # 6
+print(max_profit([5, 4, 3]))  # 0
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two numbers
+```
+
+> **Interactive animation:** `code 75-q1`
+
+2. Best time to buy and sell stock II (Core)
+
+You may trade as often as you like, but own at most one share at a time.
+
+```text
+[9, 2, 6, 4, 7, 3] -> 7   (2 -> 6, 4 -> 7)
+```
+
+<a id="75-dp-on-stocks-q2-two-states"></a>
+
+#### 1. Two states **T(N), S(1)**
+
+Update both states for each day. Both new values use the values of the day before, so change them together.
+
+```javascript
+// Approach: Two states
+function maxProfitMany(prices) {
+    let free = 0, hold = -Infinity;
+    for (const p of prices) {
+        [free, hold] = [Math.max(free, hold + p), Math.max(hold, free - p)];
+    }
+    return free;
+}
+
+console.log(maxProfitMany([9, 2, 6, 4, 7, 3]));  // 7
+console.log(maxProfitMany([5, 4, 3]));  // 0
+
+// Time Complexity: O(N) - one step per day
+// Space Complexity: O(1) - two numbers
+```
+
+```python
+# Approach: Two states
+def max_profit_many(prices):
+    free, hold = 0, float("-inf")
+    for p in prices:
+        free, hold = max(free, hold + p), max(hold, free - p)
+    return free
+
+print(max_profit_many([9, 2, 6, 4, 7, 3]))  # 7
+print(max_profit_many([5, 4, 3]))  # 0
+
+# Time Complexity: O(N) - one step per day
+# Space Complexity: O(1) - two numbers
+```
+
+<a id="75-dp-on-stocks-q2-add-every-rise"></a>
+
+#### 2. Add every rise **T(N), S(1)**
+
+A long rise is the sum of its daily rises. So add every positive difference between two days. This is greedy, and it works only because the number of trades is not limited.
+
+```javascript
+// Approach: Add every rise
+function maxProfitMany(prices) {
+    let profit = 0;
+    for (let i = 1; i < prices.length; i++) {
+        if (prices[i] > prices[i - 1]) profit += prices[i] - prices[i - 1];
+    }
+    return profit;
+}
+
+console.log(maxProfitMany([9, 2, 6, 4, 7, 3]));  // 7
+console.log(maxProfitMany([5, 4, 3]));  // 0
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - one number
+```
+
+```python
+# Approach: Add every rise
+def max_profit_many(prices):
+    profit = 0
+    for i in range(1, len(prices)):
+        if prices[i] > prices[i - 1]:
+            profit += prices[i] - prices[i - 1]
+    return profit
+
+print(max_profit_many([9, 2, 6, 4, 7, 3]))  # 7
+print(max_profit_many([5, 4, 3]))  # 0
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - one number
+```
+
+> **Interactive animation:** `code 75-q2`
+
+3. Best time to buy and sell stock III (Pro)
+
+You may make at most **two** trades.
+
+```text
+[4, 2, 7, 1, 11, 5] -> 15   (2 -> 7, 1 -> 11)
+```
+
+<a id="75-dp-on-stocks-q3-four-states"></a>
+
+#### 1. Four states **T(N), S(1)**
+
+Write out the way through two trades: first bought, first sold, second bought, second sold. Each state is the best amount of money at this point. The second purchase starts with the money of the first sale.
+
+```javascript
+// Approach: Four states
+function maxProfitTwo(prices) {
+    let buy1 = -Infinity, sell1 = 0, buy2 = -Infinity, sell2 = 0;
+    for (const p of prices) {
+        buy1 = Math.max(buy1, -p);
+        sell1 = Math.max(sell1, buy1 + p);
+        buy2 = Math.max(buy2, sell1 - p);
+        sell2 = Math.max(sell2, buy2 + p);
+    }
+    return sell2;
+}
+
+console.log(maxProfitTwo([4, 2, 7, 1, 11, 5]));  // 15
+console.log(maxProfitTwo([1, 3, 2, 8, 4, 9]));  // 12
+
+// Time Complexity: O(N) - four updates per day
+// Space Complexity: O(1) - four numbers
+```
+
+```python
+# Approach: Four states
+def max_profit_two(prices):
+    buy1 = buy2 = float("-inf")
+    sell1 = sell2 = 0
+    for p in prices:
+        buy1 = max(buy1, -p)
+        sell1 = max(sell1, buy1 + p)
+        buy2 = max(buy2, sell1 - p)
+        sell2 = max(sell2, buy2 + p)
+    return sell2
+
+print(max_profit_two([4, 2, 7, 1, 11, 5]))  # 15
+print(max_profit_two([1, 3, 2, 8, 4, 9]))  # 12
+
+# Time Complexity: O(N) - four updates per day
+# Space Complexity: O(1) - four numbers
+```
+
+> **Interactive animation:** `code 75-q3`
+
+4. Best time to buy and sell stock IV (Pro)
+
+You may make at most `k` trades.
+
+```text
+[9, 2, 6, 4, 7, 3], k = 2 -> 7      [3, 2, 6, 5, 0, 3], k = 2 -> 7
+```
+
+<a id="75-dp-on-stocks-q4-a-pair-of-states-per-trade"></a>
+
+#### 1. A pair of states per trade **T(N * K), S(K)**
+
+The four variables of the last problem become two arrays. `hold[t]` and `free[t]` are the best amounts during and after trade number `t`. A purchase for trade `t` uses the money after trade `t - 1`.
+
+```javascript
+// Approach: A pair of states per trade
+function maxProfitK(prices, k) {
+    const hold = Array(k + 1).fill(-Infinity), free = Array(k + 1).fill(0);
+    for (const p of prices) {
+        for (let t = 1; t <= k; t++) {
+            hold[t] = Math.max(hold[t], free[t - 1] - p);
+            free[t] = Math.max(free[t], hold[t] + p);
+        }
+    }
+    return free[k];
+}
+
+console.log(maxProfitK([9, 2, 6, 4, 7, 3], 2));  // 7
+console.log(maxProfitK([3, 2, 6, 5, 0, 3], 2));  // 7
+
+// Time Complexity: O(N * K) - k updates per day
+// Space Complexity: O(K) - two arrays
+```
+
+```python
+# Approach: A pair of states per trade
+def max_profit_k(prices, k):
+    hold, free = [float("-inf")] * (k + 1), [0] * (k + 1)
+    for p in prices:
+        for t in range(1, k + 1):
+            hold[t] = max(hold[t], free[t - 1] - p)
+            free[t] = max(free[t], hold[t] + p)
+    return free[k]
+
+print(max_profit_k([9, 2, 6, 4, 7, 3], 2))  # 7
+print(max_profit_k([3, 2, 6, 5, 0, 3], 2))  # 7
+
+# Time Complexity: O(N * K) - k updates per day
+# Space Complexity: O(K) - two arrays
+```
+
+> **Interactive animation:** `code 75-q4`
+
+5. Best time to buy and sell stock with transaction fees (Core)
+
+Trade as often as you like, but each trade costs a fee.
+
+```text
+[1, 3, 2, 8, 4, 9], fee 2 -> 8   (1 -> 8 minus 2, 4 -> 9 minus 2)
+```
+
+<a id="75-dp-on-stocks-q5-two-states-fee-when-selling"></a>
+
+#### 1. Two states, fee when selling **T(N), S(1)**
+
+Only the sale changes: `hold + price - fee`. Small rises are now not worth a trade, and the maximum decides this automatically. The greedy method of adding every rise is wrong here.
+
+```javascript
+// Approach: Two states, fee when selling
+function maxProfitFee(prices, fee) {
+    let free = 0, hold = -Infinity;
+    for (const p of prices) {
+        [free, hold] = [Math.max(free, hold + p - fee), Math.max(hold, free - p)];
+    }
+    return free;
+}
+
+console.log(maxProfitFee([1, 3, 2, 8, 4, 9], 2));  // 8
+console.log(maxProfitFee([1, 3, 7, 5, 10, 3], 3));  // 6
+
+// Time Complexity: O(N) - one step per day
+// Space Complexity: O(1) - two numbers
+```
+
+```python
+# Approach: Two states, fee when selling
+def max_profit_fee(prices, fee):
+    free, hold = 0, float("-inf")
+    for p in prices:
+        free, hold = max(free, hold + p - fee), max(hold, free - p)
+    return free
+
+print(max_profit_fee([1, 3, 2, 8, 4, 9], 2))  # 8
+print(max_profit_fee([1, 3, 7, 5, 10, 3], 3))  # 6
+
+# Time Complexity: O(N) - one step per day
+# Space Complexity: O(1) - two numbers
+```
+
+> **Interactive animation:** `code 75-q5`
+
+6. Best Time to Buy and Sell Stock with Cooldown (Core)
+
+After a sale you must wait one day before you buy again.
+
+```text
+[1, 2, 3, 0, 2] -> 3   (buy 1, sell 2, wait, buy 0, sell 2)
+```
+
+<a id="75-dp-on-stocks-q6-a-third-state"></a>
+
+#### 1. A third state **T(N), S(1)**
+
+Split "own nothing" in two: `sold` = sold today, `rest` = free and allowed to buy. You can buy only from `rest`, and `sold` becomes `rest` one day later.
+
+```javascript
+// Approach: A third state
+function maxProfitCooldown(prices) {
+    let hold = -Infinity, sold = 0, rest = 0;
+    for (const p of prices) {
+        [hold, sold, rest] = [Math.max(hold, rest - p), hold + p, Math.max(rest, sold)];
+    }
+    return Math.max(sold, rest);
+}
+
+console.log(maxProfitCooldown([1, 2, 3, 0, 2]));  // 3
+console.log(maxProfitCooldown([1]));  // 0
+
+// Time Complexity: O(N) - one step per day
+// Space Complexity: O(1) - three numbers
+```
+
+```python
+# Approach: A third state
+def max_profit_cooldown(prices):
+    hold, sold, rest = float("-inf"), 0, 0
+    for p in prices:
+        hold, sold, rest = max(hold, rest - p), hold + p, max(rest, sold)
+    return max(sold, rest)
+
+print(max_profit_cooldown([1, 2, 3, 0, 2]))  # 3
+print(max_profit_cooldown([1]))  # 0
+
+# Time Complexity: O(N) - one step per day
+# Space Complexity: O(1) - three numbers
+```
+
+> **Interactive animation:** `code 75-q6`
+
+---
+
+<a id="76-dp-on-subsequences"></a>
+
+## 76. DP on subsequences
+
+### Theory
+
+The knapsack family. All problems here ask: which items do I take so that a sum is reached? The state is the index and the remaining sum.
+
+1. **Take or skip**: `f(i, rest) = f(i - 1, rest)` combined with `f(i - 1, rest - item)`.
+2. **Combine** with OR (possible?), plus (how many ways?), or max and min (best value?).
+3. **Each item once** (0/1): with one row, go through the sums from **right to left**.
+4. **Items without limit**: go from **left to right**, so that an item can be used again.
+5. **Translate the story**: partition, difference and target sum all become "subset with sum X".
+
+<a id="76-dp-on-subsequences-the-translation"></a>
+
+#### The translation
+
+1. Two parts with difference `d` and total `S`: the smaller part has the sum `(S - d) / 2`.
+2. Signs `+` and `-` with result `t`: the negative part has the sum `(S - t) / 2`.
+3. Two equal parts: `d = 0`, so the sum is `S / 2`.
+
+> **Analogy** 🧮
+>
+> **Picture it — a row of buckets**
+>
+> Bucket `s` says whether the sum `s` is possible. A new item with value 3 connects each bucket with the one three places to the left. If you go from right to left, the item is used once. From left to right, the bucket you read may already contain the item.
+
+```javascript
+function reachableSums(nums, limit) {
+    const can = Array(limit + 1).fill(false);
+    can[0] = true;
+    for (const x of nums) {
+        for (let s = limit; s >= x; s--) if (can[s - x]) can[s] = true;
+    }
+    return can.map((ok, s) => (ok ? s : -1)).filter((s) => s >= 0);
+}
+
+console.log(reachableSums([2, 3, 7], 10));
+// [
+//   0, 2,  3, 5,
+//   7, 9, 10
+// ]
+```
+
+```python
+def reachable_sums(nums, limit):
+    can = [False] * (limit + 1)
+    can[0] = True
+    for x in nums:
+        for s in range(limit, x - 1, -1):
+            if can[s - x]:
+                can[s] = True
+    return [s for s, ok in enumerate(can) if ok]
+
+print(reachable_sums([2, 3, 7], 10))  # [0, 2, 3, 5, 7, 9, 10]
+```
+
+> **Interactive animation:** `code 76-c1`
+
+> **Tip**
+>
+> Remember the direction with one word: **once, backwards**. Without limit, forwards.
+
+> **Warning**
+>
+> The time is `O(N * sum)`. If the sum can be a billion, this method is not possible, although `N` is small.
+
+> **Key idea**
+>
+> Same table for all. OR, plus, max or min decides what it means.
+
+### Questions
+
+1. Subset sum equals to target (Core)
+
+Return `true` if some subset of `nums` has the sum `target`. All numbers are positive.
+
+```text
+[1, 2, 7, 3], target 6 -> true   (1 + 2 + 3)
+```
+
+<a id="76-dp-on-subsequences-q1-recursion-with-memory"></a>
+
+#### 1. Recursion with memory **T(N * K), S(N * K)**
+
+`f(i, rest)` asks whether the first `i + 1` items can make `rest`. Try without the item, then with it.
+
+```javascript
+// Approach: Recursion with memory
+function subsetSum(nums, target) {
+    const memo = new Map();
+    const f = (i, rest) => {
+        if (rest === 0) return true;
+        if (i < 0 || rest < 0) return false;
+        const key = `${i},${rest}`;
+        if (!memo.has(key)) memo.set(key, f(i - 1, rest) || f(i - 1, rest - nums[i]));
+        return memo.get(key);
+    };
+    return f(nums.length - 1, target);
+}
+
+console.log(subsetSum([1, 2, 7, 3], 6));  // true
+console.log(subsetSum([2, 3, 5], 6));  // false
+
+// Time Complexity: O(N * K) - n indexes times k sums
+// Space Complexity: O(N * K) - the memory and the call stack
+```
+
+```python
+# Approach: Recursion with memory
+def subset_sum(nums, target):
+    memo = {}
+
+    def f(i, rest):
+        if rest == 0:
+            return True
+        if i < 0 or rest < 0:
+            return False
+        key = (i, rest)
+        if key not in memo:
+            memo[key] = f(i - 1, rest) or f(i - 1, rest - nums[i])
+        return memo[key]
+
+    return f(len(nums) - 1, target)
+
+print(subset_sum([1, 2, 7, 3], 6))  # True
+print(subset_sum([2, 3, 5], 6))  # False
+
+# Time Complexity: O(N * K) - n indexes times k sums
+# Space Complexity: O(N * K) - the memory and the call stack
+```
+
+<a id="76-dp-on-subsequences-q1-one-row-from-right-to-left"></a>
+
+#### 2. One row, from right to left **T(N * K), S(K)**
+
+`can[s]` says whether `s` is possible with the items so far. Go backwards, so that `can[s - x]` still belongs to the row without the current item.
+
+```javascript
+// Approach: One row, from right to left
+function subsetSum(nums, target) {
+    const can = Array(target + 1).fill(false);
+    can[0] = true;
+    for (const x of nums) {
+        for (let s = target; s >= x; s--) {
+            can[s] = can[s] || can[s - x];
+        }
+    }
+    return can[target];
+}
+
+console.log(subsetSum([1, 2, 7, 3], 6));  // true
+console.log(subsetSum([2, 3, 5], 6));  // false
+
+// Time Complexity: O(N * K) - one step per item and sum
+// Space Complexity: O(K) - one row
+```
+
+```python
+# Approach: One row, from right to left
+def subset_sum(nums, target):
+    can = [False] * (target + 1)
+    can[0] = True
+    for x in nums:
+        for s in range(target, x - 1, -1):
+            can[s] = can[s] or can[s - x]
+    return can[target]
+
+print(subset_sum([1, 2, 7, 3], 6))  # True
+print(subset_sum([2, 3, 5], 6))  # False
+
+# Time Complexity: O(N * K) - one step per item and sum
+# Space Complexity: O(K) - one row
+```
+
+> **Interactive animation:** `code 76-q1`
+
+2. Partition equal subset sum (Core)
+
+Return `true` if `nums` can be divided into two parts with the same sum.
+
+```text
+[1, 5, 11, 5] -> true   (11 and 1 + 5 + 5)      [1, 2, 3, 5] -> false
+```
+
+<a id="76-dp-on-subsequences-q2-subset-with-half-the-sum"></a>
+
+#### 1. Subset with half the sum **T(N * S), S(S)**
+
+If one part has half of the total, the rest has the other half. So an odd total is impossible, and otherwise this is the subset problem with the target `total / 2`.
+
+```javascript
+// Approach: Subset with half the sum
+function canPartition(nums) {
+    const total = nums.reduce((a, b) => a + b, 0);
+    if (total % 2 === 1) return false;
+    const half = total / 2;
+    const can = Array(half + 1).fill(false);
+    can[0] = true;
+    for (const x of nums) {
+        for (let s = half; s >= x; s--) can[s] = can[s] || can[s - x];
+    }
+    return can[half];
+}
+
+console.log(canPartition([1, 5, 11, 5]));  // true
+console.log(canPartition([1, 2, 3, 5]));  // false
+
+// Time Complexity: O(N * S) - s is half of the total
+// Space Complexity: O(S) - one row
+```
+
+```python
+# Approach: Subset with half the sum
+def can_partition(nums):
+    total = sum(nums)
+    if total % 2 == 1:
+        return False
+    half = total // 2
+    can = [False] * (half + 1)
+    can[0] = True
+    for x in nums:
+        for s in range(half, x - 1, -1):
+            can[s] = can[s] or can[s - x]
+    return can[half]
+
+print(can_partition([1, 5, 11, 5]))  # True
+print(can_partition([1, 2, 3, 5]))  # False
+
+# Time Complexity: O(N * S) - s is half of the total
+# Space Complexity: O(S) - one row
+```
+
+> **Interactive animation:** `code 76-q2`
+
+3. Partition a set into two subsets with minimum absolute sum difference (Pro)
+
+Divide `nums` (all positive) into two parts so that the difference of the sums is as small as possible. Return this difference.
+
+```text
+[1, 7, 14, 5] -> 1   (14 and 1 + 7 + 5)
+```
+
+<a id="76-dp-on-subsequences-q3-best-reachable-sum-below-the-half"></a>
+
+#### 1. Best reachable sum below the half **T(N * S), S(S)**
+
+If one part has the sum `s`, the difference is `total - 2 * s`. So find the largest possible `s` that is not above half of the total. The table of reachable sums tells you.
+
+```javascript
+// Approach: Best reachable sum below the half
+function minDifference(nums) {
+    const total = nums.reduce((a, b) => a + b, 0);
+    const half = Math.floor(total / 2);
+    const can = Array(half + 1).fill(false);
+    can[0] = true;
+    for (const x of nums) {
+        for (let s = half; s >= x; s--) can[s] = can[s] || can[s - x];
+    }
+    let s = half;
+    while (!can[s]) s--;
+    return total - 2 * s;
+}
+
+console.log(minDifference([1, 7, 14, 5]));  // 1
+console.log(minDifference([3, 1, 5, 2, 8]));  // 1
+
+// Time Complexity: O(N * S) - s is half of the total
+// Space Complexity: O(S) - one row
+```
+
+```python
+# Approach: Best reachable sum below the half
+def min_difference(nums):
+    total = sum(nums)
+    half = total // 2
+    can = [False] * (half + 1)
+    can[0] = True
+    for x in nums:
+        for s in range(half, x - 1, -1):
+            can[s] = can[s] or can[s - x]
+    s = half
+    while not can[s]:
+        s -= 1
+    return total - 2 * s
+
+print(min_difference([1, 7, 14, 5]))  # 1
+print(min_difference([3, 1, 5, 2, 8]))  # 1
+
+# Time Complexity: O(N * S) - s is half of the total
+# Space Complexity: O(S) - one row
+```
+
+> **Interactive animation:** `code 76-q3`
+
+4. Count subsets with sum K (Core)
+
+Return the number of subsets with the sum `k`, modulo `10^9 + 7`. Items may be `0`.
+
+```text
+[2, 3, 5, 16, 8, 10], k = 10 -> 3      [0, 1], k = 1 -> 2
+```
+
+<a id="76-dp-on-subsequences-q4-add-instead-of-or"></a>
+
+#### 1. Add instead of OR **T(N * K), S(K)**
+
+`ways[s]` is the number of subsets with the sum `s`. With a new item, all subsets for `s - x` become new subsets for `s`, so add them. A zero doubles every count, and the formula handles that because the loop also runs for `x = 0`.
+
+```javascript
+// Approach: Add instead of OR
+function countSubsets(nums, k) {
+    const ways = Array(k + 1).fill(0);
+    ways[0] = 1;
+    for (const x of nums) {
+        for (let s = k; s >= x; s--) {
+            ways[s] = (ways[s] + ways[s - x]) % 1000000007;
+        }
+    }
+    return ways[k];
+}
+
+console.log(countSubsets([2, 3, 5, 16, 8, 10], 10));  // 3
+console.log(countSubsets([0, 1], 1));  // 2
+
+// Time Complexity: O(N * K) - one step per item and sum
+// Space Complexity: O(K) - one row
+```
+
+```python
+# Approach: Add instead of OR
+def count_subsets(nums, k):
+    ways = [0] * (k + 1)
+    ways[0] = 1
+    for x in nums:
+        for s in range(k, x - 1, -1):
+            ways[s] = (ways[s] + ways[s - x]) % 1000000007
+    return ways[k]
+
+print(count_subsets([2, 3, 5, 16, 8, 10], 10))  # 3
+print(count_subsets([0, 1], 1))  # 2
+
+# Time Complexity: O(N * K) - one step per item and sum
+# Space Complexity: O(K) - one row
+```
+
+> **Interactive animation:** `code 76-q4`
+
+5. Count partitions with given difference (Core)
+
+Divide `nums` into two parts with `sum1 - sum2 = diff` and `sum1 >= sum2`. Return the number of ways.
+
+```text
+[1, 1, 2, 3], diff = 1 -> 3
+```
+
+<a id="76-dp-on-subsequences-q5-translate-into-a-subset-sum"></a>
+
+#### 1. Translate into a subset sum **T(N * S), S(S)**
+
+From `sum1 + sum2 = total` and `sum1 - sum2 = diff` follows `sum2 = (total - diff) / 2`. If this is negative or not a whole number, there is no way. Otherwise count the subsets with this sum.
+
+```javascript
+// Approach: Translate into a subset sum
+function countPartitions(nums, diff) {
+    const total = nums.reduce((a, b) => a + b, 0);
+    const rest = total - diff;
+    if (rest < 0 || rest % 2 === 1) return 0;
+    const target = rest / 2;
+    const ways = Array(target + 1).fill(0);
+    ways[0] = 1;
+    for (const x of nums) {
+        for (let s = target; s >= x; s--) ways[s] += ways[s - x];
+    }
+    return ways[target];
+}
+
+console.log(countPartitions([1, 1, 2, 3], 1));  // 3
+console.log(countPartitions([5, 2, 6, 4], 3));  // 1
+
+// Time Complexity: O(N * S) - s is the sum of the smaller part
+// Space Complexity: O(S) - one row
+```
+
+```python
+# Approach: Translate into a subset sum
+def count_partitions(nums, diff):
+    total = sum(nums)
+    rest = total - diff
+    if rest < 0 or rest % 2 == 1:
+        return 0
+    target = rest // 2
+    ways = [0] * (target + 1)
+    ways[0] = 1
+    for x in nums:
+        for s in range(target, x - 1, -1):
+            ways[s] += ways[s - x]
+    return ways[target]
+
+print(count_partitions([1, 1, 2, 3], 1))  # 3
+print(count_partitions([5, 2, 6, 4], 3))  # 1
+
+# Time Complexity: O(N * S) - s is the sum of the smaller part
+# Space Complexity: O(S) - one row
+```
+
+> **Interactive animation:** `code 76-q5`
+
+6. 0 and 1 Knapsack (Core)
+
+Each item has a weight and a value and can be taken once. Return the largest value for the given capacity.
+
+```text
+weights [1, 2, 4, 5], values [5, 4, 8, 6], capacity 5 -> 13
+```
+
+<a id="76-dp-on-subsequences-q6-recursion-with-memory"></a>
+
+#### 1. Recursion with memory **T(N * W), S(N * W)**
+
+Skip the item, or take it if it fits, and take the larger value.
+
+```javascript
+// Approach: Recursion with memory
+function knapsack(weights, values, capacity) {
+    const memo = new Map();
+    const best = (i, room) => {
+        if (i < 0) return 0;
+        const key = `${i},${room}`;
+        if (memo.has(key)) return memo.get(key);
+        let top = best(i - 1, room);
+        if (weights[i] <= room) top = Math.max(top, values[i] + best(i - 1, room - weights[i]));
+        memo.set(key, top);
+        return top;
+    };
+    return best(weights.length - 1, capacity);
+}
+
+console.log(knapsack([1, 2, 4, 5], [5, 4, 8, 6], 5));  // 13
+
+// Time Complexity: O(N * W) - n items times w capacities
+// Space Complexity: O(N * W) - the memory and the call stack
+```
+
+```python
+# Approach: Recursion with memory
+def knapsack(weights, values, capacity):
+    memo = {}
+
+    def best(i, room):
+        if i < 0:
+            return 0
+        key = (i, room)
+        if key in memo:
+            return memo[key]
+        top = best(i - 1, room)
+        if weights[i] <= room:
+            top = max(top, values[i] + best(i - 1, room - weights[i]))
+        memo[key] = top
+        return top
+
+    return best(len(weights) - 1, capacity)
+
+print(knapsack([1, 2, 4, 5], [5, 4, 8, 6], 5))  # 13
+
+# Time Complexity: O(N * W) - n items times w capacities
+# Space Complexity: O(N * W) - the memory and the call stack
+```
+
+<a id="76-dp-on-subsequences-q6-one-row-from-right-to-left"></a>
+
+#### 2. One row, from right to left **T(N * W), S(W)**
+
+`best[w]` is the largest value for capacity `w`. Backwards means: each item is used at most once.
+
+```javascript
+// Approach: One row, from right to left
+function knapsack(weights, values, capacity) {
+    const best = Array(capacity + 1).fill(0);
+    for (let i = 0; i < weights.length; i++) {
+        for (let w = capacity; w >= weights[i]; w--) {
+            best[w] = Math.max(best[w], values[i] + best[w - weights[i]]);
+        }
+    }
+    return best[capacity];
+}
+
+console.log(knapsack([1, 2, 4, 5], [5, 4, 8, 6], 5));  // 13
+
+// Time Complexity: O(N * W) - one step per item and capacity
+// Space Complexity: O(W) - one row
+```
+
+```python
+# Approach: One row, from right to left
+def knapsack(weights, values, capacity):
+    best = [0] * (capacity + 1)
+    for i in range(len(weights)):
+        for w in range(capacity, weights[i] - 1, -1):
+            best[w] = max(best[w], values[i] + best[w - weights[i]])
+    return best[capacity]
+
+print(knapsack([1, 2, 4, 5], [5, 4, 8, 6], 5))  # 13
+
+# Time Complexity: O(N * W) - one step per item and capacity
+# Space Complexity: O(W) - one row
+```
+
+> **Interactive animation:** `code 76-q6`
+
+7. Minimum coins (Core)
+
+There is an unlimited number of each coin. Return the fewest coins that make `amount`, or `-1`.
+
+```text
+coins [1, 2, 5], amount 11 -> 3   (5 + 5 + 1)
+```
+
+<a id="76-dp-on-subsequences-q7-fewest-coins-for-every-amount"></a>
+
+#### 1. Fewest coins for every amount **T(N * A), S(A)**
+
+To make `a`, the last coin is one of the given ones. So `need[a] = 1 + min(need[a - coin])`. Going forwards allows using a coin again. Always taking the largest coin is wrong: with `[1, 3, 4]` and 6 it gives 3 coins instead of 2.
+
+```javascript
+// Approach: Fewest coins for every amount
+function minCoins(coins, amount) {
+    const need = Array(amount + 1).fill(Infinity);
+    need[0] = 0;
+    for (const coin of coins) {
+        for (let a = coin; a <= amount; a++) {
+            need[a] = Math.min(need[a], need[a - coin] + 1);
+        }
+    }
+    return need[amount] === Infinity ? -1 : need[amount];
+}
+
+console.log(minCoins([1, 2, 5], 11));  // 3
+console.log(minCoins([1, 3, 4], 6));  // 2
+console.log(minCoins([2], 3));  // -1
+
+// Time Complexity: O(N * A) - every coin for every amount
+// Space Complexity: O(A) - one row
+```
+
+```python
+# Approach: Fewest coins for every amount
+def min_coins(coins, amount):
+    need = [float("inf")] * (amount + 1)
+    need[0] = 0
+    for coin in coins:
+        for a in range(coin, amount + 1):
+            need[a] = min(need[a], need[a - coin] + 1)
+    return -1 if need[amount] == float("inf") else need[amount]
+
+print(min_coins([1, 2, 5], 11))  # 3
+print(min_coins([1, 3, 4], 6))  # 2
+print(min_coins([2], 3))  # -1
+
+# Time Complexity: O(N * A) - every coin for every amount
+# Space Complexity: O(A) - one row
+```
+
+> **Interactive animation:** `code 76-q7`
+
+8. Target sum (Core)
+
+Put `+` or `-` in front of every number. Return the number of ways to get `target`.
+
+```text
+[1, 2, 7, 1, 5], target 4 -> 2
+```
+
+<a id="76-dp-on-subsequences-q8-try-both-signs-with-memory"></a>
+
+#### 1. Try both signs with memory **T(N * S), S(N * S)**
+
+Each number has two choices. The state is the index and the sum so far, which may be negative.
+
+```javascript
+// Approach: Try both signs with memory
+function targetSum(nums, target) {
+    const memo = new Map();
+    const f = (i, sum) => {
+        if (i === nums.length) return sum === target ? 1 : 0;
+        const key = `${i},${sum}`;
+        if (!memo.has(key)) memo.set(key, f(i + 1, sum + nums[i]) + f(i + 1, sum - nums[i]));
+        return memo.get(key);
+    };
+    return f(0, 0);
+}
+
+console.log(targetSum([1, 2, 7, 1, 5], 4));  // 2
+console.log(targetSum([1], 2));  // 0
+
+// Time Complexity: O(N * S) - n indexes times the possible sums
+// Space Complexity: O(N * S) - the memory and the call stack
+```
+
+```python
+# Approach: Try both signs with memory
+def target_sum(nums, target):
+    memo = {}
+
+    def f(i, total):
+        if i == len(nums):
+            return 1 if total == target else 0
+        key = (i, total)
+        if key not in memo:
+            memo[key] = f(i + 1, total + nums[i]) + f(i + 1, total - nums[i])
+        return memo[key]
+
+    return f(0, 0)
+
+print(target_sum([1, 2, 7, 1, 5], 4))  # 2
+print(target_sum([1], 2))  # 0
+
+# Time Complexity: O(N * S) - n indexes times the possible sums
+# Space Complexity: O(N * S) - the memory and the call stack
+```
+
+<a id="76-dp-on-subsequences-q8-translate-into-a-subset-sum"></a>
+
+#### 2. Translate into a subset sum **T(N * S), S(S)**
+
+The positive part minus the negative part is `target`. That is "partitions with a given difference": count the subsets with the sum `(total - target) / 2`.
+
+```javascript
+// Approach: Translate into a subset sum
+function targetSum(nums, target) {
+    const total = nums.reduce((a, b) => a + b, 0);
+    const rest = total - target;
+    if (rest < 0 || rest % 2 !== 0) return 0;
+    const ways = Array(rest / 2 + 1).fill(0);
+    ways[0] = 1;
+    for (const x of nums) {
+        for (let s = rest / 2; s >= x; s--) ways[s] += ways[s - x];
+    }
+    return ways[rest / 2];
+}
+
+console.log(targetSum([1, 2, 7, 1, 5], 4));  // 2
+console.log(targetSum([1], 2));  // 0
+
+// Time Complexity: O(N * S) - s is the sum of the negative part
+// Space Complexity: O(S) - one row
+```
+
+```python
+# Approach: Translate into a subset sum
+def target_sum(nums, target):
+    total = sum(nums)
+    rest = total - target
+    if rest < 0 or rest % 2 != 0:
+        return 0
+    half = rest // 2
+    ways = [0] * (half + 1)
+    ways[0] = 1
+    for x in nums:
+        for s in range(half, x - 1, -1):
+            ways[s] += ways[s - x]
+    return ways[half]
+
+print(target_sum([1, 2, 7, 1, 5], 4))  # 2
+print(target_sum([1], 2))  # 0
+
+# Time Complexity: O(N * S) - s is the sum of the negative part
+# Space Complexity: O(S) - one row
+```
+
+> **Interactive animation:** `code 76-q8`
+
+9. Coin change II (Pro)
+
+There is an unlimited number of each coin. Return the number of **combinations** that make `amount`. The order does not matter.
+
+```text
+coins [1, 2, 5], amount 5 -> 4   (5, 2+2+1, 2+1+1+1, 1+1+1+1+1)
+```
+
+<a id="76-dp-on-subsequences-q9-coins-outside-amounts-inside"></a>
+
+#### 1. Coins outside, amounts inside **T(N * A), S(A)**
+
+Handle one coin after another. So every combination is counted in the fixed order of the coins, and `1 + 2` and `2 + 1` are the same. If you swap the two loops, you count ordered sequences, which is another problem.
+
+```javascript
+// Approach: Coins outside, amounts inside
+function countChange(coins, amount) {
+    const ways = Array(amount + 1).fill(0);
+    ways[0] = 1;
+    for (const coin of coins) {
+        for (let a = coin; a <= amount; a++) {
+            ways[a] += ways[a - coin];
+        }
+    }
+    return ways[amount];
+}
+
+console.log(countChange([1, 2, 5], 5));  // 4
+console.log(countChange([2], 3));  // 0
+
+// Time Complexity: O(N * A) - every coin for every amount
+// Space Complexity: O(A) - one row
+```
+
+```python
+# Approach: Coins outside, amounts inside
+def count_change(coins, amount):
+    ways = [0] * (amount + 1)
+    ways[0] = 1
+    for coin in coins:
+        for a in range(coin, amount + 1):
+            ways[a] += ways[a - coin]
+    return ways[amount]
+
+print(count_change([1, 2, 5], 5))  # 4
+print(count_change([2], 3))  # 0
+
+# Time Complexity: O(N * A) - every coin for every amount
+# Space Complexity: O(A) - one row
+```
+
+> **Interactive animation:** `code 76-q9`
+
+10. Unbounded knapsack (Core)
+
+Like the 0/1 knapsack, but every item may be taken any number of times.
+
+```text
+weights [2, 4, 6], values [5, 11, 13], capacity 10 -> 27   (4 + 4 + 2)
+```
+
+<a id="76-dp-on-subsequences-q10-one-row-from-left-to-right"></a>
+
+#### 1. One row, from left to right **T(N * W), S(W)**
+
+The only difference to 0/1 is the direction. Going forwards, `best[w - weight]` may already contain the item, so it can be taken again.
+
+```javascript
+// Approach: One row, from left to right
+function unboundedKnapsack(weights, values, capacity) {
+    const best = Array(capacity + 1).fill(0);
+    for (let i = 0; i < weights.length; i++) {
+        for (let w = weights[i]; w <= capacity; w++) {
+            best[w] = Math.max(best[w], values[i] + best[w - weights[i]]);
+        }
+    }
+    return best[capacity];
+}
+
+console.log(unboundedKnapsack([2, 4, 6], [5, 11, 13], 10));  // 27
+
+// Time Complexity: O(N * W) - one step per item and capacity
+// Space Complexity: O(W) - one row
+```
+
+```python
+# Approach: One row, from left to right
+def unbounded_knapsack(weights, values, capacity):
+    best = [0] * (capacity + 1)
+    for i in range(len(weights)):
+        for w in range(weights[i], capacity + 1):
+            best[w] = max(best[w], values[i] + best[w - weights[i]])
+    return best[capacity]
+
+print(unbounded_knapsack([2, 4, 6], [5, 11, 13], 10))  # 27
+
+# Time Complexity: O(N * W) - one step per item and capacity
+# Space Complexity: O(W) - one row
+```
+
+> **Interactive animation:** `code 76-q10`
+
+11. Rod cutting problem (Pro)
+
+`price[i]` is the price of a piece with length `i + 1`. Cut a rod of length `n` so that the pieces bring the most money.
+
+```text
+price [1, 6, 8, 9, 10, 19, 7, 20], n = 8 -> 25   (2 + 6)
+```
+
+<a id="76-dp-on-subsequences-q11-knapsack-with-lengths"></a>
+
+#### 1. Knapsack with lengths **T(N^2), S(N)**
+
+A piece length is an item: its weight is the length, its value is the price, and it can be used any number of times. The rod is the bag.
+
+```javascript
+// Approach: Knapsack with lengths
+function cutRod(price) {
+    const n = price.length;
+    const best = Array(n + 1).fill(0);
+    for (let piece = 1; piece <= n; piece++) {
+        for (let length = piece; length <= n; length++) {
+            best[length] = Math.max(best[length], price[piece - 1] + best[length - piece]);
+        }
+    }
+    return best[n];
+}
+
+console.log(cutRod([1, 6, 8, 9, 10, 19, 7, 20]));  // 25
+console.log(cutRod([1, 5, 8, 9]));  // 10
+
+// Time Complexity: O(N^2) - n piece lengths for n rod lengths
+// Space Complexity: O(N) - one row
+```
+
+```python
+# Approach: Knapsack with lengths
+def cut_rod(price):
+    n = len(price)
+    best = [0] * (n + 1)
+    for piece in range(1, n + 1):
+        for length in range(piece, n + 1):
+            best[length] = max(best[length], price[piece - 1] + best[length - piece])
+    return best[n]
+
+print(cut_rod([1, 6, 8, 9, 10, 19, 7, 20]))  # 25
+print(cut_rod([1, 5, 8, 9]))  # 10
+
+# Time Complexity: O(N^2) - n piece lengths for n rod lengths
+# Space Complexity: O(N) - one row
+```
+
+> **Interactive animation:** `code 76-q11`
+
+---
+
+<a id="77-lis"></a>
+
+## 77. LIS
+
+### Theory
+
+A subsequence that grows: numbers, divisors or words. The state is always "the best chain that **ends** at item i".
+
+- **Compare with all earlier items** `O(N^2)` <!-- ok -->
+- **Binary search** `O(N log N)` <!-- great -->
+
+1. **State**: `dp[i]` = length of the longest chain ending at `i`.
+2. **Transition**: look at every earlier item `j` that may stand before `i`, and take `dp[j] + 1`.
+3. **Answer**: the largest value in `dp`, not the last one.
+4. **Print the chain**: remember for each item which one stands before it, then walk back.
+5. **Other rules, same table**: "is divisible", "one letter more", "first up, then down".
+
+```text
+nums   10  9  2  5  3  7
+dp      1  1  1  2  2  3        7 can follow 5 (2 + 1) or 3 (2 + 1)
+```
+
+> **Analogy** 🧮
+>
+> **Picture it — patience, the card game**
+>
+> Put each card on the first pile whose top card is not smaller, or start a new pile on the right. The number of piles at the end is the length of the longest increasing subsequence. The tops are always sorted, so binary search finds the pile.
+
+```javascript
+function chainLengths(nums) {
+    const dp = [];
+    for (let i = 0; i < nums.length; i++) {
+        let best = 1;
+        for (let j = 0; j < i; j++) if (nums[j] < nums[i]) best = Math.max(best, dp[j] + 1);
+        dp.push(best);
+    }
+    return dp;
+}
+
+console.log(chainLengths([10, 9, 2, 5, 3, 7]));  // [ 1, 1, 1, 2, 2, 3 ]
+```
+
+```python
+def chain_lengths(nums):
+    dp = []
+    for i in range(len(nums)):
+        best = 1
+        for j in range(i):
+            if nums[j] < nums[i]:
+                best = max(best, dp[j] + 1)
+        dp.append(best)
+    return dp
+
+print(chain_lengths([10, 9, 2, 5, 3, 7]))  # [1, 1, 1, 2, 2, 3]
+```
+
+> **Interactive animation:** `code 77-c1`
+
+> **Tip**
+>
+> If the order of the input does not matter (divisors, words), sort first. Then possible predecessors always stand earlier.
+
+> **Warning**
+>
+> The array of pile tops is **not** a valid subsequence. Only its length is right.
+
+> **Key idea**
+>
+> Best chain that ends here = 1 + best chain that may stand before it.
+
+### Questions
+
+1. Longest Increasing Subsequence (Core)
+
+Return the length of the longest strictly increasing subsequence.
+
+```text
+[10, 9, 2, 5, 3, 7, 101, 18] -> 4   (2, 3, 7, 18)
+```
+
+<a id="77-lis-q1-compare-with-all-earlier-items"></a>
+
+#### 1. Compare with all earlier items **T(N^2), S(N)**
+
+For each item look at all smaller items before it. The longest of their chains grows by one.
+
+```javascript
+// Approach: Compare with all earlier items
+function lis(nums) {
+    const dp = Array(nums.length).fill(1);
+    for (let i = 0; i < nums.length; i++) {
+        for (let j = 0; j < i; j++) {
+            if (nums[j] < nums[i]) dp[i] = Math.max(dp[i], dp[j] + 1);
+        }
+    }
+    return Math.max(...dp);
+}
+
+console.log(lis([10, 9, 2, 5, 3, 7, 101, 18]));  // 4
+console.log(lis([7, 7, 7]));  // 1
+
+// Time Complexity: O(N^2) - every pair of items
+// Space Complexity: O(N) - the table
+```
+
+```python
+# Approach: Compare with all earlier items
+def lis(nums):
+    dp = [1] * len(nums)
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[j] < nums[i]:
+                dp[i] = max(dp[i], dp[j] + 1)
+    return max(dp)
+
+print(lis([10, 9, 2, 5, 3, 7, 101, 18]))  # 4
+print(lis([7, 7, 7]))  # 1
+
+# Time Complexity: O(N^2) - every pair of items
+# Space Complexity: O(N) - the table
+```
+
+<a id="77-lis-q1-smallest-last-value-and-binary-search"></a>
+
+#### 2. Smallest last value and binary search **T(N log N), S(N)**
+
+`tails[k]` is the smallest possible last value of a chain with `k + 1` items. A small last value is good, because more numbers can follow. A new item replaces the first value that is not smaller. If there is none, the longest chain grows.
+
+```javascript
+// Approach: Smallest last value and binary search
+function lis(nums) {
+    const tails = [];
+    for (const x of nums) {
+        let low = 0, high = tails.length;
+        while (low < high) {
+            const mid = (low + high) >> 1;
+            if (tails[mid] < x) low = mid + 1;
+            else high = mid;
+        }
+        tails[low] = x;
+    }
+    return tails.length;
+}
+
+console.log(lis([10, 9, 2, 5, 3, 7, 101, 18]));  // 4
+console.log(lis([7, 7, 7]));  // 1
+
+// Time Complexity: O(N log N) - one binary search per item
+// Space Complexity: O(N) - the array of last values
+```
+
+```python
+# Approach: Smallest last value and binary search
+def lis(nums):
+    tails = []
+    for x in nums:
+        low, high = 0, len(tails)
+        while low < high:
+            mid = (low + high) >> 1
+            if tails[mid] < x:
+                low = mid + 1
+            else:
+                high = mid
+        if low == len(tails):
+            tails.append(x)
+        else:
+            tails[low] = x
+    return len(tails)
+
+print(lis([10, 9, 2, 5, 3, 7, 101, 18]))  # 4
+print(lis([7, 7, 7]))  # 1
+
+# Time Complexity: O(N log N) - one binary search per item
+# Space Complexity: O(N) - the array of last values
+```
+
+> **Interactive animation:** `code 77-q1`
+
+2. Print Longest Increasing Subsequence (Pro)
+
+Return one longest increasing subsequence. If there are several, return the one whose items appear first in the array.
+
+```text
+[10, 22, 9, 33, 21, 50, 41, 60, 80] -> [10, 22, 33, 50, 60, 80]
+```
+
+<a id="77-lis-q2-remember-the-item-before"></a>
+
+#### 1. Remember the item before **T(N^2), S(N)**
+
+Whenever a chain gets longer, store where it came from. Start at the item with the longest chain, follow the links back, and reverse. Using a strict `>` keeps the first possibility that was found.
+
+```javascript
+// Approach: Remember the item before
+function printLis(nums) {
+    const dp = Array(nums.length).fill(1), before = Array(nums.length).fill(-1);
+    let last = 0;
+    for (let i = 0; i < nums.length; i++) {
+        for (let j = 0; j < i; j++) {
+            if (nums[j] < nums[i] && dp[j] + 1 > dp[i]) {
+                dp[i] = dp[j] + 1;
+                before[i] = j;
+            }
+        }
+        if (dp[i] > dp[last]) last = i;
+    }
+    const chain = [];
+    for (let i = last; i !== -1; i = before[i]) chain.push(nums[i]);
+    return chain.reverse();
+}
+
+console.log(printLis([10, 22, 9, 33, 21, 50, 41, 60, 80]));  // [ 10, 22, 33, 50, 60, 80 ]
+
+// Time Complexity: O(N^2) - every pair of items
+// Space Complexity: O(N) - the table and the links
+```
+
+```python
+# Approach: Remember the item before
+def print_lis(nums):
+    dp, before = [1] * len(nums), [-1] * len(nums)
+    last = 0
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[j] < nums[i] and dp[j] + 1 > dp[i]:
+                dp[i] = dp[j] + 1
+                before[i] = j
+        if dp[i] > dp[last]:
+            last = i
+    chain, i = [], last
+    while i != -1:
+        chain.append(nums[i])
+        i = before[i]
+    return chain[::-1]
+
+print(print_lis([10, 22, 9, 33, 21, 50, 41, 60, 80]))  # [10, 22, 33, 50, 60, 80]
+
+# Time Complexity: O(N^2) - every pair of items
+# Space Complexity: O(N) - the table and the links
+```
+
+> **Interactive animation:** `code 77-q2`
+
+3. Largest Divisible Subset (Core)
+
+Return the largest subset in which every pair divides: one number is a multiple of the other.
+
+```text
+[3, 5, 10, 20, 21] -> [5, 10, 20]
+```
+
+<a id="77-lis-q3-sort-then-lis-with-division"></a>
+
+#### 1. Sort, then LIS with division **T(N^2), S(N)**
+
+Sort the numbers. If `b` is divisible by `a` and `c` by `b`, then `c` is divisible by `a` too. So it is enough to check the **last** number of a chain, and the problem becomes the LIS with another condition.
+
+```javascript
+// Approach: Sort, then LIS with division
+function divisibleSubset(nums) {
+    nums.sort((a, b) => a - b);
+    const dp = Array(nums.length).fill(1), before = Array(nums.length).fill(-1);
+    let last = 0;
+    for (let i = 0; i < nums.length; i++) {
+        for (let j = 0; j < i; j++) {
+            if (nums[i] % nums[j] === 0 && dp[j] + 1 > dp[i]) {
+                dp[i] = dp[j] + 1;
+                before[i] = j;
+            }
+        }
+        if (dp[i] > dp[last]) last = i;
+    }
+    const chain = [];
+    for (let i = last; i !== -1; i = before[i]) chain.push(nums[i]);
+    return chain.reverse();
+}
+
+console.log(divisibleSubset([3, 5, 10, 20, 21]));  // [ 5, 10, 20 ]
+console.log(divisibleSubset([1, 2, 4, 8]));  // [ 1, 2, 4, 8 ]
+
+// Time Complexity: O(N^2) - every pair of items
+// Space Complexity: O(N) - the table and the links
+```
+
+```python
+# Approach: Sort, then LIS with division
+def divisible_subset(nums):
+    nums.sort()
+    dp, before = [1] * len(nums), [-1] * len(nums)
+    last = 0
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[i] % nums[j] == 0 and dp[j] + 1 > dp[i]:
+                dp[i] = dp[j] + 1
+                before[i] = j
+        if dp[i] > dp[last]:
+            last = i
+    chain, i = [], last
+    while i != -1:
+        chain.append(nums[i])
+        i = before[i]
+    return chain[::-1]
+
+print(divisible_subset([3, 5, 10, 20, 21]))  # [5, 10, 20]
+print(divisible_subset([1, 2, 4, 8]))  # [1, 2, 4, 8]
+
+# Time Complexity: O(N^2) - every pair of items
+# Space Complexity: O(N) - the table and the links
+```
+
+> **Interactive animation:** `code 77-q3`
+
+4. Longest String Chain (Core)
+
+A word comes before another one if you can insert exactly one letter to get it. Return the length of the longest chain of words.
+
+```text
+[a, ab, abc, abcd, abcde] -> 5      [xbc, pcxbcf, xb, cxbc, pcxbc] -> 5
+```
+
+<a id="77-lis-q4-sort-by-length-remove-one-letter"></a>
+
+#### 1. Sort by length, remove one letter **T(N log N + N * L^2), S(N * L)**
+
+Instead of comparing all pairs, remove each letter of a word and look up the shorter word in a map. Sorting by length makes sure that shorter words are finished.
+
+```javascript
+// Approach: Sort by length, remove one letter
+function longestChain(words) {
+    words.sort((a, b) => a.length - b.length);
+    const best = new Map();
+    let longest = 0;
+    for (const word of words) {
+        let chain = 1;
+        for (let i = 0; i < word.length; i++) {
+            const shorter = word.slice(0, i) + word.slice(i + 1);
+            chain = Math.max(chain, (best.get(shorter) ?? 0) + 1);
+        }
+        best.set(word, chain);
+        longest = Math.max(longest, chain);
+    }
+    return longest;
+}
+
+console.log(longestChain(["a", "ab", "abc", "abcd", "abcde"]));  // 5
+console.log(longestChain(["xbc", "pcxbcf", "xb", "cxbc", "pcxbc"]));  // 5
+
+// Time Complexity: O(N log N + N * L^2) - l is the word length: l words with one letter less, each copied in l steps
+// Space Complexity: O(N * L) - one map entry per word
+```
+
+```python
+# Approach: Sort by length, remove one letter
+def longest_chain(words):
+    words.sort(key=len)
+    best, longest = {}, 0
+    for word in words:
+        chain = 1
+        for i in range(len(word)):
+            shorter = word[:i] + word[i + 1:]
+            chain = max(chain, best.get(shorter, 0) + 1)
+        best[word] = chain
+        longest = max(longest, chain)
+    return longest
+
+print(longest_chain(["a", "ab", "abc", "abcd", "abcde"]))  # 5
+print(longest_chain(["xbc", "pcxbcf", "xb", "cxbc", "pcxbc"]))  # 5
+
+# Time Complexity: O(N log N + N * L^2) - l is the word length: l words with one letter less, each copied in l steps
+# Space Complexity: O(N * L) - one map entry per word
+```
+
+> **Interactive animation:** `code 77-q4`
+
+5. Longest Bitonic Subsequence (Core)
+
+A bitonic sequence first rises and then falls. Only rising or only falling is allowed too. Return the largest length.
+
+```text
+[5, 1, 4, 2, 3, 6, 8, 7] -> 6   (1, 2, 3, 6, 8, 7)
+```
+
+<a id="77-lis-q5-lis-from-both-sides"></a>
+
+#### 1. LIS from both sides **T(N^2), S(N)**
+
+Choose the peak. To its left you need the longest rising chain that ends there, to its right the longest falling one that starts there. The second one is an LIS of the reversed array. The peak is counted twice, so subtract 1.
+
+```javascript
+// Approach: LIS from both sides
+function longestBitonic(nums) {
+    const chains = (a) => {
+        const dp = Array(a.length).fill(1);
+        for (let i = 0; i < a.length; i++) {
+            for (let j = 0; j < i; j++) if (a[j] < a[i]) dp[i] = Math.max(dp[i], dp[j] + 1);
+        }
+        return dp;
+    };
+    const up = chains(nums);
+    const down = chains([...nums].reverse()).reverse();
+    let best = 0;
+    for (let i = 0; i < nums.length; i++) best = Math.max(best, up[i] + down[i] - 1);
+    return best;
+}
+
+console.log(longestBitonic([5, 1, 4, 2, 3, 6, 8, 7]));  // 6
+console.log(longestBitonic([10, 20, 30]));  // 3
+
+// Time Complexity: O(N^2) - two LIS tables
+// Space Complexity: O(N) - two tables
+```
+
+```python
+# Approach: LIS from both sides
+def longest_bitonic(nums):
+    def chains(a):
+        dp = [1] * len(a)
+        for i in range(len(a)):
+            for j in range(i):
+                if a[j] < a[i]:
+                    dp[i] = max(dp[i], dp[j] + 1)
+        return dp
+
+    up = chains(nums)
+    down = chains(nums[::-1])[::-1]
+    best = 0
+    for i in range(len(nums)):
+        best = max(best, up[i] + down[i] - 1)
+    return best
+
+print(longest_bitonic([5, 1, 4, 2, 3, 6, 8, 7]))  # 6
+print(longest_bitonic([10, 20, 30]))  # 3
+
+# Time Complexity: O(N^2) - two LIS tables
+# Space Complexity: O(N) - two tables
+```
+
+> **Interactive animation:** `code 77-q5`
+
+6. Number of Longest Increasing Subsequences (Core)
+
+Return how many longest increasing subsequences there are.
+
+```text
+[1, 3, 5, 4, 7] -> 2   (1 3 5 7 and 1 3 4 7)      [2, 2, 2] -> 3
+```
+
+<a id="77-lis-q6-length-and-count-together"></a>
+
+#### 1. Length and count together **T(N^2), S(N)**
+
+Keep two values for each item: the length of its longest chain and the number of ways to build it. A **longer** chain replaces the count, an **equally long** one adds to it. This is the same idea as counting shortest paths.
+
+```javascript
+// Approach: Length and count together
+function countLis(nums) {
+    const n = nums.length;
+    const length = Array(n).fill(1), ways = Array(n).fill(1);
+    for (let i = 0; i < n; i++) {
+        for (let j = 0; j < i; j++) {
+            if (nums[j] >= nums[i]) continue;
+            if (length[j] + 1 > length[i]) {
+                length[i] = length[j] + 1;
+                ways[i] = ways[j];
+            } else if (length[j] + 1 === length[i]) {
+                ways[i] += ways[j];
+            }
+        }
+    }
+    const longest = Math.max(...length);
+    let total = 0;
+    for (let i = 0; i < n; i++) if (length[i] === longest) total += ways[i];
+    return total;
+}
+
+console.log(countLis([1, 3, 5, 4, 7]));  // 2
+console.log(countLis([2, 2, 2]));  // 3
+
+// Time Complexity: O(N^2) - every pair of items
+// Space Complexity: O(N) - two tables
+```
+
+```python
+# Approach: Length and count together
+def count_lis(nums):
+    n = len(nums)
+    length, ways = [1] * n, [1] * n
+    for i in range(n):
+        for j in range(i):
+            if nums[j] >= nums[i]:
+                continue
+            if length[j] + 1 > length[i]:
+                length[i] = length[j] + 1
+                ways[i] = ways[j]
+            elif length[j] + 1 == length[i]:
+                ways[i] += ways[j]
+    longest = max(length)
+    total = 0
+    for i in range(n):
+        if length[i] == longest:
+            total += ways[i]
+    return total
+
+print(count_lis([1, 3, 5, 4, 7]))  # 2
+print(count_lis([2, 2, 2]))  # 3
+
+# Time Complexity: O(N^2) - every pair of items
+# Space Complexity: O(N) - two tables
+```
+
+> **Interactive animation:** `code 77-q6`
+
+---
+
+<a id="78-dp-on-strings"></a>
+
+## 78. DP on strings
+
+### Theory
+
+Two strings, two indexes. The table has one row for each letter of the first string and one column for each letter of the second, and each cell compares the last two letters.
+
+1. **State**: `dp[i][j]` = answer for the first `i` letters of `a` and the first `j` letters of `b`.
+2. **Letters are equal**: use the diagonal cell `dp[i - 1][j - 1]`.
+3. **Letters are different**: drop one letter, from the cell above or from the left.
+4. **Row 0 and column 0** stand for an empty string. They hold the base cases.
+5. **One string only?** Compare it with its own reverse, or use a start and an end as the state.
+
+<a id="78-dp-on-strings-one-table-many-problems"></a>
+
+#### One table, many problems
+
+1. Longest common subsequence (LCS): the longest palindromic subsequence is the LCS with the reversed string.
+2. Fewest insertions for a palindrome: `n - palindrome`.
+3. From `a` to `b` with insertions and deletions: `n + m - 2 * LCS`.
+4. Shortest string that contains both: length `n + m - LCS`.
+
+```text
+        ""  a  c  e
+   ""    0  0  0  0
+   a     0  1  1  1
+   b     0  1  1  1
+   c     0  1  2  2       LCS("abcde", "ace") = 3
+   d     0  1  2  2
+   e     0  1  2  3
+```
+
+> **Analogy** 🧮
+>
+> **Picture it — two people reading lists aloud**
+>
+> Both have a list and want to find common items in the same order. If the current items are equal, both cross them out. If not, one of them moves on, and you must try both possibilities, because you do not know which one is better.
+
+```javascript
+function lcsTable(a, b) {
+    const dp = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+    for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+            if (a[i - 1] === b[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;
+            else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+        }
+    }
+    return dp;
+}
+
+console.log(lcsTable("abc", "ac"));  // [ [ 0, 0, 0 ], [ 0, 1, 1 ], [ 0, 1, 1 ], [ 0, 1, 2 ] ]
+```
+
+```python
+def lcs_table(a, b):
+    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+    return dp
+
+print(lcs_table("abc", "ac"))  # [[0, 0, 0], [0, 1, 1], [0, 1, 1], [0, 1, 2]]
+```
+
+> **Interactive animation:** `code 78-c1`
+
+> **Tip**
+>
+> Draw the table for two words with three letters and fill it by hand. After that the formula is easy to remember.
+
+> **Warning**
+>
+> Row `i` belongs to the letter `a[i - 1]`. Mixing up `i` and `i - 1` is the most common mistake here.
+
+> **Key idea**
+>
+> Equal: diagonal. Different: up or left. Then ask how your problem changes these two lines.
+
+### Questions
+
+1. Longest common subsequence (Core)
+
+Return the length of the longest sequence of letters that appears in both strings in the same order.
+
+```text
+"abcde", "ace" -> 3
+```
+
+<a id="78-dp-on-strings-q1-recursion-with-memory"></a>
+
+#### 1. Recursion with memory **T(N * M), S(N * M)**
+
+Compare the last letters. If they are equal, they belong to the answer, and both strings get shorter. If not, drop one letter from either string and take the better result.
+
+```javascript
+// Approach: Recursion with memory
+function lcs(a, b) {
+    const memo = new Map();
+    const f = (i, j) => {
+        if (i < 0 || j < 0) return 0;
+        const key = `${i},${j}`;
+        if (memo.has(key)) return memo.get(key);
+        let best;
+        if (a[i] === b[j]) best = 1 + f(i - 1, j - 1);
+        else best = Math.max(f(i - 1, j), f(i, j - 1));
+        memo.set(key, best);
+        return best;
+    };
+    return f(a.length - 1, b.length - 1);
+}
+
+console.log(lcs("abcde", "ace"));  // 3
+console.log(lcs("abc", "xyz"));  // 0
+
+// Time Complexity: O(N * M) - one calculation per pair of positions
+// Space Complexity: O(N * M) - the memory and the call stack
+```
+
+```python
+# Approach: Recursion with memory
+def lcs(a, b):
+    memo = {}
+
+    def f(i, j):
+        if i < 0 or j < 0:
+            return 0
+        key = (i, j)
+        if key in memo:
+            return memo[key]
+        if a[i] == b[j]:
+            best = 1 + f(i - 1, j - 1)
+        else:
+            best = max(f(i - 1, j), f(i, j - 1))
+        memo[key] = best
+        return best
+
+    return f(len(a) - 1, len(b) - 1)
+
+print(lcs("abcde", "ace"))  # 3
+print(lcs("abc", "xyz"))  # 0
+
+# Time Complexity: O(N * M) - one calculation per pair of positions
+# Space Complexity: O(N * M) - the memory and the call stack
+```
+
+<a id="78-dp-on-strings-q1-table-with-two-rows"></a>
+
+#### 2. Table with two rows **T(N * M), S(M)**
+
+A row needs only the row above. Keep these two.
+
+```javascript
+// Approach: Table with two rows
+function lcs(a, b) {
+    let above = Array(b.length + 1).fill(0);
+    for (let i = 1; i <= a.length; i++) {
+        const row = [0];
+        for (let j = 1; j <= b.length; j++) {
+            if (a[i - 1] === b[j - 1]) row.push(above[j - 1] + 1);
+            else row.push(Math.max(above[j], row[j - 1]));
+        }
+        above = row;
+    }
+    return above[b.length];
+}
+
+console.log(lcs("abcde", "ace"));  // 3
+console.log(lcs("abc", "xyz"));  // 0
+
+// Time Complexity: O(N * M) - one step per cell
+// Space Complexity: O(M) - two rows
+```
+
+```python
+# Approach: Table with two rows
+def lcs(a, b):
+    above = [0] * (len(b) + 1)
+    for i in range(1, len(a) + 1):
+        row = [0]
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                row.append(above[j - 1] + 1)
+            else:
+                row.append(max(above[j], row[j - 1]))
+        above = row
+    return above[-1]
+
+print(lcs("abcde", "ace"))  # 3
+print(lcs("abc", "xyz"))  # 0
+
+# Time Complexity: O(N * M) - one step per cell
+# Space Complexity: O(M) - two rows
+```
+
+> **Interactive animation:** `code 78-q1`
+
+2. Longest common substring (Core)
+
+Return the length of the longest **contiguous** part that appears in both strings.
+
+```text
+"abcde", "abfce" -> 2   (ab)      "abcdxyz", "xyzabcd" -> 4
+```
+
+<a id="78-dp-on-strings-q2-common-ending-at-this-cell"></a>
+
+#### 1. Common ending at this cell **T(N * M), S(M)**
+
+Now a gap is not allowed. So the cell means "length of the common part that **ends** here". Different letters set it to `0`. The answer is the largest cell, not the last one.
+
+```javascript
+// Approach: Common ending at this cell
+function longestCommonSubstring(a, b) {
+    let above = Array(b.length + 1).fill(0), best = 0;
+    for (let i = 1; i <= a.length; i++) {
+        const row = [0];
+        for (let j = 1; j <= b.length; j++) {
+            row.push(a[i - 1] === b[j - 1] ? above[j - 1] + 1 : 0);
+            best = Math.max(best, row[j]);
+        }
+        above = row;
+    }
+    return best;
+}
+
+console.log(longestCommonSubstring("abcde", "abfce"));  // 2
+console.log(longestCommonSubstring("abcdxyz", "xyzabcd"));  // 4
+
+// Time Complexity: O(N * M) - one step per cell
+// Space Complexity: O(M) - two rows
+```
+
+```python
+# Approach: Common ending at this cell
+def longest_common_substring(a, b):
+    above, best = [0] * (len(b) + 1), 0
+    for i in range(1, len(a) + 1):
+        row = [0]
+        for j in range(1, len(b) + 1):
+            row.append(above[j - 1] + 1 if a[i - 1] == b[j - 1] else 0)
+            best = max(best, row[j])
+        above = row
+    return best
+
+print(longest_common_substring("abcde", "abfce"))  # 2
+print(longest_common_substring("abcdxyz", "xyzabcd"))  # 4
+
+# Time Complexity: O(N * M) - one step per cell
+# Space Complexity: O(M) - two rows
+```
+
+> **Interactive animation:** `code 78-q2`
+
+3. Longest palindromic subsequence (Core)
+
+Return the length of the longest subsequence of `s` that is a palindrome.
+
+```text
+"eeeme" -> 4   (eeee)      "annb" -> 2
+```
+
+<a id="78-dp-on-strings-q3-lcs-with-the-reversed-string"></a>
+
+#### 1. LCS with the reversed string **T(N^2), S(N)**
+
+A palindrome reads the same backwards. So it appears in `s` and in the reverse of `s`. The longest common subsequence of both is the answer.
+
+```javascript
+// Approach: LCS with the reversed string
+function longestPalSubseq(s) {
+    const t = [...s].reverse().join("");
+    let above = Array(s.length + 1).fill(0);
+    for (let i = 1; i <= s.length; i++) {
+        const row = [0];
+        for (let j = 1; j <= s.length; j++) {
+            if (s[i - 1] === t[j - 1]) row.push(above[j - 1] + 1);
+            else row.push(Math.max(above[j], row[j - 1]));
+        }
+        above = row;
+    }
+    return above[s.length];
+}
+
+console.log(longestPalSubseq("eeeme"));  // 4
+console.log(longestPalSubseq("annb"));  // 2
+
+// Time Complexity: O(N^2) - an LCS table of n by n
+// Space Complexity: O(N) - two rows
+```
+
+```python
+# Approach: LCS with the reversed string
+def longest_pal_subseq(s):
+    t = s[::-1]
+    above = [0] * (len(s) + 1)
+    for i in range(1, len(s) + 1):
+        row = [0]
+        for j in range(1, len(s) + 1):
+            if s[i - 1] == t[j - 1]:
+                row.append(above[j - 1] + 1)
+            else:
+                row.append(max(above[j], row[j - 1]))
+        above = row
+    return above[-1]
+
+print(longest_pal_subseq("eeeme"))  # 4
+print(longest_pal_subseq("annb"))  # 2
+
+# Time Complexity: O(N^2) - an LCS table of n by n
+# Space Complexity: O(N) - two rows
+```
+
+> **Interactive animation:** `code 78-q3`
+
+4. Minimum insertions to make string palindrome (Pro)
+
+Insert letters at any place. Return the fewest insertions that turn `s` into a palindrome.
+
+```text
+"abcaa" -> 2      "ba" -> 1
+```
+
+<a id="78-dp-on-strings-q4-keep-the-longest-palindrome"></a>
+
+#### 1. Keep the longest palindrome **T(N^2), S(N)**
+
+Leave the longest palindromic subsequence as it is. Every other letter needs one partner on the other side. So the answer is `n - longest palindromic subsequence`.
+
+```javascript
+// Approach: Keep the longest palindrome
+function minInsertions(s) {
+    const t = [...s].reverse().join("");
+    let above = Array(s.length + 1).fill(0);
+    for (let i = 1; i <= s.length; i++) {
+        const row = [0];
+        for (let j = 1; j <= s.length; j++) {
+            if (s[i - 1] === t[j - 1]) row.push(above[j - 1] + 1);
+            else row.push(Math.max(above[j], row[j - 1]));
+        }
+        above = row;
+    }
+    return s.length - above[s.length];
+}
+
+console.log(minInsertions("abcaa"));  // 2
+console.log(minInsertions("ba"));  // 1
+
+// Time Complexity: O(N^2) - an LCS table of n by n
+// Space Complexity: O(N) - two rows
+```
+
+```python
+# Approach: Keep the longest palindrome
+def min_insertions(s):
+    t = s[::-1]
+    above = [0] * (len(s) + 1)
+    for i in range(1, len(s) + 1):
+        row = [0]
+        for j in range(1, len(s) + 1):
+            if s[i - 1] == t[j - 1]:
+                row.append(above[j - 1] + 1)
+            else:
+                row.append(max(above[j], row[j - 1]))
+        above = row
+    return len(s) - above[-1]
+
+print(min_insertions("abcaa"))  # 2
+print(min_insertions("ba"))  # 1
+
+# Time Complexity: O(N^2) - an LCS table of n by n
+# Space Complexity: O(N) - two rows
+```
+
+> **Interactive animation:** `code 78-q4`
+
+5. Minimum insertions or deletions to convert string A to B (Core)
+
+Change string `a` into string `b` by inserting and deleting letters. Return the fewest steps.
+
+```text
+"kitten", "sitting" -> 5      "abcd", "anc" -> 3
+```
+
+<a id="78-dp-on-strings-q5-keep-the-common-subsequence"></a>
+
+#### 1. Keep the common subsequence **T(N * M), S(M)**
+
+The letters of the LCS can stay. Delete all others of `a` and insert the missing ones of `b`: `(n - lcs) + (m - lcs)`.
+
+```javascript
+// Approach: Keep the common subsequence
+function minSteps(a, b) {
+    let above = Array(b.length + 1).fill(0);
+    for (let i = 1; i <= a.length; i++) {
+        const row = [0];
+        for (let j = 1; j <= b.length; j++) {
+            if (a[i - 1] === b[j - 1]) row.push(above[j - 1] + 1);
+            else row.push(Math.max(above[j], row[j - 1]));
+        }
+        above = row;
+    }
+    const common = above[b.length];
+    return a.length + b.length - 2 * common;
+}
+
+console.log(minSteps("kitten", "sitting"));  // 5
+console.log(minSteps("abcd", "anc"));  // 3
+
+// Time Complexity: O(N * M) - an LCS table
+// Space Complexity: O(M) - two rows
+```
+
+```python
+# Approach: Keep the common subsequence
+def min_steps(a, b):
+    above = [0] * (len(b) + 1)
+    for i in range(1, len(a) + 1):
+        row = [0]
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                row.append(above[j - 1] + 1)
+            else:
+                row.append(max(above[j], row[j - 1]))
+        above = row
+    common = above[-1]
+    return len(a) + len(b) - 2 * common
+
+print(min_steps("kitten", "sitting"))  # 5
+print(min_steps("abcd", "anc"))  # 3
+
+# Time Complexity: O(N * M) - an LCS table
+# Space Complexity: O(M) - two rows
+```
+
+> **Interactive animation:** `code 78-q5`
+
+6. Shortest common supersequence (Pro)
+
+Return a shortest string that contains both `a` and `b` as subsequences.
+
+```text
+"abac", "cab" -> "cabac"
+```
+
+<a id="78-dp-on-strings-q6-walk-back-through-the-lcs-table"></a>
+
+#### 1. Walk back through the LCS table **T(N * M), S(N * M)**
+
+Common letters should be written once, all others once each. Walk from the last cell of the LCS table to the first. Equal letters: write one and go diagonally. Different: write the letter that you leave behind, in the direction of the larger cell. At the end add what is left of either string.
+
+```javascript
+// Approach: Walk back through the LCS table
+function shortestSuper(a, b) {
+    const dp = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+    for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+            if (a[i - 1] === b[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;
+            else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+        }
+    }
+    const out = [];
+    let i = a.length, j = b.length;
+    while (i > 0 && j > 0) {
+        if (a[i - 1] === b[j - 1]) {
+            out.push(a[i - 1]);
+            i--;
+            j--;
+        } else if (dp[i - 1][j] >= dp[i][j - 1]) {
+            out.push(a[--i]);
+        } else {
+            out.push(b[--j]);
+        }
+    }
+    while (i > 0) out.push(a[--i]);
+    while (j > 0) out.push(b[--j]);
+    return out.reverse().join("");
+}
+
+console.log(shortestSuper("abac", "cab"));  // cabac
+
+// Time Complexity: O(N * M) - filling the table and one walk back
+// Space Complexity: O(N * M) - the full table
+```
+
+```python
+# Approach: Walk back through the LCS table
+def shortest_super(a, b):
+    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+    out = []
+    i, j = len(a), len(b)
+    while i > 0 and j > 0:
+        if a[i - 1] == b[j - 1]:
+            out.append(a[i - 1])
+            i -= 1
+            j -= 1
+        elif dp[i - 1][j] >= dp[i][j - 1]:
+            i -= 1
+            out.append(a[i])
+        else:
+            j -= 1
+            out.append(b[j])
+    while i > 0:
+        i -= 1
+        out.append(a[i])
+    while j > 0:
+        j -= 1
+        out.append(b[j])
+    return "".join(out[::-1])
+
+print(shortest_super("abac", "cab"))  # cabac
+
+# Time Complexity: O(N * M) - filling the table and one walk back
+# Space Complexity: O(N * M) - the full table
+```
+
+> **Interactive animation:** `code 78-q6`
+
+7. Distinct subsequences (Pro)
+
+Return how many times `t` appears as a subsequence of `s`.
+
+```text
+s = "babgbag", t = "bag" -> 5
+```
+
+<a id="78-dp-on-strings-q7-use-the-letter-or-skip-it"></a>
+
+#### 1. Use the letter or skip it **T(N * M), S(M)**
+
+`ways[j]` is the number of ways to build the first `j` letters of `t`. If the new letter of `s` equals `t[j - 1]`, every way to build `j - 1` letters gives one more way. Skipping the letter keeps the old count. Go backwards, so that a letter of `s` is used once.
+
+```javascript
+// Approach: Use the letter or skip it
+function countDistinct(s, t) {
+    const ways = Array(t.length + 1).fill(0);
+    ways[0] = 1;
+    for (const ch of s) {
+        for (let j = t.length; j >= 1; j--) {
+            if (t[j - 1] === ch) ways[j] += ways[j - 1];
+        }
+    }
+    return ways[t.length];
+}
+
+console.log(countDistinct("babgbag", "bag"));  // 5
+console.log(countDistinct("rabbbit", "rabbit"));  // 3
+
+// Time Complexity: O(N * M) - one step per cell
+// Space Complexity: O(M) - one row
+```
+
+```python
+# Approach: Use the letter or skip it
+def count_distinct(s, t):
+    ways = [0] * (len(t) + 1)
+    ways[0] = 1
+    for ch in s:
+        for j in range(len(t), 0, -1):
+            if t[j - 1] == ch:
+                ways[j] += ways[j - 1]
+    return ways[-1]
+
+print(count_distinct("babgbag", "bag"))  # 5
+print(count_distinct("rabbbit", "rabbit"))  # 3
+
+# Time Complexity: O(N * M) - one step per cell
+# Space Complexity: O(M) - one row
+```
+
+> **Interactive animation:** `code 78-q7`
+
+8. Edit distance (Pro)
+
+Change `a` into `b`. In one step insert, delete or replace a letter. Return the fewest steps.
+
+```text
+"horse", "ros" -> 3   (horse -> rorse -> rose -> ros)
+```
+
+<a id="78-dp-on-strings-q8-three-operations-three-neighbours"></a>
+
+#### 1. Three operations, three neighbours **T(N * M), S(M)**
+
+Equal letters cost nothing: take the diagonal cell. Otherwise pay 1 plus the cheapest of the three neighbours: diagonal = replace, above = delete, left = insert. To reach an empty string, delete everything, so the borders are `0, 1, 2, ...`.
+
+```javascript
+// Approach: Three operations, three neighbours
+function editDistance(a, b) {
+    let above = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+        const row = [i];
+        for (let j = 1; j <= b.length; j++) {
+            if (a[i - 1] === b[j - 1]) row.push(above[j - 1]);
+            else row.push(1 + Math.min(above[j - 1], above[j], row[j - 1]));
+        }
+        above = row;
+    }
+    return above[b.length];
+}
+
+console.log(editDistance("horse", "ros"));  // 3
+console.log(editDistance("", "abc"));  // 3
+
+// Time Complexity: O(N * M) - one step per cell
+// Space Complexity: O(M) - two rows
+```
+
+```python
+# Approach: Three operations, three neighbours
+def edit_distance(a, b):
+    above = list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        row = [i]
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                row.append(above[j - 1])
+            else:
+                row.append(1 + min(above[j - 1], above[j], row[j - 1]))
+        above = row
+    return above[-1]
+
+print(edit_distance("horse", "ros"))  # 3
+print(edit_distance("", "abc"))  # 3
+
+# Time Complexity: O(N * M) - one step per cell
+# Space Complexity: O(M) - two rows
+```
+
+> **Interactive animation:** `code 78-q8`
+
+9. Wildcard matching (Pro)
+
+In `pattern`, `?` stands for exactly one letter and `*` for any number of letters, also none. Return whether it matches the whole string.
+
+```text
+"xaylmz", "x?y*z" -> true      "abc", "a?" -> false
+```
+
+<a id="78-dp-on-strings-q9-a-star-has-two-options"></a>
+
+#### 1. A star has two options **T(N * M), S(M)**
+
+A letter or `?` uses one letter of each: diagonal. A `*` either stands for nothing (left cell) or for one more letter (cell above). In the first row only a pattern that begins with stars matches the empty string.
+
+```javascript
+// Approach: A star has two options
+function wildcard(s, pattern) {
+    let above = [true];
+    for (let j = 1; j <= pattern.length; j++) above.push(above[j - 1] && pattern[j - 1] === "*");
+    for (let i = 1; i <= s.length; i++) {
+        const row = [false];
+        for (let j = 1; j <= pattern.length; j++) {
+            const p = pattern[j - 1];
+            if (p === "*") row.push(row[j - 1] || above[j]);
+            else row.push(above[j - 1] && (p === "?" || p === s[i - 1]));
+        }
+        above = row;
+    }
+    return above[pattern.length];
+}
+
+console.log(wildcard("xaylmz", "x?y*z"));  // true
+console.log(wildcard("abc", "a?"));  // false
+console.log(wildcard("", "**"));  // true
+
+// Time Complexity: O(N * M) - one step per cell
+// Space Complexity: O(M) - two rows
+```
+
+```python
+# Approach: A star has two options
+def wildcard(s, pattern):
+    above = [True]
+    for j in range(1, len(pattern) + 1):
+        above.append(above[j - 1] and pattern[j - 1] == "*")
+    for i in range(1, len(s) + 1):
+        row = [False]
+        for j in range(1, len(pattern) + 1):
+            p = pattern[j - 1]
+            if p == "*":
+                row.append(row[j - 1] or above[j])
+            else:
+                row.append(above[j - 1] and (p == "?" or p == s[i - 1]))
+        above = row
+    return above[-1]
+
+print(wildcard("xaylmz", "x?y*z"))  # True
+print(wildcard("abc", "a?"))  # False
+print(wildcard("", "**"))  # True
+
+# Time Complexity: O(N * M) - one step per cell
+# Space Complexity: O(M) - two rows
+```
+
+> **Interactive animation:** `code 78-q9`
+
+10. Word Break (Core)
+
+Return `true` if `s` can be cut into words from the dictionary. Words may be used several times.
+
+```text
+"takeuforward", [take, forward, you, u] -> true      "applepineapple", [apple] -> false
+```
+
+<a id="78-dp-on-strings-q10-which-prefixes-are-possible"></a>
+
+#### 1. Which prefixes are possible? **T(N * W * L), S(N)**
+
+`can[i]` says whether the first `i` letters can be cut into words. A position is possible if some word ends there and the position before this word is possible too.
+
+```javascript
+// Approach: Which prefixes are possible?
+function wordBreak(s, words) {
+    const can = [true];
+    for (let i = 1; i <= s.length; i++) {
+        can.push(false);
+        for (const word of words) {
+            const start = i - word.length;
+            if (start >= 0 && can[start] && s.slice(start, i) === word) {
+                can[i] = true;
+                break;
+            }
+        }
+    }
+    return can[s.length];
+}
+
+console.log(wordBreak("takeuforward", ["take", "forward", "you", "u"]));  // true
+console.log(wordBreak("applepineapple", ["apple"]));  // false
+
+// Time Complexity: O(N * W * L) - n positions, w words of length l
+// Space Complexity: O(N) - one flag per position
+```
+
+```python
+# Approach: Which prefixes are possible?
+def word_break(s, words):
+    can = [True]
+    for i in range(1, len(s) + 1):
+        can.append(False)
+        for word in words:
+            start = i - len(word)
+            if start >= 0 and can[start] and s[start:i] == word:
+                can[i] = True
+                break
+    return can[-1]
+
+print(word_break("takeuforward", ["take", "forward", "you", "u"]))  # True
+print(word_break("applepineapple", ["apple"]))  # False
+
+# Time Complexity: O(N * W * L) - n positions, w words of length l
+# Space Complexity: O(N) - one flag per position
+```
+
+> **Interactive animation:** `code 78-q10`
+
+11. Count Palindromic Subsequences (Pro)
+
+Return the total number of palindromic subsequences of `s`. Equal texts at different positions count separately.
+
+```text
+"abcd" -> 4      "aab" -> 4   (a, a, b, aa)
+```
+
+<a id="78-dp-on-strings-q11-range-from-i-to-j"></a>
+
+#### 1. Range from i to j **T(N^2), S(N^2)**
+
+`dp[i][j]` is the number for the part from `i` to `j`. Take the counts without the first and without the last letter. The part in the middle is then counted twice, so subtract it once. If the two outer letters are **equal**, they can also be put around every palindrome in the middle, and they form one new palindrome alone. That adds `middle + 1`, so the subtraction disappears.
+
+```javascript
+// Approach: Range from i to j
+function countPalSubseq(s) {
+    const n = s.length;
+    const dp = Array.from({ length: n + 1 }, () => Array(n + 1).fill(0));
+    for (let i = n - 1; i >= 0; i--) {
+        dp[i][i] = 1;
+        for (let j = i + 1; j < n; j++) {
+            const both = dp[i + 1][j] + dp[i][j - 1];
+            if (s[i] === s[j]) dp[i][j] = both + 1;
+            else dp[i][j] = both - dp[i + 1][j - 1];
+        }
+    }
+    return dp[0][n - 1];
+}
+
+console.log(countPalSubseq("aab"));  // 4
+console.log(countPalSubseq("abcd"));  // 4
+console.log(countPalSubseq("aaa"));  // 7
+
+// Time Complexity: O(N^2) - one step per range
+// Space Complexity: O(N^2) - the table
+```
+
+```python
+# Approach: Range from i to j
+def count_pal_subseq(s):
+    n = len(s)
+    dp = [[0] * (n + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        dp[i][i] = 1
+        for j in range(i + 1, n):
+            both = dp[i + 1][j] + dp[i][j - 1]
+            if s[i] == s[j]:
+                dp[i][j] = both + 1
+            else:
+                dp[i][j] = both - dp[i + 1][j - 1]
+    return dp[0][n - 1]
+
+print(count_pal_subseq("aab"))  # 4
+print(count_pal_subseq("abcd"))  # 4
+print(count_pal_subseq("aaa"))  # 7
+
+# Time Complexity: O(N^2) - one step per range
+# Space Complexity: O(N^2) - the table
+```
+
+> **Tip**
+>
+> For a long string the number becomes huge. The usual statement then asks for the result modulo `10^9 + 7`: take the remainder in every step, and add the modulus before taking it after a subtraction.
+
+> **Interactive animation:** `code 78-q11`
+
+---
+
+<a id="79-mcm-dp"></a>
+
+## 79. MCM DP
+
+### Theory
+
+The state is a **range** from `i` to `j`. You choose a place to divide it, solve both sides, and pay for joining them.
+
+- **Number of ranges** `O(N^2)` <!-- ok -->
+- **Divisions per range** `O(N)` <!-- ok -->
+- **Total** `O(N^3)` <!-- bad -->
+
+1. **State**: the range `(i, j)`.
+2. **Choice**: every possible division point `k` inside.
+3. **Order**: small ranges before large ones. Loop over the length, or let `i` go backwards and `j` forwards.
+4. **First or last?** If the first choice makes the two sides depend on each other, choose the **last** action instead. That is the trick of "Burst balloons".
+5. **Partition from the front**: if only the first cut matters, one index is enough: `f(i) = best over the end of the first part`.
+
+```text
+range of 4 matrices, three possible last multiplications
+
+(A)(B C D)      (A B)(C D)      (A B C)(D)
+```
+
+> **Analogy** 🧮
+>
+> **Picture it — planning a tournament from the final**
+>
+> Do not ask who plays first, ask who plays in the final. The final divides all players into two halves that never meet before. So both halves can be planned separately.
+
+```javascript
+function splits(i, j) {
+    const out = [];
+    for (let k = i; k < j; k++) out.push([[i, k], [k + 1, j]]);
+    return out;
+}
+
+console.log(JSON.stringify(splits(1, 4)));  // [[[1,1],[2,4]],[[1,2],[3,4]],[[1,3],[4,4]]]
+```
+
+```python
+def splits(i, j):
+    out = []
+    for k in range(i, j):
+        out.append([[i, k], [k + 1, j]])
+    return out
+
+print((splits(1, 4)))  # [[[1, 1], [2, 4]], [[1, 2], [3, 4]], [[1, 3], [4, 4]]]
+```
+
+> **Interactive animation:** `code 79-c1`
+
+> **Tip**
+>
+> Ask: "If I do this step last, are both sides independent?" If yes, you have found the recursion.
+
+> **Warning**
+>
+> In the table version, a range may only use shorter ranges. A wrong loop order reads cells that are still empty.
+
+> **Key idea**
+>
+> Range, division point, cost of joining. Small ranges first.
+
+### Questions
+
+1. Matrix chain multiplication (Pro)
+
+Matrix `i` has the size `size[i - 1] x size[i]`. Multiplying an `a x b` by a `b x c` matrix costs `a * b * c`. Return the smallest total cost of multiplying all matrices.
+
+```text
+size [10, 20, 30, 40, 50] -> 38000
+```
+
+<a id="79-mcm-dp-q1-recursion-with-memory"></a>
+
+#### 1. Recursion with memory **T(N^3), S(N^2)**
+
+Think of the **last** multiplication. It joins the product of `i..k` with the product of `k + 1..j`. These have the sizes `size[i-1] x size[k]` and `size[k] x size[j]`. Try every `k`.
+
+```javascript
+// Approach: Recursion with memory
+function matrixChain(size) {
+    const memo = new Map();
+    const cost = (i, j) => {
+        if (i === j) return 0;
+        const key = `${i},${j}`;
+        if (memo.has(key)) return memo.get(key);
+        let best = Infinity;
+        for (let k = i; k < j; k++) {
+            const join = size[i - 1] * size[k] * size[j];
+            best = Math.min(best, cost(i, k) + cost(k + 1, j) + join);
+        }
+        memo.set(key, best);
+        return best;
+    };
+    return cost(1, size.length - 1);
+}
+
+console.log(matrixChain([10, 20, 30, 40, 50]));  // 38000
+console.log(matrixChain([10, 20, 30]));  // 6000
+
+// Time Complexity: O(N^3) - n^2 ranges with up to n division points
+// Space Complexity: O(N^2) - the memory and the call stack
+```
+
+```python
+# Approach: Recursion with memory
+def matrix_chain(size):
+    memo = {}
+
+    def cost(i, j):
+        if i == j:
+            return 0
+        key = (i, j)
+        if key in memo:
+            return memo[key]
+        best = float("inf")
+        for k in range(i, j):
+            join = size[i - 1] * size[k] * size[j]
+            best = min(best, cost(i, k) + cost(k + 1, j) + join)
+        memo[key] = best
+        return best
+
+    return cost(1, len(size) - 1)
+
+print(matrix_chain([10, 20, 30, 40, 50]))  # 38000
+print(matrix_chain([10, 20, 30]))  # 6000
+
+# Time Complexity: O(N^3) - n^2 ranges with up to n division points
+# Space Complexity: O(N^2) - the memory and the call stack
+```
+
+<a id="79-mcm-dp-q1-table-small-ranges-first"></a>
+
+#### 2. Table, small ranges first **T(N^3), S(N^2)**
+
+Let `i` go from the end to the front and `j` from `i + 1` on. Then both parts of every division are finished.
+
+```javascript
+// Approach: Table, small ranges first
+function matrixChain(size) {
+    const n = size.length;
+    const dp = Array.from({ length: n }, () => Array(n).fill(0));
+    for (let i = n - 2; i >= 1; i--) {
+        for (let j = i + 1; j < n; j++) {
+            dp[i][j] = Infinity;
+            for (let k = i; k < j; k++) {
+                const join = size[i - 1] * size[k] * size[j];
+                dp[i][j] = Math.min(dp[i][j], dp[i][k] + dp[k + 1][j] + join);
+            }
+        }
+    }
+    return dp[1][n - 1];
+}
+
+console.log(matrixChain([10, 20, 30, 40, 50]));  // 38000
+console.log(matrixChain([10, 20, 30]));  // 6000
+
+// Time Complexity: O(N^3) - three nested loops
+// Space Complexity: O(N^2) - the table
+```
+
+```python
+# Approach: Table, small ranges first
+def matrix_chain(size):
+    n = len(size)
+    dp = [[0] * n for _ in range(n)]
+    for i in range(n - 2, 0, -1):
+        for j in range(i + 1, n):
+            dp[i][j] = float("inf")
+            for k in range(i, j):
+                join = size[i - 1] * size[k] * size[j]
+                dp[i][j] = min(dp[i][j], dp[i][k] + dp[k + 1][j] + join)
+    return dp[1][n - 1]
+
+print(matrix_chain([10, 20, 30, 40, 50]))  # 38000
+print(matrix_chain([10, 20, 30]))  # 6000
+
+# Time Complexity: O(N^3) - three nested loops
+# Space Complexity: O(N^2) - the table
+```
+
+> **Interactive animation:** `code 79-q1`
+
+2. Burst balloons (Pro)
+
+Bursting balloon `i` brings `left * nums[i] * right` coins, where left and right are its neighbours at that moment (or 1). Return the most coins.
+
+```text
+[3, 1, 5, 8] -> 167
+```
+
+<a id="79-mcm-dp-q2-which-balloon-bursts-last"></a>
+
+#### 1. Which balloon bursts last? **T(N^3), S(N^2)**
+
+If you choose the first balloon to burst, the two sides become neighbours and depend on each other. Choose the **last** one in a range instead. Until then it separates the two sides, and when it bursts, its neighbours are the balloons just outside the range. Put a `1` at both ends.
+
+```javascript
+// Approach: Which balloon bursts last?
+function maxCoins(nums) {
+    const a = [1, ...nums, 1];
+    const n = a.length;
+    const dp = Array.from({ length: n }, () => Array(n).fill(0));
+    for (let i = n - 2; i >= 1; i--) {
+        for (let j = i; j <= n - 2; j++) {
+            for (let last = i; last <= j; last++) {
+                const coins = a[i - 1] * a[last] * a[j + 1];
+                dp[i][j] = Math.max(dp[i][j], dp[i][last - 1] + coins + dp[last + 1][j]);
+            }
+        }
+    }
+    return dp[1][n - 2];
+}
+
+console.log(maxCoins([3, 1, 5, 8]));  // 167
+console.log(maxCoins([1, 5]));  // 10
+
+// Time Complexity: O(N^3) - n^2 ranges with up to n choices
+// Space Complexity: O(N^2) - the table
+```
+
+```python
+# Approach: Which balloon bursts last?
+def max_coins(nums):
+    a = [1] + nums + [1]
+    n = len(a)
+    dp = [[0] * n for _ in range(n)]
+    for i in range(n - 2, 0, -1):
+        for j in range(i, n - 1):
+            for last in range(i, j + 1):
+                coins = a[i - 1] * a[last] * a[j + 1]
+                dp[i][j] = max(dp[i][j], dp[i][last - 1] + coins + dp[last + 1][j])
+    return dp[1][n - 2]
+
+print(max_coins([3, 1, 5, 8]))  # 167
+print(max_coins([1, 5]))  # 10
+
+# Time Complexity: O(N^3) - n^2 ranges with up to n choices
+# Space Complexity: O(N^2) - the table
+```
+
+> **Interactive animation:** `code 79-q2`
+
+3. Palindrome partitioning II (Pro)
+
+Return the fewest cuts that divide `s` into palindromes.
+
+```text
+"aab" -> 1   (aa | b)      "abcbd" -> 2
+```
+
+<a id="79-mcm-dp-q3-fewest-parts-from-each-position"></a>
+
+#### 1. Fewest parts from each position **T(N^2), S(N^2)**
+
+`parts[i]` is the smallest number of parts for the text from `i` on. Try every first part that is a palindrome. A table answers "is `i..j` a palindrome?" in one step: the outer letters are equal and the inside is a palindrome. The number of cuts is the number of parts minus 1.
+
+```javascript
+// Approach: Fewest parts from each position
+function minCuts(s) {
+    const n = s.length;
+    const pal = Array.from({ length: n }, () => Array(n).fill(false));
+    const parts = Array(n + 1).fill(Infinity);
+    parts[n] = 0;
+    for (let i = n - 1; i >= 0; i--) {
+        for (let j = i; j < n; j++) {
+            pal[i][j] = s[i] === s[j] && (j - i < 2 || pal[i + 1][j - 1]);
+            if (pal[i][j]) parts[i] = Math.min(parts[i], 1 + parts[j + 1]);
+        }
+    }
+    return parts[0] - 1;
+}
+
+console.log(minCuts("aab"));  // 1
+console.log(minCuts("abcbd"));  // 2
+console.log(minCuts("aba"));  // 0
+
+// Time Complexity: O(N^2) - every pair of positions
+// Space Complexity: O(N^2) - the palindrome table
+```
+
+```python
+# Approach: Fewest parts from each position
+def min_cuts(s):
+    n = len(s)
+    pal = [[False] * n for _ in range(n)]
+    parts = [float("inf")] * (n + 1)
+    parts[n] = 0
+    for i in range(n - 1, -1, -1):
+        for j in range(i, n):
+            pal[i][j] = s[i] == s[j] and (j - i < 2 or pal[i + 1][j - 1])
+            if pal[i][j]:
+                parts[i] = min(parts[i], 1 + parts[j + 1])
+    return parts[0] - 1
+
+print(min_cuts("aab"))  # 1
+print(min_cuts("abcbd"))  # 2
+print(min_cuts("aba"))  # 0
+
+# Time Complexity: O(N^2) - every pair of positions
+# Space Complexity: O(N^2) - the palindrome table
+```
+
+> **Interactive animation:** `code 79-q3`
+
+4. Partition Array for Maximum Sum (Pro)
+
+Divide the array into contiguous parts with at most `k` items. Every item of a part becomes the maximum of this part. Return the largest possible sum.
+
+```text
+[1, 15, 7, 9, 2, 5, 10], k = 3 -> 84   (15 15 15 | 9 | 10 10 10)
+```
+
+<a id="79-mcm-dp-q4-try-the-length-of-the-last-part"></a>
+
+#### 1. Try the length of the last part **T(N * K), S(N)**
+
+`best[i]` is the largest sum for the first `i` items. The last part has a length from 1 to `k`. While you make it longer, update its maximum. The part adds `maximum * length`.
+
+```javascript
+// Approach: Try the length of the last part
+function maxSumPartition(nums, k) {
+    const best = [0];
+    for (let i = 1; i <= nums.length; i++) {
+        let top = 0, sum = 0;
+        for (let len = 1; len <= Math.min(k, i); len++) {
+            top = Math.max(top, nums[i - len]);
+            sum = Math.max(sum, best[i - len] + top * len);
+        }
+        best.push(sum);
+    }
+    return best[nums.length];
+}
+
+console.log(maxSumPartition([1, 15, 7, 9, 2, 5, 10], 3));  // 84
+console.log(maxSumPartition([1], 1));  // 1
+
+// Time Complexity: O(N * K) - k part lengths per position
+// Space Complexity: O(N) - the table
+```
+
+```python
+# Approach: Try the length of the last part
+def max_sum_partition(nums, k):
+    best = [0]
+    for i in range(1, len(nums) + 1):
+        top = total = 0
+        for length in range(1, min(k, i) + 1):
+            top = max(top, nums[i - length])
+            total = max(total, best[i - length] + top * length)
+        best.append(total)
+    return best[-1]
+
+print(max_sum_partition([1, 15, 7, 9, 2, 5, 10], 3))  # 84
+print(max_sum_partition([1], 1))  # 1
+
+# Time Complexity: O(N * K) - k part lengths per position
+# Space Complexity: O(N) - the table
+```
+
+> **Interactive animation:** `code 79-q4`
+
+5. Minimum cost to cut the stick (Pro)
+
+Cut a stick of length `n` at the given positions, in any order. A cut costs the length of the piece that you cut. Return the smallest total cost.
+
+```text
+n = 7, cuts [1, 3, 4, 5] -> 16
+```
+
+<a id="79-mcm-dp-q5-first-cut-of-a-piece"></a>
+
+#### 1. First cut of a piece **T(C^3), S(C^2)**
+
+Sort the cuts and add the two ends `0` and `n`. A piece lies between two marks. Its first cut costs the length of the piece and leaves two pieces that are independent of each other.
+
+```javascript
+// Approach: First cut of a piece
+function minCutCost(n, cuts) {
+    const marks = [0, ...cuts, n].sort((a, b) => a - b);
+    const m = marks.length;
+    const dp = Array.from({ length: m }, () => Array(m).fill(0));
+    for (let i = m - 1; i >= 0; i--) {
+        for (let j = i + 2; j < m; j++) {
+            let best = Infinity;
+            for (let k = i + 1; k < j; k++) best = Math.min(best, dp[i][k] + dp[k][j]);
+            dp[i][j] = best + marks[j] - marks[i];
+        }
+    }
+    return dp[0][m - 1];
+}
+
+console.log(minCutCost(7, [1, 3, 4, 5]));  // 16
+console.log(minCutCost(9, [5, 6, 1, 4, 2]));  // 22
+
+// Time Complexity: O(C^3) - c is the number of cuts: c^2 pieces with up to c choices
+// Space Complexity: O(C^2) - the table
+```
+
+```python
+# Approach: First cut of a piece
+def min_cut_cost(n, cuts):
+    marks = sorted([0] + cuts + [n])
+    m = len(marks)
+    dp = [[0] * m for _ in range(m)]
+    for i in range(m - 1, -1, -1):
+        for j in range(i + 2, m):
+            best = float("inf")
+            for k in range(i + 1, j):
+                best = min(best, dp[i][k] + dp[k][j])
+            dp[i][j] = best + marks[j] - marks[i]
+    return dp[0][m - 1]
+
+print(min_cut_cost(7, [1, 3, 4, 5]))  # 16
+print(min_cut_cost(9, [5, 6, 1, 4, 2]))  # 22
+
+# Time Complexity: O(C^3) - c is the number of cuts: c^2 pieces with up to c choices
+# Space Complexity: O(C^2) - the table
+```
+
+> **Interactive animation:** `code 79-q5`
+
+6. Different Ways to Evaluate a Boolean Expression (Pro)
+
+`expr` alternates between `T` or `F` and one of the operators `&`, `|`, `^`. Return the number of ways to put brackets so that the result is true, modulo `10^9 + 7`.
+
+```text
+"T|T&F^T" -> 4
+```
+
+<a id="79-mcm-dp-q6-ways-for-true-and-for-false"></a>
+
+#### 1. Ways for true and for false **T(N^3), S(N^2)**
+
+Choose the operator that is evaluated **last**. To combine two sides you need for each of them the number of ways to be true **and** to be false. Then: `&` needs true and true. `|` is everything except false and false. `^` needs different sides.
+
+```javascript
+// Approach: Ways for true and for false
+function countTrue(expr) {
+    const MOD = 1000000007n, memo = new Map();
+    const ways = (i, j) => {
+        if (i === j) return expr[i] === "T" ? [1n, 0n] : [0n, 1n];
+        const key = `${i},${j}`;
+        if (memo.has(key)) return memo.get(key);
+        let yes = 0n, no = 0n;
+        for (let k = i + 1; k < j; k += 2) {
+            const [lt, lf] = ways(i, k - 1), [rt, rf] = ways(k + 1, j);
+            const all = (lt + lf) * (rt + rf);
+            let good;
+            if (expr[k] === "&") good = lt * rt;
+            else if (expr[k] === "|") good = all - lf * rf;
+            else good = lt * rf + lf * rt;
+            yes += good;
+            no += all - good;
+        }
+        memo.set(key, [yes % MOD, no % MOD]);
+        return memo.get(key);
+    };
+    return Number(ways(0, expr.length - 1)[0]);
+}
+
+console.log(countTrue("T|T&F^T"));  // 4
+console.log(countTrue("F"));  // 0
+
+// Time Complexity: O(N^3) - n^2 ranges with up to n operators
+// Space Complexity: O(N^2) - the memory and the call stack
+```
+
+```python
+# Approach: Ways for true and for false
+def count_true(expr):
+    MOD, memo = 1000000007, {}
+
+    def ways(i, j):
+        if i == j:
+            return (1, 0) if expr[i] == "T" else (0, 1)
+        key = (i, j)
+        if key in memo:
+            return memo[key]
+        yes = no = 0
+        for k in range(i + 1, j, 2):
+            lt, lf = ways(i, k - 1)
+            rt, rf = ways(k + 1, j)
+            everything = (lt + lf) * (rt + rf)
+            if expr[k] == "&":
+                good = lt * rt
+            elif expr[k] == "|":
+                good = everything - lf * rf
+            else:
+                good = lt * rf + lf * rt
+            yes += good
+            no += everything - good
+        memo[key] = (yes % MOD, no % MOD)
+        return memo[key]
+
+    return ways(0, len(expr) - 1)[0]
+
+print(count_true("T|T&F^T"))  # 4
+print(count_true("F"))  # 0
+
+# Time Complexity: O(N^3) - n^2 ranges with up to n operators
+# Space Complexity: O(N^2) - the memory and the call stack
+```
+
+> **Interactive animation:** `code 79-q6`
+
+<a id="unit-18"></a>
+
+## Unit 18 — Tries
+
+Share common prefixes, for words and for the bits of numbers.
+
+---
+
+<a id="80-tries-theory"></a>
+
+## 80. Tries: Theory
+
+### Theory
+
+A trie (say "try") is a tree of letters. Words with the same beginning share the same path, so every search costs only the length of the word, no matter how many words there are.
+
+- **Insert and search** `O(length)` <!-- great -->
+- **Prefix search** `O(length)` <!-- great -->
+- **Memory** `O(total letters)` <!-- ok -->
+
+<a id="80-tries-theory-bit-prerequisites-for-trie-problems"></a>
+
+#### Bit PreRequisites for TRIE Problems
+
+Numbers can be stored in a trie too: write each number in binary and treat the bits as letters. For this you need three things.
+
+1. **Read bit i**: `(x >> i) & 1`. Go from the highest bit to the lowest, because high bits matter most.
+2. **Fixed length**: use the same number of bits for all numbers, for example 31. Leading zeros are part of the path.
+3. **XOR**: `a ^ b` has a 1 where the bits are different. To make it large, choose the **opposite** bit at each level whenever that child exists.
+
+```text
+numbers with 3 bits:  5 = 101,  2 = 010
+
+            root
+           /    \
+          0      1
+          1      0
+          0      1
+          2      5
+```
+
+```javascript
+function bits(x, length) {
+    const out = [];
+    for (let i = length - 1; i >= 0; i--) out.push((x >> i) & 1);
+    return out;
+}
+
+console.log(bits(5, 4));  // [ 0, 1, 0, 1 ]
+```
+
+```python
+def bits(x, length):
+    out = []
+    for i in range(length - 1, -1, -1):
+        out.append((x >> i) & 1)
+    return out
+
+print(bits(5, 4))  # [0, 1, 0, 1]
+```
+
+> **Interactive animation:** `code 80-c1`
+
+<a id="80-tries-theory-how-a-node-looks"></a>
+
+#### How a node looks
+
+1. A map (or an array of 26 places) from letter to child.
+2. A flag `end`: a word ends here. Without it you could not tell the word `app` from the beginning of `apple`.
+3. Optional counters: how many words pass through, and how many end here.
+
+> **Analogy** 🌲
+>
+> **Picture it — a phone menu**
+>
+> "Press 2 for ..., then press 3 for ..." All callers who begin with 2 share the first menu. You never hear the options of the other branches.
+
+> **Tip**
+>
+> Every trie operation is the same walk from the root. Only what happens at a missing child and at the end is different.
+
+> **Warning**
+>
+> Reaching the last letter is not enough for `search`. Check the `end` flag, or you accept prefixes as words.
+
+> **Key idea**
+>
+> One node per letter, shared beginnings, a flag for the end.
+
+### Questions
+
+1. Trie Implementation and Operations (Core)
+
+Build a trie with `insert(word)`, `search(word)` and `startsWith(prefix)`.
+
+```text
+insert "apple": search "app" -> false, startsWith "app" -> true, insert "app": search "app" -> true
+```
+
+<a id="80-tries-theory-q1-children-in-a-map"></a>
+
+#### 1. Children in a map **T(L), S(L)**
+
+`insert` creates missing children on the way and marks the end. `search` and `startsWith` share a helper that walks down and returns the last node, or nothing.
+
+```javascript
+// Approach: Children in a map
+class TrieNode {
+    constructor() { this.children = new Map(); this.end = false; }
+}
+
+class Trie {
+    constructor() { this.root = new TrieNode(); }
+    insert(word) {
+        let node = this.root;
+        for (const ch of word) {
+            if (!node.children.has(ch)) node.children.set(ch, new TrieNode());
+            node = node.children.get(ch);
+        }
+        node.end = true;
+    }
+    walk(text) {
+        let node = this.root;
+        for (const ch of text) {
+            node = node.children.get(ch);
+            if (!node) return null;
+        }
+        return node;
+    }
+    search(word) { return this.walk(word)?.end === true; }
+    startsWith(prefix) { return this.walk(prefix) !== null; }
+}
+
+const trie = new Trie();
+trie.insert("apple");
+const first = trie.search("app");
+const prefix = trie.startsWith("app");
+trie.insert("app");
+console.log([first, prefix, trie.search("app"), trie.startsWith("b")]);  // [ false, true, true, false ]
+
+// Time Complexity: O(L) - per operation, l is the word length
+// Space Complexity: O(L) - per inserted word
+```
+
+```python
+# Approach: Children in a map
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.end = False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.end = True
+
+    def walk(self, text):
+        node = self.root
+        for ch in text:
+            node = node.children.get(ch)
+            if not node:
+                return None
+        return node
+
+    def search(self, word):
+        node = self.walk(word)
+        return node is not None and node.end
+
+    def starts_with(self, prefix):
+        return self.walk(prefix) is not None
+
+trie = Trie()
+trie.insert("apple")
+first = trie.search("app")
+prefix = trie.starts_with("app")
+trie.insert("app")
+print([first, prefix, trie.search("app"), trie.starts_with("b")])  # [False, True, True, False]
+
+# Time Complexity: O(L) - per operation, l is the word length
+# Space Complexity: O(L) - per inserted word
+```
+
+> **Interactive animation:** `code 80-q1`
+
+2. Trie Implementation and Advanced Operations (Core)
+
+Words may be inserted several times. Build `insert`, `countWordsEqualTo(word)`, `countWordsStartingWith(prefix)` and `erase(word)`. A word that is erased always exists.
+
+```text
+insert apple, apple, app: equal apple -> 2, prefix app -> 3, erase apple: prefix app -> 2
+```
+
+<a id="80-tries-theory-q2-two-counters-per-node"></a>
+
+#### 1. Two counters per node **T(L), S(L)**
+
+`passing` counts the words that go through a node, `ending` the words that end there. Inserting adds 1 along the path, erasing subtracts 1 along the same path. The nodes can stay.
+
+```javascript
+// Approach: Two counters per node
+class TrieNode {
+    constructor() { this.children = new Map(); this.passing = 0; this.ending = 0; }
+}
+
+class CountingTrie {
+    constructor() { this.root = new TrieNode(); }
+    insert(word) {
+        let node = this.root;
+        for (const ch of word) {
+            if (!node.children.has(ch)) node.children.set(ch, new TrieNode());
+            node = node.children.get(ch);
+            node.passing++;
+        }
+        node.ending++;
+    }
+    walk(text) {
+        let node = this.root;
+        for (const ch of text) {
+            node = node.children.get(ch);
+            if (!node) return null;
+        }
+        return node;
+    }
+    countWordsEqualTo(word) { return this.walk(word)?.ending ?? 0; }
+    countWordsStartingWith(prefix) { return this.walk(prefix)?.passing ?? 0; }
+    erase(word) {
+        let node = this.root;
+        for (const ch of word) {
+            node = node.children.get(ch);
+            node.passing--;
+        }
+        node.ending--;
+    }
+}
+
+const trie = new CountingTrie();
+for (const w of ["apple", "apple", "app"]) trie.insert(w);
+const before = [trie.countWordsEqualTo("apple"), trie.countWordsStartingWith("app")];
+trie.erase("apple");
+console.log([...before, trie.countWordsEqualTo("apple"), trie.countWordsStartingWith("app")]);  // [ 2, 3, 1, 2 ]
+
+// Time Complexity: O(L) - per operation, l is the word length
+// Space Complexity: O(L) - per inserted word
+```
+
+```python
+# Approach: Two counters per node
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.passing = 0
+        self.ending = 0
+
+class CountingTrie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+            node.passing += 1
+        node.ending += 1
+
+    def walk(self, text):
+        node = self.root
+        for ch in text:
+            node = node.children.get(ch)
+            if not node:
+                return None
+        return node
+
+    def count_words_equal_to(self, word):
+        node = self.walk(word)
+        return node.ending if node else 0
+
+    def count_words_starting_with(self, prefix):
+        node = self.walk(prefix)
+        return node.passing if node else 0
+
+    def erase(self, word):
+        node = self.root
+        for ch in word:
+            node = node.children[ch]
+            node.passing -= 1
+        node.ending -= 1
+
+trie = CountingTrie()
+for w in ["apple", "apple", "app"]:
+    trie.insert(w)
+before = [trie.count_words_equal_to("apple"), trie.count_words_starting_with("app")]
+trie.erase("apple")
+print(before + [trie.count_words_equal_to("apple"), trie.count_words_starting_with("app")])  # [2, 3, 1, 2]
+
+# Time Complexity: O(L) - per operation, l is the word length
+# Space Complexity: O(L) - per inserted word
+```
+
+> **Interactive animation:** `code 80-q2`
+
+---
+
+<a id="81-tries-problems"></a>
+
+## 81. Tries: Problems
+
+### Theory
+
+Two groups of problems: words that share beginnings, and numbers whose bits form a path.
+
+1. **All prefixes exist**: on the way down, every node must be the end of a word.
+2. **Different substrings**: insert all suffixes. Every **new** node is one new substring.
+3. **Maximum XOR**: store all numbers bit by bit. For a number, try the opposite bit at every level.
+4. **Queries with a limit**: sort the queries, and insert numbers only up to the limit (offline processing).
+
+```text
+maximum XOR for 5 (101) with 2 (010) and 7 (111) in the trie
+
+bit 2: 5 has 1, want 0 -> exists (2)
+bit 1: 5 has 0, want 1 -> exists
+bit 0: 5 has 1, want 0 -> exists        101 ^ 010 = 111 = 7
+```
+
+> **Analogy** 🌲
+>
+> **Picture it — choosing the most different partner**
+>
+> You go through a list of features, the most important one first. Whenever a partner with the opposite feature exists, you take that branch. One important difference is worth more than all the small ones together.
+
+```javascript
+function bestPartner(x, numbers) {
+    let best = 0;
+    for (const y of numbers) best = Math.max(best, x ^ y);
+    return best;   // the simple way: try all
+}
+
+console.log(bestPartner(5, [2, 7, 4]));  // 7
+```
+
+```python
+def best_partner(x, numbers):
+    best = 0
+    for y in numbers:
+        best = max(best, x ^ y)
+    return best   # the simple way: try all
+
+print(best_partner(5, [2, 7, 4]))  # 7
+```
+
+> **Interactive animation:** `code 81-c1`
+
+> **Tip**
+>
+> Greedy is right for XOR, because one high bit is worth more than all lower bits together: `8 > 4 + 2 + 1`.
+
+> **Warning**
+>
+> A trie with 31 levels per number needs a lot of memory. For `10^5` numbers that can be three million nodes.
+
+> **Key idea**
+>
+> Words: share the beginning. Numbers: go from the high bit down and want the opposite.
+
+### Questions
+
+1. Longest Word with All Prefixes (Core)
+
+Return the longest word whose prefixes are all in the list too. On a tie return the alphabetically smallest, and return `"None"` if there is none.
+
+```text
+[n, ni, nin, ninj, ninja, ninga] -> ninja
+```
+
+<a id="81-tries-problems-q1-trie-every-node-must-be-an-end"></a>
+
+#### 1. Trie, every node must be an end **T(L), S(L)**
+
+Insert all words. Then walk along each word and check that a word ends at **every** letter. The first letter where that is not true rules the word out.
+
+```javascript
+// Approach: Trie, every node must be an end
+function completeWord(words) {
+    const root = { children: new Map(), end: false };
+    for (const word of words) {
+        let node = root;
+        for (const ch of word) {
+            if (!node.children.has(ch)) node.children.set(ch, { children: new Map(), end: false });
+            node = node.children.get(ch);
+        }
+        node.end = true;
+    }
+    let best = "";
+    for (const word of words) {
+        let node = root, complete = true;
+        for (const ch of word) {
+            node = node.children.get(ch);
+            if (!node.end) { complete = false; break; }
+        }
+        if (complete && (word.length > best.length || (word.length === best.length && word < best))) best = word;
+    }
+    return best || "None";
+}
+
+console.log(completeWord(["n", "ni", "nin", "ninj", "ninja", "ninga"]));  // ninja
+console.log(completeWord(["ab", "bc"]));  // None
+
+// Time Complexity: O(L) - l is the total length of all words
+// Space Complexity: O(L) - the trie
+```
+
+```python
+# Approach: Trie, every node must be an end
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.end = False
+
+def complete_word(words):
+    root = TrieNode()
+    for word in words:
+        node = root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.end = True
+    best = ""
+    for word in words:
+        node, complete = root, True
+        for ch in word:
+            node = node.children[ch]
+            if not node.end:
+                complete = False
+                break
+        if complete and (len(word) > len(best) or (len(word) == len(best) and word < best)):
+            best = word
+    return best or "None"
+
+print(complete_word(["n", "ni", "nin", "ninj", "ninja", "ninga"]))  # ninja
+print(complete_word(["ab", "bc"]))  # None
+
+# Time Complexity: O(L) - l is the total length of all words
+# Space Complexity: O(L) - the trie
+```
+
+> **Interactive animation:** `code 81-q1`
+
+2. Number of distinct substrings in a string (Pro)
+
+Return how many different substrings `s` has, including the empty one.
+
+```text
+"aba" -> 6   ("", a, b, ab, ba, aba)
+```
+
+<a id="81-tries-problems-q2-set-of-all-substrings"></a>
+
+#### 1. Set of all substrings **T(N^3), S(N^3)**
+
+Collect all substrings in a set. For a long string this needs far too much memory.
+
+```javascript
+// Approach: Set of all substrings
+function distinctSubstrings(s) {
+    const seen = new Set([""]);
+    for (let i = 0; i < s.length; i++) {
+        for (let j = i + 1; j <= s.length; j++) seen.add(s.slice(i, j));
+    }
+    return seen.size;
+}
+
+console.log(distinctSubstrings("aba"));  // 6
+console.log(distinctSubstrings("aaa"));  // 4
+
+// Time Complexity: O(N^3) - n^2 substrings, each copied
+// Space Complexity: O(N^3) - all different substrings
+```
+
+```python
+# Approach: Set of all substrings
+def distinct_substrings(s):
+    seen = {""}
+    for i in range(len(s)):
+        for j in range(i + 1, len(s) + 1):
+            seen.add(s[i:j])
+    return len(seen)
+
+print(distinct_substrings("aba"))  # 6
+print(distinct_substrings("aaa"))  # 4
+
+# Time Complexity: O(N^3) - n^2 substrings, each copied
+# Space Complexity: O(N^3) - all different substrings
+```
+
+<a id="81-tries-problems-q2-trie-of-all-suffixes"></a>
+
+#### 2. Trie of all suffixes **T(N^2), S(N^2)**
+
+Every substring is the beginning of some suffix. So put all suffixes into a trie. Each node stands for exactly one different substring: count the nodes when they are created. The root is the empty string.
+
+```javascript
+// Approach: Trie of all suffixes
+function distinctSubstrings(s) {
+    const root = { children: new Map() };
+    let count = 1;
+    for (let i = 0; i < s.length; i++) {
+        let node = root;
+        for (let j = i; j < s.length; j++) {
+            if (!node.children.has(s[j])) {
+                node.children.set(s[j], { children: new Map() });
+                count++;
+            }
+            node = node.children.get(s[j]);
+        }
+    }
+    return count;
+}
+
+console.log(distinctSubstrings("aba"));  // 6
+console.log(distinctSubstrings("aaa"));  // 4
+
+// Time Complexity: O(N^2) - n suffixes, one step per letter
+// Space Complexity: O(N^2) - one node per different substring
+```
+
+```python
+# Approach: Trie of all suffixes
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+
+def distinct_substrings(s):
+    root = TrieNode()
+    count = 1
+    for i in range(len(s)):
+        node = root
+        for j in range(i, len(s)):
+            if s[j] not in node.children:
+                node.children[s[j]] = TrieNode()
+                count += 1
+            node = node.children[s[j]]
+    return count
+
+print(distinct_substrings("aba"))  # 6
+print(distinct_substrings("aaa"))  # 4
+
+# Time Complexity: O(N^2) - n suffixes, one step per letter
+# Space Complexity: O(N^2) - one node per different substring
+```
+
+> **Interactive animation:** `code 81-q2`
+
+3. Maximum XOR of two numbers in an array (Core)
+
+Return the largest XOR of two numbers in the array.
+
+```text
+[3, 9, 10, 5, 1] -> 15   (10 ^ 5)
+```
+
+<a id="81-tries-problems-q3-trie-of-bits"></a>
+
+#### 1. Trie of bits **T(31 * N), S(31 * N)**
+
+Insert every number from its highest bit to its lowest. Then look for the best partner of each number: at every level take the opposite bit if that child exists. Then this bit of the XOR is 1.
+
+```javascript
+// Approach: Trie of bits
+function maxXor(nums, bits = 31) {
+    const root = { children: new Map() };
+    for (const x of nums) {
+        let node = root;
+        for (let i = bits - 1; i >= 0; i--) {
+            const bit = (x >> i) & 1;
+            if (!node.children.has(bit)) node.children.set(bit, { children: new Map() });
+            node = node.children.get(bit);
+        }
+    }
+    let best = 0;
+    for (const x of nums) {
+        let node = root, xor = 0;
+        for (let i = bits - 1; i >= 0; i--) {
+            const bit = (x >> i) & 1;
+            if (node.children.has(1 - bit)) {
+                xor |= 1 << i;
+                node = node.children.get(1 - bit);
+            } else {
+                node = node.children.get(bit);
+            }
+        }
+        best = Math.max(best, xor);
+    }
+    return best;
+}
+
+console.log(maxXor([3, 9, 10, 5, 1]));  // 15
+console.log(maxXor([26, 49, 30, 15, 69]));  // 116
+
+// Time Complexity: O(31 * N) - 31 steps per number for inserting and for searching
+// Space Complexity: O(31 * N) - the trie
+```
+
+```python
+# Approach: Trie of bits
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+
+def max_xor(nums, bits=31):
+    root = TrieNode()
+    for x in nums:
+        node = root
+        for i in range(bits - 1, -1, -1):
+            bit = (x >> i) & 1
+            if bit not in node.children:
+                node.children[bit] = TrieNode()
+            node = node.children[bit]
+    best = 0
+    for x in nums:
+        node, xor = root, 0
+        for i in range(bits - 1, -1, -1):
+            bit = (x >> i) & 1
+            if 1 - bit in node.children:
+                xor |= 1 << i
+                node = node.children[1 - bit]
+            else:
+                node = node.children[bit]
+        best = max(best, xor)
+    return best
+
+print(max_xor([3, 9, 10, 5, 1]))  # 15
+print(max_xor([26, 49, 30, 15, 69]))  # 116
+
+# Time Complexity: O(31 * N) - 31 steps per number for inserting and for searching
+# Space Complexity: O(31 * N) - the trie
+```
+
+> **Interactive animation:** `code 81-q3`
+
+4. Maximum Xor with an element from an array (Pro)
+
+For each query `[x, m]` return the largest XOR of `x` with a number of the array that is at most `m`, or `-1`.
+
+```text
+nums [4, 9, 2, 5, 0, 1], queries [3, 0], [3, 10], [7, 5], [7, 9] -> [3, 10, 7, 14]
+```
+
+<a id="81-tries-problems-q4-sort-the-queries-by-their-limit"></a>
+
+#### 1. Sort the queries by their limit **T(N log N + Q log Q + 31 * (N + Q)), S(31 * N)**
+
+A trie cannot ignore numbers that are too large. So change the order of the work: answer the query with the smallest limit first, and insert only numbers up to this limit. For the next query you just add some more. Remember the original place of each query.
+
+```javascript
+// Approach: Sort the queries by their limit
+function maxXorQueries(nums, queries, bits = 30) {
+    nums.sort((a, b) => a - b);
+    const order = queries.map((q, i) => [...q, i]).sort((a, b) => a[1] - b[1]);
+    const root = { children: new Map() }, out = Array(queries.length).fill(-1);
+    let next = 0;
+    for (const [x, m, place] of order) {
+        while (next < nums.length && nums[next] <= m) {
+            let node = root;
+            for (let i = bits - 1; i >= 0; i--) {
+                const bit = (nums[next] >> i) & 1;
+                if (!node.children.has(bit)) node.children.set(bit, { children: new Map() });
+                node = node.children.get(bit);
+            }
+            next++;
+        }
+        if (next === 0) continue;
+        let node = root, xor = 0;
+        for (let i = bits - 1; i >= 0; i--) {
+            const want = 1 - ((x >> i) & 1);
+            if (node.children.has(want)) xor |= 1 << i;
+            node = node.children.get(want) ?? node.children.get(1 - want);
+        }
+        out[place] = xor;
+    }
+    return out;
+}
+
+console.log(maxXorQueries([4, 9, 2, 5, 0, 1], [[3, 0], [3, 10], [7, 5], [7, 9]]));  // [ 3, 10, 7, 14 ]
+console.log(maxXorQueries([5], [[1, 2]]));  // [ -1 ]
+
+// Time Complexity: O(N log N + Q log Q + 31 * (N + Q)) - sorting both lists, then 31 steps per number and query
+// Space Complexity: O(31 * N) - the trie and the answers
+```
+
+```python
+# Approach: Sort the queries by their limit
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+
+def max_xor_queries(nums, queries, bits=30):
+    nums.sort()
+    order = sorted((m, x, i) for i, (x, m) in enumerate(queries))
+    root, out = TrieNode(), [-1] * len(queries)
+    position = 0
+    for m, x, place in order:
+        while position < len(nums) and nums[position] <= m:
+            node = root
+            for i in range(bits - 1, -1, -1):
+                bit = (nums[position] >> i) & 1
+                if bit not in node.children:
+                    node.children[bit] = TrieNode()
+                node = node.children[bit]
+            position += 1
+        if position == 0:
+            continue
+        node, xor = root, 0
+        for i in range(bits - 1, -1, -1):
+            want = 1 - ((x >> i) & 1)
+            if want in node.children:
+                xor |= 1 << i
+                node = node.children[want]
+            else:
+                node = node.children[1 - want]
+        out[place] = xor
+    return out
+
+print(max_xor_queries([4, 9, 2, 5, 0, 1], [[3, 0], [3, 10], [7, 5], [7, 9]]))  # [3, 10, 7, 14]
+print(max_xor_queries([5], [[1, 2]]))  # [-1]
+
+# Time Complexity: O(N log N + Q log Q + 31 * (N + Q)) - sorting both lists, then 31 steps per number and query
+# Space Complexity: O(31 * N) - the trie and the answers
+```
+
+> **Interactive animation:** `code 81-q4`
+
+<a id="unit-19"></a>
+
+## Unit 19 — Strings (Advanced Algo)
+
+Find patterns in text without comparing the same characters again.
+
+---
+
+<a id="82-strings-advanced-algo-medium-problems"></a>
+
+## 82. Strings (Advanced Algo): Medium Problems
+
+### Theory
+
+Three string problems that need no heavy algorithm, only a clear plan.
+
+1. **Words**: skip spaces, collect one word, repeat. Working from the back gives the reversed order directly.
+2. **Brackets**: remove everything that is already balanced. What is left always looks like `}}}{{{`.
+3. **Runs**: count equal neighbours and write "how many, which one".
+
+> **Analogy** 🔍
+>
+> **Picture it — unpacking and packing boxes**
+>
+> To turn the order of a row of boxes around, take the last box first and put it at the front of the new row. You never open a box: the letters inside a word stay as they are.
+
+```javascript
+function runs(s) {
+    const out = [];
+    let i = 0;
+    while (i < s.length) {
+        let j = i;
+        while (j < s.length && s[j] === s[i]) j++;
+        out.push([s[i], j - i]);
+        i = j;
+    }
+    return out;
+}
+
+console.log(runs("aabccc"));  // [ [ 'a', 2 ], [ 'b', 1 ], [ 'c', 3 ] ]
+```
+
+```python
+def runs(s):
+    out = []
+    i = 0
+    while i < len(s):
+        j = i
+        while j < len(s) and s[j] == s[i]:
+            j += 1
+        out.append([s[i], j - i])
+        i = j
+    return out
+
+print(runs("aabccc"))  # [['a', 2], ['b', 1], ['c', 3]]
+```
+
+> **Interactive animation:** `code 82-c1`
+
+> **Tip**
+>
+> The pattern "set `j = i`, move `j` while the item belongs to the group, then `i = j`" works for words, runs and intervals.
+
+> **Key idea**
+>
+> Skip, collect, jump behind the group.
+
+### Questions
+
+1. Reverse every word in a string (Core)
+
+Return the words of `s` in reverse order, joined by single spaces. The input may have extra spaces.
+
+```text
+"welcome to the jungle" -> "jungle the to welcome"      "  amazing coding   skills " -> "skills coding amazing"
+```
+
+<a id="82-strings-advanced-algo-medium-problems-q1-split-and-reverse"></a>
+
+#### 1. Split and reverse **T(N), S(N)**
+
+Split at the spaces, drop the empty parts, reverse the list and join it.
+
+```javascript
+// Approach: Split and reverse
+function reverseWords(s) {
+    const words = s.split(" ").filter((w) => w !== "");
+    return words.reverse().join(" ");
+}
+
+console.log(reverseWords("welcome to the jungle"));  // jungle the to welcome
+console.log(reverseWords("  amazing coding   skills "));  // skills coding amazing
+
+// Time Complexity: O(N) - one pass to split and one to join
+// Space Complexity: O(N) - the list of words
+```
+
+```python
+# Approach: Split and reverse
+def reverse_words(s):
+    words = [w for w in s.split(" ") if w != ""]
+    return " ".join(words[::-1])
+
+print(reverse_words("welcome to the jungle"))  # jungle the to welcome
+print(reverse_words("  amazing coding   skills "))  # skills coding amazing
+
+# Time Complexity: O(N) - one pass to split and one to join
+# Space Complexity: O(N) - the list of words
+```
+
+<a id="82-strings-advanced-algo-medium-problems-q1-scan-from-the-back"></a>
+
+#### 2. Scan from the back **T(N), S(N)**
+
+Go from right to left. Skip spaces, then find the start of the word and add it to the answer. This shows the logic without library functions.
+
+```javascript
+// Approach: Scan from the back
+function reverseWords(s) {
+    const out = [];
+    let i = s.length - 1;
+    while (i >= 0) {
+        while (i >= 0 && s[i] === " ") i--;
+        if (i < 0) break;
+        const end = i;
+        while (i >= 0 && s[i] !== " ") i--;
+        out.push(s.slice(i + 1, end + 1));
+    }
+    return out.join(" ");
+}
+
+console.log(reverseWords("welcome to the jungle"));  // jungle the to welcome
+console.log(reverseWords("  amazing coding   skills "));  // skills coding amazing
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - only the answer
+```
+
+```python
+# Approach: Scan from the back
+def reverse_words(s):
+    out = []
+    i = len(s) - 1
+    while i >= 0:
+        while i >= 0 and s[i] == " ":
+            i -= 1
+        if i < 0:
+            break
+        end = i
+        while i >= 0 and s[i] != " ":
+            i -= 1
+        out.append(s[i + 1:end + 1])
+    return " ".join(out)
+
+print(reverse_words("welcome to the jungle"))  # jungle the to welcome
+print(reverse_words("  amazing coding   skills "))  # skills coding amazing
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - only the answer
+```
+
+> **Interactive animation:** `code 82-q1`
+
+2. Minimum number of bracket reversals to make an expression balanced (Core)
+
+`s` contains only `{` and `}`. In one step turn one bracket around. Return the fewest steps to balance `s`, or `-1`.
+
+```text
+"}{{}}{{{" -> 3      "{{{" -> -1
+```
+
+<a id="82-strings-advanced-algo-medium-problems-q2-count-what-stays-unbalanced"></a>
+
+#### 1. Count what stays unbalanced **T(N), S(1)**
+
+With an odd length it is impossible. Otherwise cancel all balanced pairs. The rest is `close` times `}` and then `open` times `{`. Two equal brackets next to each other need one turn: `}}` becomes `{}`. If both counts are odd, the pair `}{` in the middle needs two turns. So the answer is `ceil(close / 2) + ceil(open / 2)`.
+
+```javascript
+// Approach: Count what stays unbalanced
+function minReversals(s) {
+    if (s.length % 2 === 1) return -1;
+    let open = 0, close = 0;
+    for (const ch of s) {
+        if (ch === "{") open++;
+        else if (open > 0) open--;
+        else close++;
+    }
+    return Math.ceil(open / 2) + Math.ceil(close / 2);
+}
+
+console.log(minReversals("}{{}}{{{"));  // 3
+console.log(minReversals("{{{"));  // -1
+console.log(minReversals("}{"));  // 2
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two counters
+```
+
+```python
+# Approach: Count what stays unbalanced
+def min_reversals(s):
+    if len(s) % 2 == 1:
+        return -1
+    opened = closed = 0
+    for ch in s:
+        if ch == "{":
+            opened += 1
+        elif opened > 0:
+            opened -= 1
+        else:
+            closed += 1
+    return (opened + 1) // 2 + (closed + 1) // 2
+
+print(min_reversals("}{{}}{{{"))  # 3
+print(min_reversals("{{{"))  # -1
+print(min_reversals("}{"))  # 2
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two counters
+```
+
+> **Interactive animation:** `code 82-q2`
+
+3. Count and say (Core)
+
+The first term is `"1"`. Each next term describes the one before it: `"21"` is "one 2, one 1", so the next is `"1211"`. Return term number `n`.
+
+```text
+1, 11, 21, 1211, 111221, ...      n = 4 -> 1211
+```
+
+<a id="82-strings-advanced-algo-medium-problems-q3-describe-the-runs"></a>
+
+#### 1. Describe the runs **T(total length), S(length)**
+
+Start with `"1"` and repeat `n - 1` times: go over the runs of equal digits and write the count, then the digit.
+
+```javascript
+// Approach: Describe the runs
+function countAndSay(n) {
+    let term = "1";
+    for (let step = 1; step < n; step++) {
+        let next = "", i = 0;
+        while (i < term.length) {
+            let j = i;
+            while (j < term.length && term[j] === term[i]) j++;
+            next += `${j - i}${term[i]}`;
+            i = j;
+        }
+        term = next;
+    }
+    return term;
+}
+
+console.log(countAndSay(4));  // 1211
+console.log(countAndSay(6));  // 312211
+
+// Time Complexity: O(total length) - every term is read once
+// Space Complexity: O(length) - the current term
+```
+
+```python
+# Approach: Describe the runs
+def count_and_say(n):
+    term = "1"
+    for _ in range(1, n):
+        following, i = "", 0
+        while i < len(term):
+            j = i
+            while j < len(term) and term[j] == term[i]:
+                j += 1
+            following += str(j - i) + term[i]
+            i = j
+        term = following
+    return term
+
+print(count_and_say(4))  # 1211
+print(count_and_say(6))  # 312211
+
+# Time Complexity: O(total length) - every term is read once
+# Space Complexity: O(length) - the current term
+```
+
+> **Interactive animation:** `code 82-q3`
+
+---
+
+<a id="83-advanced-problems-less-asked"></a>
+
+## 83. Advanced Problems (Less asked)
+
+### Theory
+
+Find a pattern in a text without comparing the same letters again and again. The simple search needs `N * M` steps; all methods here need about `N + M`.
+
+- **Simple search** `O(N * M)` <!-- bad -->
+- **Rabin-Karp** `O(N + M)` <!-- good -->
+- **KMP and Z** `O(N + M)` <!-- great -->
+
+<a id="83-advanced-problems-less-asked-hashing-in-strings-theory"></a>
+
+#### Hashing In Strings | Theory
+
+1. **Turn a string into a number**: `hash = s[0] * p^(m-1) + s[1] * p^(m-2) + ... + s[m-1]`, modulo a large prime. This is like reading digits in base `p`.
+2. **Compare numbers instead of strings.** Different hashes mean different strings, for sure.
+3. **Collision**: equal hashes can happen for different strings. So check the letters once more, or use two different hashes.
+4. **Rolling**: when the window moves by one, remove the first letter and add the new one in one step.
+5. **Prefix hashes**: with `h[i]` for the first `i` letters, the hash of any substring is `h[r] - h[l] * p^(r-l)`.
+
+```text
+base 10, digits as letters, window of length 3 in 31415
+
+314 -> 314
+ 141 -> (314 - 3 * 100) * 10 + 1 = 141
+  415 -> (141 - 1 * 100) * 10 + 5 = 415
+```
+
+```javascript
+function rollingValues(digits, m) {
+    const high = 10 ** (m - 1), out = [];
+    let value = 0;
+    for (let i = 0; i < digits.length; i++) {
+        if (i >= m) value -= Number(digits[i - m]) * high;
+        value = value * 10 + Number(digits[i]);
+        if (i >= m - 1) out.push(value);
+    }
+    return out;
+}
+
+console.log(rollingValues("31415", 3));  // [ 314, 141, 415 ]
+```
+
+```python
+def rolling_values(digits, m):
+    high, out = 10 ** (m - 1), []
+    value = 0
+    for i in range(len(digits)):
+        if i >= m:
+            value -= int(digits[i - m]) * high
+        value = value * 10 + int(digits[i])
+        if i >= m - 1:
+            out.append(value)
+    return out
+
+print(rolling_values("31415", 3))  # [314, 141, 415]
+```
+
+> **Interactive animation:** `code 83-c1`
+
+<a id="83-advanced-problems-less-asked-lps-and-z-two-ways-to-remember"></a>
+
+#### LPS and Z: two ways to remember
+
+1. **LPS array** (for KMP): `lps[i]` is the length of the longest part that is a real prefix **and** a suffix of the first `i + 1` letters. After a mismatch it tells how much is still matched.
+2. **Z array**: `z[i]` is how many letters from position `i` on agree with the beginning of the string.
+
+```text
+index   0 1 2 3 4 5 6
+s       a a b a a b x
+lps     0 1 0 1 2 3 0
+z       0 1 0 3 1 0 0
+```
+
+> **Analogy** 🔍
+>
+> **Picture it — singing along**
+>
+> You know a song and compare it with what you hear. When one word is wrong, you do not start the whole song again. You notice that the last words you heard are also the beginning of the song, and continue from there.
+
+> **Tip**
+>
+> Many tasks become easy with a trick: build a new string such as `pattern + "#" + text` and calculate LPS or Z once.
+
+> **Warning**
+>
+> The separator `#` must not appear in either string.
+
+> **Key idea**
+>
+> Hash: compare numbers. LPS: how much stays after a mismatch. Z: how much agrees with the beginning.
+
+### Questions
+
+1. Rabin Karp Algorithm (Pro)
+
+Return all positions at which `pattern` begins in `text`.
+
+```text
+text "ababcabcababc", pattern "abc" -> [2, 5, 10]
+```
+
+<a id="83-advanced-problems-less-asked-q1-rolling-hash"></a>
+
+#### 1. Rolling hash **T(N + M), S(1)**
+
+Calculate the hash of the pattern and of the first window. Move the window and update its hash in one step. Only if the hashes are equal, compare the letters. The modulus is chosen so that all products stay exact in JavaScript.
+
+```javascript
+// Approach: Rolling hash
+function rabinKarp(text, pattern) {
+    const P = 31, MOD = 1000003, m = pattern.length;
+    const code = (ch) => ch.charCodeAt(0) - 96;
+    let high = 1, want = 0, have = 0;
+    for (let i = 1; i < m; i++) high = (high * P) % MOD;
+    for (const ch of pattern) want = (want * P + code(ch)) % MOD;
+    const out = [];
+    for (let i = 0; i < text.length; i++) {
+        if (i >= m) have = (have - ((code(text[i - m]) * high) % MOD) + MOD) % MOD;
+        have = (have * P + code(text[i])) % MOD;
+        const start = i - m + 1;
+        if (start >= 0 && have === want && text.slice(start, i + 1) === pattern) out.push(start);
+    }
+    return out;
+}
+
+console.log(rabinKarp("ababcabcababc", "abc"));  // [ 2, 5, 10 ]
+console.log(rabinKarp("aaaa", "aa"));  // [ 0, 1, 2 ]
+
+// Time Complexity: O(N + M) - on average; O(N * M) if many hashes collide
+// Space Complexity: O(1) - a few numbers
+```
+
+```python
+# Approach: Rolling hash
+def rabin_karp(text, pattern):
+    P, MOD, m = 31, 1000003, len(pattern)
+    high = 1
+    for _ in range(1, m):
+        high = high * P % MOD
+    want = have = 0
+    for ch in pattern:
+        want = (want * P + ord(ch) - 96) % MOD
+    out = []
+    for i in range(len(text)):
+        if i >= m:
+            have = (have - (ord(text[i - m]) - 96) * high) % MOD
+        have = (have * P + ord(text[i]) - 96) % MOD
+        start = i - m + 1
+        if start >= 0 and have == want and text[start:i + 1] == pattern:
+            out.append(start)
+    return out
+
+print(rabin_karp("ababcabcababc", "abc"))  # [2, 5, 10]
+print(rabin_karp("aaaa", "aa"))  # [0, 1, 2]
+
+# Time Complexity: O(N + M) - on average; O(N * M) if many hashes collide
+# Space Complexity: O(1) - a few numbers
+```
+
+> **Interactive animation:** `code 83-q1`
+
+2. Z function (Pro)
+
+Return all positions at which `pattern` begins in `text`, using the Z array.
+
+```text
+text "xabcabcy", pattern "abc" -> [1, 4]
+```
+
+<a id="83-advanced-problems-less-asked-q2-z-array-of-pattern-text"></a>
+
+#### 1. Z array of pattern # text **T(N + M), S(N + M)**
+
+Calculate `z` for `pattern + "#" + text`. Wherever `z` equals the length of the pattern, there is a match. Keep the window `[left, right)` that agrees with the beginning and reaches farthest. Inside this window, copy the value from the matching place at the beginning, and compare letters only beyond `right`.
+
+```javascript
+// Approach: Z array of pattern # text
+function zSearch(text, pattern) {
+    const s = pattern + "#" + text;
+    const z = Array(s.length).fill(0), out = [];
+    let left = 0, right = 0;
+    for (let i = 1; i < s.length; i++) {
+        if (i < right) z[i] = Math.min(right - i, z[i - left]);
+        while (i + z[i] < s.length && s[z[i]] === s[i + z[i]]) z[i]++;
+        if (i + z[i] > right) {
+            left = i;
+            right = i + z[i];
+        }
+        if (z[i] === pattern.length) out.push(i - pattern.length - 1);
+    }
+    return out;
+}
+
+console.log(zSearch("xabcabcy", "abc"));  // [ 1, 4 ]
+console.log(zSearch("aaaa", "aa"));  // [ 0, 1, 2 ]
+
+// Time Complexity: O(N + M) - the window only moves forward
+// Space Complexity: O(N + M) - the Z array
+```
+
+```python
+# Approach: Z array of pattern # text
+def z_search(text, pattern):
+    s = pattern + "#" + text
+    z, out = [0] * len(s), []
+    left = right = 0
+    for i in range(1, len(s)):
+        if i < right:
+            z[i] = min(right - i, z[i - left])
+        while i + z[i] < len(s) and s[z[i]] == s[i + z[i]]:
+            z[i] += 1
+        if i + z[i] > right:
+            left = i
+            right = i + z[i]
+        if z[i] == len(pattern):
+            out.append(i - len(pattern) - 1)
+    return out
+
+print(z_search("xabcabcy", "abc"))  # [1, 4]
+print(z_search("aaaa", "aa"))  # [0, 1, 2]
+
+# Time Complexity: O(N + M) - the window only moves forward
+# Space Complexity: O(N + M) - the Z array
+```
+
+> **Interactive animation:** `code 83-q2`
+
+3. KMP Algorithm or LPS array (Pro)
+
+Return all positions at which `pattern` begins in `text`, using the LPS array.
+
+```text
+text "abcabcabd", pattern "abcabd" -> [3]
+```
+
+<a id="83-advanced-problems-less-asked-q3-never-go-back-in-the-text"></a>
+
+#### 1. Never go back in the text **T(N + M), S(M)**
+
+First build the LPS array of the pattern. Then read the text once. `matched` is the number of pattern letters that agree. After a mismatch, set it to `lps[matched - 1]` and try again: that beginning of the pattern is known to stand here already.
+
+```javascript
+// Approach: Never go back in the text
+function buildLps(p) {
+    const lps = [0];
+    let len = 0;
+    for (let i = 1; i < p.length; i++) {
+        while (len > 0 && p[i] !== p[len]) len = lps[len - 1];
+        if (p[i] === p[len]) len++;
+        lps.push(len);
+    }
+    return lps;
+}
+
+function kmp(text, pattern) {
+    const lps = buildLps(pattern), out = [];
+    let matched = 0;
+    for (let i = 0; i < text.length; i++) {
+        while (matched > 0 && text[i] !== pattern[matched]) matched = lps[matched - 1];
+        if (text[i] === pattern[matched]) matched++;
+        if (matched === pattern.length) {
+            out.push(i - matched + 1);
+            matched = lps[matched - 1];
+        }
+    }
+    return out;
+}
+
+console.log(kmp("abcabcabd", "abcabd"));  // [ 3 ]
+console.log(kmp("aaaa", "aa"));  // [ 0, 1, 2 ]
+
+// Time Complexity: O(N + M) - every letter of the text is read once
+// Space Complexity: O(M) - the LPS array
+```
+
+```python
+# Approach: Never go back in the text
+def build_lps(p):
+    lps, length = [0], 0
+    for i in range(1, len(p)):
+        while length > 0 and p[i] != p[length]:
+            length = lps[length - 1]
+        if p[i] == p[length]:
+            length += 1
+        lps.append(length)
+    return lps
+
+def kmp(text, pattern):
+    lps, out = build_lps(pattern), []
+    matched = 0
+    for i in range(len(text)):
+        while matched > 0 and text[i] != pattern[matched]:
+            matched = lps[matched - 1]
+        if text[i] == pattern[matched]:
+            matched += 1
+        if matched == len(pattern):
+            out.append(i - matched + 1)
+            matched = lps[matched - 1]
+    return out
+
+print(kmp("abcabcabd", "abcabd"))  # [3]
+print(kmp("aaaa", "aa"))  # [0, 1, 2]
+
+# Time Complexity: O(N + M) - every letter of the text is read once
+# Space Complexity: O(M) - the LPS array
+```
+
+> **Interactive animation:** `code 83-q3`
+
+4. Shortest Palindrome (Pro)
+
+Add letters only **in front of** `s` so that it becomes a palindrome. Return the shortest result.
+
+```text
+"aacecaaa" -> "aaacecaaa"      "abcd" -> "dcbabcd"
+```
+
+<a id="83-advanced-problems-less-asked-q4-longest-palindromic-prefix-with-lps"></a>
+
+#### 1. Longest palindromic prefix with LPS **T(N), S(N)**
+
+Only the part behind the longest palindromic **prefix** must be mirrored to the front. To find this prefix, build `s + "#" + reversed(s)`. A prefix of `s` that is also a suffix of the reversed string is a palindrome. The last LPS value is its length.
+
+```javascript
+// Approach: Longest palindromic prefix with LPS
+function shortestPalindrome(s) {
+    const reversed = [...s].reverse().join("");
+    const joined = s + "#" + reversed;
+    const lps = [0];
+    let len = 0;
+    for (let i = 1; i < joined.length; i++) {
+        while (len > 0 && joined[i] !== joined[len]) len = lps[len - 1];
+        if (joined[i] === joined[len]) len++;
+        lps.push(len);
+    }
+    return reversed.slice(0, s.length - len) + s;
+}
+
+console.log(shortestPalindrome("aacecaaa"));  // aaacecaaa
+console.log(shortestPalindrome("abcd"));  // dcbabcd
+
+// Time Complexity: O(N) - one LPS array of length 2n + 1
+// Space Complexity: O(N) - the joined string and the array
+```
+
+```python
+# Approach: Longest palindromic prefix with LPS
+def shortest_palindrome(s):
+    reversed_s = s[::-1]
+    joined = s + "#" + reversed_s
+    lps, length = [0], 0
+    for i in range(1, len(joined)):
+        while length > 0 and joined[i] != joined[length]:
+            length = lps[length - 1]
+        if joined[i] == joined[length]:
+            length += 1
+        lps.append(length)
+    return reversed_s[:len(s) - length] + s
+
+print(shortest_palindrome("aacecaaa"))  # aaacecaaa
+print(shortest_palindrome("abcd"))  # dcbabcd
+
+# Time Complexity: O(N) - one LPS array of length 2n + 1
+# Space Complexity: O(N) - the joined string and the array
+```
+
+> **Interactive animation:** `code 83-q4`
+
+5. Longest happy prefix (Pro)
+
+Return the longest prefix of `s` that is also a suffix, but not the whole string.
+
+```text
+"level" -> "l"      "ababab" -> "abab"
+```
+
+<a id="83-advanced-problems-less-asked-q5-the-last-lps-value"></a>
+
+#### 1. The last LPS value **T(N), S(N)**
+
+This is the definition of the LPS array: its last value is the length of the longest real prefix that is also a suffix of the whole string.
+
+```javascript
+// Approach: The last LPS value
+function happyPrefix(s) {
+    const lps = [0];
+    let len = 0;
+    for (let i = 1; i < s.length; i++) {
+        while (len > 0 && s[i] !== s[len]) len = lps[len - 1];
+        if (s[i] === s[len]) len++;
+        lps.push(len);
+    }
+    return s.slice(0, len);
+}
+
+console.log(happyPrefix("ababab"));  // abab
+console.log(happyPrefix("level"));  // l
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - the LPS array
+```
+
+```python
+# Approach: The last LPS value
+def happy_prefix(s):
+    lps, length = [0], 0
+    for i in range(1, len(s)):
+        while length > 0 and s[i] != s[length]:
+            length = lps[length - 1]
+        if s[i] == s[length]:
+            length += 1
+        lps.append(length)
+    return s[:length]
+
+print(happy_prefix("ababab"))  # abab
+print(happy_prefix("level"))  # l
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - the LPS array
+```
+
+> **Interactive animation:** `code 83-q5`
+
+<a id="unit-20"></a>
+
+## Unit 20 — Maths
+
+Primes and factors for many numbers at once.
+
+---
+
+<a id="84-sieve-of-eratosthenes"></a>
+
+## 84. Sieve of Eratosthenes
+
+### Theory
+
+To know about **many** numbers, do not test them one by one. Go through the multiples of each prime and let it mark all numbers at once.
+
+- **Test one number** `O(sqrt N)` <!-- good -->
+- **Sieve up to N** `O(N log log N)` <!-- great -->
+- **Factorise with a prepared table** `O(log N)` <!-- great -->
+
+1. **Sieve**: start with all numbers as "prime". For each prime `p`, cross out `p * p, p * p + p, ...`.
+2. **Why from `p * p`?** Smaller multiples have a smaller prime factor and are already crossed out.
+3. **Why only up to the square root?** A number `<= N` that is not prime has a prime factor `<= sqrt(N)`.
+4. **Smallest prime factor (SPF)**: instead of a flag, store the first prime that hits a number. Then any number can be divided into its prime factors in a few steps.
+5. **Range queries**: with prefix sums over the flags, "how many primes from L to R?" is one subtraction.
+
+```text
+sieve up to 20
+
+ 2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20
+ 2  3  .  5  .  7  .  9  . 11  . 13  . 15  . 17  . 19  .     after p = 2
+ 2  3  .  5  .  7  .  .  . 11  . 13  .  .  . 17  . 19  .     after p = 3
+p = 5: 5 * 5 = 25 > 20, finished
+```
+
+> **Analogy** 🔢
+>
+> **Picture it — lockers in a hallway**
+>
+> One person closes every second locker, the next one every third, and so on. Nobody asks a locker whether it is prime. The lockers that nobody closed are the primes.
+
+```javascript
+function crossedOutBy(n) {
+    const by = Array(n + 1).fill(0);
+    for (let p = 2; p * p <= n; p++) {
+        if (by[p] !== 0) continue;
+        for (let m = p * p; m <= n; m += p) if (by[m] === 0) by[m] = p;
+    }
+    return by.slice(2);   // 0 means: never crossed out, so prime
+}
+
+console.log(crossedOutBy(12));
+// [
+//   0, 0, 2, 0, 2,
+//   0, 2, 3, 2, 0,
+//   2
+// ]
+```
+
+```python
+def crossed_out_by(n):
+    by = [0] * (n + 1)
+    p = 2
+    while p * p <= n:
+        if by[p] == 0:
+            for m in range(p * p, n + 1, p):
+                if by[m] == 0:
+                    by[m] = p
+        p += 1
+    return by[2:]   # 0 means: never crossed out, so prime
+
+print(crossed_out_by(12))  # [0, 0, 2, 0, 2, 0, 2, 3, 2, 0, 2]
+```
+
+> **Interactive animation:** `code 84-c1`
+
+> **Tip**
+>
+> Prepare the sieve **once**, for the largest number in all queries. Then answer every query from the table.
+
+> **Warning**
+>
+> `0` and `1` are not prime. Forgetting them makes every count wrong by one or two.
+
+> **Interview**
+>
+> `O(N log log N)` comes from the sum `N/2 + N/3 + N/5 + ...` over the primes. In practice it is nearly linear.
+
+> **Key idea**
+>
+> Mark multiples from `p * p`, stop at the square root, prepare once and answer often.
+
+### Questions
+
+1. Print all primes till N (Core)
+
+Return all primes from 2 to `n`.
+
+```text
+n = 20 -> [2, 3, 5, 7, 11, 13, 17, 19]
+```
+
+<a id="84-sieve-of-eratosthenes-q1-test-each-number"></a>
+
+#### 1. Test each number **T(N * sqrt N), S(1)**
+
+Check every number up to its square root. This is fine for small `n`.
+
+```javascript
+// Approach: Test each number
+function primesUpTo(n) {
+    const out = [];
+    for (let x = 2; x <= n; x++) {
+        let prime = true;
+        for (let d = 2; d * d <= x; d++) {
+            if (x % d === 0) { prime = false; break; }
+        }
+        if (prime) out.push(x);
+    }
+    return out;
+}
+
+console.log(primesUpTo(20));
+// [
+//    2,  3,  5,  7,
+//   11, 13, 17, 19
+// ]
+console.log(primesUpTo(1));  // []
+
+// Time Complexity: O(N * sqrt N) - a square root test per number
+// Space Complexity: O(1) - only the answer is stored
+```
+
+```python
+# Approach: Test each number
+def primes_up_to(n):
+    out = []
+    for x in range(2, n + 1):
+        prime = True
+        d = 2
+        while d * d <= x:
+            if x % d == 0:
+                prime = False
+                break
+            d += 1
+        if prime:
+            out.append(x)
+    return out
+
+print(primes_up_to(20))  # [2, 3, 5, 7, 11, 13, 17, 19]
+print(primes_up_to(1))  # []
+
+# Time Complexity: O(N * sqrt N) - a square root test per number
+# Space Complexity: O(1) - only the answer is stored
+```
+
+<a id="84-sieve-of-eratosthenes-q1-sieve-of-eratosthenes"></a>
+
+#### 2. Sieve of Eratosthenes **T(N log log N), S(N)**
+
+Mark all multiples of each prime, starting at its square. What is never marked is prime.
+
+```javascript
+// Approach: Sieve of Eratosthenes
+function primesUpTo(n) {
+    const prime = Array(n + 1).fill(true);
+    for (let p = 2; p * p <= n; p++) {
+        if (!prime[p]) continue;
+        for (let m = p * p; m <= n; m += p) prime[m] = false;
+    }
+    const out = [];
+    for (let x = 2; x <= n; x++) if (prime[x]) out.push(x);
+    return out;
+}
+
+console.log(primesUpTo(20));
+// [
+//    2,  3,  5,  7,
+//   11, 13, 17, 19
+// ]
+console.log(primesUpTo(1));  // []
+
+// Time Complexity: O(N log log N) - each prime marks its multiples
+// Space Complexity: O(N) - one flag per number
+```
+
+```python
+# Approach: Sieve of Eratosthenes
+def primes_up_to(n):
+    prime = [True] * (n + 1)
+    p = 2
+    while p * p <= n:
+        if prime[p]:
+            for m in range(p * p, n + 1, p):
+                prime[m] = False
+        p += 1
+    out = []
+    for x in range(2, n + 1):
+        if prime[x]:
+            out.append(x)
+    return out
+
+print(primes_up_to(20))  # [2, 3, 5, 7, 11, 13, 17, 19]
+print(primes_up_to(1))  # []
+
+# Time Complexity: O(N log log N) - each prime marks its multiples
+# Space Complexity: O(N) - one flag per number
+```
+
+> **Interactive animation:** `code 84-q1`
+
+2. Prime factorisation of a Number (Core)
+
+For each number in `queries` return its prime factors in increasing order, with repetitions.
+
+```text
+[12, 7, 60] -> [2, 2, 3], [7], [2, 2, 3, 5]
+```
+
+<a id="84-sieve-of-eratosthenes-q2-divide-by-small-numbers"></a>
+
+#### 1. Divide by small numbers **T(Q * sqrt N), S(1)**
+
+Try the divisors 2, 3, 4, ... and divide as long as it works. A divisor that works is always prime, because its own factors are already gone. If something larger than 1 is left at the end, it is the last prime factor.
+
+```javascript
+// Approach: Divide by small numbers
+function primeFactors(queries) {
+    return queries.map((x) => factorise(x));
+}
+
+function factorise(x) {
+    const out = [];
+    for (let d = 2; d * d <= x; d++) {
+        while (x % d === 0) {
+            out.push(d);
+            x /= d;
+        }
+    }
+    if (x > 1) out.push(x);
+    return out;
+}
+
+console.log(primeFactors([12, 7, 60]));  // [ [ 2, 2, 3 ], [ 7 ], [ 2, 2, 3, 5 ] ]
+
+// Time Complexity: O(Q * sqrt N) - up to the square root for each query
+// Space Complexity: O(1) - only the answer is stored
+```
+
+```python
+# Approach: Divide by small numbers
+def prime_factors(queries):
+    return [factorise(x) for x in queries]
+
+def factorise(x):
+    out = []
+    d = 2
+    while d * d <= x:
+        while x % d == 0:
+            out.append(d)
+            x //= d
+        d += 1
+    if x > 1:
+        out.append(x)
+    return out
+
+print(prime_factors([12, 7, 60]))  # [[2, 2, 3], [7], [2, 2, 3, 5]]
+
+# Time Complexity: O(Q * sqrt N) - up to the square root for each query
+# Space Complexity: O(1) - only the answer is stored
+```
+
+<a id="84-sieve-of-eratosthenes-q2-table-of-smallest-prime-factors"></a>
+
+#### 2. Table of smallest prime factors **T(N log log N + Q log N), S(N)**
+
+Prepare `spf[x]`, the smallest prime factor of every number up to the largest query. Then divide by `spf[x]` again and again until 1 is left. Each division at least halves the number.
+
+```javascript
+// Approach: Table of smallest prime factors
+function primeFactors(queries) {
+    const n = Math.max(...queries);
+    const spf = Array.from({ length: n + 1 }, (_, i) => i);
+    for (let p = 2; p * p <= n; p++) {
+        if (spf[p] !== p) continue;
+        for (let m = p * p; m <= n; m += p) if (spf[m] === m) spf[m] = p;
+    }
+    const answers = [];
+    for (let x of queries) {
+        const out = [];
+        while (x > 1) {
+            out.push(spf[x]);
+            x /= spf[x];
+        }
+        answers.push(out);
+    }
+    return answers;
+}
+
+console.log(primeFactors([12, 7, 60]));  // [ [ 2, 2, 3 ], [ 7 ], [ 2, 2, 3, 5 ] ]
+
+// Time Complexity: O(N log log N + Q log N) - one sieve, then a few divisions per query
+// Space Complexity: O(N) - one number per number up to n
+```
+
+```python
+# Approach: Table of smallest prime factors
+def prime_factors(queries):
+    n = max(queries)
+    spf = list(range(n + 1))
+    p = 2
+    while p * p <= n:
+        if spf[p] == p:
+            for m in range(p * p, n + 1, p):
+                if spf[m] == m:
+                    spf[m] = p
+        p += 1
+    answers = []
+    for x in queries:
+        out = []
+        while x > 1:
+            out.append(spf[x])
+            x //= spf[x]
+        answers.append(out)
+    return answers
+
+print(prime_factors([12, 7, 60]))  # [[2, 2, 3], [7], [2, 2, 3, 5]]
+
+# Time Complexity: O(N log log N + Q log N) - one sieve, then a few divisions per query
+# Space Complexity: O(N) - one number per number up to n
+```
+
+> **Interactive animation:** `code 84-q2`
+
+3. Count primes in range L to R (Pro)
+
+For each query `[l, r]` return how many primes lie between `l` and `r`, both included.
+
+```text
+[2, 5] -> 3      [4, 7] -> 2      [8, 10] -> 0
+```
+
+<a id="84-sieve-of-eratosthenes-q3-sieve-and-prefix-sums"></a>
+
+#### 1. Sieve and prefix sums **T(N log log N + Q), S(N)**
+
+Run the sieve once. Then let `count[x]` be the number of primes up to `x`. The answer for a range is `count[r] - count[l - 1]`: everything up to `r`, without what comes before `l`.
+
+```javascript
+// Approach: Sieve and prefix sums
+function primesInRanges(queries) {
+    const n = Math.max(...queries.map((q) => q[1]));
+    const prime = Array(n + 1).fill(true);
+    prime[0] = prime[1] = false;
+    for (let p = 2; p * p <= n; p++) {
+        if (!prime[p]) continue;
+        for (let m = p * p; m <= n; m += p) prime[m] = false;
+    }
+    const count = [0];
+    for (let x = 1; x <= n; x++) count.push(count[x - 1] + (prime[x] ? 1 : 0));
+    return queries.map(([l, r]) => count[r] - count[l - 1]);
+}
+
+console.log(primesInRanges([[2, 5], [4, 7], [8, 10]]));  // [ 3, 2, 0 ]
+
+// Time Complexity: O(N log log N + Q) - one sieve, then constant time per query; n is the largest r
+// Space Complexity: O(N) - one counter per number
+```
+
+```python
+# Approach: Sieve and prefix sums
+def primes_in_ranges(queries):
+    n = max(q[1] for q in queries)
+    prime = [True] * (n + 1)
+    prime[0] = prime[1] = False
+    p = 2
+    while p * p <= n:
+        if prime[p]:
+            for m in range(p * p, n + 1, p):
+                prime[m] = False
+        p += 1
+    count = [0]
+    for x in range(1, n + 1):
+        count.append(count[x - 1] + (1 if prime[x] else 0))
+    return [count[r] - count[l - 1] for l, r in queries]
+
+print(primes_in_ranges([[2, 5], [4, 7], [8, 10]]))  # [3, 2, 0]
+
+# Time Complexity: O(N log log N + Q) - one sieve, then constant time per query; n is the largest r
+# Space Complexity: O(N) - one counter per number
+```
+
+> **Interactive animation:** `code 84-q3`
