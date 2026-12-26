@@ -40,7 +40,7 @@ Follow Striver’s A2Z DSA Sheet from the first loop to graphs, dynamic programm
 
 *Unit 2 — Sorting*
 
-13. [Algorithms](#13-algorithms)
+13. [Sorting Algorithms](#13-sorting-algorithms)
 
 *Unit 3 — Arrays*
 
@@ -5577,9 +5577,9 @@ Seven ways to put values in order. Each one is a different answer to the questio
 
 ---
 
-<a id="13-algorithms"></a>
+<a id="13-sorting-algorithms"></a>
 
-## 13. Algorithms
+## 13. Sorting Algorithms
 
 ### Theory
 
@@ -5595,7 +5595,7 @@ Sorting puts items in order, so that later questions become easy: search, duplic
 4. **Merge**: split in half, sort both halves, merge them. Always `O(N log N)`, but needs extra memory.
 5. **Quick**: put one item, the pivot, in its final place, smaller items left and larger right. Then do the same on both sides.
 
-<a id="13-algorithms-stable-and-in-place"></a>
+<a id="13-sorting-algorithms-stable-and-in-place"></a>
 
 #### Stable and in place
 
@@ -5663,7 +5663,7 @@ Sort `nums` in increasing order. In each round, select the smallest remaining it
 [5, 2, 4, 1] -> [1, 2, 4, 5]
 ```
 
-<a id="13-algorithms-q1-select-the-minimum"></a>
+<a id="13-sorting-algorithms-q1-select-the-minimum"></a>
 
 #### 1. Select the minimum **T(N^2), S(1)**
 
@@ -5719,7 +5719,7 @@ Sort `nums` by swapping neighbours that are in the wrong order.
 [4, 1, 3, 2] -> [1, 2, 3, 4]
 ```
 
-<a id="13-algorithms-q2-swap-neighbours-stop-early"></a>
+<a id="13-sorting-algorithms-q2-swap-neighbours-stop-early"></a>
 
 #### 1. Swap neighbours, stop early **T(N^2), S(1)**
 
@@ -5776,7 +5776,7 @@ Sort `nums` by inserting each item into the sorted part in front of it.
 [4, 2, 5, 1] -> [1, 2, 4, 5]
 ```
 
-<a id="13-algorithms-q3-shift-and-insert"></a>
+<a id="13-sorting-algorithms-q3-shift-and-insert"></a>
 
 #### 1. Shift and insert **T(N^2), S(1)**
 
@@ -5835,7 +5835,7 @@ Sort `nums` by dividing it in half, sorting both halves, and merging them.
 [5, 2, 4, 1, 3] -> [1, 2, 3, 4, 5]
 ```
 
-<a id="13-algorithms-q4-divide-sort-merge"></a>
+<a id="13-sorting-algorithms-q4-divide-sort-merge"></a>
 
 #### 1. Divide, sort, merge **T(N log N), S(N)**
 
@@ -5902,7 +5902,7 @@ Sort `nums` in place by placing a pivot and sorting both sides of it.
 [4, 6, 2, 5, 1, 3] -> [1, 2, 3, 4, 5, 6]
 ```
 
-<a id="13-algorithms-q5-partition-around-a-pivot"></a>
+<a id="13-sorting-algorithms-q5-partition-around-a-pivot"></a>
 
 #### 1. Partition around a pivot **T(N log N), S(log N)**
 
@@ -5970,7 +5970,7 @@ Write bubble sort without the outer loop.
 [4, 1, 3, 2] -> [1, 2, 3, 4]
 ```
 
-<a id="13-algorithms-q6-one-pass-then-recurse"></a>
+<a id="13-sorting-algorithms-q6-one-pass-then-recurse"></a>
 
 #### 1. One pass, then recurse **T(N^2), S(N)**
 
@@ -6026,7 +6026,7 @@ Write insertion sort without the outer loop.
 [4, 2, 5, 1] -> [1, 2, 4, 5]
 ```
 
-<a id="13-algorithms-q7-insert-one-item-then-recurse"></a>
+<a id="13-sorting-algorithms-q7-insert-one-item-then-recurse"></a>
 
 #### 1. Insert one item, then recurse **T(N^2), S(N)**
 

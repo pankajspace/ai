@@ -43,7 +43,7 @@
                     <li><a href="#11-basic-strings">Basic Strings</a></li>
                     <li><a href="#12-basic-recursion">Basic Recursion</a></li>
                     <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-2"><span class="toc-unit-badge">Unit 2</span><span class="toc-unit-title">Sorting</span></a></li>
-                    <li><a href="#13-algorithms">Algorithms</a></li>
+                    <li><a href="#13-sorting-algorithms">Sorting Algorithms</a></li>
                     <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-3"><span class="toc-unit-badge">Unit 3</span><span class="toc-unit-title">Arrays</span></a></li>
                     <li><a href="#14-arrays-fundamentals">Fundamentals</a></li>
                     <li><a href="#15-arrays-logic-building">Logic Building</a></li>
@@ -5040,25 +5040,25 @@ print(fib(10))  # 55
                     </div>
                 </div>
 
-<!-- ====== 13: Algorithms ====== -->
-<section class="topic-section is-collapsed" id="sec-13-algorithms" data-topic="13-algorithms">
-    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-13-algorithms">
+<!-- ====== 13: Sorting Algorithms ====== -->
+<section class="topic-section is-collapsed" id="sec-13-sorting-algorithms" data-topic="13-sorting-algorithms">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-13-sorting-algorithms">
         <div class="topic-header-main">
             <span class="topic-badge">13</span>
-            <h2 id="13-algorithms" class="topic-title">Algorithms<a class="headerlink" href="#13-algorithms" title="Permanent link">#</a></h2>
+            <h2 id="13-sorting-algorithms" class="topic-title">Sorting Algorithms<a class="headerlink" href="#13-sorting-algorithms" title="Permanent link">#</a></h2>
         </div>
         <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
     </div>
-    <div class="topic-content" id="content-13-algorithms">
-        <div class="part-section is-collapsed" id="13-algorithms-theory">
-            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-13-algorithms-theory">
+    <div class="topic-content" id="content-13-sorting-algorithms">
+        <div class="part-section is-collapsed" id="13-sorting-algorithms-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-13-sorting-algorithms-theory">
                 <div class="part-header-left">
                     <span class="part-indicator ind-theory"></span>
-                    <h3 class="part-heading">Theory<a class="headerlink" href="#13-algorithms-theory" title="Permanent link">#</a></h3>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#13-sorting-algorithms-theory" title="Permanent link">#</a></h3>
                 </div>
                 <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
             </div>
-            <div class="part-body" id="body-13-algorithms-theory">
+            <div class="part-body" id="body-13-sorting-algorithms-theory">
                 <p>Sorting puts items in order, so that later questions become easy: search, duplicates, closest values, merging. Each algorithm below keeps one promise (an invariant) and extends it until the whole array is covered.</p>
                 <ul class="meta-strip">
                     <li><b>Selection, Bubble, Insertion</b> <code class="big-o o-bad">O(N^2)</code></li>
@@ -5072,7 +5072,7 @@ print(fib(10))  # 55
                     <li><strong>Merge</strong>: split in half, sort both halves, merge them. Always <code>O(N log N)</code>, but needs extra memory.</li>
                     <li><strong>Quick</strong>: put one item, the pivot, in its final place, smaller items left and larger right. Then do the same on both sides.</li>
                 </ol>
-                <h4 id="13-algorithms-stable-and-in-place" class="theory-subheading">Stable and in place<a class="headerlink" href="#13-algorithms-stable-and-in-place" title="Permanent link">#</a></h4>
+                <h4 id="13-sorting-algorithms-stable-and-in-place" class="theory-subheading">Stable and in place<a class="headerlink" href="#13-sorting-algorithms-stable-and-in-place" title="Permanent link">#</a></h4>
                 <ol class="theory-ordered-list">
                     <li><strong>Stable</strong> means that equal items keep their old order. Bubble, insertion and merge sort are stable; selection and quick sort are not.</li>
                     <li><strong>In place</strong> means only a little extra memory. Merge sort is the exception here, because it needs a second array.</li>
@@ -5115,21 +5115,21 @@ print(both_promises([5, 2, 4, 1, 3], 3))  # [[1, 2, 3], [2, 4, 5]]
                 <div class="callout callout-interview"><p>No algorithm that only compares items can beat <code>O(N log N)</code> in the worst case, because there are <code>N!</code> possible orders to tell apart.</p></div>
             </div>
         </div>
-        <div class="part-section is-collapsed" id="13-algorithms-questions">
-            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-13-algorithms-questions">
+        <div class="part-section is-collapsed" id="13-sorting-algorithms-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-13-sorting-algorithms-questions">
                 <div class="part-header-left">
                     <span class="part-indicator ind-questions"></span>
-                    <h3 class="part-heading">Questions<a class="headerlink" href="#13-algorithms-questions" title="Permanent link">#</a></h3>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#13-sorting-algorithms-questions" title="Permanent link">#</a></h3>
                 </div>
                 <div class="part-header-right"><span class="part-counter">7</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
             </div>
-            <div class="part-body" id="body-13-algorithms-questions">
+            <div class="part-body" id="body-13-sorting-algorithms-questions">
                 <div class="worked">
                     <b>Q1</b>
                     <p class="worked-q">Selection Sort <span class="q-tag q-core">Core</span></p>
                     <p>Sort <code>nums</code> in increasing order. In each round, select the smallest remaining item and put it at the front.</p>
                     <div class="ascii">[5, 2, 4, 1] -&gt; [1, 2, 4, 5]</div>
-                    <h4 id="13-algorithms-q1-select-the-minimum" class="theory-subheading">1. Select the minimum <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#13-algorithms-q1-select-the-minimum" title="Permanent link">#</a></h4>
+                    <h4 id="13-sorting-algorithms-q1-select-the-minimum" class="theory-subheading">1. Select the minimum <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#13-sorting-algorithms-q1-select-the-minimum" title="Permanent link">#</a></h4>
                     <p>Before round <code>i</code>, positions <code>0</code> to <code>i - 1</code> are final. Scan the rest, remember the <strong>index</strong> of the smallest item, and swap once at the end of the round.</p>
                     <div class="code-tabs">
                         <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
@@ -5175,7 +5175,7 @@ print(selection_sort([5, 2, 4, 1]))  # [1, 2, 4, 5]
                     <p class="worked-q">Bubble Sort <span class="q-tag q-core">Core</span></p>
                     <p>Sort <code>nums</code> by swapping neighbours that are in the wrong order.</p>
                     <div class="ascii">[4, 1, 3, 2] -&gt; [1, 2, 3, 4]</div>
-                    <h4 id="13-algorithms-q2-swap-neighbours-stop-early" class="theory-subheading">1. Swap neighbours, stop early <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#13-algorithms-q2-swap-neighbours-stop-early" title="Permanent link">#</a></h4>
+                    <h4 id="13-sorting-algorithms-q2-swap-neighbours-stop-early" class="theory-subheading">1. Swap neighbours, stop early <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#13-sorting-algorithms-q2-swap-neighbours-stop-early" title="Permanent link">#</a></h4>
                     <p>One pass from left to right carries the largest item to the end. So after round <code>r</code>, the last <code>r</code> positions are final and the next pass can be shorter. A pass without any swap means that everything is sorted.</p>
                     <div class="code-tabs">
                         <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
@@ -5225,7 +5225,7 @@ print(bubble_sort([4, 1, 3, 2]))  # [1, 2, 3, 4]
                     <p class="worked-q">Insertion Sorting <span class="q-tag q-core">Core</span></p>
                     <p>Sort <code>nums</code> by inserting each item into the sorted part in front of it.</p>
                     <div class="ascii">[4, 2, 5, 1] -&gt; [1, 2, 4, 5]</div>
-                    <h4 id="13-algorithms-q3-shift-and-insert" class="theory-subheading">1. Shift and insert <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#13-algorithms-q3-shift-and-insert" title="Permanent link">#</a></h4>
+                    <h4 id="13-sorting-algorithms-q3-shift-and-insert" class="theory-subheading">1. Shift and insert <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#13-sorting-algorithms-q3-shift-and-insert" title="Permanent link">#</a></h4>
                     <p>Take the next item out, so its place is free. Shift every larger item of the sorted part one step to the right. Then put the item into the gap.</p>
                     <div class="code-tabs">
                         <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
@@ -5274,7 +5274,7 @@ print(insertion_sort([4, 2, 5, 1]))  # [1, 2, 4, 5]
                     <p class="worked-q">Merge Sorting <span class="q-tag q-core">Core</span></p>
                     <p>Sort <code>nums</code> by dividing it in half, sorting both halves, and merging them.</p>
                     <div class="ascii">[5, 2, 4, 1, 3] -&gt; [1, 2, 3, 4, 5]</div>
-                    <h4 id="13-algorithms-q4-divide-sort-merge" class="theory-subheading">1. Divide, sort, merge <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#13-algorithms-q4-divide-sort-merge" title="Permanent link">#</a></h4>
+                    <h4 id="13-sorting-algorithms-q4-divide-sort-merge" class="theory-subheading">1. Divide, sort, merge <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#13-sorting-algorithms-q4-divide-sort-merge" title="Permanent link">#</a></h4>
                     <p>One item is always sorted: that is the base case. Two sorted halves are easy to merge, because the smallest remaining item is always at the front of one of them. Use <code>&lt;=</code> when comparing, so that equal items from the left come first and the sort is stable.</p>
                     <div class="code-tabs">
                         <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
@@ -5331,7 +5331,7 @@ print(merge_sort([5, 2, 4, 1, 3]))  # [1, 2, 3, 4, 5]
                     <p class="worked-q">Quick Sorting <span class="q-tag q-core">Core</span></p>
                     <p>Sort <code>nums</code> in place by placing a pivot and sorting both sides of it.</p>
                     <div class="ascii">[4, 6, 2, 5, 1, 3] -&gt; [1, 2, 3, 4, 5, 6]</div>
-                    <h4 id="13-algorithms-q5-partition-around-a-pivot" class="theory-subheading">1. Partition around a pivot <span class="sol-complexity">T(N log N), S(log N)</span><a class="headerlink" href="#13-algorithms-q5-partition-around-a-pivot" title="Permanent link">#</a></h4>
+                    <h4 id="13-sorting-algorithms-q5-partition-around-a-pivot" class="theory-subheading">1. Partition around a pivot <span class="sol-complexity">T(N log N), S(log N)</span><a class="headerlink" href="#13-sorting-algorithms-q5-partition-around-a-pivot" title="Permanent link">#</a></h4>
                     <p>Take the last item as the pivot. Keep a border: everything left of it is smaller than the pivot. Each smaller item is swapped to the border, which then moves one step. At the end the pivot is swapped to the border, and that is its final place.</p>
                     <div class="code-tabs">
                         <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
@@ -5389,7 +5389,7 @@ print(quick_sort([4, 6, 2, 5, 1, 3]))  # [1, 2, 3, 4, 5, 6]
                     <p class="worked-q">Recursive Bubble Sort <span class="q-tag q-core">Core</span></p>
                     <p>Write bubble sort without the outer loop.</p>
                     <div class="ascii">[4, 1, 3, 2] -&gt; [1, 2, 3, 4]</div>
-                    <h4 id="13-algorithms-q6-one-pass-then-recurse" class="theory-subheading">1. One pass, then recurse <span class="sol-complexity">T(N^2), S(N)</span><a class="headerlink" href="#13-algorithms-q6-one-pass-then-recurse" title="Permanent link">#</a></h4>
+                    <h4 id="13-sorting-algorithms-q6-one-pass-then-recurse" class="theory-subheading">1. One pass, then recurse <span class="sol-complexity">T(N^2), S(N)</span><a class="headerlink" href="#13-sorting-algorithms-q6-one-pass-then-recurse" title="Permanent link">#</a></h4>
                     <p>One pass moves the largest item to the end. The rest is the same problem on an array that is one item shorter. Stop early when a pass makes no swap.</p>
                     <div class="code-tabs">
                         <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
@@ -5438,7 +5438,7 @@ print(bubble_sort([4, 1, 3, 2]))  # [1, 2, 3, 4]
                     <p class="worked-q">Recursive Insertion Sort <span class="q-tag q-core">Core</span></p>
                     <p>Write insertion sort without the outer loop.</p>
                     <div class="ascii">[4, 2, 5, 1] -&gt; [1, 2, 4, 5]</div>
-                    <h4 id="13-algorithms-q7-insert-one-item-then-recurse" class="theory-subheading">1. Insert one item, then recurse <span class="sol-complexity">T(N^2), S(N)</span><a class="headerlink" href="#13-algorithms-q7-insert-one-item-then-recurse" title="Permanent link">#</a></h4>
+                    <h4 id="13-sorting-algorithms-q7-insert-one-item-then-recurse" class="theory-subheading">1. Insert one item, then recurse <span class="sol-complexity">T(N^2), S(N)</span><a class="headerlink" href="#13-sorting-algorithms-q7-insert-one-item-then-recurse" title="Permanent link">#</a></h4>
                     <p>The parameter <code>i</code> says: everything before <code>i</code> is sorted. Insert item <code>i</code>, then call the function for <code>i + 1</code>. When <code>i</code> reaches the end, the promise covers the whole array.</p>
                     <div class="code-tabs">
                         <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
