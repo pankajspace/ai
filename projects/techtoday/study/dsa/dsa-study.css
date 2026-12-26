@@ -159,6 +159,51 @@ body.is-all .study>h1:first-child::before {
     content: "DSA all course";
 }
 
+body.is-a2z .study>h1:first-child::before {
+    content: "DSA A2Z course";
+}
+
+/* level of a question: Basic, Core or Pro */
+.q-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    vertical-align: 1px;
+}
+
+.walk-out {
+    width: 100%;
+    color: #9fb3c8;
+    font-size: 12px;
+}
+
+.walk-out pre {
+    margin: 4px 0 0;
+    padding: 8px 12px;
+    color: #d4dde7;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 6px;
+    line-height: 1.25;
+}
+
+.q-tag.q-basic {
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.14);
+}
+
+.q-tag.q-core {
+    color: #f2c98a;
+    background: rgba(224, 175, 104, 0.14);
+}
+
+.q-tag.q-pro {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.14);
+}
+
 /* leave room above the stage for bar values and cell tags, on phones too */
 body.is-all .viz-stage {
     padding-top: 22px;

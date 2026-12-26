@@ -149,6 +149,17 @@ const JAVA_BUILTIN = new Set(
         "ArrayDeque PriorityQueue StringBuilder StringBuffer Comparable Comparator Optional").split(" ")
 );
 
+const CPP_KW = new Set(
+    ("auto bool break case char class const constexpr continue default delete do double else enum " +
+        "explicit false float for if inline int long namespace new nullptr operator private public " +
+        "return short signed sizeof static struct switch template this throw true try typedef " +
+        "typename unsigned using virtual void while include").split(" ")
+);
+const CPP_BUILTIN = new Set(
+    ("std cout cin endl string vector map unordered_map set unordered_set multiset stack queue deque " +
+        "priority_queue pair greater less sort reverse lower_bound upper_bound accumulate max min").split(" ")
+);
+
 const SH_KW = new Set(
     ("case do done elif else esac fi for function if in select then time until while export local " +
         "readonly return set unset source sudo trap exec").split(" ")
@@ -174,6 +185,7 @@ const LANG_SPEC = {
     python: [PY_KW, PY_BUILTIN],
     javascript: [JS_KW, JS_BUILTIN],
     java: [JAVA_KW, JAVA_BUILTIN],
+    cpp: [CPP_KW, CPP_BUILTIN],
     bash: [SH_KW, SH_BUILTIN],
     yaml: [YAML_KW, YAML_BUILTIN],
     json: [JSON_KW, JSON_BUILTIN],
@@ -596,7 +608,7 @@ document.querySelectorAll("pre").forEach((block) => {
 
 /* -------------------------------------------------------------- code tabs */
 
-const LANG_LABEL = { python: "Python", javascript: "JavaScript", java: "Java", text: "Output" };
+const LANG_LABEL = { python: "Python", javascript: "JavaScript", java: "Java", cpp: "C++", text: "Output" };
 const LANG_KEY = "tt-dsa-lang";
 const tabGroups = [];
 
@@ -653,9 +665,10 @@ document.querySelectorAll(".code-tabs").forEach((wrap) => {
     apply("python");
 });
 
-let storedLang = "python";
+/* a page can choose which language opens first: <body data-default-lang="javascript"> */
+let storedLang = document.body.dataset.defaultLang || "python";
 try {
-    storedLang = localStorage.getItem(LANG_KEY) || "python";
+    storedLang = localStorage.getItem(LANG_KEY) || storedLang;
 } catch {
     /* ignore */
 }
@@ -4210,6 +4223,7 @@ document.querySelectorAll("[data-viz]").forEach(mountViz);
         javascript: "JavaScript",
         typescript: "TypeScript",
         java: "Java",
+        cpp: "C++",
         c: "C",
         go: "Go",
         rust: "Rust",
