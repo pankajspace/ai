@@ -130,6 +130,17 @@ Follow Striver’s A2Z DSA Sheet from the first loop to graphs, dynamic programm
 61. [Theory and Implementation](#61-theory-and-implementation)
 62. [Heaps: FAQs](#62-heaps-faqs)
 
+*Unit 16 — Graphs*
+
+63. [Theory and traversals](#63-theory-and-traversals)
+64. [Traversal Problems](#64-traversal-problems)
+65. [Cycles](#65-cycles)
+66. [Hard Problems](#66-hard-problems)
+67. [Shortest Path Algorithms](#67-shortest-path-algorithms)
+68. [Minimum Spanning Tree](#68-minimum-spanning-tree)
+69. [Hard Problems II](#69-hard-problems-ii)
+70. [Additional Algorithms](#70-additional-algorithms)
+
 ---
 
 <a id="unit-1"></a>
@@ -31532,3 +31543,4359 @@ print(top_frequent([1, 1, 1, 2, 2, 3], 2))  # [1, 2]
 ```
 
 > **Interactive animation:** `code 62-q11`
+
+<a id="unit-16"></a>
+
+## Unit 16 — Graphs
+
+Points and connections: explore them, order them, and find the cheapest way through.
+
+---
+
+<a id="63-theory-and-traversals"></a>
+
+## 63. Theory and traversals
+
+### Theory
+
+A graph is a set of points and the connections between them. Roads, friendships, web links and dependencies are all graphs, and two simple walks explore them all.
+
+- **BFS and DFS** `O(V + E)` <!-- good -->
+- **Adjacency list** `O(V + E) memory` <!-- good -->
+- **Adjacency matrix** `O(V^2) memory` <!-- bad -->
+
+<a id="63-theory-and-traversals-introduction-to-graph"></a>
+
+#### Introduction to Graph
+
+1. **Node** (vertex) and **edge**. In an undirected graph an edge works both ways, in a directed one only one way.
+2. **Degree**: the number of edges at a node. All degrees together are `2E`, because each edge has two ends.
+3. **Path**: a way over edges without visiting a node twice. **Cycle**: a way that ends where it started.
+4. **Connected component**: a group of nodes that can all reach each other.
+5. **Tree**: a connected graph without a cycle. It has exactly `V - 1` edges.
+6. **Weights**: edges can have a cost, such as a distance or a price.
+
+```text
+edges: 0-1, 0-2, 1-2, 3-4
+
+    0 --- 1          3 --- 4
+     \   /
+       2
+
+adjacency list           adjacency matrix (first 3 nodes)
+0: 1 2                      0 1 2
+1: 0 2                   0  0 1 1
+2: 0 1                   1  1 0 1
+3: 4                     2  1 1 0
+4: 3
+```
+
+1. **Adjacency list**: for each node the list of its neighbours. The normal choice.
+2. **Adjacency matrix**: a table with 1 for an edge. Good for dense graphs and for the question "is there an edge?"
+3. **Implicit graph**: a grid is a graph too. Cells are nodes, and neighbours are calculated instead of stored.
+
+```javascript
+function buildGraph(n, edges) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b] of edges) {
+        graph[a].push(b);
+        graph[b].push(a);
+    }
+    return graph;
+}
+
+console.log(buildGraph(5, [[0, 1], [0, 2], [1, 2], [3, 4]]));  // [ [ 1, 2 ], [ 0, 2 ], [ 0, 1 ], [ 4 ], [ 3 ] ]
+```
+
+```python
+def build_graph(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+        graph[b].append(a)
+    return graph
+
+print(build_graph(5, [[0, 1], [0, 2], [1, 2], [3, 4]]))  # [[1, 2], [0, 2], [0, 1], [4], [3]]
+```
+
+> **Interactive animation:** `code 63-c1`
+
+> **Analogy** 🗺️
+>
+> **Picture it — a new city**
+>
+> BFS explores like a wave: first all streets around the hotel, then one block further. DFS follows one street as far as it goes, and returns to the last crossing when it ends.
+
+> **Tip**
+>
+> Mark a node as visited when you **add** it to the queue, not when you take it out. Otherwise the same node is added many times.
+
+> **Warning**
+>
+> A graph may have several components. A walk from node 0 does not see all nodes, so start one from every node that is not visited yet.
+
+> **Key idea**
+>
+> BFS: queue, wave by wave, shortest way in steps. DFS: stack or recursion, deep first.
+
+### Questions
+
+1. Traversal Techniques (Core)
+
+Return the BFS order and the DFS order from node 0.
+
+```text
+edges 0-1, 0-2, 1-3, 2-3 -> BFS [0, 1, 2, 3], DFS [0, 1, 3, 2]
+```
+
+<a id="63-theory-and-traversals-q1-queue-and-recursion"></a>
+
+#### 1. Queue and recursion **T(V + E), S(V)**
+
+Both keep a set of visited nodes. BFS takes the **oldest** waiting node, DFS goes on with the **newest** one.
+
+```javascript
+// Approach: Queue and recursion
+function traversals(graph) {
+    const seen = new Set([0]), queue = [0];
+    for (const node of queue) {
+        for (const next of graph[node]) {
+            if (!seen.has(next)) {
+                seen.add(next);
+                queue.push(next);
+            }
+        }
+    }
+    const visited = new Set();
+    const dfs = (node) => {
+        visited.add(node);
+        for (const next of graph[node]) {
+            if (!visited.has(next)) dfs(next);
+        }
+    };
+    dfs(0);
+    return [queue, [...visited]];
+}
+
+console.log(traversals([[1, 2], [0, 3], [0, 3], [1, 2]]));  // [ [ 0, 1, 2, 3 ], [ 0, 1, 3, 2 ] ]
+
+// Time Complexity: O(V + E) - every node once, every edge twice
+// Space Complexity: O(V) - the visited marks and the queue or call stack
+```
+
+```python
+# Approach: Queue and recursion
+def traversals(graph):
+    seen, queue = {0}, [0]
+    for node in queue:
+        for following in graph[node]:
+            if following not in seen:
+                seen.add(following)
+                queue.append(following)
+    visited = []
+
+    def dfs(node):
+        visited.append(node)
+        for following in graph[node]:
+            if following not in visited:
+                dfs(following)
+
+    dfs(0)
+    return [queue, visited]
+
+print(traversals([[1, 2], [0, 3], [0, 3], [1, 2]]))  # [[0, 1, 2, 3], [0, 1, 3, 2]]
+
+# Time Complexity: O(V + E) - every node once, every edge twice
+# Space Complexity: O(V) - the visited marks and the queue or call stack
+```
+
+> **Tip**
+>
+> Here the queue is an array that grows while the loop reads it. That is the BFS order itself, and no item has to be removed.
+
+> **Interactive animation:** `code 63-q1`
+
+2. Connected Components (Core)
+
+Return the number of connected components in an undirected graph.
+
+```text
+n = 5, edges 0-1, 1-2, 3-4 -> 2
+```
+
+<a id="63-theory-and-traversals-q2-one-walk-per-component"></a>
+
+#### 1. One walk per component **T(V + E), S(V)**
+
+One walk marks a whole component. So count how often you have to **start** a new walk.
+
+```javascript
+// Approach: One walk per component
+function countComponents(n, edges) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b] of edges) { graph[a].push(b); graph[b].push(a); }
+    const seen = new Set();
+    let count = 0;
+    for (let start = 0; start < n; start++) {
+        if (seen.has(start)) continue;
+        count++;
+        const stack = [start];
+        seen.add(start);
+        while (stack.length) {
+            const node = stack.pop();
+            for (const v of graph[node]) {
+                if (!seen.has(v)) { seen.add(v); stack.push(v); }
+            }
+        }
+    }
+    return count;
+}
+
+console.log(countComponents(5, [[0, 1], [1, 2], [3, 4]]));  // 2
+console.log(countComponents(3, []));  // 3
+
+// Time Complexity: O(V + E) - every node and edge is visited once
+// Space Complexity: O(V) - the marks and the stack
+```
+
+```python
+# Approach: One walk per component
+def count_components(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+        graph[b].append(a)
+    seen, count = set(), 0
+    for start in range(n):
+        if start in seen:
+            continue
+        count += 1
+        stack = [start]
+        seen.add(start)
+        while stack:
+            node = stack.pop()
+            for v in graph[node]:
+                if v not in seen:
+                    seen.add(v)
+                    stack.append(v)
+    return count
+
+print(count_components(5, [[0, 1], [1, 2], [3, 4]]))  # 2
+print(count_components(3, []))  # 3
+
+# Time Complexity: O(V + E) - every node and edge is visited once
+# Space Complexity: O(V) - the marks and the stack
+```
+
+> **Interactive animation:** `code 63-q2`
+
+---
+
+<a id="64-traversal-problems"></a>
+
+## 64. Traversal Problems
+
+### Theory
+
+Most of these problems play on a grid. The code is always the same walk; what changes is where you start and what you count.
+
+1. **Neighbours in a grid**: four moves in a small table, and one check for the border.
+2. **Count areas**: start a walk at every cell that is not visited yet.
+3. **Start from the border** to find what is connected with the outside. The rest is enclosed.
+4. **Start from many cells at once** (multi-source BFS) for "distance to the nearest" and for things that spread.
+5. **Mark in the grid itself** if you may change it. That saves the visited table.
+
+> **Analogy** 🗺️
+>
+> **Picture it — flooding a field**
+>
+> Pour water on one cell, and it spreads over the whole connected area. If you pour at the border, everything that stays dry is enclosed. If you pour in many places at the same moment, the time until a cell is wet is its distance to the nearest place.
+
+```javascript
+function neighbours(r, c, rows, cols) {
+    const out = [];
+    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) out.push([nr, nc]);
+    }
+    return out;
+}
+
+console.log(neighbours(0, 0, 3, 3));  // [ [ 1, 0 ], [ 0, 1 ] ]
+```
+
+```python
+def neighbours(r, c, rows, cols):
+    out = []
+    for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < rows and 0 <= nc < cols:
+            out.append([nr, nc])
+    return out
+
+print(neighbours(0, 0, 3, 3))  # [[1, 0], [0, 1]]
+```
+
+> **Interactive animation:** `code 64-c1`
+
+> **Tip**
+>
+> Shortest distance or time: BFS. Only "is it connected?": BFS or DFS, whichever is shorter to write.
+
+> **Warning**
+>
+> Read the statement carefully: four directions or eight? With diagonals the number of islands changes.
+
+> **Key idea**
+>
+> Choose the starting cells well, and the walk answers the question.
+
+### Questions
+
+1. Number of provinces (Core)
+
+`matrix[i][j]` is 1 if the cities `i` and `j` are connected directly. A province is a group of cities that are connected directly or over others. Return the number of provinces.
+
+```text
+1 1 0
+1 1 0     -> 2
+0 0 1
+```
+
+<a id="64-traversal-problems-q1-dfs-on-the-matrix"></a>
+
+#### 1. DFS on the matrix **T(V^2), S(V)**
+
+Connected components again, with another input form. The neighbours of a city are the ones in its row.
+
+```javascript
+// Approach: DFS on the matrix
+function countProvinces(matrix) {
+    const seen = new Set();
+    const visit = (city) => {
+        seen.add(city);
+        for (let v = 0; v < matrix.length; v++) {
+            if (matrix[city][v] === 1 && !seen.has(v)) visit(v);
+        }
+    };
+    let count = 0;
+    for (let city = 0; city < matrix.length; city++) {
+        if (seen.has(city)) continue;
+        count++;
+        visit(city);
+    }
+    return count;
+}
+
+console.log(countProvinces([[1, 1, 0], [1, 1, 0], [0, 0, 1]]));  // 2
+
+// Time Complexity: O(V^2) - every cell of the matrix is read once
+// Space Complexity: O(V) - the marks and the call stack
+```
+
+```python
+# Approach: DFS on the matrix
+def count_provinces(matrix):
+    seen = set()
+
+    def visit(city):
+        seen.add(city)
+        for v in range(len(matrix)):
+            if matrix[city][v] == 1 and v not in seen:
+                visit(v)
+
+    count = 0
+    for city in range(len(matrix)):
+        if city in seen:
+            continue
+        count += 1
+        visit(city)
+    return count
+
+print(count_provinces([[1, 1, 0], [1, 1, 0], [0, 0, 1]]))  # 2
+
+# Time Complexity: O(V^2) - every cell of the matrix is read once
+# Space Complexity: O(V) - the marks and the call stack
+```
+
+> **Interactive animation:** `code 64-q1`
+
+2. Number of islands (Core)
+
+The grid has land (`1`) and water (`0`). An island is a group of land cells that touch horizontally or vertically. Return the number of islands.
+
+```text
+1 1 0 0
+0 1 0 1     -> 3
+1 0 0 1
+```
+
+<a id="64-traversal-problems-q2-sink-every-island-you-find"></a>
+
+#### 1. Sink every island you find **T(N * M), S(N * M)**
+
+Go over all cells. When you find land, count one island and turn the whole island into water, so that it is never counted again.
+
+```javascript
+// Approach: Sink every island you find
+function numIslands(grid) {
+    const sink = (r, c) => {
+        if (grid[r]?.[c] !== 1) return;
+        grid[r][c] = 0;
+        sink(r + 1, c);
+        sink(r - 1, c);
+        sink(r, c + 1);
+        sink(r, c - 1);
+    };
+    let count = 0;
+    for (let r = 0; r < grid.length; r++) {
+        for (let c = 0; c < grid[0].length; c++) {
+            if (grid[r][c] === 1) {
+                count++;
+                sink(r, c);
+            }
+        }
+    }
+    return count;
+}
+
+console.log(numIslands([[1, 1, 0, 0], [0, 1, 0, 1], [1, 0, 0, 1]]));  // 3
+
+// Time Complexity: O(N * M) - every cell is visited a constant number of times
+// Space Complexity: O(N * M) - the call stack in the worst case
+```
+
+```python
+# Approach: Sink every island you find
+def num_islands(grid):
+    def sink(r, c):
+        if not (0 <= r < len(grid) and 0 <= c < len(grid[0])) or grid[r][c] != 1:
+            return
+        grid[r][c] = 0
+        sink(r + 1, c)
+        sink(r - 1, c)
+        sink(r, c + 1)
+        sink(r, c - 1)
+
+    count = 0
+    for r in range(len(grid)):
+        for c in range(len(grid[0])):
+            if grid[r][c] == 1:
+                count += 1
+                sink(r, c)
+    return count
+
+print(num_islands([[1, 1, 0, 0], [0, 1, 0, 1], [1, 0, 0, 1]]))  # 3
+
+# Time Complexity: O(N * M) - every cell is visited a constant number of times
+# Space Complexity: O(N * M) - the call stack in the worst case
+```
+
+> **Interactive animation:** `code 64-q2`
+
+3. Flood fill algorithm (Core)
+
+Starting at the cell `(sr, sc)`, change the colour of all connected cells with the **same** colour to `color`.
+
+```text
+1 1 1               2 2 2
+1 1 0   start 1,1   2 2 0
+1 0 1               2 0 1
+```
+
+<a id="64-traversal-problems-q3-repaint-and-spread"></a>
+
+#### 1. Repaint and spread **T(N * M), S(N * M)**
+
+Remember the old colour, repaint the cell, and spread to neighbours that still have the old colour. If the new colour equals the old one, stop at once, or the walk never ends.
+
+```javascript
+// Approach: Repaint and spread
+function floodFill(image, sr, sc, color) {
+    const old = image[sr][sc];
+    if (old === color) return image;
+    const paint = (r, c) => {
+        if (image[r]?.[c] !== old) return;
+        image[r][c] = color;
+        paint(r + 1, c);
+        paint(r - 1, c);
+        paint(r, c + 1);
+        paint(r, c - 1);
+    };
+    paint(sr, sc);
+    return image;
+}
+
+console.log(floodFill([[1, 1, 1], [1, 1, 0], [1, 0, 1]], 1, 1, 2));  // [ [ 2, 2, 2 ], [ 2, 2, 0 ], [ 2, 0, 1 ] ]
+
+// Time Complexity: O(N * M) - every cell is painted at most once
+// Space Complexity: O(N * M) - the call stack in the worst case
+```
+
+```python
+# Approach: Repaint and spread
+def flood_fill(image, sr, sc, color):
+    old = image[sr][sc]
+    if old == color:
+        return image
+
+    def paint(r, c):
+        if not (0 <= r < len(image) and 0 <= c < len(image[0])) or image[r][c] != old:
+            return
+        image[r][c] = color
+        paint(r + 1, c)
+        paint(r - 1, c)
+        paint(r, c + 1)
+        paint(r, c - 1)
+
+    paint(sr, sc)
+    return image
+
+print(flood_fill([[1, 1, 1], [1, 1, 0], [1, 0, 1]], 1, 1, 2))  # [[2, 2, 2], [2, 2, 0], [2, 0, 1]]
+
+# Time Complexity: O(N * M) - every cell is painted at most once
+# Space Complexity: O(N * M) - the call stack in the worst case
+```
+
+> **Interactive animation:** `code 64-q3`
+
+4. Number of enclaves (Core)
+
+Return the number of land cells from which you cannot leave the grid by walking over land.
+
+```text
+0 0 0 0
+1 0 1 0     -> 3
+0 1 1 0
+0 0 0 0
+```
+
+<a id="64-traversal-problems-q4-sink-everything-at-the-border"></a>
+
+#### 1. Sink everything at the border **T(N * M), S(N * M)**
+
+Turn the question around: land that **can** reach the border is connected with a land cell on the border. Sink all of it, starting at the border cells. The land that is left is enclosed, so count it.
+
+```javascript
+// Approach: Sink everything at the border
+function numEnclaves(grid) {
+    const n = grid.length, m = grid[0].length;
+    const sink = (r, c) => {
+        if (grid[r]?.[c] !== 1) return;
+        grid[r][c] = 0;
+        sink(r + 1, c);
+        sink(r - 1, c);
+        sink(r, c + 1);
+        sink(r, c - 1);
+    };
+    for (let r = 0; r < n; r++) { sink(r, 0); sink(r, m - 1); }
+    for (let c = 0; c < m; c++) { sink(0, c); sink(n - 1, c); }
+    let count = 0;
+    for (const row of grid) for (const x of row) count += x;
+    return count;
+}
+
+console.log(numEnclaves([[0, 0, 0, 0], [1, 0, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0]]));  // 3
+
+// Time Complexity: O(N * M) - every cell is visited a constant number of times
+// Space Complexity: O(N * M) - the call stack in the worst case
+```
+
+```python
+# Approach: Sink everything at the border
+def num_enclaves(grid):
+    n, m = len(grid), len(grid[0])
+
+    def sink(r, c):
+        if not (0 <= r < n and 0 <= c < m) or grid[r][c] != 1:
+            return
+        grid[r][c] = 0
+        sink(r + 1, c)
+        sink(r - 1, c)
+        sink(r, c + 1)
+        sink(r, c - 1)
+
+    for r in range(n):
+        sink(r, 0)
+        sink(r, m - 1)
+    for c in range(m):
+        sink(0, c)
+        sink(n - 1, c)
+    count = 0
+    for row in grid:
+        for x in row:
+            count += x
+    return count
+
+print(num_enclaves([[0, 0, 0, 0], [1, 0, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0]]))  # 3
+
+# Time Complexity: O(N * M) - every cell is visited a constant number of times
+# Space Complexity: O(N * M) - the call stack in the worst case
+```
+
+> **Interactive animation:** `code 64-q4`
+
+5. Rotten Oranges (Core)
+
+`2` is a rotten orange, `1` a fresh one, `0` an empty cell. Every minute, fresh oranges next to a rotten one become rotten. Return the minutes until no fresh orange is left, or `-1`.
+
+```text
+2 1 1
+1 1 0     -> 4
+0 1 1
+```
+
+<a id="64-traversal-problems-q5-bfs-from-all-rotten-oranges"></a>
+
+#### 1. BFS from all rotten oranges **T(N * M), S(N * M)**
+
+All rotten oranges spread at the same time, so all of them start in the queue. Each round of the BFS is one minute. Count the fresh oranges: if some are left at the end, they can never be reached.
+
+```javascript
+// Approach: BFS from all rotten oranges
+function orangesRotting(grid) {
+    let queue = [], fresh = 0, minutes = 0;
+    grid.forEach((row, r) => row.forEach((x, c) => {
+        if (x === 2) queue.push([r, c]);
+        if (x === 1) fresh++;
+    }));
+    while (queue.length && fresh > 0) {
+        const next = [];
+        for (const [r, c] of queue) {
+            for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+                if (grid[nr]?.[nc] === 1) {
+                    grid[nr][nc] = 2;
+                    fresh--;
+                    next.push([nr, nc]);
+                }
+            }
+        }
+        queue = next;
+        minutes++;
+    }
+    return fresh === 0 ? minutes : -1;
+}
+
+console.log(orangesRotting([[2, 1, 1], [1, 1, 0], [0, 1, 1]]));  // 4
+console.log(orangesRotting([[2, 0, 1]]));  // -1
+
+// Time Complexity: O(N * M) - every cell enters the queue at most once
+// Space Complexity: O(N * M) - the queue
+```
+
+```python
+# Approach: BFS from all rotten oranges
+def oranges_rotting(grid):
+    queue, fresh, minutes = [], 0, 0
+    for r, row in enumerate(grid):
+        for c, x in enumerate(row):
+            if x == 2:
+                queue.append((r, c))
+            if x == 1:
+                fresh += 1
+    while queue and fresh > 0:
+        following = []
+        for r, c in queue:
+            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if 0 <= nr < len(grid) and 0 <= nc < len(grid[0]) and grid[nr][nc] == 1:
+                    grid[nr][nc] = 2
+                    fresh -= 1
+                    following.append((nr, nc))
+        queue = following
+        minutes += 1
+    return minutes if fresh == 0 else -1
+
+print(oranges_rotting([[2, 1, 1], [1, 1, 0], [0, 1, 1]]))  # 4
+print(oranges_rotting([[2, 0, 1]]))  # -1
+
+# Time Complexity: O(N * M) - every cell enters the queue at most once
+# Space Complexity: O(N * M) - the queue
+```
+
+> **Interactive animation:** `code 64-q5`
+
+6. Distance of nearest cell having one (Core)
+
+For each cell return the distance (steps up, down, left, right) to the nearest cell with a `1`.
+
+```text
+0 1 1 0      1 0 0 1
+1 1 0 0  ->  0 0 1 1
+0 0 1 1      1 1 0 0
+```
+
+<a id="64-traversal-problems-q6-bfs-from-all-ones"></a>
+
+#### 1. BFS from all ones **T(N * M), S(N * M)**
+
+One BFS from each cell would be far too slow. Turn it around: start from all ones together with distance `0`. The wave reaches every cell first from its nearest one.
+
+```javascript
+// Approach: BFS from all ones
+function nearestOne(grid) {
+    const dist = grid.map((row) => row.map(() => -1));
+    const queue = [];
+    grid.forEach((row, r) => row.forEach((x, c) => {
+        if (x === 1) { dist[r][c] = 0; queue.push([r, c]); }
+    }));
+    for (const [r, c] of queue) {
+        for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+            if (dist[nr]?.[nc] === -1) {
+                dist[nr][nc] = dist[r][c] + 1;
+                queue.push([nr, nc]);
+            }
+        }
+    }
+    return dist;
+}
+
+console.log(nearestOne([[0, 1, 1, 0], [1, 1, 0, 0], [0, 0, 1, 1]]));  // [ [ 1, 0, 0, 1 ], [ 0, 0, 1, 1 ], [ 1, 1, 0, 0 ] ]
+
+// Time Complexity: O(N * M) - every cell enters the queue once
+// Space Complexity: O(N * M) - the queue and the distances
+```
+
+```python
+# Approach: BFS from all ones
+def nearest_one(grid):
+    n, m = len(grid), len(grid[0])
+    dist = [[-1] * m for _ in range(n)]
+    queue = []
+    for r in range(n):
+        for c in range(m):
+            if grid[r][c] == 1:
+                dist[r][c] = 0
+                queue.append((r, c))
+    for r, c in queue:
+        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= nr < n and 0 <= nc < m and dist[nr][nc] == -1:
+                dist[nr][nc] = dist[r][c] + 1
+                queue.append((nr, nc))
+    return dist
+
+print(nearest_one([[0, 1, 1, 0], [1, 1, 0, 0], [0, 0, 1, 1]]))  # [[1, 0, 0, 1], [0, 0, 1, 1], [1, 1, 0, 0]]
+
+# Time Complexity: O(N * M) - every cell enters the queue once
+# Space Complexity: O(N * M) - the queue and the distances
+```
+
+> **Interactive animation:** `code 64-q6`
+
+7. Surrounded Regions (Core)
+
+Change every area of `O` that is completely surrounded by `X` into `X`. An area that touches the border stays.
+
+```text
+X X X X      X X X X
+X O O X  ->  X X X X
+X X O X      X X X X
+X O X X      X O X X
+```
+
+<a id="64-traversal-problems-q7-save-the-areas-at-the-border"></a>
+
+#### 1. Save the areas at the border **T(N * M), S(N * M)**
+
+Only areas connected with the border survive. Mark them as safe, starting at the border. Then every `O` that is not safe becomes `X`, and the safe ones become `O` again.
+
+```javascript
+// Approach: Save the areas at the border
+function solveRegions(rows) {
+    const board = rows.map((row) => [...row]);
+    const n = board.length, m = board[0].length;
+    const save = (r, c) => {
+        if (board[r]?.[c] !== "O") return;
+        board[r][c] = "S";
+        save(r + 1, c);
+        save(r - 1, c);
+        save(r, c + 1);
+        save(r, c - 1);
+    };
+    for (let r = 0; r < n; r++) { save(r, 0); save(r, m - 1); }
+    for (let c = 0; c < m; c++) { save(0, c); save(n - 1, c); }
+    return board.map((row) => row.map((x) => (x === "S" ? "O" : "X")).join(""));
+}
+
+console.log(solveRegions(["XXXX", "XOOX", "XXOX", "XOXX"]).join(" "));  // XXXX XXXX XXXX XOXX
+
+// Time Complexity: O(N * M) - every cell is visited a constant number of times
+// Space Complexity: O(N * M) - the call stack in the worst case
+```
+
+```python
+# Approach: Save the areas at the border
+def solve_regions(rows):
+    board = [list(row) for row in rows]
+    n, m = len(board), len(board[0])
+
+    def save(r, c):
+        if not (0 <= r < n and 0 <= c < m) or board[r][c] != "O":
+            return
+        board[r][c] = "S"
+        save(r + 1, c)
+        save(r - 1, c)
+        save(r, c + 1)
+        save(r, c - 1)
+
+    for r in range(n):
+        save(r, 0)
+        save(r, m - 1)
+    for c in range(m):
+        save(0, c)
+        save(n - 1, c)
+    return ["".join("O" if x == "S" else "X" for x in row) for row in board]
+
+print(" ".join(solve_regions(["XXXX", "XOOX", "XXOX", "XOXX"])))  # XXXX XXXX XXXX XOXX
+
+# Time Complexity: O(N * M) - every cell is visited a constant number of times
+# Space Complexity: O(N * M) - the call stack in the worst case
+```
+
+> **Interactive animation:** `code 64-q7`
+
+8. Number of distinct islands (Core)
+
+Return the number of islands with different shapes. Two islands have the same shape if one can be moved onto the other without turning it.
+
+```text
+1 1 0 1 1
+1 0 0 1 0     -> 2
+0 0 0 0 0
+1 1 0 0 0
+```
+
+<a id="64-traversal-problems-q8-write-down-the-shape"></a>
+
+#### 1. Write down the shape **T(N * M), S(N * M)**
+
+Store every cell of an island **relative to its first cell**. The first cell is always found in the same way (top row, leftmost), so equal shapes give equal lists. A set removes duplicates.
+
+```javascript
+// Approach: Write down the shape
+function distinctIslands(grid) {
+    const shapes = new Set();
+    const collect = (r, c, r0, c0, shape) => {
+        if (grid[r]?.[c] !== 1) return;
+        grid[r][c] = 0;
+        shape.push(`${r - r0}:${c - c0}`);
+        collect(r + 1, c, r0, c0, shape);
+        collect(r - 1, c, r0, c0, shape);
+        collect(r, c + 1, r0, c0, shape);
+        collect(r, c - 1, r0, c0, shape);
+    };
+    for (let r = 0; r < grid.length; r++) {
+        for (let c = 0; c < grid[0].length; c++) {
+            if (grid[r][c] !== 1) continue;
+            const shape = [];
+            collect(r, c, r, c, shape);
+            shapes.add(shape.join(" "));
+        }
+    }
+    return shapes.size;
+}
+
+console.log(distinctIslands([[1, 1, 0, 1, 1], [1, 0, 0, 1, 0], [0, 0, 0, 0, 0], [1, 1, 0, 0, 0]]));  // 2
+
+// Time Complexity: O(N * M) - every cell is visited a constant number of times
+// Space Complexity: O(N * M) - the stored shapes
+```
+
+```python
+# Approach: Write down the shape
+def distinct_islands(grid):
+    shapes = set()
+
+    def collect(r, c, r0, c0, shape):
+        if not (0 <= r < len(grid) and 0 <= c < len(grid[0])) or grid[r][c] != 1:
+            return
+        grid[r][c] = 0
+        shape.append((r - r0, c - c0))
+        collect(r + 1, c, r0, c0, shape)
+        collect(r - 1, c, r0, c0, shape)
+        collect(r, c + 1, r0, c0, shape)
+        collect(r, c - 1, r0, c0, shape)
+
+    for r in range(len(grid)):
+        for c in range(len(grid[0])):
+            if grid[r][c] != 1:
+                continue
+            shape = []
+            collect(r, c, r, c, shape)
+            shapes.add(tuple(shape))
+    return len(shapes)
+
+print(distinct_islands([[1, 1, 0, 1, 1], [1, 0, 0, 1, 0], [0, 0, 0, 0, 0], [1, 1, 0, 0, 0]]))  # 2
+
+# Time Complexity: O(N * M) - every cell is visited a constant number of times
+# Space Complexity: O(N * M) - the stored shapes
+```
+
+> **Interactive animation:** `code 64-q8`
+
+---
+
+<a id="65-cycles"></a>
+
+## 65. Cycles
+
+### Theory
+
+Cycles decide whether an order is possible. The test is different for undirected and directed graphs, and mixing them up is the most common mistake here.
+
+1. **Undirected**: a visited neighbour that is not the node you came from closes a cycle.
+2. **Directed**: a visited neighbour is only a cycle if it is still **on the current path**.
+3. **Bipartite**: two colours are enough, and no edge has the same colour at both ends. This is true exactly when there is no cycle of odd length.
+4. **Topological order**: every arrow points forward. It exists exactly when there is no directed cycle.
+5. **Kahn's algorithm**: repeat "take a node without incoming arrows and remove it".
+
+```text
+directed graph, not a cycle       directed cycle
+
+0 -> 1                            0 -> 1
+|    |                            ^    |
+v    v                            |    v
+2 -> 3                            3 <- 2
+
+3 is reached twice, but the paths do not go in a circle
+```
+
+> **Analogy** 🗺️
+>
+> **Picture it — getting dressed**
+>
+> Socks come before shoes, trousers before the belt. Kahn's algorithm asks again and again: "What can I put on right now?" If things are left but nothing is possible, the rules contradict each other: that is a cycle.
+
+```javascript
+function inDegrees(n, edges) {
+    const degree = Array(n).fill(0);
+    for (const [, to] of edges) degree[to]++;
+    return degree;
+}
+
+console.log(inDegrees(4, [[0, 1], [0, 2], [1, 3], [2, 3]]));  // [ 0, 1, 1, 2 ]
+```
+
+```python
+def in_degrees(n, edges):
+    degree = [0] * n
+    for _, to in edges:
+        degree[to] += 1
+    return degree
+
+print(in_degrees(4, [[0, 1], [0, 2], [1, 3], [2, 3]]))  # [0, 1, 1, 2]
+```
+
+> **Interactive animation:** `code 65-c1`
+
+> **Tip**
+>
+> Kahn's algorithm solves three problems at once: the order, the cycle check, and "is the order possible?"
+
+> **Warning**
+>
+> In a directed graph, one set of visited nodes is not enough. You need a second mark for "on the current path".
+
+> **Key idea**
+>
+> Undirected: remember the parent. Directed: remember the path, or count incoming edges.
+
+### Questions
+
+1. Detect a cycle in an undirected graph (Core)
+
+Return `true` if the undirected graph has a cycle.
+
+```text
+n = 4, edges 0-1, 1-2, 2-0, 2-3 -> true      0-1, 1-2, 2-3 -> false
+```
+
+<a id="65-cycles-q1-dfs-with-the-parent"></a>
+
+#### 1. DFS with the parent **T(V + E), S(V)**
+
+Every edge appears in both lists. So the node you came from is always a visited neighbour, and that means nothing. Any **other** visited neighbour means a second way to it: a cycle.
+
+```javascript
+// Approach: DFS with the parent
+function hasCycle(n, edges) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b] of edges) { graph[a].push(b); graph[b].push(a); }
+    const seen = new Set();
+    const visit = (node, parent) => {
+        seen.add(node);
+        for (const v of graph[node]) {
+            if (v === parent) continue;
+            if (seen.has(v) || visit(v, node)) return true;
+        }
+        return false;
+    };
+    for (let start = 0; start < n; start++) {
+        if (!seen.has(start) && visit(start, -1)) return true;
+    }
+    return false;
+}
+
+console.log(hasCycle(4, [[0, 1], [1, 2], [2, 0], [2, 3]]));  // true
+console.log(hasCycle(4, [[0, 1], [1, 2], [2, 3]]));  // false
+
+// Time Complexity: O(V + E) - every node once, every edge twice
+// Space Complexity: O(V) - the marks and the call stack
+```
+
+```python
+# Approach: DFS with the parent
+def has_cycle(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+        graph[b].append(a)
+    seen = set()
+
+    def visit(node, parent):
+        seen.add(node)
+        for v in graph[node]:
+            if v == parent:
+                continue
+            if v in seen or visit(v, node):
+                return True
+        return False
+
+    for start in range(n):
+        if start not in seen and visit(start, -1):
+            return True
+    return False
+
+print(has_cycle(4, [[0, 1], [1, 2], [2, 0], [2, 3]]))  # True
+print(has_cycle(4, [[0, 1], [1, 2], [2, 3]]))  # False
+
+# Time Complexity: O(V + E) - every node once, every edge twice
+# Space Complexity: O(V) - the marks and the call stack
+```
+
+> **Interactive animation:** `code 65-q1`
+
+2. Bipartite graph (Core)
+
+Return `true` if the nodes can be divided into two groups so that every edge goes from one group to the other.
+
+```text
+square 0-1-2-3-0 -> true      triangle 0-1-2-0 -> false
+```
+
+<a id="65-cycles-q2-two-colours"></a>
+
+#### 1. Two colours **T(V + E), S(V)**
+
+Give the start colour 0, its neighbours colour 1, their neighbours colour 0, and so on. There is never a choice. If an edge connects two nodes of the same colour, it is impossible.
+
+```javascript
+// Approach: Two colours
+function isBipartite(graph) {
+    const colour = Array(graph.length).fill(-1);
+    for (let start = 0; start < graph.length; start++) {
+        if (colour[start] !== -1) continue;
+        colour[start] = 0;
+        const queue = [start];
+        for (const node of queue) {
+            for (const v of graph[node]) {
+                if (colour[v] === colour[node]) return false;
+                if (colour[v] === -1) {
+                    colour[v] = 1 - colour[node];
+                    queue.push(v);
+                }
+            }
+        }
+    }
+    return true;
+}
+
+console.log(isBipartite([[1, 3], [0, 2], [1, 3], [0, 2]]));  // true
+console.log(isBipartite([[1, 2], [0, 2], [0, 1]]));  // false
+
+// Time Complexity: O(V + E) - every node once, every edge twice
+// Space Complexity: O(V) - the colours and the queue
+```
+
+```python
+# Approach: Two colours
+def is_bipartite(graph):
+    colour = [-1] * len(graph)
+    for start in range(len(graph)):
+        if colour[start] != -1:
+            continue
+        colour[start] = 0
+        queue = [start]
+        for node in queue:
+            for v in graph[node]:
+                if colour[v] == colour[node]:
+                    return False
+                if colour[v] == -1:
+                    colour[v] = 1 - colour[node]
+                    queue.append(v)
+    return True
+
+print(is_bipartite([[1, 3], [0, 2], [1, 3], [0, 2]]))  # True
+print(is_bipartite([[1, 2], [0, 2], [0, 1]]))  # False
+
+# Time Complexity: O(V + E) - every node once, every edge twice
+# Space Complexity: O(V) - the colours and the queue
+```
+
+> **Interactive animation:** `code 65-q2`
+
+3. Topological sort or Kahn's algorithm (Core)
+
+Return an order of the nodes in which every edge `a -> b` has `a` before `b`. The graph has no cycle.
+
+```text
+edges 5->0, 5->2, 4->0, 4->1, 2->3, 3->1 -> for example [4, 5, 0, 2, 3, 1]
+```
+
+<a id="65-cycles-q3-kahn-remove-nodes-without-incoming-edges"></a>
+
+#### 1. Kahn: remove nodes without incoming edges **T(V + E), S(V)**
+
+A node without incoming edges depends on nothing, so it may come next. Taking it "removes" its outgoing edges. Each neighbour that loses its last incoming edge is now free and joins the queue.
+
+```javascript
+// Approach: Kahn: remove nodes without incoming edges
+function topoSort(n, edges) {
+    const graph = Array.from({ length: n }, () => []);
+    const degree = Array(n).fill(0);
+    for (const [a, b] of edges) { graph[a].push(b); degree[b]++; }
+    const queue = [];
+    for (let v = 0; v < n; v++) if (degree[v] === 0) queue.push(v);
+    for (const node of queue) {
+        for (const v of graph[node]) {
+            degree[v]--;
+            if (degree[v] === 0) queue.push(v);
+        }
+    }
+    return queue;
+}
+
+console.log(topoSort(6, [[5, 0], [5, 2], [4, 0], [4, 1], [2, 3], [3, 1]]));  // [ 4, 5, 0, 2, 3, 1 ]
+
+// Time Complexity: O(V + E) - every node and edge once
+// Space Complexity: O(V) - the degrees and the queue
+```
+
+```python
+# Approach: Kahn: remove nodes without incoming edges
+def topo_sort(n, edges):
+    graph = [[] for _ in range(n)]
+    degree = [0] * n
+    for a, b in edges:
+        graph[a].append(b)
+        degree[b] += 1
+    queue = [v for v in range(n) if degree[v] == 0]
+    for node in queue:
+        for v in graph[node]:
+            degree[v] -= 1
+            if degree[v] == 0:
+                queue.append(v)
+    return queue
+
+print(topo_sort(6, [[5, 0], [5, 2], [4, 0], [4, 1], [2, 3], [3, 1]]))  # [4, 5, 0, 2, 3, 1]
+
+# Time Complexity: O(V + E) - every node and edge once
+# Space Complexity: O(V) - the degrees and the queue
+```
+
+<a id="65-cycles-q3-dfs-finished-nodes-in-reverse"></a>
+
+#### 2. DFS, finished nodes in reverse **T(V + E), S(V)**
+
+A node is finished when everything behind it is finished. So write each node down at the end of its call. Read backwards, every node stands before the nodes that it points to. The order can differ from Kahn's, and both are right.
+
+```javascript
+// Approach: DFS, finished nodes in reverse
+function topoSort(n, edges) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b] of edges) graph[a].push(b);
+    const seen = new Set(), finished = [];
+    const visit = (node) => {
+        seen.add(node);
+        for (const v of graph[node]) if (!seen.has(v)) visit(v);
+        finished.push(node);
+    };
+    for (let v = n - 1; v >= 0; v--) if (!seen.has(v)) visit(v);
+    return finished.reverse();
+}
+
+console.log(topoSort(6, [[5, 0], [5, 2], [4, 0], [4, 1], [2, 3], [3, 1]]));  // [ 4, 5, 2, 3, 1, 0 ]
+
+// Time Complexity: O(V + E) - every node and edge once
+// Space Complexity: O(V) - the marks and the call stack
+```
+
+```python
+# Approach: DFS, finished nodes in reverse
+def topo_sort(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+    seen, finished = set(), []
+
+    def visit(node):
+        seen.add(node)
+        for v in graph[node]:
+            if v not in seen:
+                visit(v)
+        finished.append(node)
+
+    for v in range(n - 1, -1, -1):
+        if v not in seen:
+            visit(v)
+    return finished[::-1]
+
+print(topo_sort(6, [[5, 0], [5, 2], [4, 0], [4, 1], [2, 3], [3, 1]]))  # [4, 5, 2, 3, 1, 0]
+
+# Time Complexity: O(V + E) - every node and edge once
+# Space Complexity: O(V) - the marks and the call stack
+```
+
+> **Interactive animation:** `code 65-q3`
+
+4. Detect a cycle in a directed graph (Core)
+
+Return `true` if the directed graph has a cycle.
+
+```text
+0->1, 1->2, 2->0 -> true      0->1, 0->2, 1->2 -> false
+```
+
+<a id="65-cycles-q4-dfs-with-three-states"></a>
+
+#### 1. DFS with three states **T(V + E), S(V)**
+
+State 0 is new, state 1 is on the current path, state 2 is finished. Meeting a node in state 1 closes a circle. Meeting one in state 2 is harmless: everything behind it is already checked.
+
+```javascript
+// Approach: DFS with three states
+function hasDirectedCycle(n, edges) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b] of edges) graph[a].push(b);
+    const state = Array(n).fill(0);
+    const visit = (node) => {
+        state[node] = 1;
+        for (const v of graph[node]) {
+            if (state[v] === 1) return true;
+            if (state[v] === 0 && visit(v)) return true;
+        }
+        state[node] = 2;
+        return false;
+    };
+    for (let v = 0; v < n; v++) if (state[v] === 0 && visit(v)) return true;
+    return false;
+}
+
+console.log(hasDirectedCycle(3, [[0, 1], [1, 2], [2, 0]]));  // true
+console.log(hasDirectedCycle(3, [[0, 1], [0, 2], [1, 2]]));  // false
+
+// Time Complexity: O(V + E) - every node and edge once
+// Space Complexity: O(V) - the states and the call stack
+```
+
+```python
+# Approach: DFS with three states
+def has_directed_cycle(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+    state = [0] * n
+
+    def visit(node):
+        state[node] = 1
+        for v in graph[node]:
+            if state[v] == 1:
+                return True
+            if state[v] == 0 and visit(v):
+                return True
+        state[node] = 2
+        return False
+
+    for v in range(n):
+        if state[v] == 0 and visit(v):
+            return True
+    return False
+
+print(has_directed_cycle(3, [[0, 1], [1, 2], [2, 0]]))  # True
+print(has_directed_cycle(3, [[0, 1], [0, 2], [1, 2]]))  # False
+
+# Time Complexity: O(V + E) - every node and edge once
+# Space Complexity: O(V) - the states and the call stack
+```
+
+> **Tip**
+>
+> With Kahn's algorithm: if the order contains fewer than `n` nodes, there is a cycle.
+
+> **Interactive animation:** `code 65-q4`
+
+---
+
+<a id="66-hard-problems"></a>
+
+## 66. Hard Problems
+
+### Theory
+
+The graph is no longer given. You must see it in the story: courses are nodes, words are nodes, letters are nodes.
+
+1. **Find the nodes and edges first.** Write one sentence: "There is an edge from a to b if ..."
+2. **Order and prerequisites**: topological sort.
+3. **Fewest steps, every step costs the same**: BFS.
+4. **Weights in a graph without cycles**: relax the edges in topological order. That is linear and allows negative weights.
+5. **All shortest ways**: BFS for the distances, then walk back only along edges that lose exactly one step.
+
+> **Analogy** 🗺️
+>
+> **Picture it — a word game as a map**
+>
+> "Change one letter at a time from COLD to WARM" sounds like a puzzle about language. But if every word is a town and every change is a road, it is a search for the shortest way on a map.
+
+```javascript
+function oneLetterApart(words) {
+    const edges = [];
+    for (let i = 0; i < words.length; i++) {
+        for (let j = i + 1; j < words.length; j++) {
+            let diff = 0;
+            for (let k = 0; k < words[i].length; k++) if (words[i][k] !== words[j][k]) diff++;
+            if (diff === 1) edges.push([words[i], words[j]]);
+        }
+    }
+    return edges;
+}
+
+console.log(oneLetterApart(["hot", "dot", "dog"]));  // [ [ 'hot', 'dot' ], [ 'dot', 'dog' ] ]
+```
+
+```python
+def one_letter_apart(words):
+    edges = []
+    for i in range(len(words)):
+        for j in range(i + 1, len(words)):
+            diff = 0
+            for k in range(len(words[i])):
+                if words[i][k] != words[j][k]:
+                    diff += 1
+            if diff == 1:
+                edges.append([words[i], words[j]])
+    return edges
+
+print(one_letter_apart(["hot", "dot", "dog"]))  # [['hot', 'dot'], ['dot', 'dog']]
+```
+
+> **Interactive animation:** `code 66-c1`
+
+> **Tip**
+>
+> Decide the direction of the edges carefully. "To take A you need B first" is the edge `B -> A`.
+
+> **Warning**
+>
+> With 5,000 words, comparing all pairs is slow. Generate the neighbours instead: change each letter to all 26 others and look the result up in a set.
+
+> **Key idea**
+>
+> Translate the story into nodes and edges. After that it is a known algorithm.
+
+### Questions
+
+1. Find eventual safe states (Pro)
+
+A node is safe if every path from it ends in a node without outgoing edges. Return all safe nodes in sorted order.
+
+```text
+graph 0:[1,2], 1:[2,3], 2:[5], 3:[0], 4:[5], 5:[], 6:[] -> [2, 4, 5, 6]
+```
+
+<a id="66-hard-problems-q1-unsafe-means-a-cycle-can-be-reached"></a>
+
+#### 1. Unsafe means a cycle can be reached **T(V + E), S(V)**
+
+A path never ends only if it runs into a cycle. So use the three states of the directed cycle check. Nodes that lead to a cycle stay in state 1; finished nodes with state 2 are safe.
+
+```javascript
+// Approach: Unsafe means a cycle can be reached
+function safeNodes(graph) {
+    const state = Array(graph.length).fill(0);
+    const isSafe = (node) => {
+        if (state[node] !== 0) return state[node] === 2;
+        state[node] = 1;
+        for (const v of graph[node]) {
+            if (!isSafe(v)) return false;
+        }
+        state[node] = 2;
+        return true;
+    };
+    const out = [];
+    for (let v = 0; v < graph.length; v++) if (isSafe(v)) out.push(v);
+    return out;
+}
+
+console.log(safeNodes([[1, 2], [2, 3], [5], [0], [5], [], []]));  // [ 2, 4, 5, 6 ]
+
+// Time Complexity: O(V + E) - every node and edge once
+// Space Complexity: O(V) - the states and the call stack
+```
+
+```python
+# Approach: Unsafe means a cycle can be reached
+def safe_nodes(graph):
+    state = [0] * len(graph)
+
+    def is_safe(node):
+        if state[node] != 0:
+            return state[node] == 2
+        state[node] = 1
+        for v in graph[node]:
+            if not is_safe(v):
+                return False
+        state[node] = 2
+        return True
+
+    out = []
+    for v in range(len(graph)):
+        if is_safe(v):
+            out.append(v)
+    return out
+
+print(safe_nodes([[1, 2], [2, 3], [5], [0], [5], [], []]))  # [2, 4, 5, 6]
+
+# Time Complexity: O(V + E) - every node and edge once
+# Space Complexity: O(V) - the states and the call stack
+```
+
+> **Interactive animation:** `code 66-q1`
+
+2. Course Schedule I (Pro)
+
+There are `n` courses. The pair `[a, b]` means: to take `a` you must finish `b` first. Return whether you can finish all courses.
+
+```text
+n = 2, [[1, 0]] -> true      [[1, 0], [0, 1]] -> false
+```
+
+<a id="66-hard-problems-q2-kahn-and-count"></a>
+
+#### 1. Kahn, and count **T(V + E), S(V + E)**
+
+The edge is `b -> a`. Take courses without open requirements. If you can take all of them, there is no cycle.
+
+```javascript
+// Approach: Kahn, and count
+function canFinish(n, pairs) {
+    const graph = Array.from({ length: n }, () => []);
+    const degree = Array(n).fill(0);
+    for (const [a, b] of pairs) { graph[b].push(a); degree[a]++; }
+    const queue = [];
+    for (let v = 0; v < n; v++) if (degree[v] === 0) queue.push(v);
+    for (const course of queue) {
+        for (const v of graph[course]) {
+            if (--degree[v] === 0) queue.push(v);
+        }
+    }
+    return queue.length === n;
+}
+
+console.log(canFinish(4, [[1, 0], [2, 1], [3, 2]]));  // true
+console.log(canFinish(2, [[1, 0], [0, 1]]));  // false
+
+// Time Complexity: O(V + E) - every course and pair once
+// Space Complexity: O(V + E) - the graph and the queue
+```
+
+```python
+# Approach: Kahn, and count
+def can_finish(n, pairs):
+    graph = [[] for _ in range(n)]
+    degree = [0] * n
+    for a, b in pairs:
+        graph[b].append(a)
+        degree[a] += 1
+    queue = [v for v in range(n) if degree[v] == 0]
+    for course in queue:
+        for v in graph[course]:
+            degree[v] -= 1
+            if degree[v] == 0:
+                queue.append(v)
+    return len(queue) == n
+
+print(can_finish(4, [[1, 0], [2, 1], [3, 2]]))  # True
+print(can_finish(2, [[1, 0], [0, 1]]))  # False
+
+# Time Complexity: O(V + E) - every course and pair once
+# Space Complexity: O(V + E) - the graph and the queue
+```
+
+> **Interactive animation:** `code 66-q2`
+
+3. Course Schedule II (Pro)
+
+Return an order in which all courses can be taken, or an empty list if it is impossible.
+
+```text
+n = 4, [[1,0],[2,0],[3,1],[3,2]] -> [0, 1, 2, 3]
+```
+
+<a id="66-hard-problems-q3-the-queue-is-the-answer"></a>
+
+#### 1. The queue is the answer **T(V + E), S(V + E)**
+
+The same algorithm. The queue contains the courses in exactly the order in which they became possible.
+
+```javascript
+// Approach: The queue is the answer
+function findOrder(n, pairs) {
+    const graph = Array.from({ length: n }, () => []);
+    const degree = Array(n).fill(0);
+    for (const [a, b] of pairs) { graph[b].push(a); degree[a]++; }
+    const order = [];
+    for (let v = 0; v < n; v++) if (degree[v] === 0) order.push(v);
+    for (const course of order) {
+        for (const v of graph[course]) {
+            degree[v]--;
+            if (degree[v] === 0) order.push(v);
+        }
+    }
+    return order.length === n ? order : [];
+}
+
+console.log(findOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]));  // [ 0, 1, 2, 3 ]
+console.log(findOrder(2, [[1, 0], [0, 1]]));  // []
+
+// Time Complexity: O(V + E) - every course and pair once
+// Space Complexity: O(V + E) - the graph and the queue
+```
+
+```python
+# Approach: The queue is the answer
+def find_order(n, pairs):
+    graph = [[] for _ in range(n)]
+    degree = [0] * n
+    for a, b in pairs:
+        graph[b].append(a)
+        degree[a] += 1
+    order = [v for v in range(n) if degree[v] == 0]
+    for course in order:
+        for v in graph[course]:
+            degree[v] -= 1
+            if degree[v] == 0:
+                order.append(v)
+    return order if len(order) == n else []
+
+print(find_order(4, [[1, 0], [2, 0], [3, 1], [3, 2]]))  # [0, 1, 2, 3]
+print(find_order(2, [[1, 0], [0, 1]]))  # []
+
+# Time Complexity: O(V + E) - every course and pair once
+# Space Complexity: O(V + E) - the graph and the queue
+```
+
+> **Interactive animation:** `code 66-q3`
+
+4. Alien Dictionary (Pro)
+
+The words are sorted by the rules of an unknown alphabet. Return the letters in a possible order, or `""` if the words contradict each other.
+
+```text
+["baa", "abcd", "abca", "cab", "cad"] -> "bdac"
+```
+
+<a id="66-hard-problems-q4-compare-neighbours-then-sort-topologically"></a>
+
+#### 1. Compare neighbours, then sort topologically **T(L), S(K)**
+
+Two neighbouring words tell you one thing: at the **first** place where they differ, the letter of the first word comes before the other one. That is an edge. Then sort the letters topologically. If a longer word stands before its own prefix, the input is impossible.
+
+```javascript
+// Approach: Compare neighbours, then sort topologically
+function alienOrder(words) {
+    const graph = new Map(), degree = new Map();
+    for (const w of words) for (const ch of w) { graph.set(ch, new Set()); degree.set(ch, 0); }
+    for (let i = 1; i < words.length; i++) {
+        const a = words[i - 1], b = words[i];
+        let k = 0;
+        while (k < a.length && k < b.length && a[k] === b[k]) k++;
+        if (k === b.length && a.length > b.length) return "";
+        if (k < a.length && k < b.length && !graph.get(a[k]).has(b[k])) {
+            graph.get(a[k]).add(b[k]);
+            degree.set(b[k], degree.get(b[k]) + 1);
+        }
+    }
+    const order = [...degree.keys()].filter((ch) => degree.get(ch) === 0);
+    for (const ch of order) {
+        for (const v of graph.get(ch)) {
+            degree.set(v, degree.get(v) - 1);
+            if (degree.get(v) === 0) order.push(v);
+        }
+    }
+    return order.length === degree.size ? order.join("") : "";
+}
+
+console.log(alienOrder(["baa", "abcd", "abca", "cab", "cad"]));  // bdac
+console.log(alienOrder(["z", "x", "z"]) === "");  // true
+
+// Time Complexity: O(L) - l is the total length of all words
+// Space Complexity: O(K) - k letters, at most 26
+```
+
+```python
+# Approach: Compare neighbours, then sort topologically
+def alien_order(words):
+    graph, degree = {}, {}
+    for w in words:
+        for ch in w:
+            graph[ch] = []
+            degree[ch] = 0
+    for i in range(1, len(words)):
+        a, b = words[i - 1], words[i]
+        k = 0
+        while k < len(a) and k < len(b) and a[k] == b[k]:
+            k += 1
+        if k == len(b) and len(a) > len(b):
+            return ""
+        if k < len(a) and k < len(b) and b[k] not in graph[a[k]]:
+            graph[a[k]].append(b[k])
+            degree[b[k]] += 1
+    order = [ch for ch in degree if degree[ch] == 0]
+    for ch in order:
+        for v in graph[ch]:
+            degree[v] -= 1
+            if degree[v] == 0:
+                order.append(v)
+    return "".join(order) if len(order) == len(degree) else ""
+
+print(alien_order(["baa", "abcd", "abca", "cab", "cad"]))  # bdac
+print(alien_order(["z", "x", "z"]) == "")  # True
+
+# Time Complexity: O(L) - l is the total length of all words
+# Space Complexity: O(K) - k letters, at most 26
+```
+
+> **Interactive animation:** `code 66-q4`
+
+5. Shortest path in DAG (Core)
+
+The directed graph has weights and no cycle. Return the shortest distance from node 0 to every node, or `-1`.
+
+```text
+0->1 (2), 0->4 (1), 4->5 (4), 4->2 (2), 1->2 (3), 2->3 (6), 5->3 (1) -> [0, 2, 3, 6, 1, 5]
+```
+
+<a id="66-hard-problems-q5-relax-in-topological-order"></a>
+
+#### 1. Relax in topological order **T(V + E), S(V + E)**
+
+In topological order, all ways into a node are finished before the node itself is used. So each edge must be tried only once. "Relax" means: if the way over this node is shorter, store it.
+
+```javascript
+// Approach: Relax in topological order
+function dagDistances(n, edges) {
+    const graph = Array.from({ length: n }, () => []);
+    const degree = Array(n).fill(0);
+    for (const [a, b, w] of edges) { graph[a].push([b, w]); degree[b]++; }
+    const order = [];
+    for (let v = 0; v < n; v++) if (degree[v] === 0) order.push(v);
+    for (const node of order) for (const [v] of graph[node]) if (--degree[v] === 0) order.push(v);
+    const dist = Array(n).fill(Infinity);
+    dist[0] = 0;
+    for (const node of order) {
+        for (const [v, w] of graph[node]) {
+            if (dist[node] + w < dist[v]) dist[v] = dist[node] + w;
+        }
+    }
+    return dist.map((d) => (d === Infinity ? -1 : d));
+}
+
+console.log(dagDistances(6, [[0, 1, 2], [0, 4, 1], [4, 5, 4], [4, 2, 2], [1, 2, 3], [2, 3, 6], [5, 3, 1]]));  // [ 0, 2, 3, 6, 1, 5 ]
+
+// Time Complexity: O(V + E) - every node and edge a constant number of times
+// Space Complexity: O(V + E) - the graph, the order and the distances
+```
+
+```python
+# Approach: Relax in topological order
+def dag_distances(n, edges):
+    graph = [[] for _ in range(n)]
+    degree = [0] * n
+    for a, b, w in edges:
+        graph[a].append((b, w))
+        degree[b] += 1
+    order = [v for v in range(n) if degree[v] == 0]
+    for node in order:
+        for v, _ in graph[node]:
+            degree[v] -= 1
+            if degree[v] == 0:
+                order.append(v)
+    dist = [float("inf")] * n
+    dist[0] = 0
+    for node in order:
+        for v, w in graph[node]:
+            if dist[node] + w < dist[v]:
+                dist[v] = dist[node] + w
+    return [-1 if d == float("inf") else d for d in dist]
+
+print(dag_distances(6, [[0, 1, 2], [0, 4, 1], [4, 5, 4], [4, 2, 2], [1, 2, 3], [2, 3, 6], [5, 3, 1]]))  # [0, 2, 3, 6, 1, 5]
+
+# Time Complexity: O(V + E) - every node and edge a constant number of times
+# Space Complexity: O(V + E) - the graph, the order and the distances
+```
+
+> **Interactive animation:** `code 66-q5`
+
+6. Shortest path in undirected graph with unit weights (Core)
+
+Every edge has the length 1. Return the distance from node 0 to every node, or `-1`.
+
+```text
+edges 0-1, 0-3, 3-4, 4-5, 5-6, 1-2, 2-6 -> [0, 1, 2, 1, 2, 3, 3]
+```
+
+<a id="66-hard-problems-q6-plain-bfs"></a>
+
+#### 1. Plain BFS **T(V + E), S(V)**
+
+BFS visits the nodes in the order of their distance. So the first time you reach a node is already the shortest way, and no distance is ever corrected.
+
+```javascript
+// Approach: Plain BFS
+function unitDistances(n, edges) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b] of edges) { graph[a].push(b); graph[b].push(a); }
+    const dist = Array(n).fill(-1);
+    dist[0] = 0;
+    const queue = [0];
+    for (const node of queue) {
+        for (const v of graph[node]) {
+            if (dist[v] === -1) {
+                dist[v] = dist[node] + 1;
+                queue.push(v);
+            }
+        }
+    }
+    return dist;
+}
+
+console.log(unitDistances(7, [[0, 1], [0, 3], [3, 4], [4, 5], [5, 6], [1, 2], [2, 6]]));
+// [
+//   0, 1, 2, 1,
+//   2, 3, 3
+// ]
+
+// Time Complexity: O(V + E) - every node and edge once
+// Space Complexity: O(V) - the distances and the queue
+```
+
+```python
+# Approach: Plain BFS
+def unit_distances(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+        graph[b].append(a)
+    dist = [-1] * n
+    dist[0] = 0
+    queue = [0]
+    for node in queue:
+        for v in graph[node]:
+            if dist[v] == -1:
+                dist[v] = dist[node] + 1
+                queue.append(v)
+    return dist
+
+print(unit_distances(7, [[0, 1], [0, 3], [3, 4], [4, 5], [5, 6], [1, 2], [2, 6]]))  # [0, 1, 2, 1, 2, 3, 3]
+
+# Time Complexity: O(V + E) - every node and edge once
+# Space Complexity: O(V) - the distances and the queue
+```
+
+> **Interactive animation:** `code 66-q6`
+
+7. Word ladder I (Pro)
+
+Change `begin` into `end`, one letter at a time. Every word in between must be in the list. Return the number of words in the shortest chain, including both ends, or `0`.
+
+```text
+hit -> cog with [hot, dot, dog, lot, log, cog] -> 5   (hit hot dot dog cog)
+```
+
+<a id="66-hard-problems-q7-bfs-over-words"></a>
+
+#### 1. BFS over words **T(N * L * 26), S(N * L)**
+
+Words are nodes, one changed letter is an edge. BFS finds the shortest chain. To find the neighbours, change each letter to all others and look in the set. Remove a word from the set when you use it: that is the visited mark.
+
+```javascript
+// Approach: BFS over words
+function ladderLength(begin, end, words) {
+    const left = new Set(words);
+    const queue = [[begin, 1]];
+    for (const [word, steps] of queue) {
+        if (word === end) return steps;
+        for (let i = 0; i < word.length; i++) {
+            for (const ch of "abcdefghijklmnopqrstuvwxyz") {
+                const next = word.slice(0, i) + ch + word.slice(i + 1);
+                if (left.has(next)) {
+                    left.delete(next);
+                    queue.push([next, steps + 1]);
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+console.log(ladderLength("hit", "cog", ["hot", "dot", "dog", "lot", "log", "cog"]));  // 5
+console.log(ladderLength("hit", "cog", ["hot", "dot"]));  // 0
+
+// Time Complexity: O(N * L * 26) - n words of length l, 26 changes for each letter
+// Space Complexity: O(N * L) - the set and the queue
+```
+
+```python
+# Approach: BFS over words
+def ladder_length(begin, end, words):
+    left = set(words)
+    left.discard(begin)
+    queue = [(begin, 1)]
+    for word, steps in queue:
+        if word == end:
+            return steps
+        for i in range(len(word)):
+            for ch in "abcdefghijklmnopqrstuvwxyz":
+                changed = word[:i] + ch + word[i + 1:]
+                if changed in left:
+                    left.remove(changed)
+                    queue.append((changed, steps + 1))
+    return 0
+
+print(ladder_length("hit", "cog", ["hot", "dot", "dog", "lot", "log", "cog"]))  # 5
+print(ladder_length("hit", "cog", ["hot", "dot"]))  # 0
+
+# Time Complexity: O(N * L * 26) - n words of length l, 26 changes for each letter
+# Space Complexity: O(N * L) - the set and the queue
+```
+
+> **Interactive animation:** `code 66-q7`
+
+8. Word ladder II (Pro)
+
+Return **all** shortest chains from `begin` to `end`.
+
+```text
+hit -> cog -> [hit, hot, dot, dog, cog] and [hit, hot, lot, log, cog]
+```
+
+<a id="66-hard-problems-q8-bfs-for-the-steps-dfs-backwards"></a>
+
+#### 1. BFS for the steps, DFS backwards **T(N * L * 26 + A), S(N * L)**
+
+First store for each word its distance from `begin`. Then go backwards from `end`: a neighbour is on a shortest chain exactly if its distance is one smaller. Walking backwards avoids all dead ends, because every step leads to the start.
+
+```javascript
+// Approach: BFS for the steps, DFS backwards
+function findLadders(begin, end, words) {
+    const all = new Set(words), dist = new Map([[begin, 0]]);
+    const neighbours = (word) => {
+        const out = [];
+        for (let i = 0; i < word.length; i++) {
+            for (const ch of "abcdefghijklmnopqrstuvwxyz") {
+                const next = word.slice(0, i) + ch + word.slice(i + 1);
+                if (next !== word && (all.has(next) || next === begin)) out.push(next);
+            }
+        }
+        return out;
+    };
+    const queue = [begin];
+    for (const word of queue) {
+        for (const next of neighbours(word)) {
+            if (!dist.has(next)) { dist.set(next, dist.get(word) + 1); queue.push(next); }
+        }
+    }
+    const out = [];
+    const back = (word, path) => {
+        if (word === begin) { out.push([...path].reverse()); return; }
+        for (const before of neighbours(word)) {
+            if (dist.get(before) === dist.get(word) - 1) back(before, [...path, before]);
+        }
+    };
+    if (dist.has(end)) back(end, [end]);
+    return out;
+}
+
+for (const chain of findLadders("hit", "cog", ["hot", "dot", "dog", "lot", "log", "cog"])) console.log(chain.join(" "));
+// hit hot dot dog cog
+// hit hot lot log cog
+
+// Time Complexity: O(N * L * 26 + A) - the BFS, plus a for the size of the answer
+// Space Complexity: O(N * L) - the distance of each word
+```
+
+```python
+# Approach: BFS for the steps, DFS backwards
+def find_ladders(begin, end, words):
+    everything, dist = set(words), {begin: 0}
+
+    def neighbours(word):
+        out = []
+        for i in range(len(word)):
+            for ch in "abcdefghijklmnopqrstuvwxyz":
+                changed = word[:i] + ch + word[i + 1:]
+                if changed != word and (changed in everything or changed == begin):
+                    out.append(changed)
+        return out
+
+    queue = [begin]
+    for word in queue:
+        for following in neighbours(word):
+            if following not in dist:
+                dist[following] = dist[word] + 1
+                queue.append(following)
+    out = []
+
+    def back(word, path):
+        if word == begin:
+            out.append(path[::-1])
+            return
+        for before in neighbours(word):
+            if dist.get(before) == dist[word] - 1:
+                back(before, path + [before])
+
+    if end in dist:
+        back(end, [end])
+    return out
+
+for chain in find_ladders("hit", "cog", ["hot", "dot", "dog", "lot", "log", "cog"]):
+    print(" ".join(chain))
+# hit hot dot dog cog
+# hit hot lot log cog
+
+
+
+# Time Complexity: O(N * L * 26 + A) - the BFS, plus a for the size of the answer
+# Space Complexity: O(N * L) - the distance of each word
+```
+
+> **Interactive animation:** `code 66-q8`
+
+---
+
+<a id="67-shortest-path-algorithms"></a>
+
+## 67. Shortest Path Algorithms
+
+### Theory
+
+"Shortest" has several meanings, and each has its own algorithm. The type of the weights decides which one you need.
+
+- **BFS, equal weights** `O(V + E)` <!-- great -->
+- **Dijkstra** `O(E log V)` <!-- good -->
+- **Bellman-Ford** `O(V * E)` <!-- bad -->
+- **Floyd-Warshall** `O(V^3)` <!-- bad -->
+
+1. **All edges cost the same**: BFS.
+2. **Weights of zero or more**: Dijkstra. Always continue with the closest node that is not finished.
+3. **Negative weights**: Bellman-Ford. Relax all edges `V - 1` times. If something still improves, there is a negative cycle.
+4. **Between all pairs**: Floyd-Warshall. Allow one more node as a stop in each round.
+5. **Another meaning of cost**: the largest edge on the way, or the highest cell. Dijkstra still works, as long as the cost never gets smaller along a path.
+
+<a id="67-shortest-path-algorithms-why-dijkstra-is-right"></a>
+
+#### Why Dijkstra is right
+
+1. The heap gives the node with the smallest distance so far.
+2. Every other way to this node must go over a node that is even farther away.
+3. With weights of zero or more, a longer way can never become shorter again. So the distance is final.
+4. A negative edge destroys exactly this argument.
+
+> **Analogy** 🗺️
+>
+> **Picture it — ink on paper**
+>
+> Drop ink on a network of straws of different lengths. The ink reaches the nearest end first, then the next one. The moment at which it arrives at a point is the shortest distance. Dijkstra follows the ink.
+
+```javascript
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) >> 1; i > 0 && this.less(a[i], a[p]); i = p, p = (i - 1) >> 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 < a.length && this.less(a[c + 1], a[c])) c++;
+                if (c >= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function firstFinished(graph, start) {
+    const dist = Array(graph.length).fill(Infinity), order = [];
+    dist[start] = 0;
+    const heap = new Heap((a, b) => a[0] < b[0]);
+    heap.push([0, start]);
+    while (heap.size) {
+        const [d, node] = heap.pop();
+        if (d > dist[node]) continue;
+        order.push([node, d]);
+        for (const [v, w] of graph[node]) {
+            if (d + w < dist[v]) { dist[v] = d + w; heap.push([d + w, v]); }
+        }
+    }
+    return order;   // nodes in the order in which they become final
+}
+
+console.log(firstFinished([[[1, 4], [2, 1]], [[3, 1]], [[1, 2], [3, 5]], []], 0));  // [ [ 0, 0 ], [ 2, 1 ], [ 1, 3 ], [ 3, 4 ] ]
+```
+
+```python
+import heapq
+
+def first_finished(graph, start):
+    dist, order = [float("inf")] * len(graph), []
+    dist[start] = 0
+    heap = [(0, start)]
+    while heap:
+        d, node = heapq.heappop(heap)
+        if d > dist[node]:
+            continue
+        order.append([node, d])
+        for v, w in graph[node]:
+            if d + w < dist[v]:
+                dist[v] = d + w
+                heapq.heappush(heap, (d + w, v))
+    return order   # nodes in the order in which they become final
+
+print(first_finished([[[1, 4], [2, 1]], [[3, 1]], [[1, 2], [3, 5]], []], 0))  # [[0, 0], [2, 1], [1, 3], [3, 4]]
+```
+
+> **Interactive animation:** `code 67-c1`
+
+> **Tip**
+>
+> Old entries stay in the heap. The line "if the distance is larger than the stored one, skip" removes them, and it saves a lot of work.
+
+> **Warning**
+>
+> Do not use Dijkstra with negative weights, not even with a single one.
+
+> **Key idea**
+>
+> Look at the weights first: equal, positive, negative, or all pairs.
+
+### Questions
+
+1. Dijkstra's algorithm (Core)
+
+`graph[u]` lists pairs `[v, weight]`. Return the shortest distance from `start` to every node.
+
+```text
+0-1 (1), 0-2 (6), 1-2 (3), start 2 -> [4, 3, 0]
+```
+
+<a id="67-shortest-path-algorithms-q1-heap-of-the-closest-nodes"></a>
+
+#### 1. Heap of the closest nodes **T(E log V), S(V + E)**
+
+Take the closest entry from the heap. For each neighbour, check whether the way over this node is shorter. If yes, store the better distance and push it.
+
+```javascript
+// Approach: Heap of the closest nodes
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) >> 1; i > 0 && this.less(a[i], a[p]); i = p, p = (i - 1) >> 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 < a.length && this.less(a[c + 1], a[c])) c++;
+                if (c >= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function dijkstra(graph, start) {
+    const dist = Array(graph.length).fill(Infinity);
+    dist[start] = 0;
+    const heap = new Heap((a, b) => a[0] < b[0]);
+    heap.push([0, start]);
+    while (heap.size) {
+        const [d, node] = heap.pop();
+        if (d > dist[node]) continue;
+        for (const [v, w] of graph[node]) {
+            if (d + w < dist[v]) {
+                dist[v] = d + w;
+                heap.push([dist[v], v]);
+            }
+        }
+    }
+    return dist;
+}
+
+console.log(dijkstra([[[1, 1], [2, 6]], [[0, 1], [2, 3]], [[0, 6], [1, 3]]], 2));  // [ 4, 3, 0 ]
+
+// Time Complexity: O(E log V) - every edge may push one entry
+// Space Complexity: O(V + E) - distances and heap
+```
+
+```python
+# Approach: Heap of the closest nodes
+import heapq
+
+def dijkstra(graph, start):
+    dist = [float("inf")] * len(graph)
+    dist[start] = 0
+    heap = [(0, start)]
+    while heap:
+        d, node = heapq.heappop(heap)
+        if d > dist[node]:
+            continue
+        for v, w in graph[node]:
+            if d + w < dist[v]:
+                dist[v] = d + w
+                heapq.heappush(heap, (dist[v], v))
+    return dist
+
+print(dijkstra([[[1, 1], [2, 6]], [[0, 1], [2, 3]], [[0, 6], [1, 3]]], 2))  # [4, 3, 0]
+
+# Time Complexity: O(E log V) - every edge may push one entry
+# Space Complexity: O(V + E) - distances and heap
+```
+
+> **Interactive animation:** `code 67-q1`
+
+2. Print Shortest Path (Core)
+
+Return the shortest path from node `1` to node `n` as a list of nodes, or `[-1]`. The graph is undirected with weights.
+
+```text
+n = 5: 1-2 (2), 2-5 (5), 2-3 (4), 1-4 (1), 4-3 (3), 3-5 (1) -> [1, 4, 3, 5]
+```
+
+<a id="67-shortest-path-algorithms-q2-remember-where-you-came-from"></a>
+
+#### 1. Remember where you came from **T(E log V), S(V + E)**
+
+Whenever a distance gets better, store the node it came from. At the end walk back from `n` over these parents and reverse the list.
+
+```javascript
+// Approach: Remember where you came from
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) >> 1; i > 0 && this.less(a[i], a[p]); i = p, p = (i - 1) >> 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 < a.length && this.less(a[c + 1], a[c])) c++;
+                if (c >= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function shortestPath(n, edges) {
+    const graph = Array.from({ length: n + 1 }, () => []);
+    for (const [a, b, w] of edges) { graph[a].push([b, w]); graph[b].push([a, w]); }
+    const dist = Array(n + 1).fill(Infinity), parent = Array(n + 1).fill(0);
+    dist[1] = 0;
+    const heap = new Heap((a, b) => a[0] < b[0]);
+    heap.push([0, 1]);
+    while (heap.size) {
+        const [d, node] = heap.pop();
+        if (d > dist[node]) continue;
+        for (const [v, w] of graph[node]) {
+            if (d + w < dist[v]) {
+                dist[v] = d + w;
+                parent[v] = node;
+                heap.push([dist[v], v]);
+            }
+        }
+    }
+    if (dist[n] === Infinity) return [-1];
+    const path = [];
+    for (let node = n; node !== 0; node = parent[node]) path.push(node);
+    return path.reverse();
+}
+
+console.log(shortestPath(5, [[1, 2, 2], [2, 5, 5], [2, 3, 4], [1, 4, 1], [4, 3, 3], [3, 5, 1]]));  // [ 1, 4, 3, 5 ]
+console.log(shortestPath(3, [[1, 2, 1]]));  // [ -1 ]
+
+// Time Complexity: O(E log V) - Dijkstra plus one walk back
+// Space Complexity: O(V + E) - distances, parents and heap
+```
+
+```python
+# Approach: Remember where you came from
+import heapq
+
+def shortest_path(n, edges):
+    graph = [[] for _ in range(n + 1)]
+    for a, b, w in edges:
+        graph[a].append((b, w))
+        graph[b].append((a, w))
+    dist, parent = [float("inf")] * (n + 1), [0] * (n + 1)
+    dist[1] = 0
+    heap = [(0, 1)]
+    while heap:
+        d, node = heapq.heappop(heap)
+        if d > dist[node]:
+            continue
+        for v, w in graph[node]:
+            if d + w < dist[v]:
+                dist[v] = d + w
+                parent[v] = node
+                heapq.heappush(heap, (dist[v], v))
+    if dist[n] == float("inf"):
+        return [-1]
+    path, node = [], n
+    while node != 0:
+        path.append(node)
+        node = parent[node]
+    return path[::-1]
+
+print(shortest_path(5, [[1, 2, 2], [2, 5, 5], [2, 3, 4], [1, 4, 1], [4, 3, 3], [3, 5, 1]]))  # [1, 4, 3, 5]
+print(shortest_path(3, [[1, 2, 1]]))  # [-1]
+
+# Time Complexity: O(E log V) - Dijkstra plus one walk back
+# Space Complexity: O(V + E) - distances, parents and heap
+```
+
+> **Interactive animation:** `code 67-q2`
+
+3. Shortest Distance in a Binary Maze (Core)
+
+Return the number of cells on the shortest way from the top left to the bottom right corner over cells with `0`. You may move in **eight** directions. Return `-1` if there is none.
+
+```text
+0 0 0
+1 1 0     -> 4
+1 1 0
+```
+
+<a id="67-shortest-path-algorithms-q3-bfs-with-eight-directions"></a>
+
+#### 1. BFS with eight directions **T(N * M), S(N * M)**
+
+Every step costs the same, so BFS is enough and no heap is needed. Block a cell when you add it to the queue. Do not forget that the start itself may be blocked.
+
+```javascript
+// Approach: BFS with eight directions
+function shortestMaze(grid) {
+    const n = grid.length;
+    if (grid[0][0] === 1) return -1;
+    const queue = [[0, 0, 1]];
+    grid[0][0] = 1;
+    for (const [r, c, steps] of queue) {
+        if (r === n - 1 && c === n - 1) return steps;
+        for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+                if (grid[r + dr]?.[c + dc] !== 0) continue;
+                grid[r + dr][c + dc] = 1;
+                queue.push([r + dr, c + dc, steps + 1]);
+            }
+        }
+    }
+    return -1;
+}
+
+console.log(shortestMaze([[0, 0, 0], [1, 1, 0], [1, 1, 0]]));  // 4
+console.log(shortestMaze([[1, 0], [0, 0]]));  // -1
+
+// Time Complexity: O(N * M) - every cell enters the queue at most once
+// Space Complexity: O(N * M) - the queue
+```
+
+```python
+# Approach: BFS with eight directions
+def shortest_maze(grid):
+    n = len(grid)
+    if grid[0][0] == 1:
+        return -1
+    queue = [(0, 0, 1)]
+    grid[0][0] = 1
+    for r, c, steps in queue:
+        if r == n - 1 and c == n - 1:
+            return steps
+        for dr in (-1, 0, 1):
+            for dc in (-1, 0, 1):
+                nr, nc = r + dr, c + dc
+                if not (0 <= nr < n and 0 <= nc < n) or grid[nr][nc] != 0:
+                    continue
+                grid[nr][nc] = 1
+                queue.append((nr, nc, steps + 1))
+    return -1
+
+print(shortest_maze([[0, 0, 0], [1, 1, 0], [1, 1, 0]]))  # 4
+print(shortest_maze([[1, 0], [0, 0]]))  # -1
+
+# Time Complexity: O(N * M) - every cell enters the queue at most once
+# Space Complexity: O(N * M) - the queue
+```
+
+> **Interactive animation:** `code 67-q3`
+
+4. Path with minimum effort (Core)
+
+Go from the top left to the bottom right corner. The effort of a path is the **largest** height difference between two cells next to each other on it. Return the smallest possible effort.
+
+```text
+1 2 2
+3 8 2     -> 2   (1, 3, 5, 3, 5)
+5 3 5
+```
+
+<a id="67-shortest-path-algorithms-q4-dijkstra-with-largest-instead-of-sum"></a>
+
+#### 1. Dijkstra with "largest" instead of "sum" **T(N * M log(N * M)), S(N * M)**
+
+The cost of a path is `max(cost so far, new difference)`. This value never gets smaller along a path, so the argument of Dijkstra still holds. Only one line is different.
+
+```javascript
+// Approach: Dijkstra with "largest" instead of "sum"
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) >> 1; i > 0 && this.less(a[i], a[p]); i = p, p = (i - 1) >> 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 < a.length && this.less(a[c + 1], a[c])) c++;
+                if (c >= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function minEffort(heights) {
+    const n = heights.length, m = heights[0].length;
+    const effort = heights.map((row) => row.map(() => Infinity));
+    effort[0][0] = 0;
+    const heap = new Heap((a, b) => a[0] < b[0]);
+    heap.push([0, 0, 0]);
+    while (heap.size) {
+        const [e, r, c] = heap.pop();
+        if (r === n - 1 && c === m - 1) return e;
+        if (e > effort[r][c]) continue;
+        for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+            if (nr < 0 || nc < 0 || nr === n || nc === m) continue;
+            const cost = Math.max(e, Math.abs(heights[r][c] - heights[nr][nc]));
+            if (cost < effort[nr][nc]) {
+                effort[nr][nc] = cost;
+                heap.push([cost, nr, nc]);
+            }
+        }
+    }
+    return 0;
+}
+
+console.log(minEffort([[1, 2, 2], [3, 8, 2], [5, 3, 5]]));  // 2
+
+// Time Complexity: O(N * M log(N * M)) - every cell may push four entries
+// Space Complexity: O(N * M) - the efforts and the heap
+```
+
+```python
+# Approach: Dijkstra with "largest" instead of "sum"
+import heapq
+
+def min_effort(heights):
+    n, m = len(heights), len(heights[0])
+    effort = [[float("inf")] * m for _ in range(n)]
+    effort[0][0] = 0
+    heap = [(0, 0, 0)]
+    while heap:
+        e, r, c = heapq.heappop(heap)
+        if r == n - 1 and c == m - 1:
+            return e
+        if e > effort[r][c]:
+            continue
+        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if nr < 0 or nc < 0 or nr == n or nc == m:
+                continue
+            cost = max(e, abs(heights[r][c] - heights[nr][nc]))
+            if cost < effort[nr][nc]:
+                effort[nr][nc] = cost
+                heapq.heappush(heap, (cost, nr, nc))
+    return 0
+
+print(min_effort([[1, 2, 2], [3, 8, 2], [5, 3, 5]]))  # 2
+
+# Time Complexity: O(N * M log(N * M)) - every cell may push four entries
+# Space Complexity: O(N * M) - the efforts and the heap
+```
+
+> **Interactive animation:** `code 67-q4`
+
+5. Cheapest flight within K stops (Pro)
+
+`flights[i] = [from, to, price]`. Return the cheapest price from `src` to `dst` with at most `k` stops, or `-1`.
+
+```text
+0->1 (100), 1->2 (100), 2->0 (100), 1->3 (600), 2->3 (200), 0 to 3, k = 1 -> 700
+```
+
+<a id="67-shortest-path-algorithms-q5-one-round-per-flight"></a>
+
+#### 1. One round per flight **T(K * E), S(V)**
+
+Dijkstra is not safe here: a cheaper way may have too many stops. Instead work in rounds. After round `r` the list holds the best prices with at most `r` flights. Use a **copy** of the last round for reading, or one round would use several flights.
+
+```javascript
+// Approach: One round per flight
+function cheapest(n, flights, src, dst, k) {
+    let price = Array(n).fill(Infinity);
+    price[src] = 0;
+    for (let round = 0; round <= k; round++) {
+        const next = [...price];
+        for (const [from, to, cost] of flights) {
+            if (price[from] + cost < next[to]) next[to] = price[from] + cost;
+        }
+        price = next;
+    }
+    return price[dst] === Infinity ? -1 : price[dst];
+}
+
+const flights = [[0, 1, 100], [1, 2, 100], [2, 0, 100], [1, 3, 600], [2, 3, 200]];
+console.log(cheapest(4, flights, 0, 3, 1));  // 700
+console.log(cheapest(4, flights, 0, 3, 2));  // 400
+console.log(cheapest(4, flights, 0, 3, 0));  // -1
+
+// Time Complexity: O(K * E) - k + 1 rounds over all flights
+// Space Complexity: O(V) - two price lists
+```
+
+```python
+# Approach: One round per flight
+def cheapest(n, flights, src, dst, k):
+    price = [float("inf")] * n
+    price[src] = 0
+    for _ in range(k + 1):
+        following = price[:]
+        for start, to, cost in flights:
+            if price[start] + cost < following[to]:
+                following[to] = price[start] + cost
+        price = following
+    return -1 if price[dst] == float("inf") else price[dst]
+
+flights = [[0, 1, 100], [1, 2, 100], [2, 0, 100], [1, 3, 600], [2, 3, 200]]
+print(cheapest(4, flights, 0, 3, 1))  # 700
+print(cheapest(4, flights, 0, 3, 2))  # 400
+print(cheapest(4, flights, 0, 3, 0))  # -1
+
+# Time Complexity: O(K * E) - k + 1 rounds over all flights
+# Space Complexity: O(V) - two price lists
+```
+
+> **Interactive animation:** `code 67-q5`
+
+6. Minimum multiplications to reach end (Pro)
+
+Begin with `start`. In each step multiply by one of the numbers in `nums` and take the remainder by `100000`. Return the fewest steps to reach `end`, or `-1`.
+
+```text
+nums [2, 5, 7], start 3, end 30 -> 2   (3 * 2 = 6, 6 * 5 = 30)
+```
+
+<a id="67-shortest-path-algorithms-q6-bfs-over-the-remainders"></a>
+
+#### 1. BFS over the remainders **T(100000 * N), S(100000)**
+
+The nodes are the numbers from `0` to `99999`, and each multiplication is an edge. All steps cost the same, so BFS finds the fewest. The graph is never built, the neighbours are calculated.
+
+```javascript
+// Approach: BFS over the remainders
+function minMultiplications(nums, start, end) {
+    const steps = new Map([[start, 0]]);
+    const queue = [start];
+    for (const x of queue) {
+        if (x === end) return steps.get(x);
+        for (const f of nums) {
+            const next = (x * f) % 100000;
+            if (!steps.has(next)) {
+                steps.set(next, steps.get(x) + 1);
+                queue.push(next);
+            }
+        }
+    }
+    return -1;
+}
+
+console.log(minMultiplications([2, 5, 7], 3, 30));  // 2
+console.log(minMultiplications([3, 4, 65], 7, 66175));  // 4
+
+// Time Complexity: O(100000 * N) - every remainder is visited at most once
+// Space Complexity: O(100000) - one distance per remainder
+```
+
+```python
+# Approach: BFS over the remainders
+def min_multiplications(nums, start, end):
+    steps = {start: 0}
+    queue = [start]
+    for x in queue:
+        if x == end:
+            return steps[x]
+        for f in nums:
+            following = x * f % 100000
+            if following not in steps:
+                steps[following] = steps[x] + 1
+                queue.append(following)
+    return -1
+
+print(min_multiplications([2, 5, 7], 3, 30))  # 2
+print(min_multiplications([3, 4, 65], 7, 66175))  # 4
+
+# Time Complexity: O(100000 * N) - every remainder is visited at most once
+# Space Complexity: O(100000) - one distance per remainder
+```
+
+> **Interactive animation:** `code 67-q6`
+
+7. Number of ways to arrive at destination (Pro)
+
+The roads are undirected and have travel times. Return the number of **shortest** ways from node `0` to node `n - 1`, modulo `10^9 + 7`.
+
+```text
+0-1 (1), 0-2 (1), 1-3 (1), 2-3 (1), 0-3 (2) -> 3
+```
+
+<a id="67-shortest-path-algorithms-q7-dijkstra-with-a-counter"></a>
+
+#### 1. Dijkstra with a counter **T(E log V), S(V + E)**
+
+Count the ways while you relax. A **shorter** way replaces everything: the new node gets the counter of the node before it. An **equally long** way adds to the counter.
+
+```javascript
+// Approach: Dijkstra with a counter
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) >> 1; i > 0 && this.less(a[i], a[p]); i = p, p = (i - 1) >> 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 < a.length && this.less(a[c + 1], a[c])) c++;
+                if (c >= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function countWays(n, roads) {
+    const MOD = 1000000007;
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b, t] of roads) { graph[a].push([b, t]); graph[b].push([a, t]); }
+    const dist = Array(n).fill(Infinity), ways = Array(n).fill(0);
+    dist[0] = 0;
+    ways[0] = 1;
+    const heap = new Heap((a, b) => a[0] < b[0]);
+    heap.push([0, 0]);
+    while (heap.size) {
+        const [d, node] = heap.pop();
+        if (d > dist[node]) continue;
+        for (const [v, t] of graph[node]) {
+            if (d + t < dist[v]) {
+                dist[v] = d + t;
+                ways[v] = ways[node];
+                heap.push([dist[v], v]);
+            } else if (d + t === dist[v]) {
+                ways[v] = (ways[v] + ways[node]) % MOD;
+            }
+        }
+    }
+    return ways[n - 1];
+}
+
+console.log(countWays(4, [[0, 1, 1], [0, 2, 1], [1, 3, 1], [2, 3, 1], [0, 3, 2]]));  // 3
+
+// Time Complexity: O(E log V) - Dijkstra with constant extra work
+// Space Complexity: O(V + E) - distances, counters and heap
+```
+
+```python
+# Approach: Dijkstra with a counter
+import heapq
+
+def count_ways(n, roads):
+    MOD = 1000000007
+    graph = [[] for _ in range(n)]
+    for a, b, t in roads:
+        graph[a].append((b, t))
+        graph[b].append((a, t))
+    dist, ways = [float("inf")] * n, [0] * n
+    dist[0] = 0
+    ways[0] = 1
+    heap = [(0, 0)]
+    while heap:
+        d, node = heapq.heappop(heap)
+        if d > dist[node]:
+            continue
+        for v, t in graph[node]:
+            if d + t < dist[v]:
+                dist[v] = d + t
+                ways[v] = ways[node]
+                heapq.heappush(heap, (dist[v], v))
+            elif d + t == dist[v]:
+                ways[v] = (ways[v] + ways[node]) % MOD
+    return ways[n - 1]
+
+print(count_ways(4, [[0, 1, 1], [0, 2, 1], [1, 3, 1], [2, 3, 1], [0, 3, 2]]))  # 3
+
+# Time Complexity: O(E log V) - Dijkstra with constant extra work
+# Space Complexity: O(V + E) - distances, counters and heap
+```
+
+> **Interactive animation:** `code 67-q7`
+
+8. Bellman ford algorithm (Pro)
+
+The directed graph may have negative weights. Return the shortest distances from `src`, or `[-1]` if a negative cycle can be reached.
+
+```text
+3->2 (6), 5->3 (1), 0->1 (5), 1->5 (-3), 1->2 (-2), 3->4 (-2), 2->4 (3), src 0 -> [0, 5, 3, 3, 1, 2]
+```
+
+<a id="67-shortest-path-algorithms-q8-relax-all-edges-v-1-times"></a>
+
+#### 1. Relax all edges V - 1 times **T(V * E), S(V)**
+
+A shortest path has at most `V - 1` edges. After round `r`, all paths with up to `r` edges are considered. So `V - 1` rounds are enough. If one more round still improves something, you can go around a cycle and get cheaper forever.
+
+```javascript
+// Approach: Relax all edges V - 1 times
+function bellmanFord(n, edges, src) {
+    const dist = Array(n).fill(Infinity);
+    dist[src] = 0;
+    for (let round = 1; round <= n; round++) {
+        let changed = false;
+        for (const [a, b, w] of edges) {
+            if (dist[a] + w < dist[b]) {
+                dist[b] = dist[a] + w;
+                changed = true;
+            }
+        }
+        if (!changed) return dist;
+    }
+    return [-1];
+}
+
+console.log(bellmanFord(6, [[3, 2, 6], [5, 3, 1], [0, 1, 5], [1, 5, -3], [1, 2, -2], [3, 4, -2], [2, 4, 3]], 0));  // [ 0, 5, 3, 3, 1, 2 ]
+console.log(bellmanFord(2, [[0, 1, -1], [1, 0, -1]], 0));  // [ -1 ]
+
+// Time Complexity: O(V * E) - v rounds over all edges
+// Space Complexity: O(V) - the distances
+```
+
+```python
+# Approach: Relax all edges V - 1 times
+def bellman_ford(n, edges, src):
+    dist = [float("inf")] * n
+    dist[src] = 0
+    for _ in range(n):
+        changed = False
+        for a, b, w in edges:
+            if dist[a] + w < dist[b]:
+                dist[b] = dist[a] + w
+                changed = True
+        if not changed:
+            return dist
+    return [-1]
+
+print(bellman_ford(6, [[3, 2, 6], [5, 3, 1], [0, 1, 5], [1, 5, -3], [1, 2, -2], [3, 4, -2], [2, 4, 3]], 0))  # [0, 5, 3, 3, 1, 2]
+print(bellman_ford(2, [[0, 1, -1], [1, 0, -1]], 0))  # [-1]
+
+# Time Complexity: O(V * E) - v rounds over all edges
+# Space Complexity: O(V) - the distances
+```
+
+> **Interactive animation:** `code 67-q8`
+
+9. Floyd warshall algorithm (Pro)
+
+`matrix[i][j]` is the weight of the edge from `i` to `j`, or `-1` if there is none. Change it into the matrix of the shortest distances.
+
+```text
+ 0  1 43        0 1 7
+ 1  0  6   ->   1 0 6
+-1 -1  0       -1 -1 0
+```
+
+<a id="67-shortest-path-algorithms-q9-allow-one-more-stop-per-round"></a>
+
+#### 1. Allow one more stop per round **T(V^3), S(1)**
+
+In round `k`, ways may also use node `k` as a stop. For each pair, compare the known way with the way over `k`. `k` must be the **outer** loop: the ways to `k` and from `k` must be finished for all earlier stops.
+
+```javascript
+// Approach: Allow one more stop per round
+function floydWarshall(matrix) {
+    const n = matrix.length;
+    const dist = matrix.map((row) => row.map((w) => (w === -1 ? Infinity : w)));
+    for (let k = 0; k < n; k++) {
+        for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) {
+                const over = dist[i][k] + dist[k][j];
+                if (over < dist[i][j]) dist[i][j] = over;
+            }
+        }
+    }
+    return dist.map((row) => row.map((d) => (d === Infinity ? -1 : d)));
+}
+
+console.log(floydWarshall([[0, 1, 43], [1, 0, 6], [-1, -1, 0]]));  // [ [ 0, 1, 7 ], [ 1, 0, 6 ], [ -1, -1, 0 ] ]
+
+// Time Complexity: O(V^3) - three nested loops
+// Space Complexity: O(1) - in place
+```
+
+```python
+# Approach: Allow one more stop per round
+def floyd_warshall(matrix):
+    n, inf = len(matrix), float("inf")
+    dist = [[inf if w == -1 else w for w in row] for row in matrix]
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                over = dist[i][k] + dist[k][j]
+                if over < dist[i][j]:
+                    dist[i][j] = over
+    return [[-1 if d == inf else d for d in row] for row in dist]
+
+print(floyd_warshall([[0, 1, 43], [1, 0, 6], [-1, -1, 0]]))  # [[0, 1, 7], [1, 0, 6], [-1, -1, 0]]
+
+# Time Complexity: O(V^3) - three nested loops
+# Space Complexity: O(1) - in place
+```
+
+> **Tip**
+>
+> A negative number on the diagonal at the end means that the node lies on a negative cycle.
+
+> **Interactive animation:** `code 67-q9`
+
+10. Find the city with the smallest number of neighbors (Pro)
+
+Return the city from which the **fewest** other cities can be reached within the distance `limit`. On a tie return the city with the largest number.
+
+```text
+n = 4: 0-1 (3), 1-2 (1), 1-3 (4), 2-3 (1), limit 4 -> 3
+```
+
+<a id="67-shortest-path-algorithms-q10-all-pairs-then-count"></a>
+
+#### 1. All pairs, then count **T(V^3), S(V^2)**
+
+You need the distances between all pairs, so use Floyd-Warshall. Then count for each city how many others are within the limit. Going through the cities in order and using `<=` keeps the largest number on a tie.
+
+```javascript
+// Approach: All pairs, then count
+function findCity(n, edges, limit) {
+    const dist = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 0 : Infinity)));
+    for (const [a, b, w] of edges) dist[a][b] = dist[b][a] = w;
+    for (let k = 0; k < n; k++) {
+        for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j]);
+        }
+    }
+    let best = -1, fewest = Infinity;
+    for (let city = 0; city < n; city++) {
+        const reachable = dist[city].filter((d) => d <= limit).length;
+        if (reachable <= fewest) { fewest = reachable; best = city; }
+    }
+    return best;
+}
+
+console.log(findCity(4, [[0, 1, 3], [1, 2, 1], [1, 3, 4], [2, 3, 1]], 4));  // 3
+
+// Time Complexity: O(V^3) - Floyd-Warshall dominates
+// Space Complexity: O(V^2) - the distance matrix
+```
+
+```python
+# Approach: All pairs, then count
+def find_city(n, edges, limit):
+    inf = float("inf")
+    dist = [[0 if i == j else inf for j in range(n)] for i in range(n)]
+    for a, b, w in edges:
+        dist[a][b] = dist[b][a] = w
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])
+    best, fewest = -1, inf
+    for city in range(n):
+        reachable = sum(1 for d in dist[city] if d <= limit)
+        if reachable <= fewest:
+            fewest = reachable
+            best = city
+    return best
+
+print(find_city(4, [[0, 1, 3], [1, 2, 1], [1, 3, 4], [2, 3, 1]], 4))  # 3
+
+# Time Complexity: O(V^3) - Floyd-Warshall dominates
+# Space Complexity: O(V^2) - the distance matrix
+```
+
+> **Interactive animation:** `code 67-q10`
+
+11. Network Delay Time (Core)
+
+`times[i] = [from, to, time]` is a directed connection. A signal starts at node `k`. Return the time until all `n` nodes have it, or `-1`. Nodes are numbered from 1.
+
+```text
+2->1 (1), 2->3 (1), 3->4 (1), n = 4, k = 2 -> 2
+```
+
+<a id="67-shortest-path-algorithms-q11-farthest-of-the-shortest-distances"></a>
+
+#### 1. Farthest of the shortest distances **T(E log V), S(V + E)**
+
+The signal arrives at each node after its shortest distance. So the last node gets it after the **largest** of these distances. If one of them is infinite, that node is never reached.
+
+```javascript
+// Approach: Farthest of the shortest distances
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) >> 1; i > 0 && this.less(a[i], a[p]); i = p, p = (i - 1) >> 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 < a.length && this.less(a[c + 1], a[c])) c++;
+                if (c >= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function networkDelay(times, n, k) {
+    const graph = Array.from({ length: n + 1 }, () => []);
+    for (const [a, b, t] of times) graph[a].push([b, t]);
+    const dist = Array(n + 1).fill(Infinity);
+    dist[0] = dist[k] = 0;
+    const heap = new Heap((a, b) => a[0] < b[0]);
+    heap.push([0, k]);
+    while (heap.size) {
+        const [d, node] = heap.pop();
+        if (d > dist[node]) continue;
+        for (const [v, t] of graph[node]) {
+            if (d + t < dist[v]) {
+                dist[v] = d + t;
+                heap.push([dist[v], v]);
+            }
+        }
+    }
+    const last = Math.max(...dist);
+    return last === Infinity ? -1 : last;
+}
+
+console.log(networkDelay([[2, 1, 1], [2, 3, 1], [3, 4, 1]], 4, 2));  // 2
+console.log(networkDelay([[1, 2, 1]], 2, 2));  // -1
+
+// Time Complexity: O(E log V) - one run of Dijkstra
+// Space Complexity: O(V + E) - distances and heap
+```
+
+```python
+# Approach: Farthest of the shortest distances
+import heapq
+
+def network_delay(times, n, k):
+    graph = [[] for _ in range(n + 1)]
+    for a, b, t in times:
+        graph[a].append((b, t))
+    dist = [float("inf")] * (n + 1)
+    dist[0] = dist[k] = 0
+    heap = [(0, k)]
+    while heap:
+        d, node = heapq.heappop(heap)
+        if d > dist[node]:
+            continue
+        for v, t in graph[node]:
+            if d + t < dist[v]:
+                dist[v] = d + t
+                heapq.heappush(heap, (dist[v], v))
+    last = max(dist)
+    return -1 if last == float("inf") else last
+
+print(network_delay([[2, 1, 1], [2, 3, 1], [3, 4, 1]], 4, 2))  # 2
+print(network_delay([[1, 2, 1]], 2, 2))  # -1
+
+# Time Complexity: O(E log V) - one run of Dijkstra
+# Space Complexity: O(V + E) - distances and heap
+```
+
+> **Interactive animation:** `code 67-q11`
+
+12. Swim in Rising Water (Pro)
+
+At time `t` the water is `t` high, and you can swim through all cells with a height of at most `t`. Return the earliest time at which you can get from the top left to the bottom right corner.
+
+```text
+0 2
+1 3     -> 3
+```
+
+<a id="67-shortest-path-algorithms-q12-dijkstra-with-the-highest-cell"></a>
+
+#### 1. Dijkstra with the highest cell **T(N^2 log N), S(N^2)**
+
+The cost of a path is its highest cell. This is "minimum effort" again: always continue with the lowest cell that you can reach, and remember the highest one so far.
+
+```javascript
+// Approach: Dijkstra with the highest cell
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) >> 1; i > 0 && this.less(a[i], a[p]); i = p, p = (i - 1) >> 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 < a.length && this.less(a[c + 1], a[c])) c++;
+                if (c >= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function swimInWater(grid) {
+    const n = grid.length;
+    const heap = new Heap((a, b) => a[0] < b[0]);
+    const seen = new Set(["0,0"]);
+    heap.push([grid[0][0], 0, 0]);
+    let time = 0;
+    while (heap.size) {
+        const [h, r, c] = heap.pop();
+        time = Math.max(time, h);
+        if (r === n - 1 && c === n - 1) return time;
+        for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+            if (grid[nr]?.[nc] === undefined || seen.has(`${nr},${nc}`)) continue;
+            seen.add(`${nr},${nc}`);
+            heap.push([grid[nr][nc], nr, nc]);
+        }
+    }
+    return -1;
+}
+
+console.log(swimInWater([[0, 2], [1, 3]]));  // 3
+console.log(swimInWater([[0, 1, 2], [8, 7, 3], [6, 5, 4]]));  // 4
+
+// Time Complexity: O(N^2 log N) - every cell enters the heap once
+// Space Complexity: O(N^2) - the heap and the marks
+```
+
+```python
+# Approach: Dijkstra with the highest cell
+import heapq
+
+def swim_in_water(grid):
+    n = len(grid)
+    heap = [(grid[0][0], 0, 0)]
+    seen = {(0, 0)}
+    time = 0
+    while heap:
+        h, r, c = heapq.heappop(heap)
+        time = max(time, h)
+        if r == n - 1 and c == n - 1:
+            return time
+        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if not (0 <= nr < n and 0 <= nc < n) or (nr, nc) in seen:
+                continue
+            seen.add((nr, nc))
+            heapq.heappush(heap, (grid[nr][nc], nr, nc))
+    return -1
+
+print(swim_in_water([[0, 2], [1, 3]]))  # 3
+print(swim_in_water([[0, 1, 2], [8, 7, 3], [6, 5, 4]]))  # 4
+
+# Time Complexity: O(N^2 log N) - every cell enters the heap once
+# Space Complexity: O(N^2) - the heap and the marks
+```
+
+> **Interactive animation:** `code 67-q12`
+
+---
+
+<a id="68-minimum-spanning-tree"></a>
+
+## 68. Minimum Spanning Tree
+
+### Theory
+
+Connect all nodes with the smallest total cost. And on the way you meet the disjoint set, one of the most useful structures for questions about groups.
+
+- **Kruskal** `O(E log E)` <!-- good -->
+- **Prim** `O(E log V)` <!-- good -->
+- **Disjoint set operation** `almost O(1)` <!-- great -->
+
+<a id="68-minimum-spanning-tree-mst-theory"></a>
+
+#### MST theory
+
+1. A **spanning tree** contains all `V` nodes, exactly `V - 1` edges, and no cycle.
+2. The **minimum spanning tree** (MST) is the one with the smallest total weight. There may be several with the same weight.
+3. **Cut rule**: divide the nodes into two groups in any way. The cheapest edge between the groups belongs to some MST. Both algorithms use this rule.
+4. **Prim** grows one tree. It always adds the cheapest edge that leads to a new node, with a heap.
+5. **Kruskal** sorts all edges and takes each one that does not close a cycle. A disjoint set answers the cycle question.
+
+```text
+edges: 0-1 (2), 0-3 (6), 1-2 (3), 1-3 (8), 1-4 (5), 2-4 (7)
+
+    0 --2-- 1 --3-- 2
+    |       |
+    6       5             MST: 2 + 3 + 5 + 6 = 16
+    |       |
+    3       4
+```
+
+> **Analogy** 🗺️
+>
+> **Picture it — electricity for villages**
+>
+> You want to connect all villages with as little cable as possible. A cable between two villages that are already connected over others would be a waste: that is the cycle Kruskal avoids.
+
+```javascript
+class DisjointSet {
+    constructor(n) { this.parent = Array.from({ length: n }, (_, i) => i); this.size = Array(n).fill(1); }
+    find(x) { return this.parent[x] === x ? x : (this.parent[x] = this.find(this.parent[x])); }
+    union(a, b) {
+        a = this.find(a); b = this.find(b);
+        if (a === b) return false;
+        if (this.size[a] < this.size[b]) [a, b] = [b, a];
+        this.parent[b] = a; this.size[a] += this.size[b];
+        return true;
+    }
+}
+
+function takenEdges(n, edges) {
+    const groups = new DisjointSet(n), taken = [];
+    edges.sort((a, b) => a[2] - b[2]);
+    for (const [a, b, w] of edges) {
+        if (groups.union(a, b)) taken.push([a, b, w]);
+    }
+    return taken;
+}
+
+console.log(takenEdges(4, [[0, 1, 5], [1, 2, 1], [0, 2, 2], [2, 3, 4]]));  // [ [ 1, 2, 1 ], [ 0, 2, 2 ], [ 2, 3, 4 ] ]
+```
+
+```python
+class DisjointSet:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.size = [1] * n
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        a, b = self.find(a), self.find(b)
+        if a == b:
+            return False
+        if self.size[a] < self.size[b]:
+            a, b = b, a
+        self.parent[b] = a
+        self.size[a] += self.size[b]
+        return True
+
+def taken_edges(n, edges):
+    groups, taken = DisjointSet(n), []
+    edges.sort(key=lambda e: e[2])
+    for a, b, w in edges:
+        if groups.union(a, b):
+            taken.append([a, b, w])
+    return taken
+
+print(taken_edges(4, [[0, 1, 5], [1, 2, 1], [0, 2, 2], [2, 3, 4]]))  # [[1, 2, 1], [0, 2, 2], [2, 3, 4]]
+```
+
+> **Interactive animation:** `code 68-c1`
+
+> **Tip**
+>
+> Use Kruskal if the edges are given as a list. Use Prim if you have an adjacency list or a dense graph.
+
+> **Warning**
+>
+> An MST gives the smallest total weight, not the shortest way between two nodes. Dijkstra and MST are different questions.
+
+> **Key idea**
+>
+> Cheapest edge that connects something new. The disjoint set tells you what is new.
+
+### Questions
+
+1. Disjoint Set (Core)
+
+Build a structure with `union(a, b)`, which joins two groups, and `find(x)`, which returns the leader of a group.
+
+```text
+union 0-1, union 2-3, same(1, 2) -> false, union 1-3, same(0, 2) -> true
+```
+
+<a id="68-minimum-spanning-tree-q1-union-by-size-and-path-compression"></a>
+
+#### 1. Union by size and path compression **T(1), S(N)**
+
+Each group is a tree, and the root is its leader. Two improvements keep the trees flat: hang the **smaller** tree under the larger one, and during `find` hang every visited node directly under the leader.
+
+```javascript
+// Approach: Union by size and path compression
+class DisjointSets {
+    constructor(n) {
+        this.parent = Array.from({ length: n }, (_, i) => i);
+        this.size = Array(n).fill(1);
+    }
+    find(x) {
+        if (this.parent[x] !== x) this.parent[x] = this.find(this.parent[x]);
+        return this.parent[x];
+    }
+    union(a, b) {
+        let big = this.find(a), small = this.find(b);
+        if (big === small) return false;
+        if (this.size[big] < this.size[small]) [big, small] = [small, big];
+        this.parent[small] = big;
+        this.size[big] += this.size[small];
+        return true;
+    }
+    same(a, b) { return this.find(a) === this.find(b); }
+}
+
+const ds = new DisjointSets(4);
+ds.union(0, 1);
+ds.union(2, 3);
+const before = ds.same(1, 2);
+ds.union(1, 3);
+console.log([before, ds.same(0, 2), ds.union(0, 3)]);  // [ false, true, false ]
+
+// Time Complexity: O(1) - per operation, almost constant on average
+// Space Complexity: O(N) - parent and size of each node
+```
+
+```python
+# Approach: Union by size and path compression
+class DisjointSets:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.size = [1] * n
+
+    def find(self, x):
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])
+        return self.parent[x]
+
+    def union(self, a, b):
+        big, small = self.find(a), self.find(b)
+        if big == small:
+            return False
+        if self.size[big] < self.size[small]:
+            big, small = small, big
+        self.parent[small] = big
+        self.size[big] += self.size[small]
+        return True
+
+    def same(self, a, b):
+        return self.find(a) == self.find(b)
+
+ds = DisjointSets(4)
+ds.union(0, 1)
+ds.union(2, 3)
+before = ds.same(1, 2)
+ds.union(1, 3)
+print([before, ds.same(0, 2), ds.union(0, 3)])  # [False, True, False]
+
+# Time Complexity: O(1) - per operation, almost constant on average
+# Space Complexity: O(N) - parent and size of each node
+```
+
+> **Interactive animation:** `code 68-q1`
+
+2. Find the MST weight (Core)
+
+Return the total weight of a minimum spanning tree of a connected, undirected graph.
+
+```text
+n = 5: 0-1 (2), 0-3 (6), 1-2 (3), 1-3 (8), 1-4 (5), 2-4 (7) -> 16
+```
+
+<a id="68-minimum-spanning-tree-q2-prim-grow-one-tree"></a>
+
+#### 1. Prim: grow one tree **T(E log V), S(V + E)**
+
+Start at node 0. The heap holds all edges that leave the tree. Take the cheapest. If it leads to a new node, add its weight and push the edges of this node.
+
+```javascript
+// Approach: Prim: grow one tree
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) >> 1; i > 0 && this.less(a[i], a[p]); i = p, p = (i - 1) >> 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 < a.length && this.less(a[c + 1], a[c])) c++;
+                if (c >= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function mstWeight(n, edges) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b, w] of edges) { graph[a].push([b, w]); graph[b].push([a, w]); }
+    const inTree = Array(n).fill(false);
+    const heap = new Heap((a, b) => a[0] < b[0]);
+    heap.push([0, 0]);
+    let total = 0;
+    while (heap.size) {
+        const [w, node] = heap.pop();
+        if (inTree[node]) continue;
+        inTree[node] = true;
+        total += w;
+        for (const [v, weight] of graph[node]) {
+            if (!inTree[v]) heap.push([weight, v]);
+        }
+    }
+    return total;
+}
+
+console.log(mstWeight(5, [[0, 1, 2], [0, 3, 6], [1, 2, 3], [1, 3, 8], [1, 4, 5], [2, 4, 7]]));  // 16
+
+// Time Complexity: O(E log V) - every edge may enter the heap
+// Space Complexity: O(V + E) - the graph, the marks and the heap
+```
+
+```python
+# Approach: Prim: grow one tree
+import heapq
+
+def mst_weight(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b, w in edges:
+        graph[a].append((b, w))
+        graph[b].append((a, w))
+    in_tree = [False] * n
+    heap = [(0, 0)]
+    total = 0
+    while heap:
+        w, node = heapq.heappop(heap)
+        if in_tree[node]:
+            continue
+        in_tree[node] = True
+        total += w
+        for v, weight in graph[node]:
+            if not in_tree[v]:
+                heapq.heappush(heap, (weight, v))
+    return total
+
+print(mst_weight(5, [[0, 1, 2], [0, 3, 6], [1, 2, 3], [1, 3, 8], [1, 4, 5], [2, 4, 7]]))  # 16
+
+# Time Complexity: O(E log V) - every edge may enter the heap
+# Space Complexity: O(V + E) - the graph, the marks and the heap
+```
+
+<a id="68-minimum-spanning-tree-q2-kruskal-cheapest-edges-first"></a>
+
+#### 2. Kruskal: cheapest edges first **T(E log E), S(V)**
+
+Sort the edges by weight. Take an edge if its ends are in different groups, and join the groups. If they are in the same group, the edge would close a cycle.
+
+```javascript
+// Approach: Kruskal: cheapest edges first
+class DisjointSet {
+    constructor(n) { this.parent = Array.from({ length: n }, (_, i) => i); this.size = Array(n).fill(1); }
+    find(x) { return this.parent[x] === x ? x : (this.parent[x] = this.find(this.parent[x])); }
+    union(a, b) {
+        a = this.find(a); b = this.find(b);
+        if (a === b) return false;
+        if (this.size[a] < this.size[b]) [a, b] = [b, a];
+        this.parent[b] = a; this.size[a] += this.size[b];
+        return true;
+    }
+}
+
+function mstWeight(n, edges) {
+    const groups = new DisjointSet(n);
+    edges.sort((a, b) => a[2] - b[2]);
+    let total = 0;
+    for (const [a, b, w] of edges) {
+        if (groups.union(a, b)) total += w;
+    }
+    return total;
+}
+
+console.log(mstWeight(5, [[0, 1, 2], [0, 3, 6], [1, 2, 3], [1, 3, 8], [1, 4, 5], [2, 4, 7]]));  // 16
+
+// Time Complexity: O(E log E) - sorting dominates
+// Space Complexity: O(V) - the disjoint set
+```
+
+```python
+# Approach: Kruskal: cheapest edges first
+class DisjointSet:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.size = [1] * n
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        a, b = self.find(a), self.find(b)
+        if a == b:
+            return False
+        if self.size[a] < self.size[b]:
+            a, b = b, a
+        self.parent[b] = a
+        self.size[a] += self.size[b]
+        return True
+
+def mst_weight(n, edges):
+    groups = DisjointSet(n)
+    edges.sort(key=lambda e: e[2])
+    total = 0
+    for a, b, w in edges:
+        if groups.union(a, b):
+            total += w
+    return total
+
+print(mst_weight(5, [[0, 1, 2], [0, 3, 6], [1, 2, 3], [1, 3, 8], [1, 4, 5], [2, 4, 7]]))  # 16
+
+# Time Complexity: O(E log E) - sorting dominates
+# Space Complexity: O(V) - the disjoint set
+```
+
+> **Interactive animation:** `code 68-q2`
+
+---
+
+<a id="69-hard-problems-ii"></a>
+
+## 69. Hard Problems II
+
+### Theory
+
+Questions about groups that grow. A disjoint set joins groups while you read the input, and it always knows how many there are and how large they are.
+
+1. **Number of groups**: start with `n` and subtract 1 for each successful `union`.
+2. **Size of a group**: stored at the leader.
+3. **Things that are not numbers**: give each cell, email or row an index first. The cell `(r, c)` becomes `r * columns + c`.
+4. **Choose the right things to connect.** Sometimes the nodes are not the obvious objects, but the rows and columns.
+
+> **Analogy** 🗺️
+>
+> **Picture it — friends of friends**
+>
+> When two people become friends, their whole groups become one group. You do not have to tell everybody. It is enough that one leader accepts the other as the new leader.
+
+```javascript
+class DisjointSet {
+    constructor(n) { this.parent = Array.from({ length: n }, (_, i) => i); this.size = Array(n).fill(1); }
+    find(x) { return this.parent[x] === x ? x : (this.parent[x] = this.find(this.parent[x])); }
+    union(a, b) {
+        a = this.find(a); b = this.find(b);
+        if (a === b) return false;
+        if (this.size[a] < this.size[b]) [a, b] = [b, a];
+        this.parent[b] = a; this.size[a] += this.size[b];
+        return true;
+    }
+}
+
+function groupsOverTime(n, pairs) {
+    const ds = new DisjointSet(n), counts = [];
+    let groups = n;
+    for (const [a, b] of pairs) {
+        if (ds.union(a, b)) groups--;
+        counts.push(groups);
+    }
+    return counts;
+}
+
+console.log(groupsOverTime(5, [[0, 1], [2, 3], [0, 1], [1, 2]]));  // [ 4, 3, 3, 2 ]
+```
+
+```python
+class DisjointSet:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.size = [1] * n
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        a, b = self.find(a), self.find(b)
+        if a == b:
+            return False
+        if self.size[a] < self.size[b]:
+            a, b = b, a
+        self.parent[b] = a
+        self.size[a] += self.size[b]
+        return True
+
+def groups_over_time(n, pairs):
+    ds, counts = DisjointSet(n), []
+    groups = n
+    for a, b in pairs:
+        if ds.union(a, b):
+            groups -= 1
+        counts.append(groups)
+    return counts
+
+print(groups_over_time(5, [[0, 1], [2, 3], [0, 1], [1, 2]]))  # [4, 3, 3, 2]
+```
+
+> **Interactive animation:** `code 69-c1`
+
+> **Tip**
+>
+> If edges only get **added**, use a disjoint set. If you need paths or distances, use BFS or DFS.
+
+> **Warning**
+>
+> Compare leaders with `find(a) === find(b)`. Comparing `parent[a]` directly is wrong, because the parent may not be the leader.
+
+> **Key idea**
+>
+> Give everything an index, join the groups, count or measure the leaders.
+
+### Questions
+
+1. Number of operations to make network connected (Core)
+
+There are `n` computers with cables. In one operation you may take a cable and connect two other computers with it. Return the fewest operations to connect all, or `-1`.
+
+```text
+n = 4, cables 0-1, 0-2, 1-2 -> 1      n = 6, 0-1, 0-2, 0-3, 1-2 -> -1
+```
+
+<a id="69-hard-problems-ii-q1-count-the-groups"></a>
+
+#### 1. Count the groups **T(E), S(V)**
+
+Connecting `g` groups takes `g - 1` cables. There are enough cables exactly when there are at least `n - 1` of them in total: every cable that is not needed inside a group can be moved.
+
+```javascript
+// Approach: Count the groups
+class DisjointSet {
+    constructor(n) { this.parent = Array.from({ length: n }, (_, i) => i); this.size = Array(n).fill(1); }
+    find(x) { return this.parent[x] === x ? x : (this.parent[x] = this.find(this.parent[x])); }
+    union(a, b) {
+        a = this.find(a); b = this.find(b);
+        if (a === b) return false;
+        if (this.size[a] < this.size[b]) [a, b] = [b, a];
+        this.parent[b] = a; this.size[a] += this.size[b];
+        return true;
+    }
+}
+
+function makeConnected(n, cables) {
+    if (cables.length < n - 1) return -1;
+    const ds = new DisjointSet(n);
+    let groups = n;
+    for (const [a, b] of cables) {
+        if (ds.union(a, b)) groups--;
+    }
+    return groups - 1;
+}
+
+console.log(makeConnected(4, [[0, 1], [0, 2], [1, 2]]));  // 1
+console.log(makeConnected(6, [[0, 1], [0, 2], [0, 3], [1, 2]]));  // -1
+
+// Time Complexity: O(E) - almost constant time per cable
+// Space Complexity: O(V) - the disjoint set
+```
+
+```python
+# Approach: Count the groups
+class DisjointSet:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.size = [1] * n
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        a, b = self.find(a), self.find(b)
+        if a == b:
+            return False
+        if self.size[a] < self.size[b]:
+            a, b = b, a
+        self.parent[b] = a
+        self.size[a] += self.size[b]
+        return True
+
+def make_connected(n, cables):
+    if len(cables) < n - 1:
+        return -1
+    ds = DisjointSet(n)
+    groups = n
+    for a, b in cables:
+        if ds.union(a, b):
+            groups -= 1
+    return groups - 1
+
+print(make_connected(4, [[0, 1], [0, 2], [1, 2]]))  # 1
+print(make_connected(6, [[0, 1], [0, 2], [0, 3], [1, 2]]))  # -1
+
+# Time Complexity: O(E) - almost constant time per cable
+# Space Complexity: O(V) - the disjoint set
+```
+
+> **Interactive animation:** `code 69-q1`
+
+2. Accounts merge (Core)
+
+Each account is a name followed by emails. Two accounts belong to the same person if they share an email. Merge them, with the emails sorted.
+
+```text
+[John, a, b], [John, c], [John, b, d], [Mary, e] -> [John, a, b, d], [John, c], [Mary, e]
+```
+
+<a id="69-hard-problems-ii-q2-join-accounts-over-shared-emails"></a>
+
+#### 1. Join accounts over shared emails **T(L log L), S(L)**
+
+Give each account an index. Remember which account had an email first. If the email appears again, join the two accounts. At the end put every email into the list of its leader. The name alone says nothing, because different people can have the same name.
+
+```javascript
+// Approach: Join accounts over shared emails
+class DisjointSet {
+    constructor(n) { this.parent = Array.from({ length: n }, (_, i) => i); this.size = Array(n).fill(1); }
+    find(x) { return this.parent[x] === x ? x : (this.parent[x] = this.find(this.parent[x])); }
+    union(a, b) {
+        a = this.find(a); b = this.find(b);
+        if (a === b) return false;
+        if (this.size[a] < this.size[b]) [a, b] = [b, a];
+        this.parent[b] = a; this.size[a] += this.size[b];
+        return true;
+    }
+}
+
+function accountsMerge(accounts) {
+    const ds = new DisjointSet(accounts.length);
+    const owner = new Map();
+    accounts.forEach(([, ...emails], i) => {
+        for (const email of emails) {
+            if (owner.has(email)) ds.union(i, owner.get(email));
+            else owner.set(email, i);
+        }
+    });
+    const merged = new Map();
+    for (const [email, i] of owner) {
+        const leader = ds.find(i);
+        if (!merged.has(leader)) merged.set(leader, []);
+        merged.get(leader).push(email);
+    }
+    return [...merged].map(([i, emails]) => [accounts[i][0], ...emails.sort()]);
+}
+
+for (const row of accountsMerge([["John", "a", "b"], ["John", "c"], ["John", "b", "d"], ["Mary", "e"]])) console.log(row.join(" "));
+// John a b d
+// John c
+// Mary e
+
+// Time Complexity: O(L log L) - sorting the emails; l is the total number of emails
+// Space Complexity: O(L) - the owner of each email
+```
+
+```python
+# Approach: Join accounts over shared emails
+class DisjointSet:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.size = [1] * n
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        a, b = self.find(a), self.find(b)
+        if a == b:
+            return False
+        if self.size[a] < self.size[b]:
+            a, b = b, a
+        self.parent[b] = a
+        self.size[a] += self.size[b]
+        return True
+
+def accounts_merge(accounts):
+    ds = DisjointSet(len(accounts))
+    owner = {}
+    for i, account in enumerate(accounts):
+        for email in account[1:]:
+            if email in owner:
+                ds.union(i, owner[email])
+            else:
+                owner[email] = i
+    merged = {}
+    for email, i in owner.items():
+        leader = ds.find(i)
+        merged.setdefault(leader, []).append(email)
+    return [[accounts[i][0]] + sorted(emails) for i, emails in merged.items()]
+
+for row in accounts_merge([["John", "a", "b"], ["John", "c"], ["John", "b", "d"], ["Mary", "e"]]):
+    print(" ".join(row))
+# John a b d
+# John c
+# Mary e
+
+
+
+# Time Complexity: O(L log L) - sorting the emails; l is the total number of emails
+# Space Complexity: O(L) - the owner of each email
+```
+
+> **Interactive animation:** `code 69-q2`
+
+3. Number of islands II (Pro)
+
+The grid starts with water only. Cells become land one after another. Return the number of islands after each step.
+
+```text
+3 x 3, cells (0,0), (0,1), (1,2), (2,1), (1,1) -> [1, 1, 2, 3, 1]
+```
+
+<a id="69-hard-problems-ii-q3-join-the-new-cell-with-its-neighbours"></a>
+
+#### 1. Join the new cell with its neighbours **T(N * M + Q), S(N * M)**
+
+A new land cell is first an island of its own: plus one. For each neighbour that is land, a successful `union` means that two islands became one: minus one. Ignore a cell that is land already.
+
+```javascript
+// Approach: Join the new cell with its neighbours
+class DisjointSet {
+    constructor(n) { this.parent = Array.from({ length: n }, (_, i) => i); this.size = Array(n).fill(1); }
+    find(x) { return this.parent[x] === x ? x : (this.parent[x] = this.find(this.parent[x])); }
+    union(a, b) {
+        a = this.find(a); b = this.find(b);
+        if (a === b) return false;
+        if (this.size[a] < this.size[b]) [a, b] = [b, a];
+        this.parent[b] = a; this.size[a] += this.size[b];
+        return true;
+    }
+}
+
+function islandsOverTime(n, m, cells) {
+    const ds = new DisjointSet(n * m);
+    const land = Array(n * m).fill(false);
+    const out = [];
+    let count = 0;
+    for (const [r, c] of cells) {
+        const id = r * m + c;
+        if (!land[id]) {
+            land[id] = true;
+            count++;
+            for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+                if (nr < 0 || nc < 0 || nr === n || nc === m) continue;
+                if (land[nr * m + nc] && ds.union(id, nr * m + nc)) count--;
+            }
+        }
+        out.push(count);
+    }
+    return out;
+}
+
+console.log(islandsOverTime(3, 3, [[0, 0], [0, 1], [1, 2], [2, 1], [1, 1]]));  // [ 1, 1, 2, 3, 1 ]
+
+// Time Complexity: O(N * M + Q) - almost constant time per new cell
+// Space Complexity: O(N * M) - the disjoint set and the marks
+```
+
+```python
+# Approach: Join the new cell with its neighbours
+class DisjointSet:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.size = [1] * n
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        a, b = self.find(a), self.find(b)
+        if a == b:
+            return False
+        if self.size[a] < self.size[b]:
+            a, b = b, a
+        self.parent[b] = a
+        self.size[a] += self.size[b]
+        return True
+
+def islands_over_time(n, m, cells):
+    ds = DisjointSet(n * m)
+    land = [False] * (n * m)
+    out, count = [], 0
+    for r, c in cells:
+        cell = r * m + c
+        if not land[cell]:
+            land[cell] = True
+            count += 1
+            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if nr < 0 or nc < 0 or nr == n or nc == m:
+                    continue
+                if land[nr * m + nc] and ds.union(cell, nr * m + nc):
+                    count -= 1
+        out.append(count)
+    return out
+
+print(islands_over_time(3, 3, [[0, 0], [0, 1], [1, 2], [2, 1], [1, 1]]))  # [1, 1, 2, 3, 1]
+
+# Time Complexity: O(N * M + Q) - almost constant time per new cell
+# Space Complexity: O(N * M) - the disjoint set and the marks
+```
+
+> **Interactive animation:** `code 69-q3`
+
+4. Making a large island (Pro)
+
+You may change at most one `0` to `1` in the `n` by `n` grid. Return the size of the largest possible island.
+
+```text
+1 0
+0 1     -> 3
+```
+
+<a id="69-hard-problems-ii-q4-sizes-first-then-try-each-zero"></a>
+
+#### 1. Sizes first, then try each zero **T(N^2), S(N^2)**
+
+Join all land cells, so that every island knows its size. Then try each zero: the new island is `1` plus the sizes of the **different** islands around it. Two neighbours may belong to the same island, so collect the leaders in a set.
+
+```javascript
+// Approach: Sizes first, then try each zero
+class DisjointSet {
+    constructor(n) { this.parent = Array.from({ length: n }, (_, i) => i); this.size = Array(n).fill(1); }
+    find(x) { return this.parent[x] === x ? x : (this.parent[x] = this.find(this.parent[x])); }
+    union(a, b) {
+        a = this.find(a); b = this.find(b);
+        if (a === b) return false;
+        if (this.size[a] < this.size[b]) [a, b] = [b, a];
+        this.parent[b] = a; this.size[a] += this.size[b];
+        return true;
+    }
+}
+
+function largestIsland(grid) {
+    const n = grid.length, ds = new DisjointSet(n * n);
+    const near = (r, c) => [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]].filter(([a, b]) => grid[a]?.[b] === 1);
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            if (grid[r][c] === 1) for (const [a, b] of near(r, c)) ds.union(r * n + c, a * n + b);
+        }
+    }
+    let best = 0;
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            if (grid[r][c] === 1) {
+                best = Math.max(best, ds.size[ds.find(r * n + c)]);
+            } else {
+                const leaders = new Set(near(r, c).map(([a, b]) => ds.find(a * n + b)));
+                let total = 1;
+                for (const l of leaders) total += ds.size[l];
+                best = Math.max(best, total);
+            }
+        }
+    }
+    return best;
+}
+
+console.log(largestIsland([[1, 0], [0, 1]]));  // 3
+console.log(largestIsland([[1, 1], [1, 1]]));  // 4
+
+// Time Complexity: O(N^2) - two passes over the grid
+// Space Complexity: O(N^2) - the disjoint set
+```
+
+```python
+# Approach: Sizes first, then try each zero
+class DisjointSet:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.size = [1] * n
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        a, b = self.find(a), self.find(b)
+        if a == b:
+            return False
+        if self.size[a] < self.size[b]:
+            a, b = b, a
+        self.parent[b] = a
+        self.size[a] += self.size[b]
+        return True
+
+def largest_island(grid):
+    n = len(grid)
+    ds = DisjointSet(n * n)
+
+    def near(r, c):
+        out = []
+        for a, b in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= a < n and 0 <= b < n and grid[a][b] == 1:
+                out.append((a, b))
+        return out
+
+    for r in range(n):
+        for c in range(n):
+            if grid[r][c] == 1:
+                for a, b in near(r, c):
+                    ds.union(r * n + c, a * n + b)
+    best = 0
+    for r in range(n):
+        for c in range(n):
+            if grid[r][c] == 1:
+                best = max(best, ds.size[ds.find(r * n + c)])
+            else:
+                leaders = {ds.find(a * n + b) for a, b in near(r, c)}
+                total = 1
+                for leader in leaders:
+                    total += ds.size[leader]
+                best = max(best, total)
+    return best
+
+print(largest_island([[1, 0], [0, 1]]))  # 3
+print(largest_island([[1, 1], [1, 1]]))  # 4
+
+# Time Complexity: O(N^2) - two passes over the grid
+# Space Complexity: O(N^2) - the disjoint set
+```
+
+> **Interactive animation:** `code 69-q4`
+
+5. Most stones removed with same row or column (Pro)
+
+A stone can be removed if another stone, still there, is in the same row or column. Return the largest number of stones that can be removed.
+
+```text
+(0,0), (0,1), (1,0), (1,2), (2,1), (2,2) -> 5      (0,0), (1,1) -> 0
+```
+
+<a id="69-hard-problems-ii-q5-one-stone-stays-per-group"></a>
+
+#### 1. One stone stays per group **T(N), S(N)**
+
+Stones in the same row or column belong to one group. From each group you can remove all stones but one, if you start at the outside. So the answer is `stones - groups`. Connect **rows and columns**: each stone joins its row with its column, so no pairs of stones must be compared.
+
+```javascript
+// Approach: One stone stays per group
+class DisjointSet {
+    constructor(n) { this.parent = Array.from({ length: n }, (_, i) => i); this.size = Array(n).fill(1); }
+    find(x) { return this.parent[x] === x ? x : (this.parent[x] = this.find(this.parent[x])); }
+    union(a, b) {
+        a = this.find(a); b = this.find(b);
+        if (a === b) return false;
+        if (this.size[a] < this.size[b]) [a, b] = [b, a];
+        this.parent[b] = a; this.size[a] += this.size[b];
+        return true;
+    }
+}
+
+function removeStones(stones) {
+    const rows = Math.max(...stones.map((s) => s[0])) + 1;
+    const cols = Math.max(...stones.map((s) => s[1])) + 1;
+    const ds = new DisjointSet(rows + cols);
+    for (const [r, c] of stones) ds.union(r, rows + c);
+    const groups = new Set();
+    for (const [r] of stones) groups.add(ds.find(r));
+    return stones.length - groups.size;
+}
+
+console.log(removeStones([[0, 0], [0, 1], [1, 0], [1, 2], [2, 1], [2, 2]]));  // 5
+console.log(removeStones([[0, 0], [1, 1]]));  // 0
+
+// Time Complexity: O(N) - almost constant time per stone
+// Space Complexity: O(N) - the disjoint set
+```
+
+```python
+# Approach: One stone stays per group
+class DisjointSet:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.size = [1] * n
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        a, b = self.find(a), self.find(b)
+        if a == b:
+            return False
+        if self.size[a] < self.size[b]:
+            a, b = b, a
+        self.parent[b] = a
+        self.size[a] += self.size[b]
+        return True
+
+def remove_stones(stones):
+    rows = max(s[0] for s in stones) + 1
+    cols = max(s[1] for s in stones) + 1
+    ds = DisjointSet(rows + cols)
+    for r, c in stones:
+        ds.union(r, rows + c)
+    groups = set()
+    for r, _ in stones:
+        groups.add(ds.find(r))
+    return len(stones) - len(groups)
+
+print(remove_stones([[0, 0], [0, 1], [1, 0], [1, 2], [2, 1], [2, 2]]))  # 5
+print(remove_stones([[0, 0], [1, 1]]))  # 0
+
+# Time Complexity: O(N) - almost constant time per stone
+# Space Complexity: O(N) - the disjoint set
+```
+
+> **Interactive animation:** `code 69-q5`
+
+---
+
+<a id="70-additional-algorithms"></a>
+
+## 70. Additional Algorithms
+
+### Theory
+
+Three algorithms that find the weak and the strong places of a network with depth first search alone.
+
+1. **Strongly connected component** (directed): a group in which every node reaches every other one.
+2. **Bridge** (undirected): an edge whose removal splits the graph.
+3. **Articulation point** (undirected): a node whose removal splits the graph.
+4. **Time and low**: `time[v]` is the moment of the first visit. `low[v]` is the earliest moment that you can reach from the subtree of `v` over **one** extra edge.
+5. If a child cannot get back above its parent, the connection between them is critical.
+
+```text
+low values show a way around
+
+0 --- 1             edge 1-3 is a bridge:
+ \   /  \           from 3 there is no way back to 1 or 0
+   2     3          0, 1, 2 have a way around, so no bridge there
+```
+
+> **Analogy** 🗺️
+>
+> **Picture it — one road into the valley**
+>
+> If the only road to a village is closed, the village is cut off: that road is a bridge. If there is a second way around, no single road is critical. The low value asks for each village: is there a way around?
+
+```javascript
+function visitTimes(graph) {
+    const time = Array(graph.length).fill(-1);
+    let clock = 0;
+    const visit = (node) => {
+        time[node] = clock++;
+        for (const v of graph[node]) if (time[v] === -1) visit(v);
+    };
+    visit(0);
+    return time;
+}
+
+console.log(visitTimes([[1, 2], [0, 2, 3], [0, 1], [1]]));  // [ 0, 1, 2, 3 ]
+```
+
+```python
+def visit_times(graph):
+    time = [-1] * len(graph)
+    clock = 0
+
+    def visit(node):
+        nonlocal clock
+        time[node] = clock
+        clock += 1
+        for v in graph[node]:
+            if time[v] == -1:
+                visit(v)
+
+    visit(0)
+    return time
+
+print(visit_times([[1, 2], [0, 2, 3], [0, 1], [1]]))  # [0, 1, 2, 3]
+```
+
+> **Interactive animation:** `code 70-c1`
+
+> **Tip**
+>
+> The difference in one line: a bridge needs `low[child] > time[node]`, an articulation point `low[child] >= time[node]`.
+
+> **Warning**
+>
+> The root of the DFS is a special case for articulation points: it is one exactly if it has two or more children in the DFS tree.
+
+> **Key idea**
+>
+> Compare when you arrived with how far back you can get.
+
+### Questions
+
+1. Kosaraju's algorithm (Pro)
+
+Return the number of strongly connected components of a directed graph.
+
+```text
+0->2, 2->1, 1->0, 0->3, 3->4 -> 3   ({0, 1, 2}, {3}, {4})
+```
+
+<a id="70-additional-algorithms-q1-two-dfs-runs"></a>
+
+#### 1. Two DFS runs **T(V + E), S(V + E)**
+
+1. Run a DFS and write down the nodes in the order in which they **finish**.
+2. Turn all edges around. The components stay the same, but the ways **between** them now go in the other direction.
+3. Take the nodes from the last finished to the first. Each DFS in the reversed graph is trapped inside one component.
+
+```javascript
+// Approach: Two DFS runs
+function countScc(n, edges) {
+    const graph = Array.from({ length: n }, () => []), back = Array.from({ length: n }, () => []);
+    for (const [a, b] of edges) { graph[a].push(b); back[b].push(a); }
+    const walk = (adj, node, seen, finished) => {
+        seen.add(node);
+        for (const v of adj[node]) if (!seen.has(v)) walk(adj, v, seen, finished);
+        finished.push(node);
+    };
+    const seen = new Set(), order = [];
+    for (let v = 0; v < n; v++) if (!seen.has(v)) walk(graph, v, seen, order);
+    const done = new Set();
+    let count = 0;
+    for (const v of order.reverse()) {
+        if (done.has(v)) continue;
+        walk(back, v, done, []);
+        count++;
+    }
+    return count;
+}
+
+console.log(countScc(5, [[0, 2], [2, 1], [1, 0], [0, 3], [3, 4]]));  // 3
+
+// Time Complexity: O(V + E) - two runs and the reversed graph
+// Space Complexity: O(V + E) - the reversed graph and the order
+```
+
+```python
+# Approach: Two DFS runs
+def count_scc(n, edges):
+    graph = [[] for _ in range(n)]
+    back = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+        back[b].append(a)
+
+    def walk(adj, node, seen, finished):
+        seen.add(node)
+        for v in adj[node]:
+            if v not in seen:
+                walk(adj, v, seen, finished)
+        finished.append(node)
+
+    seen, order = set(), []
+    for v in range(n):
+        if v not in seen:
+            walk(graph, v, seen, order)
+    done, count = set(), 0
+    for v in reversed(order):
+        if v in done:
+            continue
+        walk(back, v, done, [])
+        count += 1
+    return count
+
+print(count_scc(5, [[0, 2], [2, 1], [1, 0], [0, 3], [3, 4]]))  # 3
+
+# Time Complexity: O(V + E) - two runs and the reversed graph
+# Space Complexity: O(V + E) - the reversed graph and the order
+```
+
+> **Interactive animation:** `code 70-q1`
+
+2. Bridges in graph (Pro)
+
+Return all edges whose removal splits the connected, undirected graph.
+
+```text
+0-1, 1-2, 2-0, 1-3 -> [[1, 3]]
+```
+
+<a id="70-additional-algorithms-q2-tarjan-with-time-and-low"></a>
+
+#### 1. Tarjan with time and low **T(V + E), S(V + E)**
+
+Give each node a time when you visit it. For a visited neighbour, `low` can take its time: that is a way around. After returning from a child, take over its `low`. If `low[child] > time[node]`, the child has no other way back, and the edge is a bridge. Ignore the edge to the parent.
+
+```javascript
+// Approach: Tarjan with time and low
+function findBridges(n, edges) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b] of edges) { graph[a].push(b); graph[b].push(a); }
+    const time = Array(n).fill(-1), low = Array(n).fill(0), out = [];
+    let clock = 0;
+    const visit = (node, parent) => {
+        time[node] = low[node] = clock++;
+        for (const v of graph[node]) {
+            if (v === parent) continue;
+            if (time[v] === -1) {
+                visit(v, node);
+                low[node] = Math.min(low[node], low[v]);
+                if (low[v] > time[node]) out.push([node, v]);
+            } else {
+                low[node] = Math.min(low[node], time[v]);
+            }
+        }
+    };
+    visit(0, -1);
+    return out;
+}
+
+console.log(findBridges(4, [[0, 1], [1, 2], [2, 0], [1, 3]]));  // [ [ 1, 3 ] ]
+console.log(findBridges(3, [[0, 1], [1, 2]]));  // [ [ 1, 2 ], [ 0, 1 ] ]
+
+// Time Complexity: O(V + E) - one DFS
+// Space Complexity: O(V + E) - times, low values and the graph
+```
+
+```python
+# Approach: Tarjan with time and low
+def find_bridges(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+        graph[b].append(a)
+    time, low, out = [-1] * n, [0] * n, []
+    clock = 0
+
+    def visit(node, parent):
+        nonlocal clock
+        time[node] = low[node] = clock
+        clock += 1
+        for v in graph[node]:
+            if v == parent:
+                continue
+            if time[v] == -1:
+                visit(v, node)
+                low[node] = min(low[node], low[v])
+                if low[v] > time[node]:
+                    out.append([node, v])
+            else:
+                low[node] = min(low[node], time[v])
+
+    visit(0, -1)
+    return out
+
+print(find_bridges(4, [[0, 1], [1, 2], [2, 0], [1, 3]]))  # [[1, 3]]
+print(find_bridges(3, [[0, 1], [1, 2]]))  # [[1, 2], [0, 1]]
+
+# Time Complexity: O(V + E) - one DFS
+# Space Complexity: O(V + E) - times, low values and the graph
+```
+
+> **Interactive animation:** `code 70-q2`
+
+3. Articulation point in graph (Pro)
+
+Return all nodes whose removal splits the undirected graph, in sorted order, or `[-1]` if there are none.
+
+```text
+0-1, 1-4, 4-2, 2-3, 4-3 -> [1, 4]
+```
+
+<a id="70-additional-algorithms-q3-tarjan-with-and-a-rule-for-the-root"></a>
+
+#### 1. Tarjan with >= and a rule for the root **T(V + E), S(V + E)**
+
+If a child cannot get **above** the node, it depends on it: `low[child] >= time[node]`. Equal counts here too, because a way back to the node itself does not help when the node is gone. The root has nothing above it, so it counts only if it has at least two DFS children.
+
+```javascript
+// Approach: Tarjan with >= and a rule for the root
+function articulationPoints(n, edges) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b] of edges) { graph[a].push(b); graph[b].push(a); }
+    const time = Array(n).fill(-1), low = Array(n).fill(0), points = new Set();
+    let clock = 0;
+    const visit = (node, parent) => {
+        time[node] = low[node] = clock++;
+        let children = 0;
+        for (const v of graph[node]) {
+            if (v === parent) continue;
+            if (time[v] === -1) {
+                children++;
+                visit(v, node);
+                low[node] = Math.min(low[node], low[v]);
+                if (parent !== -1 && low[v] >= time[node]) points.add(node);
+            } else {
+                low[node] = Math.min(low[node], time[v]);
+            }
+        }
+        if (parent === -1 && children > 1) points.add(node);
+    };
+    for (let v = 0; v < n; v++) if (time[v] === -1) visit(v, -1);
+    return points.size ? [...points].sort((a, b) => a - b) : [-1];
+}
+
+console.log(articulationPoints(5, [[0, 1], [1, 4], [4, 2], [2, 3], [4, 3]]));  // [ 1, 4 ]
+console.log(articulationPoints(3, [[0, 1], [1, 2], [2, 0]]));  // [ -1 ]
+
+// Time Complexity: O(V + E) - one DFS
+// Space Complexity: O(V + E) - times, low values and the graph
+```
+
+```python
+# Approach: Tarjan with >= and a rule for the root
+def articulation_points(n, edges):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+        graph[b].append(a)
+    time, low, points = [-1] * n, [0] * n, set()
+    clock = 0
+
+    def visit(node, parent):
+        nonlocal clock
+        time[node] = low[node] = clock
+        clock += 1
+        children = 0
+        for v in graph[node]:
+            if v == parent:
+                continue
+            if time[v] == -1:
+                children += 1
+                visit(v, node)
+                low[node] = min(low[node], low[v])
+                if parent != -1 and low[v] >= time[node]:
+                    points.add(node)
+            else:
+                low[node] = min(low[node], time[v])
+        if parent == -1 and children > 1:
+            points.add(node)
+
+    for v in range(n):
+        if time[v] == -1:
+            visit(v, -1)
+    return sorted(points) if points else [-1]
+
+print(articulation_points(5, [[0, 1], [1, 4], [4, 2], [2, 3], [4, 3]]))  # [1, 4]
+print(articulation_points(3, [[0, 1], [1, 2], [2, 0]]))  # [-1]
+
+# Time Complexity: O(V + E) - one DFS
+# Space Complexity: O(V + E) - times, low values and the graph
+```
+
+> **Interactive animation:** `code 70-q3`
