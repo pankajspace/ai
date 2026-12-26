@@ -91,6 +91,34 @@ Follow Striver’s A2Z DSA Sheet from the first loop to graphs, dynamic programm
 40. [Bit Fundamentals](#40-bit-fundamentals)
 41. [Bit Manipulation: Problems](#41-bit-manipulation-problems)
 
+*Unit 10 — Greedy Algorithms*
+
+42. [Easy](#42-easy)
+43. [Scheduling and Interval Problems](#43-scheduling-and-interval-problems)
+44. [Greedy Algorithms: Hard](#44-greedy-algorithms-hard)
+
+*Unit 11 — Sliding Window / 2 Pointer*
+
+45. [Pattern and Template](#45-pattern-and-template)
+46. [Constant Window](#46-constant-window)
+47. [Longest and Smallest Window Problems](#47-longest-and-smallest-window-problems)
+48. [Counting Subarrays / Substrings Problems](#48-counting-subarrays-substrings-problems)
+
+*Unit 12 — Stack / Queues*
+
+49. [Implementation](#49-implementation)
+50. [Prefix, Infix and Postfix Conversions](#50-prefix-infix-and-postfix-conversions)
+51. [Monotonic Stack](#51-monotonic-stack)
+52. [Stack / Queues: FAQs](#52-stack-queues-faqs)
+
+*Unit 13 — Binary Trees*
+
+53. [Theory/Traversals](#53-theory-traversals)
+54. [Binary Trees: Medium Problems](#54-binary-trees-medium-problems)
+55. [Binary Trees: FAQs](#55-binary-trees-faqs)
+56. [Construction Problems](#56-construction-problems)
+57. [Traversal in Constant Space](#57-traversal-in-constant-space)
+
 ---
 
 <a id="unit-1"></a>
@@ -20203,3 +20231,7859 @@ print(range_xor(4, 8))  # 8
 ```
 
 > **Interactive animation:** `code 41-q7`
+
+<a id="unit-10"></a>
+
+## Unit 10 — Greedy Algorithms
+
+Take the best local choice, and know why it can never hurt.
+
+---
+
+<a id="42-easy"></a>
+
+## 42. Easy
+
+### Theory
+
+A greedy algorithm takes the best choice at the moment and never goes back. It is short and fast, but only right if you can explain why the choice can never hurt.
+
+1. **Sort or scan**: most greedy solutions sort first, then make one pass.
+2. **Exchange argument**: take any best solution. If you can swap its first choice for the greedy one without making it worse, greedy is right.
+3. **Counterexample first**: spend one minute looking for a small input that breaks the idea.
+
+> **Analogy** 🍪
+>
+> **Picture it — paying with coins**
+>
+> With 1, 5 and 10 you always take the largest coin that fits, and it works. With 1, 3 and 4 it fails: for 6 greedy takes 4 + 1 + 1, but 3 + 3 is better. The rule looks the same, the coins decide.
+
+```javascript
+function greedyCoins(coins, amount) {
+    const used = [];
+    for (const c of coins) {
+        while (amount >= c) {
+            amount -= c;
+            used.push(c);
+        }
+    }
+    return used;
+}
+
+console.log(greedyCoins([10, 5, 1], 17));  // [ 10, 5, 1, 1 ]
+console.log(greedyCoins([4, 3, 1], 6));  // [ 4, 1, 1 ]
+```
+
+```python
+def greedy_coins(coins, amount):
+    used = []
+    for c in coins:
+        while amount >= c:
+            amount -= c
+            used.append(c)
+    return used
+
+print(greedy_coins([10, 5, 1], 17))  # [10, 5, 1, 1]
+print(greedy_coins([4, 3, 1], 6))  # [4, 1, 1]
+```
+
+> **Interactive animation:** `code 42-c1`
+
+> **Tip**
+>
+> Say your sorting key out loud: "by end time", "by value per weight". If you cannot justify it, greedy is probably wrong and you need DP.
+
+> **Warning**
+>
+> A greedy solution that passes the examples proves nothing. The examples are often chosen so that wrong ideas pass.
+
+> **Key idea**
+>
+> Best local choice, plus a reason why it is safe.
+
+### Questions
+
+1. Assign Cookies (Core)
+
+Child `i` is happy with a cookie of size at least `greed[i]`. Each child gets at most one cookie. Return how many children can be happy.
+
+```text
+greed [1, 2, 3], cookies [1, 1] -> 1      greed [1, 2], cookies [1, 2, 3] -> 2
+```
+
+<a id="42-easy-q1-smallest-cookie-that-is-enough"></a>
+
+#### 1. Smallest cookie that is enough **T(N log N + M log M), S(1)**
+
+Sort both. Give each cookie to the least greedy child that is still waiting. If a cookie is too small for this child, it is too small for all others, so throw it away. A larger cookie would be a waste here.
+
+```javascript
+// Approach: Smallest cookie that is enough
+function happyChildren(greed, cookies) {
+    greed.sort((a, b) => a - b);
+    cookies.sort((a, b) => a - b);
+    let child = 0;
+    for (const size of cookies) {
+        if (child < greed.length && size >= greed[child]) child++;
+    }
+    return child;
+}
+
+console.log(happyChildren([1, 2, 3], [1, 1]));  // 1
+console.log(happyChildren([1, 2], [1, 2, 3]));  // 2
+
+// Time Complexity: O(N log N + M log M) - sorting both arrays
+// Space Complexity: O(1) - sorting in place
+```
+
+```python
+# Approach: Smallest cookie that is enough
+def happy_children(greed, cookies):
+    greed.sort()
+    cookies.sort()
+    child = 0
+    for size in cookies:
+        if child < len(greed) and size >= greed[child]:
+            child += 1
+    return child
+
+print(happy_children([1, 2, 3], [1, 1]))  # 1
+print(happy_children([1, 2], [1, 2, 3]))  # 2
+
+# Time Complexity: O(N log N + M log M) - sorting both arrays
+# Space Complexity: O(1) - sorting in place
+```
+
+> **Interactive animation:** `code 42-q1`
+
+2. Lemonade Change (Core)
+
+A lemonade costs 5. Customers pay with 5, 10 or 20, in this order. You start without change. Return whether everyone can get the right change.
+
+```text
+[5, 5, 5, 10, 20] -> true      [5, 5, 10, 10, 20] -> false
+```
+
+<a id="42-easy-q2-keep-the-fives"></a>
+
+#### 1. Keep the fives **T(N), S(1)**
+
+Only the number of 5s and 10s matters. For a 20, prefer to give `10 + 5`: a 10 can only be used here, but a 5 is useful everywhere. So keep the flexible notes as long as possible.
+
+```javascript
+// Approach: Keep the fives
+function lemonadeChange(bills) {
+    let five = 0, ten = 0;
+    for (const bill of bills) {
+        if (bill === 5) {
+            five++;
+        } else if (bill === 10) {
+            five--;
+            ten++;
+        } else if (ten > 0) {
+            ten--;
+            five--;
+        } else {
+            five -= 3;
+        }
+        if (five < 0) return false;
+    }
+    return true;
+}
+
+console.log(lemonadeChange([5, 5, 5, 10, 20]));  // true
+console.log(lemonadeChange([5, 5, 10, 10, 20]));  // false
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two counters
+```
+
+```python
+# Approach: Keep the fives
+def lemonade_change(bills):
+    five = ten = 0
+    for bill in bills:
+        if bill == 5:
+            five += 1
+        elif bill == 10:
+            five -= 1
+            ten += 1
+        elif ten > 0:
+            ten -= 1
+            five -= 1
+        else:
+            five -= 3
+        if five < 0:
+            return False
+    return True
+
+print(lemonade_change([5, 5, 5, 10, 20]))  # True
+print(lemonade_change([5, 5, 10, 10, 20]))  # False
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two counters
+```
+
+> **Interactive animation:** `code 42-q2`
+
+3. Fractional Knapsack (Core)
+
+Each item has a value and a weight, and you may take **parts** of an item. Return the largest value for a bag with the given capacity.
+
+```text
+values [60, 100, 120], weights [10, 20, 30], capacity 50 -> 240
+```
+
+<a id="42-easy-q3-best-value-per-weight-first"></a>
+
+#### 1. Best value per weight first **T(N log N), S(N)**
+
+Every unit of weight should be worth as much as possible. So sort by value per weight, take whole items while they fit, and fill the rest of the bag with a part of the next one.
+
+```javascript
+// Approach: Best value per weight first
+function fractionalKnapsack(values, weights, capacity) {
+    const order = values.map((v, i) => i);
+    order.sort((a, b) => values[b] / weights[b] - values[a] / weights[a]);
+    let total = 0;
+    for (const i of order) {
+        const take = Math.min(weights[i], capacity);
+        total += (values[i] / weights[i]) * take;
+        capacity -= take;
+        if (capacity === 0) break;
+    }
+    return total;
+}
+
+console.log(fractionalKnapsack([60, 100, 120], [10, 20, 30], 50));  // 240
+console.log(fractionalKnapsack([60, 100], [10, 20], 50));  // 160
+
+// Time Complexity: O(N log N) - sorting dominates
+// Space Complexity: O(N) - the sorted order
+```
+
+```python
+# Approach: Best value per weight first
+def fractional_knapsack(values, weights, capacity):
+    order = sorted(range(len(values)), key=lambda i: -values[i] / weights[i])
+    total = 0
+    for i in order:
+        take = min(weights[i], capacity)
+        total += values[i] / weights[i] * take
+        capacity -= take
+        if capacity == 0:
+            break
+    return total
+
+print(fractional_knapsack([60, 100, 120], [10, 20, 30], 50))  # 240.0
+print(fractional_knapsack([60, 100], [10, 20], 50))  # 160.0
+
+# Time Complexity: O(N log N) - sorting dominates
+# Space Complexity: O(N) - the sorted order
+```
+
+> **Warning**
+>
+> If items cannot be cut, this greedy is wrong. That is the 0/1 knapsack, which needs dynamic programming.
+
+> **Interactive animation:** `code 42-q3`
+
+4. Jump Game - I (Core)
+
+`nums[i]` is the longest jump from index `i`. You start at index 0. Return whether you can reach the last index.
+
+```text
+[2, 3, 1, 1, 4] -> true      [3, 2, 1, 0, 4] -> false
+```
+
+<a id="42-easy-q4-track-the-farthest-index"></a>
+
+#### 1. Track the farthest index **T(N), S(1)**
+
+You do not need the exact jumps. Keep the farthest index that is reachable so far. If the loop arrives at an index beyond it, there is a gap that nobody can cross.
+
+```javascript
+// Approach: Track the farthest index
+function canJump(nums) {
+    let farthest = 0;
+    for (let i = 0; i < nums.length; i++) {
+        if (i > farthest) return false;
+        farthest = Math.max(farthest, i + nums[i]);
+    }
+    return true;
+}
+
+console.log(canJump([2, 3, 1, 1, 4]));  // true
+console.log(canJump([3, 2, 1, 0, 4]));  // false
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - one number
+```
+
+```python
+# Approach: Track the farthest index
+def can_jump(nums):
+    farthest = 0
+    for i in range(len(nums)):
+        if i > farthest:
+            return False
+        farthest = max(farthest, i + nums[i])
+    return True
+
+print(can_jump([2, 3, 1, 1, 4]))  # True
+print(can_jump([3, 2, 1, 0, 4]))  # False
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - one number
+```
+
+> **Interactive animation:** `code 42-q4`
+
+---
+
+<a id="43-scheduling-and-interval-problems"></a>
+
+## 43. Scheduling and Interval Problems
+
+### Theory
+
+Intervals on a time line. Everything depends on the sorting key: by **start** to merge, by **end** to choose as many as possible.
+
+1. **Choose as many as possible** without overlap: sort by end. The one that ends first leaves the most room.
+2. **Merge or insert**: sort by start, and compare with the last interval of the answer.
+3. **How many at the same time?** Sort starts and ends separately, and sweep over the time line.
+4. **Two intervals overlap** if each one starts before the other one ends.
+
+```text
+time    1  2  3  4  5  6  7  8
+A       [-----]
+B          [-----------]
+C                [--]            sorted by end: A, C, B -> choose A, C
+```
+
+> **Analogy** 🍪
+>
+> **Picture it — one meeting room**
+>
+> Many people want the room. If you always give it to the meeting that ends first, the room is free again as early as possible. The length or the start of a meeting does not matter.
+
+```javascript
+function overlaps(a, b) {
+    return a[0] < b[1] && b[0] < a[1];
+}
+
+console.log(overlaps([1, 3], [2, 6]));  // true
+console.log(overlaps([1, 3], [3, 6]));  // false
+```
+
+```python
+def overlaps(a, b):
+    return a[0] < b[1] and b[0] < a[1]
+
+print(overlaps([1, 3], [2, 6]))  # True
+print(overlaps([1, 3], [3, 6]))  # False
+```
+
+> **Interactive animation:** `code 43-c1`
+
+> **Tip**
+>
+> Draw the intervals as lines under each other. Four intervals are enough to see the right rule.
+
+> **Warning**
+>
+> Clarify whether touching intervals such as `[1, 3]` and `[3, 6]` overlap. It changes `<` to `<=`, and the answer.
+
+> **Key idea**
+>
+> Select: sort by end. Merge: sort by start. Count at the same time: sweep.
+
+### Questions
+
+1. Shortest Job First (Core)
+
+All jobs are ready at time 0 and run one after another. Return the smallest possible **average waiting time**, rounded down.
+
+```text
+[4, 3, 7, 1, 2] -> order 1, 2, 3, 4, 7: waits 0, 1, 3, 6, 10 -> 20 / 5 = 4
+```
+
+<a id="43-scheduling-and-interval-problems-q1-sort-by-duration"></a>
+
+#### 1. Sort by duration **T(N log N), S(1)**
+
+A job makes everybody behind it wait. So a long job should have as few jobs behind it as possible. Swapping two neighbours with the longer one in front always makes the sum smaller.
+
+```javascript
+// Approach: Sort by duration
+function averageWait(jobs) {
+    jobs.sort((a, b) => a - b);
+    let time = 0, waiting = 0;
+    for (const duration of jobs) {
+        waiting += time;
+        time += duration;
+    }
+    return Math.floor(waiting / jobs.length);
+}
+
+console.log(averageWait([4, 3, 7, 1, 2]));  // 4
+
+// Time Complexity: O(N log N) - sorting dominates
+// Space Complexity: O(1) - sorting in place
+```
+
+```python
+# Approach: Sort by duration
+def average_wait(jobs):
+    jobs.sort()
+    time = waiting = 0
+    for duration in jobs:
+        waiting += time
+        time += duration
+    return waiting // len(jobs)
+
+print(average_wait([4, 3, 7, 1, 2]))  # 4
+
+# Time Complexity: O(N log N) - sorting dominates
+# Space Complexity: O(1) - sorting in place
+```
+
+> **Interactive animation:** `code 43-q1`
+
+2. Job sequencing Problem (Core)
+
+Each job takes one day, has a deadline and a profit that you get only if it is done in time. Return the number of jobs done and the largest profit.
+
+```text
+[deadline, profit]: [4,20], [1,10], [1,40], [1,30] -> [2, 60]
+```
+
+<a id="43-scheduling-and-interval-problems-q2-most-profit-first-latest-free-day"></a>
+
+#### 1. Most profit first, latest free day **T(N log N + N * D), S(D)**
+
+Take the jobs with the highest profit first. Put each one on the **latest** free day before its deadline: early days stay free for jobs that are more urgent.
+
+```javascript
+// Approach: Most profit first, latest free day
+function jobSequencing(jobs) {
+    jobs.sort((a, b) => b[1] - a[1]);
+    const lastDay = Math.max(...jobs.map((j) => j[0]));
+    const busy = Array(lastDay + 1).fill(false);
+    let count = 0, profit = 0;
+    for (const [deadline, gain] of jobs) {
+        for (let day = deadline; day >= 1; day--) {
+            if (busy[day]) continue;
+            busy[day] = true;
+            count++;
+            profit += gain;
+            break;
+        }
+    }
+    return [count, profit];
+}
+
+console.log(jobSequencing([[4, 20], [1, 10], [1, 40], [1, 30]]));  // [ 2, 60 ]
+console.log(jobSequencing([[2, 100], [1, 19], [2, 27], [1, 25], [3, 15]]));  // [ 3, 142 ]
+
+// Time Complexity: O(N log N + N * D) - sorting, then a search for a free day; d is the largest deadline
+// Space Complexity: O(D) - one flag per day
+```
+
+```python
+# Approach: Most profit first, latest free day
+def job_sequencing(jobs):
+    jobs.sort(key=lambda j: -j[1])
+    last_day = max(j[0] for j in jobs)
+    busy = [False] * (last_day + 1)
+    count = profit = 0
+    for deadline, gain in jobs:
+        for day in range(deadline, 0, -1):
+            if busy[day]:
+                continue
+            busy[day] = True
+            count += 1
+            profit += gain
+            break
+    return [count, profit]
+
+print(job_sequencing([[4, 20], [1, 10], [1, 40], [1, 30]]))  # [2, 60]
+print(job_sequencing([[2, 100], [1, 19], [2, 27], [1, 25], [3, 15]]))  # [3, 142]
+
+# Time Complexity: O(N log N + N * D) - sorting, then a search for a free day; d is the largest deadline
+# Space Complexity: O(D) - one flag per day
+```
+
+> **Interview**
+>
+> The search for a free day can be made almost constant with a disjoint set, where `find(day)` returns the latest free day. You meet that structure in the graph unit.
+
+> **Interactive animation:** `code 43-q2`
+
+3. N meetings in one room (Core)
+
+There is one room. Return how many meetings can take place. A meeting must start **after** the last one has ended.
+
+```text
+start [1, 3, 0, 5, 8, 5], end [2, 4, 6, 7, 9, 9] -> 4
+```
+
+<a id="43-scheduling-and-interval-problems-q3-sort-by-end-time"></a>
+
+#### 1. Sort by end time **T(N log N), S(N)**
+
+The meeting that ends first is always a safe choice: any other first meeting blocks the room at least as long. Then take the next meeting that starts after the last end.
+
+```javascript
+// Approach: Sort by end time
+function maxMeetings(start, end) {
+    const meetings = start.map((s, i) => [s, end[i]]);
+    meetings.sort((a, b) => a[1] - b[1]);
+    let count = 0, free = -1;
+    for (const [s, e] of meetings) {
+        if (s > free) {
+            count++;
+            free = e;
+        }
+    }
+    return count;
+}
+
+console.log(maxMeetings([1, 3, 0, 5, 8, 5], [2, 4, 6, 7, 9, 9]));  // 4
+
+// Time Complexity: O(N log N) - sorting dominates
+// Space Complexity: O(N) - the list of pairs
+```
+
+```python
+# Approach: Sort by end time
+def max_meetings(start, end):
+    meetings = sorted(zip(start, end), key=lambda m: m[1])
+    count, free = 0, -1
+    for s, e in meetings:
+        if s > free:
+            count += 1
+            free = e
+    return count
+
+print(max_meetings([1, 3, 0, 5, 8, 5], [2, 4, 6, 7, 9, 9]))  # 4
+
+# Time Complexity: O(N log N) - sorting dominates
+# Space Complexity: O(N) - the list of pairs
+```
+
+> **Interactive animation:** `code 43-q3`
+
+4. Non-overlapping Intervals (Core)
+
+Return the smallest number of intervals to remove so that the rest do not overlap. Touching intervals are allowed.
+
+```text
+[1,2], [2,3], [3,4], [1,3] -> 1
+```
+
+<a id="43-scheduling-and-interval-problems-q4-keep-as-many-as-possible"></a>
+
+#### 1. Keep as many as possible **T(N log N), S(1)**
+
+Removing as few as possible means keeping as many as possible. That is the meeting problem again: sort by end, and keep every interval that starts at or after the last end.
+
+```javascript
+// Approach: Keep as many as possible
+function minRemovals(intervals) {
+    intervals.sort((a, b) => a[1] - b[1]);
+    let kept = 0, lastEnd = -Infinity;
+    for (const [s, e] of intervals) {
+        if (s >= lastEnd) {
+            kept++;
+            lastEnd = e;
+        }
+    }
+    return intervals.length - kept;
+}
+
+console.log(minRemovals([[1, 2], [2, 3], [3, 4], [1, 3]]));  // 1
+console.log(minRemovals([[1, 2], [1, 2], [1, 2]]));  // 2
+
+// Time Complexity: O(N log N) - sorting dominates
+// Space Complexity: O(1) - sorting in place
+```
+
+```python
+# Approach: Keep as many as possible
+def min_removals(intervals):
+    intervals.sort(key=lambda x: x[1])
+    kept, last_end = 0, float("-inf")
+    for s, e in intervals:
+        if s >= last_end:
+            kept += 1
+            last_end = e
+    return len(intervals) - kept
+
+print(min_removals([[1, 2], [2, 3], [3, 4], [1, 3]]))  # 1
+print(min_removals([[1, 2], [1, 2], [1, 2]]))  # 2
+
+# Time Complexity: O(N log N) - sorting dominates
+# Space Complexity: O(1) - sorting in place
+```
+
+> **Interactive animation:** `code 43-q4`
+
+5. Insert Interval (Core)
+
+The intervals are sorted by start and do not overlap. Insert a new interval and merge where necessary.
+
+```text
+[1,3], [6,9] + [2,5] -> [1,5], [6,9]
+```
+
+<a id="43-scheduling-and-interval-problems-q5-before-overlapping-after"></a>
+
+#### 1. Before, overlapping, after **T(N), S(1)**
+
+Three phases. Copy all intervals that end before the new one starts. Merge all that overlap by growing the new interval. Then add it and copy the rest.
+
+```javascript
+// Approach: Before, overlapping, after
+function insertInterval(intervals, added) {
+    const out = [];
+    let i = 0, [start, end] = added;
+    while (i < intervals.length && intervals[i][1] < start) out.push(intervals[i++]);
+    while (i < intervals.length && intervals[i][0] <= end) {
+        start = Math.min(start, intervals[i][0]);
+        end = Math.max(end, intervals[i][1]);
+        i++;
+    }
+    out.push([start, end]);
+    while (i < intervals.length) out.push(intervals[i++]);
+    return out;
+}
+
+console.log(insertInterval([[1, 3], [6, 9]], [2, 5]));  // [ [ 1, 5 ], [ 6, 9 ] ]
+console.log(insertInterval([[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]], [4, 8]));  // [ [ 1, 2 ], [ 3, 10 ], [ 12, 16 ] ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - only the answer is stored
+```
+
+```python
+# Approach: Before, overlapping, after
+def insert_interval(intervals, added):
+    out = []
+    i, (start, end) = 0, added
+    while i < len(intervals) and intervals[i][1] < start:
+        out.append(intervals[i])
+        i += 1
+    while i < len(intervals) and intervals[i][0] <= end:
+        start = min(start, intervals[i][0])
+        end = max(end, intervals[i][1])
+        i += 1
+    out.append([start, end])
+    while i < len(intervals):
+        out.append(intervals[i])
+        i += 1
+    return out
+
+print(insert_interval([[1, 3], [6, 9]], [2, 5]))  # [[1, 5], [6, 9]]
+print(insert_interval([[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]], [4, 8]))  # [[1, 2], [3, 10], [12, 16]]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - only the answer is stored
+```
+
+> **Interactive animation:** `code 43-q5`
+
+6. Merge Intervals (Core)
+
+Merge all overlapping intervals.
+
+```text
+[1,3], [2,6], [8,10], [15,18] -> [1,6], [8,10], [15,18]
+```
+
+<a id="43-scheduling-and-interval-problems-q6-sort-by-start-compare-with-the-last"></a>
+
+#### 1. Sort by start, compare with the last **T(N log N), S(N)**
+
+After sorting by start, an interval can only overlap with the **last** one of the answer. If it starts before that one ends, make the end larger if needed. Otherwise it begins a new group.
+
+```javascript
+// Approach: Sort by start, compare with the last
+function mergeIntervals(intervals) {
+    intervals.sort((a, b) => a[0] - b[0]);
+    const out = [];
+    for (const [s, e] of intervals) {
+        const last = out[out.length - 1];
+        if (last && s <= last[1]) last[1] = Math.max(last[1], e);
+        else out.push([s, e]);
+    }
+    return out;
+}
+
+console.log(mergeIntervals([[8, 10], [1, 3], [2, 6], [15, 18]]));  // [ [ 1, 6 ], [ 8, 10 ], [ 15, 18 ] ]
+console.log(mergeIntervals([[1, 9], [2, 3]]));  // [ [ 1, 9 ] ]
+
+// Time Complexity: O(N log N) - sorting dominates
+// Space Complexity: O(N) - the answer
+```
+
+```python
+# Approach: Sort by start, compare with the last
+def merge_intervals(intervals):
+    intervals.sort(key=lambda x: x[0])
+    out = []
+    for s, e in intervals:
+        if out and s <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], e)
+        else:
+            out.append([s, e])
+    return out
+
+print(merge_intervals([[8, 10], [1, 3], [2, 6], [15, 18]]))  # [[1, 6], [8, 10], [15, 18]]
+print(merge_intervals([[1, 9], [2, 3]]))  # [[1, 9]]
+
+# Time Complexity: O(N log N) - sorting dominates
+# Space Complexity: O(N) - the answer
+```
+
+> **Interactive animation:** `code 43-q6`
+
+7. Minimum number of platforms required for a railway (Core)
+
+Given arrival and departure times, return how many platforms the station needs so that no train waits. A train that arrives when another one leaves still needs its own platform.
+
+```text
+arrivals [900, 940, 950, 1100, 1500, 1800], departures [910, 1200, 1120, 1130, 1900, 2000] -> 3
+```
+
+<a id="43-scheduling-and-interval-problems-q7-count-overlaps-for-each-train"></a>
+
+#### 1. Count overlaps for each train **T(N^2), S(1)**
+
+For each arrival, count the trains in the station at that moment.
+
+```javascript
+// Approach: Count overlaps for each train
+function minPlatforms(arrivals, departures) {
+    let best = 0;
+    for (const time of arrivals) {
+        let inside = 0;
+        for (let j = 0; j < arrivals.length; j++) {
+            if (arrivals[j] <= time && departures[j] >= time) inside++;
+        }
+        best = Math.max(best, inside);
+    }
+    return best;
+}
+
+console.log(minPlatforms([900, 940, 950, 1100, 1500, 1800], [910, 1200, 1120, 1130, 1900, 2000]));  // 3
+
+// Time Complexity: O(N^2) - every pair of trains
+// Space Complexity: O(1) - two counters
+```
+
+```python
+# Approach: Count overlaps for each train
+def min_platforms(arrivals, departures):
+    best = 0
+    for time in arrivals:
+        inside = 0
+        for j in range(len(arrivals)):
+            if arrivals[j] <= time and departures[j] >= time:
+                inside += 1
+        best = max(best, inside)
+    return best
+
+print(min_platforms([900, 940, 950, 1100, 1500, 1800], [910, 1200, 1120, 1130, 1900, 2000]))  # 3
+
+# Time Complexity: O(N^2) - every pair of trains
+# Space Complexity: O(1) - two counters
+```
+
+<a id="43-scheduling-and-interval-problems-q7-sweep-over-sorted-times"></a>
+
+#### 2. Sweep over sorted times **T(N log N), S(1)**
+
+Which train leaves does not matter, only that **some** train leaves. So sort arrivals and departures separately and walk through time: an arrival adds one, a departure removes one. The largest count is the answer.
+
+```javascript
+// Approach: Sweep over sorted times
+function minPlatforms(arrivals, departures) {
+    arrivals.sort((a, b) => a - b);
+    departures.sort((a, b) => a - b);
+    let i = 0, j = 0, now = 0, best = 0;
+    while (i < arrivals.length) {
+        if (arrivals[i] <= departures[j]) {
+            now++;
+            i++;
+            best = Math.max(best, now);
+        } else {
+            now--;
+            j++;
+        }
+    }
+    return best;
+}
+
+console.log(minPlatforms([900, 940, 950, 1100, 1500, 1800], [910, 1200, 1120, 1130, 1900, 2000]));  // 3
+
+// Time Complexity: O(N log N) - sorting dominates
+// Space Complexity: O(1) - sorting in place
+```
+
+```python
+# Approach: Sweep over sorted times
+def min_platforms(arrivals, departures):
+    arrivals.sort()
+    departures.sort()
+    i = j = now = best = 0
+    while i < len(arrivals):
+        if arrivals[i] <= departures[j]:
+            now += 1
+            i += 1
+            best = max(best, now)
+        else:
+            now -= 1
+            j += 1
+    return best
+
+print(min_platforms([900, 940, 950, 1100, 1500, 1800], [910, 1200, 1120, 1130, 1900, 2000]))  # 3
+
+# Time Complexity: O(N log N) - sorting dominates
+# Space Complexity: O(1) - sorting in place
+```
+
+> **Interactive animation:** `code 43-q7`
+
+---
+
+<a id="44-greedy-algorithms-hard"></a>
+
+## 44. Greedy Algorithms: Hard
+
+### Theory
+
+The greedy idea is less visible here. Keep a **range of possibilities** instead of one value, or solve the problem from both sides and combine.
+
+1. **Range of states**: if a symbol can mean several things, keep the smallest and the largest possible value.
+2. **Two passes**: rules about the left and the right neighbour are easier one at a time.
+3. **Levels**: "fewest jumps" is a breadth first search, but the levels are simple index ranges.
+
+> **Analogy** 🍪
+>
+> **Picture it — a weather forecast**
+>
+> You do not know tomorrow's exact temperature, but you know it is between 10 and 15 degrees. Keeping the range is enough to answer "will it freeze?", without following every possible day.
+
+```javascript
+function possibleDepths(s) {
+    const ranges = [];
+    let low = 0, high = 0;
+    for (const ch of s) {
+        low += ch === "(" ? 1 : -1;
+        high += ch === ")" ? -1 : 1;
+        low = Math.max(low, 0);
+        ranges.push([low, high]);
+    }
+    return ranges;
+}
+
+console.log(possibleDepths("(*)"));  // [ [ 1, 1 ], [ 0, 2 ], [ 0, 1 ] ]
+```
+
+```python
+def possible_depths(s):
+    ranges = []
+    low = high = 0
+    for ch in s:
+        low += 1 if ch == "(" else -1
+        high += -1 if ch == ")" else 1
+        low = max(low, 0)
+        ranges.append([low, high])
+    return ranges
+
+print(possible_depths("(*)"))  # [[1, 1], [0, 2], [0, 1]]
+```
+
+> **Interactive animation:** `code 44-c1`
+
+> **Tip**
+>
+> If a rule looks in two directions, write one loop per direction and take the maximum of both results.
+
+> **Key idea**
+>
+> Keep ranges, use two passes, or think in levels.
+
+### Questions
+
+1. Valid Parenthesis Checker (Pro)
+
+`s` contains `(`, `)` and `*`. A star can be `(`, `)` or empty. Return whether `s` can be balanced.
+
+```text
+"(*))" -> true      "(*()" -> true      ")*(" -> false
+```
+
+<a id="44-greedy-algorithms-hard-q1-range-of-open-brackets"></a>
+
+#### 1. Range of open brackets **T(N), S(1)**
+
+Trying all meanings of the stars is exponential. Instead keep the smallest and the largest number of brackets that may be open. If the largest falls below zero, there are too many `)`. The smallest is never below zero, because a star does not have to be `)`. At the end, zero must be possible.
+
+```javascript
+// Approach: Range of open brackets
+function checkValidString(s) {
+    let low = 0, high = 0;
+    for (const ch of s) {
+        if (ch === "(") { low++; high++; }
+        else if (ch === ")") { low--; high--; }
+        else { low--; high++; }
+        if (high < 0) return false;
+        low = Math.max(low, 0);
+    }
+    return low === 0;
+}
+
+console.log(checkValidString("(*))"));  // true
+console.log(checkValidString("(*()"));  // true
+console.log(checkValidString(")*("));  // false
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two numbers
+```
+
+```python
+# Approach: Range of open brackets
+def check_valid_string(s):
+    low = high = 0
+    for ch in s:
+        if ch == "(":
+            low += 1
+            high += 1
+        elif ch == ")":
+            low -= 1
+            high -= 1
+        else:
+            low -= 1
+            high += 1
+        if high < 0:
+            return False
+        low = max(low, 0)
+    return low == 0
+
+print(check_valid_string("(*))"))  # True
+print(check_valid_string("(*()"))  # True
+print(check_valid_string(")*("))  # False
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two numbers
+```
+
+> **Interactive animation:** `code 44-q1`
+
+2. Candy (Pro)
+
+Children stand in a row. Each gets at least one candy, and a child with a higher rating than a direct neighbour gets more candies than that neighbour. Return the smallest total.
+
+```text
+[1, 0, 2] -> 5   (2, 1, 2)      [1, 2, 2] -> 4   (1, 2, 1)
+```
+
+<a id="44-greedy-algorithms-hard-q2-two-passes"></a>
+
+#### 1. Two passes **T(N), S(N)**
+
+Look at one neighbour at a time. From left to right, a child with a higher rating than the left neighbour gets one more. From right to left, do the same for the right neighbour, but never reduce: take the larger of both needs.
+
+```javascript
+// Approach: Two passes
+function candy(ratings) {
+    const n = ratings.length;
+    const give = Array(n).fill(1);
+    for (let i = 1; i < n; i++) {
+        if (ratings[i] > ratings[i - 1]) give[i] = give[i - 1] + 1;
+    }
+    for (let i = n - 2; i >= 0; i--) {
+        if (ratings[i] > ratings[i + 1]) give[i] = Math.max(give[i], give[i + 1] + 1);
+    }
+    return give.reduce((a, b) => a + b, 0);
+}
+
+console.log(candy([1, 0, 2]));  // 5
+console.log(candy([1, 2, 2]));  // 4
+console.log(candy([1, 3, 4, 5, 2]));  // 11
+
+// Time Complexity: O(N) - two passes
+// Space Complexity: O(N) - one number per child
+```
+
+```python
+# Approach: Two passes
+def candy(ratings):
+    n = len(ratings)
+    give = [1] * n
+    for i in range(1, n):
+        if ratings[i] > ratings[i - 1]:
+            give[i] = give[i - 1] + 1
+    for i in range(n - 2, -1, -1):
+        if ratings[i] > ratings[i + 1]:
+            give[i] = max(give[i], give[i + 1] + 1)
+    return sum(give)
+
+print(candy([1, 0, 2]))  # 5
+print(candy([1, 2, 2]))  # 4
+print(candy([1, 3, 4, 5, 2]))  # 11
+
+# Time Complexity: O(N) - two passes
+# Space Complexity: O(N) - one number per child
+```
+
+> **Interactive animation:** `code 44-q2`
+
+3. Jump Game II (Pro)
+
+`nums[i]` is the longest jump from index `i`. The last index is always reachable. Return the smallest number of jumps.
+
+```text
+[2, 3, 1, 1, 4] -> 2   (0 -> 1 -> 4)
+```
+
+<a id="44-greedy-algorithms-hard-q3-jump-by-levels"></a>
+
+#### 1. Jump by levels **T(N), S(1)**
+
+All indexes that you can reach with `k` jumps form one range. While you walk through this range, note the farthest index that one more jump can reach. At the end of the range you must jump: count it, and the farthest index is the end of the next range.
+
+```javascript
+// Approach: Jump by levels
+function minJumps(nums) {
+    let jumps = 0, end = 0, farthest = 0;
+    for (let i = 0; i < nums.length - 1; i++) {
+        farthest = Math.max(farthest, i + nums[i]);
+        if (i === end) {
+            jumps++;
+            end = farthest;
+        }
+    }
+    return jumps;
+}
+
+console.log(minJumps([2, 3, 1, 1, 4]));  // 2
+console.log(minJumps([1, 1, 1]));  // 2
+console.log(minJumps([0]));  // 0
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - three numbers
+```
+
+```python
+# Approach: Jump by levels
+def min_jumps(nums):
+    jumps = end = farthest = 0
+    for i in range(len(nums) - 1):
+        farthest = max(farthest, i + nums[i])
+        if i == end:
+            jumps += 1
+            end = farthest
+    return jumps
+
+print(min_jumps([2, 3, 1, 1, 4]))  # 2
+print(min_jumps([1, 1, 1]))  # 2
+print(min_jumps([0]))  # 0
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - three numbers
+```
+
+> **Interactive animation:** `code 44-q3`
+
+<a id="unit-11"></a>
+
+## Unit 11 — Sliding Window / 2 Pointer
+
+Two borders that only move forward turn many quadratic scans into linear ones.
+
+---
+
+<a id="45-pattern-and-template"></a>
+
+## 45. Pattern and Template
+
+### Theory
+
+A window is a contiguous part of an array or string between two borders. Both borders only move forward, so all windows together cost linear time instead of quadratic.
+
+- **All subarrays** `O(N^2)` <!-- bad -->
+- **Sliding window** `O(N)` <!-- great -->
+- **Extra memory** `small` <!-- good -->
+
+<a id="45-pattern-and-template-theory-notes"></a>
+
+#### Theory
+
+There are four patterns. Decide first which one you have, and then the code is almost fixed.
+
+1. **Constant window**: the size `k` is given. Add the new item, remove the one that falls out.
+2. **Longest valid window**: move the right border always. While the window is invalid, move the left border. Then measure.
+3. **Shortest valid window**: move the right border until the window is valid. Then shrink from the left as long as it stays valid, and measure while shrinking.
+4. **Number of windows with exactly k**: that is hard to do directly. Use `atMost(k) - atMost(k - 1)`.
+
+```text
+longest window with sum <= 14 in [2, 5, 1, 7, 10]
+
+[2] 5  1  7  10     sum 2
+[2  5] 1  7  10     sum 7
+[2  5  1] 7  10     sum 8
+[2  5  1  7] 10     sum 15  too large
+ 2 [5  1  7] 10     sum 13  length 3
+```
+
+```javascript
+function longestAtMost(nums, limit) {
+    let left = 0, sum = 0, best = 0;
+    for (let right = 0; right < nums.length; right++) {
+        sum += nums[right];
+        while (sum > limit) sum -= nums[left++];
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}
+
+console.log(longestAtMost([2, 5, 1, 7, 10], 14));  // 3
+```
+
+```python
+def longest_at_most(nums, limit):
+    left = total = best = 0
+    for right in range(len(nums)):
+        total += nums[right]
+        while total > limit:
+            total -= nums[left]
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+
+print(longest_at_most([2, 5, 1, 7, 10], 14))  # 3
+```
+
+> **Interactive animation:** `code 45-c1`
+
+<a id="45-pattern-and-template-when-does-a-window-work"></a>
+
+#### When does a window work?
+
+1. Making the window longer must push the condition in **one** direction only, for example "the sum never gets smaller".
+2. With negative numbers this breaks: a longer window may have a smaller sum. Then use prefix sums with a map.
+3. The state of the window must be easy to update: a sum, a counter per letter, the number of different items.
+
+> **Analogy** 🪟
+>
+> **Picture it — a caterpillar**
+>
+> The head moves forward and eats. When it is too full, the tail follows until it is comfortable again. Neither end ever goes back, so the caterpillar crosses the branch only once.
+
+> **Tip**
+>
+> Say the condition as a sentence: "the window has at most two different fruits". The `while` loop is the opposite of this sentence.
+
+> **Warning**
+>
+> The loop inside the loop is not quadratic. `left` moves at most `N` times in the whole run.
+
+> **Key idea**
+>
+> Right border grows, left border repairs. Measure when the window is valid.
+
+---
+
+<a id="46-constant-window"></a>
+
+## 46. Constant Window
+
+### Theory
+
+The window has a fixed number of items. Often the window is hidden: here you take from both ends, so what is **left over** is the window.
+
+1. **Slide**: add one item, remove one item. The size never changes.
+2. **Turn the question around**: the largest sum outside is the total minus the smallest sum inside.
+
+> **Analogy** 🪟
+>
+> **Picture it — eating a chocolate bar from both ends**
+>
+> You break off `k` pieces in total, some left, some right. The middle that remains is always one contiguous block of `n - k` pieces.
+
+```javascript
+function windowSums(nums, k) {
+    const sums = [];
+    let sum = 0;
+    for (let i = 0; i < nums.length; i++) {
+        sum += nums[i];
+        if (i >= k) sum -= nums[i - k];
+        if (i >= k - 1) sums.push(sum);
+    }
+    return sums;
+}
+
+console.log(windowSums([1, 4, 2, 10, 3], 3));  // [ 7, 16, 15 ]
+```
+
+```python
+def window_sums(nums, k):
+    sums = []
+    total = 0
+    for i in range(len(nums)):
+        total += nums[i]
+        if i >= k:
+            total -= nums[i - k]
+        if i >= k - 1:
+            sums.append(total)
+    return sums
+
+print(window_sums([1, 4, 2, 10, 3], 3))  # [7, 16, 15]
+```
+
+> **Interactive animation:** `code 46-c1`
+
+> **Tip**
+>
+> When a problem removes items from the ends, look at the part that stays.
+
+> **Key idea**
+>
+> Fixed size: one in, one out.
+
+### Questions
+
+1. Maximum Points You Can Obtain from Cards (Core)
+
+Cards lie in a row. Take exactly `k` cards, each time from the left or the right end. Return the largest sum.
+
+```text
+[1, 2, 3, 4, 5, 6, 1], k = 3 -> 12   (1 + 6 + 5)
+```
+
+<a id="46-constant-window-q1-exchange-left-cards-for-right-cards"></a>
+
+#### 1. Exchange left cards for right cards **T(K), S(1)**
+
+Start with the first `k` cards. Then give back the last of them and take one from the right end instead. After `k` such exchanges you have seen every possible split.
+
+```javascript
+// Approach: Exchange left cards for right cards
+function maxScore(cards, k) {
+    let sum = 0;
+    for (let i = 0; i < k; i++) sum += cards[i];
+    let best = sum;
+    for (let i = 1; i <= k; i++) {
+        sum += cards[cards.length - i] - cards[k - i];
+        best = Math.max(best, sum);
+    }
+    return best;
+}
+
+console.log(maxScore([1, 2, 3, 4, 5, 6, 1], 3));  // 12
+console.log(maxScore([2, 2, 2], 2));  // 4
+
+// Time Complexity: O(K) - two short passes
+// Space Complexity: O(1) - one sum
+```
+
+```python
+# Approach: Exchange left cards for right cards
+def max_score(cards, k):
+    total = 0
+    for i in range(k):
+        total += cards[i]
+    best = total
+    for i in range(1, k + 1):
+        total += cards[len(cards) - i] - cards[k - i]
+        best = max(best, total)
+    return best
+
+print(max_score([1, 2, 3, 4, 5, 6, 1], 3))  # 12
+print(max_score([2, 2, 2], 2))  # 4
+
+# Time Complexity: O(K) - two short passes
+# Space Complexity: O(1) - one sum
+```
+
+> **Interactive animation:** `code 46-q1`
+
+---
+
+<a id="47-longest-and-smallest-window-problems"></a>
+
+## 47. Longest and Smallest Window Problems
+
+### Theory
+
+Six questions of the type "longest", and two of the type "shortest". The template stays, only the window state changes.
+
+1. **State** for the window: a set, a counter, or the number of zeros.
+2. **Longest**: repair while invalid, then measure.
+3. **Shortest**: measure while valid, then shrink.
+
+<a id="47-longest-and-smallest-window-problems-state-and-condition-for-each-problem"></a>
+
+#### State and condition for each problem
+
+1. No repeated letters: last position of each letter.
+2. At most `k` zeros: number of zeros.
+3. At most `k` different items: counter map, use its size.
+4. At most `k` replacements: `length - highest count <= k`.
+5. Contains all letters of `t`: number of letters still missing.
+
+> **Analogy** 🪟
+>
+> **Picture it — a guest list**
+>
+> The window is a party. A new guest always comes in at the right door. If a rule is broken, guests leave through the left door until the rule holds again, in the order in which they came.
+
+```javascript
+function windowCounts(s, size) {
+    const count = new Map(), sizes = [];
+    for (let i = 0; i < s.length; i++) {
+        count.set(s[i], (count.get(s[i]) ?? 0) + 1);
+        if (i >= size) {
+            const out = s[i - size];
+            count.set(out, count.get(out) - 1);
+            if (count.get(out) === 0) count.delete(out);
+        }
+        sizes.push(count.size);
+    }
+    return sizes;
+}
+
+console.log(windowCounts("aabac", 3));  // [ 1, 1, 2, 2, 3 ]
+```
+
+```python
+def window_counts(s, size):
+    count, sizes = {}, []
+    for i in range(len(s)):
+        count[s[i]] = count.get(s[i], 0) + 1
+        if i >= size:
+            out = s[i - size]
+            count[out] -= 1
+            if count[out] == 0:
+                del count[out]
+        sizes.append(len(count))
+    return sizes
+
+print(window_counts("aabac", 3))  # [1, 1, 2, 2, 3]
+```
+
+> **Interactive animation:** `code 47-c1`
+
+> **Tip**
+>
+> Delete a key when its count is `0`. Only then the size of the map is the number of different items.
+
+> **Warning**
+>
+> For "shortest", start the answer with infinity and check at the end whether it was ever changed.
+
+> **Key idea**
+>
+> One sentence for the condition, one variable or map for the state.
+
+### Questions
+
+1. Longest Substring Without Repeating Characters (Core)
+
+Return the length of the longest substring in which no letter appears twice.
+
+```text
+"abcabcbb" -> 3   ("abc")
+```
+
+<a id="47-longest-and-smallest-window-problems-q1-jump-behind-the-last-position"></a>
+
+#### 1. Jump behind the last position **T(N), S(K)**
+
+Remember where each letter was seen last. If the new letter is already in the window, move the left border directly behind its old position. Never move the border back: an old position outside the window does not matter.
+
+```javascript
+// Approach: Jump behind the last position
+function longestUnique(s) {
+    const last = new Map();
+    let left = 0, best = 0;
+    for (let right = 0; right < s.length; right++) {
+        const ch = s[right];
+        if (last.has(ch)) left = Math.max(left, last.get(ch) + 1);
+        last.set(ch, right);
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}
+
+console.log(longestUnique("abcabcbb"));  // 3
+console.log(longestUnique("abba"));  // 2
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(K) - last position of each different letter
+```
+
+```python
+# Approach: Jump behind the last position
+def longest_unique(s):
+    last = {}
+    left = best = 0
+    for right in range(len(s)):
+        ch = s[right]
+        if ch in last:
+            left = max(left, last[ch] + 1)
+        last[ch] = right
+        best = max(best, right - left + 1)
+    return best
+
+print(longest_unique("abcabcbb"))  # 3
+print(longest_unique("abba"))  # 2
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(K) - last position of each different letter
+```
+
+> **Interactive animation:** `code 47-q1`
+
+2. Max Consecutive Ones III (Core)
+
+You may flip at most `k` zeros to ones. Return the length of the longest run of ones.
+
+```text
+[1, 1, 0, 0, 1, 1, 1, 0], k = 1 -> 4
+```
+
+<a id="47-longest-and-smallest-window-problems-q2-at-most-k-zeros-in-the-window"></a>
+
+#### 1. At most k zeros in the window **T(N), S(1)**
+
+Do not flip anything. Ask instead: what is the longest window with at most `k` zeros? Count the zeros, and move the left border while there are too many.
+
+```javascript
+// Approach: At most k zeros in the window
+function longestOnes(nums, k) {
+    let left = 0, zeros = 0, best = 0;
+    for (let right = 0; right < nums.length; right++) {
+        if (nums[right] === 0) zeros++;
+        while (zeros > k) {
+            if (nums[left] === 0) zeros--;
+            left++;
+        }
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}
+
+console.log(longestOnes([1, 1, 0, 0, 1, 1, 1, 0], 1));  // 4
+console.log(longestOnes([0, 0, 1], 0));  // 1
+
+// Time Complexity: O(N) - both borders move at most n times
+// Space Complexity: O(1) - one counter
+```
+
+```python
+# Approach: At most k zeros in the window
+def longest_ones(nums, k):
+    left = zeros = best = 0
+    for right in range(len(nums)):
+        if nums[right] == 0:
+            zeros += 1
+        while zeros > k:
+            if nums[left] == 0:
+                zeros -= 1
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+
+print(longest_ones([1, 1, 0, 0, 1, 1, 1, 0], 1))  # 4
+print(longest_ones([0, 0, 1], 0))  # 1
+
+# Time Complexity: O(N) - both borders move at most n times
+# Space Complexity: O(1) - one counter
+```
+
+> **Interactive animation:** `code 47-q2`
+
+3. Fruit Into Baskets (Core)
+
+Trees stand in a row, each with one type of fruit. You have two baskets, each for one type. Start anywhere, take one fruit from every tree going right, and stop when a third type appears. Return the largest number of fruits.
+
+```text
+[1, 2, 3, 2, 2] -> 4   (2, 3, 2, 2)
+```
+
+<a id="47-longest-and-smallest-window-problems-q3-at-most-two-different-types"></a>
+
+#### 1. At most two different types **T(N), S(1)**
+
+Without the story: the longest window with at most two different numbers. Count the types in the window, and remove from the left while there are three.
+
+```javascript
+// Approach: At most two different types
+function totalFruit(fruits) {
+    const count = new Map();
+    let left = 0, best = 0;
+    for (let right = 0; right < fruits.length; right++) {
+        count.set(fruits[right], (count.get(fruits[right]) ?? 0) + 1);
+        while (count.size > 2) {
+            const f = fruits[left++];
+            count.set(f, count.get(f) - 1);
+            if (count.get(f) === 0) count.delete(f);
+        }
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}
+
+console.log(totalFruit([1, 2, 3, 2, 2]));  // 4
+console.log(totalFruit([1, 2, 1]));  // 3
+
+// Time Complexity: O(N) - both borders move at most n times
+// Space Complexity: O(1) - at most three map entries
+```
+
+```python
+# Approach: At most two different types
+def total_fruit(fruits):
+    count = {}
+    left = best = 0
+    for right in range(len(fruits)):
+        count[fruits[right]] = count.get(fruits[right], 0) + 1
+        while len(count) > 2:
+            f = fruits[left]
+            left += 1
+            count[f] -= 1
+            if count[f] == 0:
+                del count[f]
+        best = max(best, right - left + 1)
+    return best
+
+print(total_fruit([1, 2, 3, 2, 2]))  # 4
+print(total_fruit([1, 2, 1]))  # 3
+
+# Time Complexity: O(N) - both borders move at most n times
+# Space Complexity: O(1) - at most three map entries
+```
+
+> **Interactive animation:** `code 47-q3`
+
+4. Longest Substring With At Most K Distinct Characters (Pro)
+
+Return the length of the longest substring with at most `k` different letters.
+
+```text
+"aababbcaacc", k = 2 -> 6   ("aababb")
+```
+
+<a id="47-longest-and-smallest-window-problems-q4-counter-map-with-a-limit"></a>
+
+#### 1. Counter map with a limit **T(N), S(K)**
+
+The fruit problem with `k` instead of 2. The size of the map is the number of different letters in the window.
+
+```javascript
+// Approach: Counter map with a limit
+function longestDistinct(s, k) {
+    const count = new Map();
+    let left = 0, best = 0;
+    for (let right = 0; right < s.length; right++) {
+        count.set(s[right], (count.get(s[right]) ?? 0) + 1);
+        while (count.size > k) {
+            const ch = s[left++];
+            count.set(ch, count.get(ch) - 1);
+            if (count.get(ch) === 0) count.delete(ch);
+        }
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}
+
+console.log(longestDistinct("aababbcaacc", 2));  // 6
+console.log(longestDistinct("abc", 1));  // 1
+
+// Time Complexity: O(N) - both borders move at most n times
+// Space Complexity: O(K) - at most k + 1 map entries
+```
+
+```python
+# Approach: Counter map with a limit
+def longest_distinct(s, k):
+    count = {}
+    left = best = 0
+    for right in range(len(s)):
+        count[s[right]] = count.get(s[right], 0) + 1
+        while len(count) > k:
+            ch = s[left]
+            left += 1
+            count[ch] -= 1
+            if count[ch] == 0:
+                del count[ch]
+        best = max(best, right - left + 1)
+    return best
+
+print(longest_distinct("aababbcaacc", 2))  # 6
+print(longest_distinct("abc", 1))  # 1
+
+# Time Complexity: O(N) - both borders move at most n times
+# Space Complexity: O(K) - at most k + 1 map entries
+```
+
+> **Interactive animation:** `code 47-q4`
+
+5. Longest Repeating Character Replacement (Pro)
+
+You may replace at most `k` letters. Return the length of the longest substring that can consist of one repeated letter.
+
+```text
+"AABABBA", k = 1 -> 4   ("AABA" -> "AAAA")
+```
+
+<a id="47-longest-and-smallest-window-problems-q5-keep-the-most-frequent-letter"></a>
+
+#### 1. Keep the most frequent letter **T(N), S(1)**
+
+In a window, keep the most frequent letter and replace all others. That costs `length - highest`. While it is more than `k`, move the left border. `highest` does not have to shrink again: only a window with a **higher** count can beat the best answer.
+
+```javascript
+// Approach: Keep the most frequent letter
+function characterReplacement(s, k) {
+    const count = new Map();
+    let left = 0, highest = 0, best = 0;
+    for (let right = 0; right < s.length; right++) {
+        count.set(s[right], (count.get(s[right]) ?? 0) + 1);
+        highest = Math.max(highest, count.get(s[right]));
+        while (right - left + 1 - highest > k) {
+            count.set(s[left], count.get(s[left]) - 1);
+            left++;
+        }
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}
+
+console.log(characterReplacement("AABABBA", 1));  // 4
+console.log(characterReplacement("ABAB", 2));  // 4
+
+// Time Complexity: O(N) - both borders move at most n times
+// Space Complexity: O(1) - at most 26 counters
+```
+
+```python
+# Approach: Keep the most frequent letter
+def character_replacement(s, k):
+    count = {}
+    left = highest = best = 0
+    for right in range(len(s)):
+        count[s[right]] = count.get(s[right], 0) + 1
+        highest = max(highest, count[s[right]])
+        while right - left + 1 - highest > k:
+            count[s[left]] -= 1
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+
+print(character_replacement("AABABBA", 1))  # 4
+print(character_replacement("ABAB", 2))  # 4
+
+# Time Complexity: O(N) - both borders move at most n times
+# Space Complexity: O(1) - at most 26 counters
+```
+
+> **Interactive animation:** `code 47-q5`
+
+6. Minimum Window Substring (Pro)
+
+Return the shortest substring of `s` that contains all letters of `t`, including repeated ones. Return `""` if there is none.
+
+```text
+s = "ADOBECODEBANC", t = "ABC" -> "BANC"
+```
+
+<a id="47-longest-and-smallest-window-problems-q6-count-the-missing-letters"></a>
+
+#### 1. Count the missing letters **T(N + M), S(K)**
+
+`need` stores how many of each letter are still needed. It may become negative when the window has more than enough. `missing` counts the letters that are really missing. When it is `0`, the window is valid: measure it, then shrink from the left until a needed letter is lost.
+
+```javascript
+// Approach: Count the missing letters
+function minWindow(s, t) {
+    const need = new Map();
+    for (const ch of t) need.set(ch, (need.get(ch) ?? 0) + 1);
+    let missing = t.length, left = 0, start = 0, best = Infinity;
+    for (let right = 0; right < s.length; right++) {
+        const ch = s[right];
+        if (need.has(ch)) {
+            if (need.get(ch) > 0) missing--;
+            need.set(ch, need.get(ch) - 1);
+        }
+        while (missing === 0) {
+            if (right - left + 1 < best) { best = right - left + 1; start = left; }
+            const out = s[left++];
+            if (need.has(out)) {
+                need.set(out, need.get(out) + 1);
+                if (need.get(out) > 0) missing++;
+            }
+        }
+    }
+    return best === Infinity ? "" : s.slice(start, start + best);
+}
+
+console.log(minWindow("ADOBECODEBANC", "ABC"));  // BANC
+console.log(minWindow("a", "aa") === "");  // true
+
+// Time Complexity: O(N + M) - both borders move at most n times
+// Space Complexity: O(K) - one counter per different letter of t
+```
+
+```python
+# Approach: Count the missing letters
+def min_window(s, t):
+    need = {}
+    for ch in t:
+        need[ch] = need.get(ch, 0) + 1
+    missing, left, start, best = len(t), 0, 0, float("inf")
+    for right in range(len(s)):
+        ch = s[right]
+        if ch in need:
+            if need[ch] > 0:
+                missing -= 1
+            need[ch] -= 1
+        while missing == 0:
+            if right - left + 1 < best:
+                best = right - left + 1
+                start = left
+            out = s[left]
+            left += 1
+            if out in need:
+                need[out] += 1
+                if need[out] > 0:
+                    missing += 1
+    return "" if best == float("inf") else s[start:start + best]
+
+print(min_window("ADOBECODEBANC", "ABC"))  # BANC
+print(min_window("a", "aa") == "")  # True
+
+# Time Complexity: O(N + M) - both borders move at most n times
+# Space Complexity: O(K) - one counter per different letter of t
+```
+
+> **Interactive animation:** `code 47-q6`
+
+7. Minimum Window Subsequence (Pro)
+
+Return the shortest substring of `s` that contains `t` as a **subsequence**: all letters in the same order, with gaps allowed. If several are equally short, return the first.
+
+```text
+s = "abcdebdde", t = "bde" -> "bcde"
+```
+
+<a id="47-longest-and-smallest-window-problems-q7-forward-to-find-backward-to-shrink"></a>
+
+#### 1. Forward to find, backward to shrink **T(N * M), S(1)**
+
+Go forward and match the letters of `t` in order. When `t` is complete, you know the end. Now go **backward** from there and match `t` from its last letter: this gives the latest possible start. Then continue the search one step behind this start.
+
+```javascript
+// Approach: Forward to find, backward to shrink
+function minSubsequenceWindow(s, t) {
+    let best = "", i = 0, j = 0;
+    while (i < s.length) {
+        if (s[i] === t[j]) j++;
+        if (j === t.length) {
+            const end = i + 1;
+            while (j > 0) {
+                if (s[i] === t[j - 1]) j--;
+                i--;
+            }
+            i++;
+            if (best === "" || end - i < best.length) best = s.slice(i, end);
+        }
+        i++;
+    }
+    return best;
+}
+
+console.log(minSubsequenceWindow("abcdebdde", "bde"));  // bcde
+console.log(minSubsequenceWindow("abc", "x") === "");  // true
+
+// Time Complexity: O(N * M) - for each end, the way back may be long
+// Space Complexity: O(1) - two positions
+```
+
+```python
+# Approach: Forward to find, backward to shrink
+def min_subsequence_window(s, t):
+    best, i, j = "", 0, 0
+    while i < len(s):
+        if s[i] == t[j]:
+            j += 1
+        if j == len(t):
+            end = i + 1
+            while j > 0:
+                if s[i] == t[j - 1]:
+                    j -= 1
+                i -= 1
+            i += 1
+            if best == "" or end - i < len(best):
+                best = s[i:end]
+        i += 1
+    return best
+
+print(min_subsequence_window("abcdebdde", "bde"))  # bcde
+print(min_subsequence_window("abc", "x") == "")  # True
+
+# Time Complexity: O(N * M) - for each end, the way back may be long
+# Space Complexity: O(1) - two positions
+```
+
+> **Interactive animation:** `code 47-q7`
+
+---
+
+<a id="48-counting-subarrays-substrings-problems"></a>
+
+## 48. Counting Subarrays / Substrings Problems
+
+### Theory
+
+Now you count windows instead of measuring them. Two ideas do the work.
+
+1. **All windows that end here**: if the window from `left` to `right` is valid and every shorter one too, it adds `right - left + 1` windows.
+2. **Exactly = at most minus at most**: `exactly(k) = atMost(k) - atMost(k - 1)`.
+3. **Last positions**: for "contains all", the smallest last position decides how many starts are possible.
+
+```text
+windows ending at index 3, left border at 1
+
+index    0  1  2  3
+            [------]      three windows:
+               [---]      [1..3], [2..3], [3..3]
+                  []
+```
+
+> **Analogy** 🪟
+>
+> **Picture it — counting people by age**
+>
+> It is hard to count everybody who is exactly 30 in a list that only says "at most". But "at most 30" minus "at most 29" gives the number at once.
+
+```javascript
+function windowsEndingHere(left, right) {
+    const list = [];
+    for (let start = left; start <= right; start++) list.push([start, right]);
+    return list;
+}
+
+console.log(windowsEndingHere(1, 3));  // [ [ 1, 3 ], [ 2, 3 ], [ 3, 3 ] ]
+```
+
+```python
+def windows_ending_here(left, right):
+    result = []
+    for start in range(left, right + 1):
+        result.append([start, right])
+    return result
+
+print(windows_ending_here(1, 3))  # [[1, 3], [2, 3], [3, 3]]
+```
+
+> **Interactive animation:** `code 48-c1`
+
+> **Tip**
+>
+> If the question says "exactly k", write `atMost` first and test it alone.
+
+> **Warning**
+>
+> `atMost(-1)` must return `0`. Handle it at the start, or the left border runs out of the array.
+
+> **Key idea**
+>
+> Count all windows that end at each position, and turn "exactly" into "at most".
+
+### Questions
+
+1. Number of Substrings Containing All Three Characters (Core)
+
+`s` contains only `a`, `b` and `c`. Return how many substrings contain each of them at least once.
+
+```text
+"abcabc" -> 10
+```
+
+<a id="48-counting-subarrays-substrings-problems-q1-smallest-last-position"></a>
+
+#### 1. Smallest last position **T(N), S(1)**
+
+Fix the end. The substring must reach back to the **oldest** of the three last positions. Every start from index 0 up to there works, and that gives `min(last) + 1` substrings.
+
+```javascript
+// Approach: Smallest last position
+function countAllThree(s) {
+    const last = [-1, -1, -1];
+    let count = 0;
+    for (let i = 0; i < s.length; i++) {
+        last[s.charCodeAt(i) - 97] = i;
+        count += Math.min(...last) + 1;
+    }
+    return count;
+}
+
+console.log(countAllThree("abcabc"));  // 10
+console.log(countAllThree("aaacb"));  // 3
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - three positions
+```
+
+```python
+# Approach: Smallest last position
+def count_all_three(s):
+    last = [-1, -1, -1]
+    count = 0
+    for i in range(len(s)):
+        last[ord(s[i]) - 97] = i
+        count += min(last) + 1
+    return count
+
+print(count_all_three("abcabc"))  # 10
+print(count_all_three("aaacb"))  # 3
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - three positions
+```
+
+> **Interactive animation:** `code 48-q1`
+
+2. Binary Subarrays With Sum (Core)
+
+`nums` contains only 0 and 1. Return how many subarrays have the sum `goal`.
+
+```text
+[1, 0, 1, 0, 1], goal = 2 -> 4
+```
+
+<a id="48-counting-subarrays-substrings-problems-q2-at-most-goal-minus-at-most-goal-1"></a>
+
+#### 1. At most goal minus at most goal - 1 **T(N), S(1)**
+
+A window with the exact sum is hard to control, because zeros do not change the sum. "At most" is easy: shrink while the sum is too large, and add all windows that end here.
+
+```javascript
+// Approach: At most goal minus at most goal - 1
+function countBinary(nums, goal) {
+    const atMost = (limit) => {
+        if (limit < 0) return 0;
+        let left = 0, sum = 0, count = 0;
+        for (let right = 0; right < nums.length; right++) {
+            sum += nums[right];
+            while (sum > limit) sum -= nums[left++];
+            count += right - left + 1;
+        }
+        return count;
+    };
+    return atMost(goal) - atMost(goal - 1);
+}
+
+console.log(countBinary([1, 0, 1, 0, 1], 2));  // 4
+console.log(countBinary([0, 0, 0, 0, 0], 0));  // 15
+
+// Time Complexity: O(N) - two window passes
+// Space Complexity: O(1) - two numbers
+```
+
+```python
+# Approach: At most goal minus at most goal - 1
+def count_binary(nums, goal):
+    def at_most(limit):
+        if limit < 0:
+            return 0
+        left = total = count = 0
+        for right in range(len(nums)):
+            total += nums[right]
+            while total > limit:
+                total -= nums[left]
+                left += 1
+            count += right - left + 1
+        return count
+
+    return at_most(goal) - at_most(goal - 1)
+
+print(count_binary([1, 0, 1, 0, 1], 2))  # 4
+print(count_binary([0, 0, 0, 0, 0], 0))  # 15
+
+# Time Complexity: O(N) - two window passes
+# Space Complexity: O(1) - two numbers
+```
+
+> **Interactive animation:** `code 48-q2`
+
+3. Count number of Nice subarrays (Pro)
+
+A subarray is nice if it has exactly `k` odd numbers. Return the number of nice subarrays.
+
+```text
+[1, 1, 2, 1, 1], k = 3 -> 2
+```
+
+<a id="48-counting-subarrays-substrings-problems-q3-the-same-problem-with-odd-numbers"></a>
+
+#### 1. The same problem with odd numbers **T(N), S(1)**
+
+Replace each number by its remainder by 2. Then "exactly `k` odd numbers" is "sum exactly `k`" in a binary array.
+
+```javascript
+// Approach: The same problem with odd numbers
+function niceSubarrays(nums, k) {
+    const atMost = (limit) => {
+        if (limit < 0) return 0;
+        let left = 0, odd = 0, count = 0;
+        for (let right = 0; right < nums.length; right++) {
+            odd += nums[right] % 2;
+            while (odd > limit) odd -= nums[left++] % 2;
+            count += right - left + 1;
+        }
+        return count;
+    };
+    return atMost(k) - atMost(k - 1);
+}
+
+console.log(niceSubarrays([1, 1, 2, 1, 1], 3));  // 2
+console.log(niceSubarrays([2, 4, 6], 1));  // 0
+
+// Time Complexity: O(N) - two window passes
+// Space Complexity: O(1) - two numbers
+```
+
+```python
+# Approach: The same problem with odd numbers
+def nice_subarrays(nums, k):
+    def at_most(limit):
+        if limit < 0:
+            return 0
+        left = odd = count = 0
+        for right in range(len(nums)):
+            odd += nums[right] % 2
+            while odd > limit:
+                odd -= nums[left] % 2
+                left += 1
+            count += right - left + 1
+        return count
+
+    return at_most(k) - at_most(k - 1)
+
+print(nice_subarrays([1, 1, 2, 1, 1], 3))  # 2
+print(nice_subarrays([2, 4, 6], 1))  # 0
+
+# Time Complexity: O(N) - two window passes
+# Space Complexity: O(1) - two numbers
+```
+
+> **Interactive animation:** `code 48-q3`
+
+4. Subarrays with K Different Integers (Pro)
+
+Return how many subarrays have exactly `k` different numbers.
+
+```text
+[1, 2, 1, 2, 3], k = 2 -> 7
+```
+
+<a id="48-counting-subarrays-substrings-problems-q4-at-most-k-different-minus-at-most-k-1"></a>
+
+#### 1. At most k different minus at most k - 1 **T(N), S(N)**
+
+The window "at most `k` different" comes from the fruit problem. Count all windows that end at each position, once for `k` and once for `k - 1`.
+
+```javascript
+// Approach: At most k different minus at most k - 1
+function exactlyDistinct(nums, k) {
+    const atMost = (limit) => {
+        const seen = new Map();
+        let left = 0, count = 0;
+        for (let right = 0; right < nums.length; right++) {
+            seen.set(nums[right], (seen.get(nums[right]) ?? 0) + 1);
+            while (seen.size > limit) {
+                const x = nums[left++];
+                seen.set(x, seen.get(x) - 1);
+                if (seen.get(x) === 0) seen.delete(x);
+            }
+            count += right - left + 1;
+        }
+        return count;
+    };
+    return atMost(k) - atMost(k - 1);
+}
+
+console.log(exactlyDistinct([1, 2, 1, 2, 3], 2));  // 7
+console.log(exactlyDistinct([1, 2, 1, 3, 4], 3));  // 3
+
+// Time Complexity: O(N) - two window passes
+// Space Complexity: O(N) - one counter per different number
+```
+
+```python
+# Approach: At most k different minus at most k - 1
+def exactly_distinct(nums, k):
+    def at_most(limit):
+        seen = {}
+        left = count = 0
+        for right in range(len(nums)):
+            seen[nums[right]] = seen.get(nums[right], 0) + 1
+            while len(seen) > limit:
+                x = nums[left]
+                left += 1
+                seen[x] -= 1
+                if seen[x] == 0:
+                    del seen[x]
+            count += right - left + 1
+        return count
+
+    return at_most(k) - at_most(k - 1)
+
+print(exactly_distinct([1, 2, 1, 2, 3], 2))  # 7
+print(exactly_distinct([1, 2, 1, 3, 4], 3))  # 3
+
+# Time Complexity: O(N) - two window passes
+# Space Complexity: O(N) - one counter per different number
+```
+
+> **Interactive animation:** `code 48-q4`
+
+<a id="unit-12"></a>
+
+## Unit 12 — Stack / Queues
+
+Last in, first out and first in, first out, plus the monotonic stack that finds the nearest larger value.
+
+---
+
+<a id="49-implementation"></a>
+
+## 49. Implementation
+
+### Theory
+
+A stack gives back the newest item first, a queue the oldest item first. Both are simple ideas, and you can build each of them from almost any other structure.
+
+- **push / pop** `O(1)` <!-- great -->
+- **enqueue / dequeue** `O(1)` <!-- great -->
+- **peek** `O(1)` <!-- great -->
+- **search** `O(N)` <!-- bad -->
+
+<a id="49-implementation-implementation-using-different-ds"></a>
+
+#### Implementation using different DS
+
+1. **Stack (LIFO)**: push and pop at the same end. Used for undo, brackets, and function calls.
+2. **Queue (FIFO)**: add at the back, remove at the front. Used for waiting lines and breadth first search.
+3. **With an array**: a stack needs one index. A queue needs two indexes and must wrap around, or it runs out of space although places are free at the front.
+4. **With a linked list**: no fixed size. A stack works at the head. A queue removes at the head and adds at the tail.
+5. **One from the other**: a stack from one queue by rotating, a queue from two stacks by pouring.
+
+```text
+stack                       queue in a circular array of size 5
+
+push ->  | 3 | -> pop        index   0   1   2   3   4
+         | 2 |                     [ 6 |   | 3 | 4 | 5 ]
+         | 1 |                           ^   ^
+                                      back   front
+```
+
+```javascript
+const stack = [];
+stack.push(1); stack.push(2); stack.push(3);
+const fromStack = [stack.pop(), stack.pop()];
+const queue = [];
+queue.push(1); queue.push(2); queue.push(3);
+const fromQueue = [queue.shift(), queue.shift()];
+console.log([fromStack, fromQueue]);  // [ [ 3, 2 ], [ 1, 2 ] ]
+```
+
+```python
+from collections import deque
+stack = []
+stack.append(1)
+stack.append(2)
+stack.append(3)
+from_stack = [stack.pop(), stack.pop()]
+queue = deque()
+queue.append(1)
+queue.append(2)
+queue.append(3)
+from_queue = [queue.popleft(), queue.popleft()]
+print([from_stack, from_queue])  # [[3, 2], [1, 2]]
+```
+
+> **Interactive animation:** `code 49-c1`
+
+> **Analogy** 🥞
+>
+> **Picture it — plates and a ticket line**
+>
+> A stack is a pile of plates: you put one on top and take the top one. A queue is the line at a ticket window: who came first is served first.
+
+> **Tip**
+>
+> Decide what the empty case returns before you write code. In this topic it is `-1`.
+
+> **Warning**
+>
+> `array.shift()` in JavaScript and `list.pop(0)` in Python move all other items. For a queue in a big loop, use an index, a linked list, or a `deque`.
+
+> **Key idea**
+>
+> Stack: one open end. Queue: in at the back, out at the front.
+
+### Questions
+
+1. Implement Stack using Arrays (Core)
+
+Build a stack with `push`, `pop`, `top` and `isEmpty` on an array.
+
+```text
+push 5, push 10, top -> 10, pop -> 10, isEmpty -> false
+```
+
+<a id="49-implementation-q1-one-index-for-the-top"></a>
+
+#### 1. One index for the top **T(1), S(N)**
+
+`topIndex` points to the last item, and `-1` means empty. A push moves it up and writes; a pop reads and moves it down. The old value may stay in the array, because nobody can reach it.
+
+```javascript
+// Approach: One index for the top
+class ArrayStack {
+    constructor() { this.items = []; this.topIndex = -1; }
+    push(x) {
+        this.topIndex++;
+        this.items[this.topIndex] = x;
+    }
+    pop() {
+        if (this.isEmpty()) return -1;
+        const x = this.items[this.topIndex];
+        this.topIndex--;
+        return x;
+    }
+    top() { return this.isEmpty() ? -1 : this.items[this.topIndex]; }
+    isEmpty() { return this.topIndex === -1; }
+}
+
+const s = new ArrayStack();
+s.push(5);
+s.push(10);
+console.log([s.top(), s.pop(), s.isEmpty(), s.pop(), s.pop()]);  // [ 10, 10, false, 5, -1 ]
+
+// Time Complexity: O(1) - per operation
+// Space Complexity: O(N) - the array
+```
+
+```python
+# Approach: One index for the top
+class ArrayStack:
+    def __init__(self):
+        self.items = []
+        self.top_index = -1
+
+    def push(self, x):
+        self.top_index += 1
+        if self.top_index == len(self.items):
+            self.items.append(x)
+        else:
+            self.items[self.top_index] = x
+
+    def pop(self):
+        if self.is_empty():
+            return -1
+        x = self.items[self.top_index]
+        self.top_index -= 1
+        return x
+
+    def top(self):
+        return -1 if self.is_empty() else self.items[self.top_index]
+
+    def is_empty(self):
+        return self.top_index == -1
+
+s = ArrayStack()
+s.push(5)
+s.push(10)
+print([s.top(), s.pop(), s.is_empty(), s.pop(), s.pop()])  # [10, 10, False, 5, -1]
+
+# Time Complexity: O(1) - per operation
+# Space Complexity: O(N) - the array
+```
+
+> **Interactive animation:** `code 49-q1`
+
+2. Implement Queue using Arrays (Core)
+
+Build a queue with a fixed array of size `capacity`.
+
+```text
+capacity 3: push 1, 2, 3, pop -> 1, push 4 fits again
+```
+
+<a id="49-implementation-q2-circular-array"></a>
+
+#### 1. Circular array **T(1), S(N)**
+
+Keep the index of the front and the number of items. The place for a new item is `(front + size) % capacity`. The remainder lets the queue continue at index 0, so freed places are used again.
+
+```javascript
+// Approach: Circular array
+class ArrayQueue {
+    constructor(capacity) { this.items = Array(capacity).fill(null); this.front = 0; this.size = 0; }
+    push(x) {
+        if (this.size === this.items.length) return false;
+        const back = (this.front + this.size) % this.items.length;
+        this.items[back] = x;
+        this.size++;
+        return true;
+    }
+    pop() {
+        if (this.size === 0) return -1;
+        const x = this.items[this.front];
+        this.items[this.front] = null;
+        this.front = (this.front + 1) % this.items.length;
+        this.size--;
+        return x;
+    }
+}
+
+const q = new ArrayQueue(3);
+q.push(1); q.push(2); q.push(3);
+const full = q.push(9);
+const first = q.pop();
+q.push(4);
+console.log([full, first, q.pop(), q.pop(), q.pop(), q.pop()]);  // [ false, 1, 2, 3, 4, -1 ]
+
+// Time Complexity: O(1) - per operation
+// Space Complexity: O(N) - the array
+```
+
+```python
+# Approach: Circular array
+class ArrayQueue:
+    def __init__(self, capacity):
+        self.items = [None] * capacity
+        self.front = 0
+        self.size = 0
+
+    def push(self, x):
+        if self.size == len(self.items):
+            return False
+        back = (self.front + self.size) % len(self.items)
+        self.items[back] = x
+        self.size += 1
+        return True
+
+    def pop(self):
+        if self.size == 0:
+            return -1
+        x = self.items[self.front]
+        self.items[self.front] = None
+        self.front = (self.front + 1) % len(self.items)
+        self.size -= 1
+        return x
+
+q = ArrayQueue(3)
+q.push(1)
+q.push(2)
+q.push(3)
+full = q.push(9)
+first = q.pop()
+q.push(4)
+print([full, first, q.pop(), q.pop(), q.pop(), q.pop()])  # [False, 1, 2, 3, 4, -1]
+
+# Time Complexity: O(1) - per operation
+# Space Complexity: O(N) - the array
+```
+
+> **Interactive animation:** `code 49-q2`
+
+3. Implement Stack using Queue (Core)
+
+Build a stack that uses only queue operations: add at the back, remove at the front.
+
+```text
+push 1, 2, 3 -> queue holds 3, 2, 1
+```
+
+<a id="49-implementation-q3-rotate-after-every-push"></a>
+
+#### 1. Rotate after every push **T(N), S(N)**
+
+After adding the new item, move all older items from the front to the back. The newest item is then at the front, where the queue removes. So the queue always holds the stack order.
+
+```javascript
+// Approach: Rotate after every push
+class QueueStack {
+    constructor() { this.queue = []; }
+    push(x) {
+        this.queue.push(x);
+        for (let i = 1; i < this.queue.length; i++) {
+            this.queue.push(this.queue.shift());
+        }
+    }
+    pop() { return this.queue.length ? this.queue.shift() : -1; }
+    top() { return this.queue.length ? this.queue[0] : -1; }
+}
+
+const s = new QueueStack();
+s.push(1);
+s.push(2);
+s.push(3);
+console.log([s.top(), s.pop(), s.pop(), s.pop(), s.pop()]);  // [ 3, 3, 2, 1, -1 ]
+
+// Time Complexity: O(N) - push is linear, pop and top are constant
+// Space Complexity: O(N) - the queue
+```
+
+```python
+# Approach: Rotate after every push
+from collections import deque
+
+class QueueStack:
+    def __init__(self):
+        self.queue = deque()
+
+    def push(self, x):
+        self.queue.append(x)
+        for _ in range(len(self.queue) - 1):
+            self.queue.append(self.queue.popleft())
+
+    def pop(self):
+        return self.queue.popleft() if self.queue else -1
+
+    def top(self):
+        return self.queue[0] if self.queue else -1
+
+s = QueueStack()
+s.push(1)
+s.push(2)
+s.push(3)
+print([s.top(), s.pop(), s.pop(), s.pop(), s.pop()])  # [3, 3, 2, 1, -1]
+
+# Time Complexity: O(N) - push is linear, pop and top are constant
+# Space Complexity: O(N) - the queue
+```
+
+> **Interactive animation:** `code 49-q3`
+
+4. Implement Queue using Stack (Core)
+
+Build a queue from two stacks.
+
+```text
+push 1, push 2, pop -> 1, push 3, pop -> 2
+```
+
+<a id="49-implementation-q4-pour-only-when-needed"></a>
+
+#### 1. Pour only when needed **T(1), S(N)**
+
+New items go to the stack `input`. To remove, take from the stack `output`. If `output` is empty, pour everything from `input` into it: pouring turns the order around, so the oldest item is on top. Never pour while `output` still has items.
+
+```javascript
+// Approach: Pour only when needed
+class StackQueue {
+    constructor() { this.input = []; this.output = []; }
+    push(x) { this.input.push(x); }
+    pop() {
+        this.pour();
+        return this.output.length ? this.output.pop() : -1;
+    }
+    peek() {
+        this.pour();
+        return this.output.length ? this.output[this.output.length - 1] : -1;
+    }
+    pour() {
+        if (this.output.length > 0) return;
+        while (this.input.length > 0) this.output.push(this.input.pop());
+    }
+}
+
+const q = new StackQueue();
+q.push(1);
+q.push(2);
+const first = q.pop();
+q.push(3);
+console.log([first, q.peek(), q.pop(), q.pop(), q.pop()]);  // [ 1, 2, 2, 3, -1 ]
+
+// Time Complexity: O(1) - per operation on average: every item is moved once
+// Space Complexity: O(N) - two stacks
+```
+
+```python
+# Approach: Pour only when needed
+class StackQueue:
+    def __init__(self):
+        self.input = []
+        self.output = []
+
+    def push(self, x):
+        self.input.append(x)
+
+    def pop(self):
+        self.pour()
+        return self.output.pop() if self.output else -1
+
+    def peek(self):
+        self.pour()
+        return self.output[-1] if self.output else -1
+
+    def pour(self):
+        if self.output:
+            return
+        while self.input:
+            self.output.append(self.input.pop())
+
+q = StackQueue()
+q.push(1)
+q.push(2)
+first = q.pop()
+q.push(3)
+print([first, q.peek(), q.pop(), q.pop(), q.pop()])  # [1, 2, 2, 3, -1]
+
+# Time Complexity: O(1) - per operation on average: every item is moved once
+# Space Complexity: O(N) - two stacks
+```
+
+> **Interactive animation:** `code 49-q4`
+
+5. Implement stack using Linkedlist (Core)
+
+Build a stack with linked nodes.
+
+```text
+push 3, push 7, pop -> 7, top -> 3
+```
+
+<a id="49-implementation-q5-the-head-is-the-top"></a>
+
+#### 1. The head is the top **T(1), S(N)**
+
+Inserting and deleting at the head of a list takes one step. So the head is the top of the stack, and there is no size limit.
+
+```javascript
+// Approach: The head is the top
+class Node {
+    constructor(val, next) { this.val = val; this.next = next; }
+}
+
+class LinkedStack {
+    constructor() { this.head = null; }
+    push(x) { this.head = new Node(x, this.head); }
+    pop() {
+        if (!this.head) return -1;
+        const x = this.head.val;
+        this.head = this.head.next;
+        return x;
+    }
+    top() { return this.head ? this.head.val : -1; }
+}
+
+const s = new LinkedStack();
+s.push(3);
+s.push(7);
+console.log([s.pop(), s.top(), s.pop(), s.pop()]);  // [ 7, 3, 3, -1 ]
+
+// Time Complexity: O(1) - per operation
+// Space Complexity: O(N) - one node per item
+```
+
+```python
+# Approach: The head is the top
+class Node:
+    def __init__(self, val, next):
+        self.val = val
+        self.next = next
+
+class LinkedStack:
+    def __init__(self):
+        self.head = None
+
+    def push(self, x):
+        self.head = Node(x, self.head)
+
+    def pop(self):
+        if not self.head:
+            return -1
+        x = self.head.val
+        self.head = self.head.next
+        return x
+
+    def top(self):
+        return self.head.val if self.head else -1
+
+s = LinkedStack()
+s.push(3)
+s.push(7)
+print([s.pop(), s.top(), s.pop(), s.pop()])  # [7, 3, 3, -1]
+
+# Time Complexity: O(1) - per operation
+# Space Complexity: O(N) - one node per item
+```
+
+> **Interactive animation:** `code 49-q5`
+
+6. Implement queue using Linkedlist (Core)
+
+Build a queue with linked nodes.
+
+```text
+push 3, push 7, pop -> 3, pop -> 7
+```
+
+<a id="49-implementation-q6-remove-at-the-head-add-at-the-tail"></a>
+
+#### 1. Remove at the head, add at the tail **T(1), S(N)**
+
+Keep two references. Adding behind the tail and removing the head both take one step. When the last item leaves, the tail must become `null` too.
+
+```javascript
+// Approach: Remove at the head, add at the tail
+class Node {
+    constructor(val) { this.val = val; this.next = null; }
+}
+
+class LinkedQueue {
+    constructor() { this.head = null; this.tail = null; }
+    push(x) {
+        const node = new Node(x);
+        if (this.tail) this.tail.next = node;
+        else this.head = node;
+        this.tail = node;
+    }
+    pop() {
+        if (!this.head) return -1;
+        const x = this.head.val;
+        this.head = this.head.next;
+        if (!this.head) this.tail = null;
+        return x;
+    }
+}
+
+const q = new LinkedQueue();
+q.push(3);
+q.push(7);
+const out = [q.pop(), q.pop(), q.pop()];
+q.push(9);
+console.log([...out, q.pop()]);  // [ 3, 7, -1, 9 ]
+
+// Time Complexity: O(1) - per operation
+// Space Complexity: O(N) - one node per item
+```
+
+```python
+# Approach: Remove at the head, add at the tail
+class Node:
+    def __init__(self, val):
+        self.val = val
+        self.next = None
+
+class LinkedQueue:
+    def __init__(self):
+        self.head = None
+        self.tail = None
+
+    def push(self, x):
+        node = Node(x)
+        if self.tail:
+            self.tail.next = node
+        else:
+            self.head = node
+        self.tail = node
+
+    def pop(self):
+        if not self.head:
+            return -1
+        x = self.head.val
+        self.head = self.head.next
+        if not self.head:
+            self.tail = None
+        return x
+
+q = LinkedQueue()
+q.push(3)
+q.push(7)
+out = [q.pop(), q.pop(), q.pop()]
+q.push(9)
+print(out + [q.pop()])  # [3, 7, -1, 9]
+
+# Time Complexity: O(1) - per operation
+# Space Complexity: O(N) - one node per item
+```
+
+> **Interactive animation:** `code 49-q6`
+
+7. Balanced Parentheses (Core)
+
+`s` contains `()[]{}`. Return whether every bracket is closed by the same kind in the right order.
+
+```text
+"{[()]}" -> true      "([)]" -> false
+```
+
+<a id="49-implementation-q7-stack-of-open-brackets"></a>
+
+#### 1. Stack of open brackets **T(N), S(N)**
+
+The bracket opened **last** must be closed **first**: that is a stack. Push every open bracket. A closing one must match the top. At the end nothing may be left.
+
+```javascript
+// Approach: Stack of open brackets
+function isBalanced(s) {
+    const partner = { ")": "(", "]": "[", "}": "{" };
+    const stack = [];
+    for (const ch of s) {
+        if (!(ch in partner)) stack.push(ch);
+        else if (stack.pop() !== partner[ch]) return false;
+    }
+    return stack.length === 0;
+}
+
+console.log(isBalanced("{[()]}"));  // true
+console.log(isBalanced("([)]"));  // false
+console.log(isBalanced("(("));  // false
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - at most all brackets
+```
+
+```python
+# Approach: Stack of open brackets
+def is_balanced(s):
+    partner = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in s:
+        if ch not in partner:
+            stack.append(ch)
+        elif not stack or stack.pop() != partner[ch]:
+            return False
+    return not stack
+
+print(is_balanced("{[()]}"))  # True
+print(is_balanced("([)]"))  # False
+print(is_balanced("(("))  # False
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - at most all brackets
+```
+
+> **Interactive animation:** `code 49-q7`
+
+---
+
+<a id="50-prefix-infix-and-postfix-conversions"></a>
+
+## 50. Prefix, Infix and Postfix Conversions
+
+### Theory
+
+There are three ways to write an expression. **Infix** `a+b` is for people; **prefix** `+ab` and **postfix** `ab+` need no brackets and no priorities, so they are easy for a computer.
+
+1. **From infix**: a stack holds the operators that are still waiting. An operator leaves the stack when a weaker one, or an equally strong one, arrives.
+2. **From postfix**: read from the **left**. An operator takes the last two results from the stack.
+3. **From prefix**: read from the **right**. The first item you take is then the left operand.
+4. **Priority**: `^` before `*` and `/` before `+` and `-`. `^` groups from the right: `a^b^c = a^(b^c)`.
+
+```text
+infix     (a+b)*c
+prefix    *+abc
+postfix   ab+c*
+```
+
+> **Analogy** 🥞
+>
+> **Picture it — a waiting room for operators**
+>
+> Operands walk straight through. Operators sit down and wait for their right operand. When a less important operator comes in, all more important ones must leave first.
+
+```javascript
+function evaluatePostfix(tokens) {
+    const stack = [];
+    const apply = { "+": (a, b) => a + b, "-": (a, b) => a - b, "*": (a, b) => a * b };
+    for (const t of tokens) {
+        if (t in apply) {
+            const b = stack.pop(), a = stack.pop();
+            stack.push(apply[t](a, b));
+        } else {
+            stack.push(Number(t));
+        }
+    }
+    return stack[0];
+}
+
+console.log(evaluatePostfix(["2", "3", "+", "4", "*"]));  // 20
+```
+
+```python
+def evaluate_postfix(tokens):
+    stack = []
+    apply = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b}
+    for t in tokens:
+        if t in apply:
+            b = stack.pop()
+            a = stack.pop()
+            stack.append(apply[t](a, b))
+        else:
+            stack.append(int(t))
+    return stack[0]
+
+print(evaluate_postfix(["2", "3", "+", "4", "*"]))  # 20
+```
+
+> **Interactive animation:** `code 50-c1`
+
+> **Tip**
+>
+> For the four conversions between prefix and postfix, the stack holds **finished texts**, not single letters.
+
+> **Warning**
+>
+> The order of the two operands matters. In postfix the first item you take is the **right** operand.
+
+> **Key idea**
+>
+> Infix needs an operator stack. The other forms need an operand stack and only differ in the reading direction.
+
+### Questions
+
+1. Infix to Postfix Conversion (Core)
+
+Convert an infix expression to postfix.
+
+```text
+"a+b*(c^d-e)" -> "abcd^e-*+"
+```
+
+<a id="50-prefix-infix-and-postfix-conversions-q1-operator-stack"></a>
+
+#### 1. Operator stack **T(N), S(N)**
+
+Letters go straight to the output. An operator first sends all stronger **or equal** operators from the stack to the output, then waits itself. For `^`, only stronger ones leave, because it groups from the right. A `(` waits like a wall, and a `)` empties the stack down to it.
+
+```javascript
+// Approach: Operator stack
+function infixToPostfix(s) {
+    const level = { "+": 1, "-": 1, "*": 2, "/": 2, "^": 3 };
+    const stack = [];
+    let out = "";
+    for (const ch of s) {
+        if (ch === "(") {
+            stack.push(ch);
+        } else if (ch === ")") {
+            while (stack[stack.length - 1] !== "(") out += stack.pop();
+            stack.pop();
+        } else if (ch in level) {
+            while (stack.length && (level[stack[stack.length - 1]] > level[ch]
+                || (level[stack[stack.length - 1]] === level[ch] && ch !== "^"))) out += stack.pop();
+            stack.push(ch);
+        } else {
+            out += ch;
+        }
+    }
+    while (stack.length) out += stack.pop();
+    return out;
+}
+
+console.log(infixToPostfix("a+b*(c^d-e)"));  // abcd^e-*+
+console.log(infixToPostfix("a-b-c"));  // ab-c-
+console.log(infixToPostfix("a^b^c"));  // abc^^
+
+// Time Complexity: O(N) - every symbol is pushed and popped at most once
+// Space Complexity: O(N) - the operator stack
+```
+
+```python
+# Approach: Operator stack
+def infix_to_postfix(s):
+    level = {"+": 1, "-": 1, "*": 2, "/": 2, "^": 3}
+    stack, out = [], ""
+    for ch in s:
+        if ch == "(":
+            stack.append(ch)
+        elif ch == ")":
+            while stack[-1] != "(":
+                out += stack.pop()
+            stack.pop()
+        elif ch in level:
+            while stack and (level.get(stack[-1], 0) > level[ch]
+                             or (level.get(stack[-1], 0) == level[ch] and ch != "^")):
+                out += stack.pop()
+            stack.append(ch)
+        else:
+            out += ch
+    while stack:
+        out += stack.pop()
+    return out
+
+print(infix_to_postfix("a+b*(c^d-e)"))  # abcd^e-*+
+print(infix_to_postfix("a-b-c"))  # ab-c-
+print(infix_to_postfix("a^b^c"))  # abc^^
+
+# Time Complexity: O(N) - every symbol is pushed and popped at most once
+# Space Complexity: O(N) - the operator stack
+```
+
+> **Interactive animation:** `code 50-q1`
+
+2. Infix to Prefix Conversion (Core)
+
+Convert an infix expression to prefix.
+
+```text
+"(a+b)*c-d" -> "-*+abcd"
+```
+
+<a id="50-prefix-infix-and-postfix-conversions-q2-read-from-the-right"></a>
+
+#### 1. Read from the right **T(N), S(N)**
+
+Prefix is the mirror image of postfix. So read the text from the right, swap the roles of the brackets, and turn the result around at the end. The rule for equal operators is mirrored too: only **stronger** ones leave the stack, except for `^`, where equal ones leave as well.
+
+```javascript
+// Approach: Read from the right
+function infixToPrefix(s) {
+    const level = { "+": 1, "-": 1, "*": 2, "/": 2, "^": 3 };
+    const stack = [], out = [];
+    for (let i = s.length - 1; i >= 0; i--) {
+        const ch = s[i];
+        if (ch === ")") {
+            stack.push(ch);
+        } else if (ch === "(") {
+            while (stack[stack.length - 1] !== ")") out.push(stack.pop());
+            stack.pop();
+        } else if (ch in level) {
+            while (stack.length && (level[stack[stack.length - 1]] > level[ch]
+                || (level[stack[stack.length - 1]] === level[ch] && ch === "^"))) out.push(stack.pop());
+            stack.push(ch);
+        } else {
+            out.push(ch);
+        }
+    }
+    while (stack.length) out.push(stack.pop());
+    return out.reverse().join("");
+}
+
+console.log(infixToPrefix("(a+b)*c-d"));  // -*+abcd
+console.log(infixToPrefix("a-b-c"));  // --abc
+console.log(infixToPrefix("a^b^c"));  // ^a^bc
+
+// Time Complexity: O(N) - every symbol is pushed and popped at most once
+// Space Complexity: O(N) - the operator stack
+```
+
+```python
+# Approach: Read from the right
+def infix_to_prefix(s):
+    level = {"+": 1, "-": 1, "*": 2, "/": 2, "^": 3}
+    stack, out = [], []
+    for i in range(len(s) - 1, -1, -1):
+        ch = s[i]
+        if ch == ")":
+            stack.append(ch)
+        elif ch == "(":
+            while stack[-1] != ")":
+                out.append(stack.pop())
+            stack.pop()
+        elif ch in level:
+            while stack and (level.get(stack[-1], 0) > level[ch]
+                             or (level.get(stack[-1], 0) == level[ch] and ch == "^")):
+                out.append(stack.pop())
+            stack.append(ch)
+        else:
+            out.append(ch)
+    while stack:
+        out.append(stack.pop())
+    return "".join(out[::-1])
+
+print(infix_to_prefix("(a+b)*c-d"))  # -*+abcd
+print(infix_to_prefix("a-b-c"))  # --abc
+print(infix_to_prefix("a^b^c"))  # ^a^bc
+
+# Time Complexity: O(N) - every symbol is pushed and popped at most once
+# Space Complexity: O(N) - the operator stack
+```
+
+> **Interactive animation:** `code 50-q2`
+
+3. Prefix to Infix Conversion (Core)
+
+Convert a prefix expression to a fully bracketed infix expression.
+
+```text
+"*+ab-cd" -> "((a+b)*(c-d))"
+```
+
+<a id="50-prefix-infix-and-postfix-conversions-q3-read-from-the-right-join-two-texts"></a>
+
+#### 1. Read from the right, join two texts **T(N^2), S(N)**
+
+From the right, both operands of an operator are ready when you arrive at it. Take two texts from the stack: the **first** one is the left operand. Put brackets around the result and push it back.
+
+```javascript
+// Approach: Read from the right, join two texts
+function prefixToInfix(s) {
+    const stack = [];
+    for (let i = s.length - 1; i >= 0; i--) {
+        if (/[a-z0-9]/i.test(s[i])) {
+            stack.push(s[i]);
+        } else {
+            const left = stack.pop(), right = stack.pop();
+            stack.push(`(${left}${s[i]}${right})`);
+        }
+    }
+    return stack[0];
+}
+
+console.log(prefixToInfix("*+ab-cd"));  // ((a+b)*(c-d))
+
+// Time Complexity: O(N^2) - joining texts copies them
+// Space Complexity: O(N) - the stack of texts
+```
+
+```python
+# Approach: Read from the right, join two texts
+def prefix_to_infix(s):
+    stack = []
+    for i in range(len(s) - 1, -1, -1):
+        if s[i].isalnum():
+            stack.append(s[i])
+        else:
+            left = stack.pop()
+            right = stack.pop()
+            stack.append(f"({left}{s[i]}{right})")
+    return stack[0]
+
+print(prefix_to_infix("*+ab-cd"))  # ((a+b)*(c-d))
+
+# Time Complexity: O(N^2) - joining texts copies them
+# Space Complexity: O(N) - the stack of texts
+```
+
+> **Interactive animation:** `code 50-q3`
+
+4. Prefix to Postfix Conversion (Core)
+
+Convert a prefix expression to postfix.
+
+```text
+"*+ab-cd" -> "ab+cd-*"
+```
+
+<a id="50-prefix-infix-and-postfix-conversions-q4-read-from-the-right-operator-last"></a>
+
+#### 1. Read from the right, operator last **T(N^2), S(N)**
+
+Exactly the last solution, only the text is put together differently: left, right, operator. No brackets are needed.
+
+```javascript
+// Approach: Read from the right, operator last
+function prefixToPostfix(s) {
+    const stack = [];
+    for (let i = s.length - 1; i >= 0; i--) {
+        if (/[a-z0-9]/i.test(s[i])) {
+            stack.push(s[i]);
+        } else {
+            const left = stack.pop(), right = stack.pop();
+            stack.push(left + right + s[i]);
+        }
+    }
+    return stack[0];
+}
+
+console.log(prefixToPostfix("*+ab-cd"));  // ab+cd-*
+
+// Time Complexity: O(N^2) - joining texts copies them
+// Space Complexity: O(N) - the stack of texts
+```
+
+```python
+# Approach: Read from the right, operator last
+def prefix_to_postfix(s):
+    stack = []
+    for i in range(len(s) - 1, -1, -1):
+        if s[i].isalnum():
+            stack.append(s[i])
+        else:
+            left = stack.pop()
+            right = stack.pop()
+            stack.append(left + right + s[i])
+    return stack[0]
+
+print(prefix_to_postfix("*+ab-cd"))  # ab+cd-*
+
+# Time Complexity: O(N^2) - joining texts copies them
+# Space Complexity: O(N) - the stack of texts
+```
+
+> **Interactive animation:** `code 50-q4`
+
+5. Postfix to Infix Conversion (Core)
+
+Convert a postfix expression to a fully bracketed infix expression.
+
+```text
+"ab+cd-*" -> "((a+b)*(c-d))"
+```
+
+<a id="50-prefix-infix-and-postfix-conversions-q5-read-from-the-left-join-two-texts"></a>
+
+#### 1. Read from the left, join two texts **T(N^2), S(N)**
+
+From the left, both operands are ready when the operator comes. The top of the stack is the operand that was read last, so it is the **right** one.
+
+```javascript
+// Approach: Read from the left, join two texts
+function postfixToInfix(s) {
+    const stack = [];
+    for (const ch of s) {
+        if (/[a-z0-9]/i.test(ch)) {
+            stack.push(ch);
+        } else {
+            const right = stack.pop(), left = stack.pop();
+            stack.push(`(${left}${ch}${right})`);
+        }
+    }
+    return stack[0];
+}
+
+console.log(postfixToInfix("ab+cd-*"));  // ((a+b)*(c-d))
+
+// Time Complexity: O(N^2) - joining texts copies them
+// Space Complexity: O(N) - the stack of texts
+```
+
+```python
+# Approach: Read from the left, join two texts
+def postfix_to_infix(s):
+    stack = []
+    for ch in s:
+        if ch.isalnum():
+            stack.append(ch)
+        else:
+            right = stack.pop()
+            left = stack.pop()
+            stack.append(f"({left}{ch}{right})")
+    return stack[0]
+
+print(postfix_to_infix("ab+cd-*"))  # ((a+b)*(c-d))
+
+# Time Complexity: O(N^2) - joining texts copies them
+# Space Complexity: O(N) - the stack of texts
+```
+
+> **Interactive animation:** `code 50-q5`
+
+6. Postfix to Prefix Conversion (Core)
+
+Convert a postfix expression to prefix.
+
+```text
+"ab+cd-*" -> "*+ab-cd"
+```
+
+<a id="50-prefix-infix-and-postfix-conversions-q6-read-from-the-left-operator-first"></a>
+
+#### 1. Read from the left, operator first **T(N^2), S(N)**
+
+The same loop again. The text is now operator, left, right.
+
+```javascript
+// Approach: Read from the left, operator first
+function postfixToPrefix(s) {
+    const stack = [];
+    for (const ch of s) {
+        if (/[a-z0-9]/i.test(ch)) {
+            stack.push(ch);
+        } else {
+            const right = stack.pop(), left = stack.pop();
+            stack.push(ch + left + right);
+        }
+    }
+    return stack[0];
+}
+
+console.log(postfixToPrefix("ab+cd-*"));  // *+ab-cd
+
+// Time Complexity: O(N^2) - joining texts copies them
+// Space Complexity: O(N) - the stack of texts
+```
+
+```python
+# Approach: Read from the left, operator first
+def postfix_to_prefix(s):
+    stack = []
+    for ch in s:
+        if ch.isalnum():
+            stack.append(ch)
+        else:
+            right = stack.pop()
+            left = stack.pop()
+            stack.append(ch + left + right)
+    return stack[0]
+
+print(postfix_to_prefix("ab+cd-*"))  # *+ab-cd
+
+# Time Complexity: O(N^2) - joining texts copies them
+# Space Complexity: O(N) - the stack of texts
+```
+
+> **Interactive animation:** `code 50-q6`
+
+---
+
+<a id="51-monotonic-stack"></a>
+
+## 51. Monotonic Stack
+
+### Theory
+
+A monotonic stack keeps its items in sorted order. Before a new item is pushed, all items that break the order are removed. Each removal answers a question about the removed item.
+
+1. **Next greater**: keep a falling stack. The item that removes you is your next greater item.
+2. **Next smaller**: keep a rising stack.
+3. **Previous greater or smaller**: after the removals, the item below you in the stack is the answer.
+4. **Why linear?** Every item is pushed once and popped at most once.
+
+```text
+next greater for [4, 5, 2, 10]      stack holds values that are still waiting
+
+4        stack 4
+5        removes 4 -> next greater of 4 is 5      stack 5
+2        stack 5 2
+10       removes 2 and 5 -> both get 10           stack 10
+```
+
+> **Analogy** 🥞
+>
+> **Picture it — people in a line looking forward**
+>
+> A tall person hides all shorter people in front of them from those behind. When somebody tall arrives, the shorter ones who were waiting become unimportant: nobody will ever see them again.
+
+```javascript
+function pops(nums) {
+    const stack = [], log = [];
+    for (const x of nums) {
+        while (stack.length && stack[stack.length - 1] < x) log.push([stack.pop(), x]);
+        stack.push(x);
+    }
+    return log;   // pairs: item, its next greater item
+}
+
+console.log(pops([4, 5, 2, 10]));  // [ [ 4, 5 ], [ 2, 10 ], [ 5, 10 ] ]
+```
+
+```python
+def pops(nums):
+    stack, log = [], []
+    for x in nums:
+        while stack and stack[-1] < x:
+            log.append([stack.pop(), x])
+        stack.append(x)
+    return log   # pairs: item, its next greater item
+
+print(pops([4, 5, 2, 10]))  # [[4, 5], [2, 10], [5, 10]]
+```
+
+> **Interactive animation:** `code 51-c1`
+
+> **Tip**
+>
+> Store **indexes** in the stack, not values. From an index you get the value and also the distance.
+
+> **Warning**
+>
+> With equal values, decide between `<` and `<=`. In counting problems use a strict comparison on one side and a non-strict one on the other, or you count twice.
+
+> **Key idea**
+>
+> If a newer item is better in every way, the older one can go. The one who removes you is your answer.
+
+### Questions
+
+1. Next Greater Element (Core)
+
+For each item return the first larger item to its right, or `-1`.
+
+```text
+[1, 3, 2, 4] -> [3, 4, 4, -1]
+```
+
+<a id="51-monotonic-stack-q1-look-to-the-right"></a>
+
+#### 1. Look to the right **T(N^2), S(1)**
+
+For each item walk to the right until something larger appears.
+
+```javascript
+// Approach: Look to the right
+function nextGreater(nums) {
+    const out = Array(nums.length).fill(-1);
+    for (let i = 0; i < nums.length; i++) {
+        for (let j = i + 1; j < nums.length; j++) {
+            if (nums[j] > nums[i]) {
+                out[i] = nums[j];
+                break;
+            }
+        }
+    }
+    return out;
+}
+
+console.log(nextGreater([1, 3, 2, 4]));  // [ 3, 4, 4, -1 ]
+console.log(nextGreater([6, 8, 0, 1, 3]));  // [ 8, -1, 1, 3, -1 ]
+
+// Time Complexity: O(N^2) - every item scans the rest
+// Space Complexity: O(1) - only the answer is stored
+```
+
+```python
+# Approach: Look to the right
+def next_greater(nums):
+    out = [-1] * len(nums)
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[j] > nums[i]:
+                out[i] = nums[j]
+                break
+    return out
+
+print(next_greater([1, 3, 2, 4]))  # [3, 4, 4, -1]
+print(next_greater([6, 8, 0, 1, 3]))  # [8, -1, 1, 3, -1]
+
+# Time Complexity: O(N^2) - every item scans the rest
+# Space Complexity: O(1) - only the answer is stored
+```
+
+<a id="51-monotonic-stack-q1-falling-stack"></a>
+
+#### 2. Falling stack **T(N), S(N)**
+
+The stack holds the indexes of items that still wait for a larger one. A new item answers all smaller items at the top and removes them. Who is still waiting at the end keeps `-1`.
+
+```javascript
+// Approach: Falling stack
+function nextGreater(nums) {
+    const out = Array(nums.length).fill(-1);
+    const stack = [];
+    for (let i = 0; i < nums.length; i++) {
+        while (stack.length && nums[stack[stack.length - 1]] < nums[i]) {
+            out[stack.pop()] = nums[i];
+        }
+        stack.push(i);
+    }
+    return out;
+}
+
+console.log(nextGreater([1, 3, 2, 4]));  // [ 3, 4, 4, -1 ]
+console.log(nextGreater([6, 8, 0, 1, 3]));  // [ 8, -1, 1, 3, -1 ]
+
+// Time Complexity: O(N) - every item is pushed and popped at most once
+// Space Complexity: O(N) - the stack
+```
+
+```python
+# Approach: Falling stack
+def next_greater(nums):
+    out = [-1] * len(nums)
+    stack = []
+    for i in range(len(nums)):
+        while stack and nums[stack[-1]] < nums[i]:
+            out[stack.pop()] = nums[i]
+        stack.append(i)
+    return out
+
+print(next_greater([1, 3, 2, 4]))  # [3, 4, 4, -1]
+print(next_greater([6, 8, 0, 1, 3]))  # [8, -1, 1, 3, -1]
+
+# Time Complexity: O(N) - every item is pushed and popped at most once
+# Space Complexity: O(N) - the stack
+```
+
+> **Interactive animation:** `code 51-q1`
+
+2. Next Greater Element - 2 (Core)
+
+The array is circular: after the last item comes the first one again. Return the next larger item for each item, or `-1`.
+
+```text
+[3, 10, 4, 2, 1] -> [10, -1, 10, 3, 3]
+```
+
+<a id="51-monotonic-stack-q2-walk-around-twice"></a>
+
+#### 1. Walk around twice **T(N), S(N)**
+
+Imagine the array written twice. In the second round nothing new is pushed; the items only answer those who are still waiting. The index is `i % n`.
+
+```javascript
+// Approach: Walk around twice
+function nextGreaterCircular(nums) {
+    const n = nums.length;
+    const out = Array(n).fill(-1);
+    const stack = [];
+    for (let i = 0; i < 2 * n; i++) {
+        const x = nums[i % n];
+        while (stack.length && nums[stack[stack.length - 1]] < x) out[stack.pop()] = x;
+        if (i < n) stack.push(i);
+    }
+    return out;
+}
+
+console.log(nextGreaterCircular([3, 10, 4, 2, 1]));  // [ 10, -1, 10, 3, 3 ]
+
+// Time Complexity: O(N) - two rounds, each item is pushed once
+// Space Complexity: O(N) - the stack
+```
+
+```python
+# Approach: Walk around twice
+def next_greater_circular(nums):
+    n = len(nums)
+    out = [-1] * n
+    stack = []
+    for i in range(2 * n):
+        x = nums[i % n]
+        while stack and nums[stack[-1]] < x:
+            out[stack.pop()] = x
+        if i < n:
+            stack.append(i)
+    return out
+
+print(next_greater_circular([3, 10, 4, 2, 1]))  # [10, -1, 10, 3, 3]
+
+# Time Complexity: O(N) - two rounds, each item is pushed once
+# Space Complexity: O(N) - the stack
+```
+
+> **Interactive animation:** `code 51-q2`
+
+3. Asteroid Collision (Core)
+
+Each number is an asteroid: the size is the absolute value, plus flies right, minus flies left, all at the same speed. When two meet, the smaller one explodes; equal ones both explode. Return what is left.
+
+```text
+[5, 10, -5] -> [5, 10]      [8, -8] -> []      [10, 2, -5] -> [10]
+```
+
+<a id="51-monotonic-stack-q3-stack-of-survivors"></a>
+
+#### 1. Stack of survivors **T(N), S(N)**
+
+A collision happens only if the top flies right and the new one flies left. The new one destroys all smaller ones at the top. It stops when something larger or equal stands in its way, or when nothing flies towards it any more.
+
+```javascript
+// Approach: Stack of survivors
+function asteroidCollision(asteroids) {
+    const stack = [];
+    for (const a of asteroids) {
+        let alive = true;
+        while (alive && a < 0 && stack.length && stack[stack.length - 1] > 0) {
+            const top = stack[stack.length - 1];
+            if (top <= -a) stack.pop();
+            if (top >= -a) alive = false;
+        }
+        if (alive) stack.push(a);
+    }
+    return stack;
+}
+
+console.log(asteroidCollision([5, 10, -5]));  // [ 5, 10 ]
+console.log(asteroidCollision([10, 2, -5]));  // [ 10 ]
+console.log(asteroidCollision([8, -8]));  // []
+
+// Time Complexity: O(N) - every asteroid is pushed and popped at most once
+// Space Complexity: O(N) - the stack
+```
+
+```python
+# Approach: Stack of survivors
+def asteroid_collision(asteroids):
+    stack = []
+    for a in asteroids:
+        alive = True
+        while alive and a < 0 and stack and stack[-1] > 0:
+            top = stack[-1]
+            if top <= -a:
+                stack.pop()
+            if top >= -a:
+                alive = False
+        if alive:
+            stack.append(a)
+    return stack
+
+print(asteroid_collision([5, 10, -5]))  # [5, 10]
+print(asteroid_collision([10, 2, -5]))  # [10]
+print(asteroid_collision([8, -8]))  # []
+
+# Time Complexity: O(N) - every asteroid is pushed and popped at most once
+# Space Complexity: O(N) - the stack
+```
+
+> **Interactive animation:** `code 51-q3`
+
+4. Sum of Subarray Minimums (Core)
+
+Return the sum of the minimum of every subarray, modulo `10^9 + 7`.
+
+```text
+[3, 1, 2, 5] -> 18
+```
+
+<a id="51-monotonic-stack-q4-all-subarrays"></a>
+
+#### 1. All subarrays **T(N^2), S(1)**
+
+Extend from every start and keep the minimum of the current part.
+
+```javascript
+// Approach: All subarrays
+function sumOfMins(nums) {
+    let total = 0;
+    for (let i = 0; i < nums.length; i++) {
+        let low = nums[i];
+        for (let j = i; j < nums.length; j++) {
+            low = Math.min(low, nums[j]);
+            total += low;
+        }
+    }
+    return total % 1000000007;
+}
+
+console.log(sumOfMins([3, 1, 2, 5]));  // 18
+console.log(sumOfMins([2, 2, 2]));  // 12
+
+// Time Complexity: O(N^2) - every start with every end
+// Space Complexity: O(1) - one minimum
+```
+
+```python
+# Approach: All subarrays
+def sum_of_mins(nums):
+    total = 0
+    for i in range(len(nums)):
+        low = nums[i]
+        for j in range(i, len(nums)):
+            low = min(low, nums[j])
+            total += low
+    return total % 1000000007
+
+print(sum_of_mins([3, 1, 2, 5]))  # 18
+print(sum_of_mins([2, 2, 2]))  # 12
+
+# Time Complexity: O(N^2) - every start with every end
+# Space Complexity: O(1) - one minimum
+```
+
+<a id="51-monotonic-stack-q4-contribution-of-each-item"></a>
+
+#### 2. Contribution of each item **T(N), S(N)**
+
+Turn the question around: in how many subarrays is this item the minimum? It can extend to the left until a smaller item, and to the right until a smaller **or equal** item. With `a` choices on the left and `b` on the right, it is counted `a * b` times. When an item leaves the rising stack, both borders are known.
+
+```javascript
+// Approach: Contribution of each item
+function sumOfMins(nums) {
+    const n = nums.length, stack = [];
+    let total = 0;
+    for (let i = 0; i <= n; i++) {
+        while (stack.length && (i === n || nums[stack[stack.length - 1]] >= nums[i])) {
+            const mid = stack.pop();
+            const before = stack.length ? stack[stack.length - 1] : -1;
+            total += nums[mid] * (mid - before) * (i - mid);
+        }
+        stack.push(i);
+    }
+    return total % 1000000007;
+}
+
+console.log(sumOfMins([3, 1, 2, 5]));  // 18
+console.log(sumOfMins([2, 2, 2]));  // 12
+
+// Time Complexity: O(N) - every item is pushed and popped once
+// Space Complexity: O(N) - the stack
+```
+
+```python
+# Approach: Contribution of each item
+def sum_of_mins(nums):
+    n, stack, total = len(nums), [], 0
+    for i in range(n + 1):
+        while stack and (i == n or nums[stack[-1]] >= nums[i]):
+            mid = stack.pop()
+            before = stack[-1] if stack else -1
+            total += nums[mid] * (mid - before) * (i - mid)
+        stack.append(i)
+    return total % 1000000007
+
+print(sum_of_mins([3, 1, 2, 5]))  # 18
+print(sum_of_mins([2, 2, 2]))  # 12
+
+# Time Complexity: O(N) - every item is pushed and popped once
+# Space Complexity: O(N) - the stack
+```
+
+> **Warning**
+>
+> In JavaScript, very large inputs can exceed the exact number range. Then take the remainder after every addition and multiply with `BigInt`.
+
+> **Interactive animation:** `code 51-q4`
+
+5. Sum of Subarray Ranges (Core)
+
+The range of a subarray is its maximum minus its minimum. Return the sum over all subarrays.
+
+```text
+[1, 2, 3] -> 4      [1, 3, 3] -> 4
+```
+
+<a id="51-monotonic-stack-q5-sum-of-maximums-minus-sum-of-minimums"></a>
+
+#### 1. Sum of maximums minus sum of minimums **T(N), S(N)**
+
+The sum of differences is the difference of the sums. You know how to sum the minimums. For the maximums, change the sign of all items: the maximum of `x` is minus the minimum of `-x`. So one function does both jobs.
+
+```javascript
+// Approach: Sum of maximums minus sum of minimums
+function sumOfRanges(nums) {
+    const sumOfMins = (a) => {
+        const stack = [];
+        let total = 0;
+        for (let i = 0; i <= a.length; i++) {
+            while (stack.length && (i === a.length || a[stack[stack.length - 1]] >= a[i])) {
+                const mid = stack.pop();
+                const before = stack.length ? stack[stack.length - 1] : -1;
+                total += a[mid] * (mid - before) * (i - mid);
+            }
+            stack.push(i);
+        }
+        return total;
+    };
+    const sumMax = -sumOfMins(nums.map((x) => -x));
+    return sumMax - sumOfMins(nums);
+}
+
+console.log(sumOfRanges([1, 2, 3]));  // 4
+console.log(sumOfRanges([4, -2, -3, 4, 1]));  // 59
+
+// Time Complexity: O(N) - two passes with a stack
+// Space Complexity: O(N) - the stack
+```
+
+```python
+# Approach: Sum of maximums minus sum of minimums
+def sum_of_ranges(nums):
+    def sum_of_mins(a):
+        stack, total = [], 0
+        for i in range(len(a) + 1):
+            while stack and (i == len(a) or a[stack[-1]] >= a[i]):
+                mid = stack.pop()
+                before = stack[-1] if stack else -1
+                total += a[mid] * (mid - before) * (i - mid)
+            stack.append(i)
+        return total
+
+    sum_max = -sum_of_mins([-x for x in nums])
+    return sum_max - sum_of_mins(nums)
+
+print(sum_of_ranges([1, 2, 3]))  # 4
+print(sum_of_ranges([4, -2, -3, 4, 1]))  # 59
+
+# Time Complexity: O(N) - two passes with a stack
+# Space Complexity: O(N) - the stack
+```
+
+> **Interactive animation:** `code 51-q5`
+
+6. Remove K Digits (Core)
+
+Remove `k` digits from the number `num` so that the rest, in the same order, is as small as possible. The answer has no leading zeros.
+
+```text
+"1432219", k = 3 -> "1219"      "10200", k = 1 -> "200"
+```
+
+<a id="51-monotonic-stack-q6-rising-stack-of-digits"></a>
+
+#### 1. Rising stack of digits **T(N), S(N)**
+
+The front digits matter most. If a digit is larger than the one behind it, removing it makes the number smaller. So a new digit removes larger digits at the top while removals are left. If some removals remain, the digits are rising: cut them from the end.
+
+```javascript
+// Approach: Rising stack of digits
+function removeDigits(num, k) {
+    const stack = [];
+    for (const d of num) {
+        while (k > 0 && stack.length && stack[stack.length - 1] > d) {
+            stack.pop();
+            k--;
+        }
+        stack.push(d);
+    }
+    const kept = stack.slice(0, stack.length - k).join("");
+    return kept.replace(/^0+/, "") || "0";
+}
+
+console.log(removeDigits("1432219", 3));  // 1219
+console.log(removeDigits("10200", 1));  // 200
+console.log(removeDigits("10", 2));  // 0
+
+// Time Complexity: O(N) - every digit is pushed and popped at most once
+// Space Complexity: O(N) - the stack
+```
+
+```python
+# Approach: Rising stack of digits
+def remove_digits(num, k):
+    stack = []
+    for d in num:
+        while k > 0 and stack and stack[-1] > d:
+            stack.pop()
+            k -= 1
+        stack.append(d)
+    kept = "".join(stack[:len(stack) - k])
+    return kept.lstrip("0") or "0"
+
+print(remove_digits("1432219", 3))  # 1219
+print(remove_digits("10200", 1))  # 200
+print(remove_digits("10", 2))  # 0
+
+# Time Complexity: O(N) - every digit is pushed and popped at most once
+# Space Complexity: O(N) - the stack
+```
+
+> **Interactive animation:** `code 51-q6`
+
+7. Next Smaller Element (Core)
+
+For each item return the first smaller item to its right, or `-1`.
+
+```text
+[4, 8, 5, 2, 25] -> [2, 5, 2, -1, -1]
+```
+
+<a id="51-monotonic-stack-q7-rising-stack"></a>
+
+#### 1. Rising stack **T(N), S(N)**
+
+The mirror image of "next greater": a new item answers all **larger** items at the top of the stack.
+
+```javascript
+// Approach: Rising stack
+function nextSmaller(nums) {
+    const out = Array(nums.length).fill(-1);
+    const stack = [];
+    for (let i = 0; i < nums.length; i++) {
+        while (stack.length && nums[stack[stack.length - 1]] > nums[i]) {
+            out[stack.pop()] = nums[i];
+        }
+        stack.push(i);
+    }
+    return out;
+}
+
+console.log(nextSmaller([4, 8, 5, 2, 25]));  // [ 2, 5, 2, -1, -1 ]
+
+// Time Complexity: O(N) - every item is pushed and popped at most once
+// Space Complexity: O(N) - the stack
+```
+
+```python
+# Approach: Rising stack
+def next_smaller(nums):
+    out = [-1] * len(nums)
+    stack = []
+    for i in range(len(nums)):
+        while stack and nums[stack[-1]] > nums[i]:
+            out[stack.pop()] = nums[i]
+        stack.append(i)
+    return out
+
+print(next_smaller([4, 8, 5, 2, 25]))  # [2, 5, 2, -1, -1]
+
+# Time Complexity: O(N) - every item is pushed and popped at most once
+# Space Complexity: O(N) - the stack
+```
+
+> **Interactive animation:** `code 51-q7`
+
+---
+
+<a id="52-stack-queues-faqs"></a>
+
+## 52. Stack / Queues: FAQs
+
+### Theory
+
+Famous questions built on stacks, queues and maps. Most of them are "nearest greater or smaller item" in disguise, and two are design problems.
+
+1. **Histogram and rectangles**: for each bar, the nearest smaller bar on both sides limits the width.
+2. **Rain water**: the water above a place depends on the highest wall on each side.
+3. **Window maximum**: a double-ended queue that keeps only useful candidates.
+4. **Caches**: a map for the lookup plus a linked list for the order, so that every operation is `O(1)`.
+5. **Elimination**: if one comparison always rules out one candidate, `N - 1` comparisons are enough.
+
+> **Analogy** 🥞
+>
+> **Picture it — a desk with little space**
+>
+> An LRU cache is your desk. What you just used lies on top. When the desk is full, the thing that you have not touched for the longest time goes back to the shelf.
+
+```javascript
+function useOrder(accesses, capacity) {
+    let desk = [];
+    for (const item of accesses) {
+        desk = desk.filter((x) => x !== item);
+        desk.push(item);
+        if (desk.length > capacity) desk.shift();
+    }
+    return desk;   // oldest first
+}
+
+console.log(useOrder([1, 2, 3, 1, 4], 3));  // [ 3, 1, 4 ]
+```
+
+```python
+def use_order(accesses, capacity):
+    desk = []
+    for item in accesses:
+        desk = [x for x in desk if x != item]
+        desk.append(item)
+        if len(desk) > capacity:
+            desk.pop(0)
+    return desk   # oldest first
+
+print(use_order([1, 2, 3, 1, 4], 3))  # [3, 1, 4]
+```
+
+> **Interactive animation:** `code 52-c1`
+
+> **Tip**
+>
+> For design questions, first list the operations and their target complexity. Then choose a structure for each one and connect them.
+
+> **Warning**
+>
+> In the window maximum, store indexes. With values alone you cannot see whether the front item has left the window.
+
+> **Key idea**
+>
+> Find the nearest limit on both sides, or combine two structures so that each covers the weakness of the other.
+
+### Questions
+
+1. Implement Min Stack (Core)
+
+Build a stack that also returns its smallest item. All operations take constant time.
+
+```text
+push -2, 0, -3: getMin -> -3, pop, top -> 0, getMin -> -2
+```
+
+<a id="52-stack-queues-faqs-q1-store-the-minimum-with-every-item"></a>
+
+#### 1. Store the minimum with every item **T(1), S(N)**
+
+Below an item, the stack does not change as long as the item is there. So the minimum "from here down" can be stored together with the item. After a pop, the old minimum is simply on top again.
+
+```javascript
+// Approach: Store the minimum with every item
+class MinStack {
+    constructor() { this.stack = []; }
+    push(x) {
+        const low = this.stack.length ? Math.min(x, this.getMin()) : x;
+        this.stack.push([x, low]);
+    }
+    pop() { this.stack.pop(); }
+    top() { return this.stack[this.stack.length - 1][0]; }
+    getMin() { return this.stack[this.stack.length - 1][1]; }
+}
+
+const s = new MinStack();
+s.push(-2);
+s.push(0);
+s.push(-3);
+const before = s.getMin();
+s.pop();
+console.log([before, s.top(), s.getMin()]);  // [ -3, 0, -2 ]
+
+// Time Complexity: O(1) - per operation
+// Space Complexity: O(N) - two numbers per item
+```
+
+```python
+# Approach: Store the minimum with every item
+class MinStack:
+    def __init__(self):
+        self.stack = []
+
+    def push(self, x):
+        low = min(x, self.get_min()) if self.stack else x
+        self.stack.append([x, low])
+
+    def pop(self):
+        self.stack.pop()
+
+    def top(self):
+        return self.stack[-1][0]
+
+    def get_min(self):
+        return self.stack[-1][1]
+
+s = MinStack()
+s.push(-2)
+s.push(0)
+s.push(-3)
+before = s.get_min()
+s.pop()
+print([before, s.top(), s.get_min()])  # [-3, 0, -2]
+
+# Time Complexity: O(1) - per operation
+# Space Complexity: O(N) - two numbers per item
+```
+
+> **Interactive animation:** `code 52-q1`
+
+2. Sliding Window Maximum (Pro)
+
+A window of size `k` moves over the array. Return the maximum of every window.
+
+```text
+[1, 3, -1, -3, 5, 3], k = 3 -> [3, 3, 5, 5]
+```
+
+<a id="52-stack-queues-faqs-q2-scan-every-window"></a>
+
+#### 1. Scan every window **T(N * K), S(1)**
+
+Calculate the maximum again for each window.
+
+```javascript
+// Approach: Scan every window
+function maxWindow(nums, k) {
+    const out = [];
+    for (let i = 0; i + k <= nums.length; i++) {
+        let best = nums[i];
+        for (let j = i; j < i + k; j++) best = Math.max(best, nums[j]);
+        out.push(best);
+    }
+    return out;
+}
+
+console.log(maxWindow([1, 3, -1, -3, 5, 3], 3));  // [ 3, 3, 5, 5 ]
+
+// Time Complexity: O(N * K) - n windows, k items each
+// Space Complexity: O(1) - only the answer is stored
+```
+
+```python
+# Approach: Scan every window
+def max_window(nums, k):
+    out = []
+    for i in range(len(nums) - k + 1):
+        best = nums[i]
+        for j in range(i, i + k):
+            best = max(best, nums[j])
+        out.append(best)
+    return out
+
+print(max_window([1, 3, -1, -3, 5, 3], 3))  # [3, 3, 5, 5]
+
+# Time Complexity: O(N * K) - n windows, k items each
+# Space Complexity: O(1) - only the answer is stored
+```
+
+<a id="52-stack-queues-faqs-q2-queue-of-candidates"></a>
+
+#### 2. Queue of candidates **T(N), S(K)**
+
+An item that is older **and** smaller than another one can never be the maximum again. So remove smaller items at the back before you add a new index. The queue is then falling, and its front is the maximum. Remove the front when it has left the window.
+
+```javascript
+// Approach: Queue of candidates
+function maxWindow(nums, k) {
+    const queue = [], out = [];
+    for (let i = 0; i < nums.length; i++) {
+        if (queue.length && queue[0] <= i - k) queue.shift();
+        while (queue.length && nums[queue[queue.length - 1]] <= nums[i]) queue.pop();
+        queue.push(i);
+        if (i >= k - 1) out.push(nums[queue[0]]);
+    }
+    return out;
+}
+
+console.log(maxWindow([1, 3, -1, -3, 5, 3], 3));  // [ 3, 3, 5, 5 ]
+
+// Time Complexity: O(N) - every index enters and leaves once
+// Space Complexity: O(K) - at most k indexes
+```
+
+```python
+# Approach: Queue of candidates
+from collections import deque
+
+def max_window(nums, k):
+    queue, out = deque(), []
+    for i in range(len(nums)):
+        if queue and queue[0] <= i - k:
+            queue.popleft()
+        while queue and nums[queue[-1]] <= nums[i]:
+            queue.pop()
+        queue.append(i)
+        if i >= k - 1:
+            out.append(nums[queue[0]])
+    return out
+
+print(max_window([1, 3, -1, -3, 5, 3], 3))  # [3, 3, 5, 5]
+
+# Time Complexity: O(N) - every index enters and leaves once
+# Space Complexity: O(K) - at most k indexes
+```
+
+> **Interactive animation:** `code 52-q2`
+
+3. Trapping Rainwater (Pro)
+
+The numbers are heights of walls of width 1. Return how much water stays between them after rain.
+
+```text
+[4, 2, 0, 3, 2, 5] -> 9
+```
+
+<a id="52-stack-queues-faqs-q3-highest-wall-on-both-sides"></a>
+
+#### 1. Highest wall on both sides **T(N), S(N)**
+
+The water above place `i` reaches up to the **lower** of the two highest walls, left and right. Calculate both highest walls for every place in advance, and add `min(left, right) - height`.
+
+```javascript
+// Approach: Highest wall on both sides
+function trap(height) {
+    const n = height.length;
+    const left = [...height], right = [...height];
+    for (let i = 1; i < n; i++) left[i] = Math.max(left[i - 1], height[i]);
+    for (let i = n - 2; i >= 0; i--) right[i] = Math.max(right[i + 1], height[i]);
+    let water = 0;
+    for (let i = 0; i < n; i++) water += Math.min(left[i], right[i]) - height[i];
+    return water;
+}
+
+console.log(trap([4, 2, 0, 3, 2, 5]));  // 9
+console.log(trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]));  // 6
+
+// Time Complexity: O(N) - three passes
+// Space Complexity: O(N) - two arrays
+```
+
+```python
+# Approach: Highest wall on both sides
+def trap(height):
+    n = len(height)
+    left, right = height[:], height[:]
+    for i in range(1, n):
+        left[i] = max(left[i - 1], height[i])
+    for i in range(n - 2, -1, -1):
+        right[i] = max(right[i + 1], height[i])
+    water = 0
+    for i in range(n):
+        water += min(left[i], right[i]) - height[i]
+    return water
+
+print(trap([4, 2, 0, 3, 2, 5]))  # 9
+print(trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]))  # 6
+
+# Time Complexity: O(N) - three passes
+# Space Complexity: O(N) - two arrays
+```
+
+<a id="52-stack-queues-faqs-q3-two-pointers"></a>
+
+#### 2. Two pointers **T(N), S(1)**
+
+Always work on the side with the lower wall. If the left wall is lower, then on the right there is something at least as high, so the left maximum alone decides the water here.
+
+```javascript
+// Approach: Two pointers
+function trap(height) {
+    let left = 0, right = height.length - 1;
+    let maxLeft = 0, maxRight = 0, water = 0;
+    while (left < right) {
+        if (height[left] <= height[right]) {
+            maxLeft = Math.max(maxLeft, height[left]);
+            water += maxLeft - height[left];
+            left++;
+        } else {
+            maxRight = Math.max(maxRight, height[right]);
+            water += maxRight - height[right];
+            right--;
+        }
+    }
+    return water;
+}
+
+console.log(trap([4, 2, 0, 3, 2, 5]));  // 9
+console.log(trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]));  // 6
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two positions and two heights
+```
+
+```python
+# Approach: Two pointers
+def trap(height):
+    left, right = 0, len(height) - 1
+    max_left = max_right = water = 0
+    while left < right:
+        if height[left] <= height[right]:
+            max_left = max(max_left, height[left])
+            water += max_left - height[left]
+            left += 1
+        else:
+            max_right = max(max_right, height[right])
+            water += max_right - height[right]
+            right -= 1
+    return water
+
+print(trap([4, 2, 0, 3, 2, 5]))  # 9
+print(trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]))  # 6
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two positions and two heights
+```
+
+> **Interactive animation:** `code 52-q3`
+
+4. Largest rectangle in a histogram (Pro)
+
+The bars have width 1. Return the area of the largest rectangle that fits inside the histogram.
+
+```text
+[2, 1, 5, 6, 2, 3] -> 10   (5 and 6 with height 5)
+```
+
+<a id="52-stack-queues-faqs-q4-rising-stack"></a>
+
+#### 1. Rising stack **T(N), S(N)**
+
+The largest rectangle has the full height of some bar. That bar can extend until a lower bar on each side. Keep a rising stack. When a lower bar arrives, it is the right limit for the bars that it removes, and the bar below in the stack is the left limit. A last bar of height `0` empties the stack.
+
+```javascript
+// Approach: Rising stack
+function largestRectangle(heights) {
+    const stack = [];
+    let best = 0;
+    for (let i = 0; i <= heights.length; i++) {
+        const now = i === heights.length ? 0 : heights[i];
+        while (stack.length && heights[stack[stack.length - 1]] >= now) {
+            const height = heights[stack.pop()];
+            const before = stack.length ? stack[stack.length - 1] : -1;
+            best = Math.max(best, height * (i - before - 1));
+        }
+        stack.push(i);
+    }
+    return best;
+}
+
+console.log(largestRectangle([2, 1, 5, 6, 2, 3]));  // 10
+console.log(largestRectangle([2, 4]));  // 4
+
+// Time Complexity: O(N) - every bar is pushed and popped once
+// Space Complexity: O(N) - the stack
+```
+
+```python
+# Approach: Rising stack
+def largest_rectangle(heights):
+    stack, best = [], 0
+    for i in range(len(heights) + 1):
+        now = 0 if i == len(heights) else heights[i]
+        while stack and heights[stack[-1]] >= now:
+            height = heights[stack.pop()]
+            before = stack[-1] if stack else -1
+            best = max(best, height * (i - before - 1))
+        stack.append(i)
+    return best
+
+print(largest_rectangle([2, 1, 5, 6, 2, 3]))  # 10
+print(largest_rectangle([2, 4]))  # 4
+
+# Time Complexity: O(N) - every bar is pushed and popped once
+# Space Complexity: O(N) - the stack
+```
+
+> **Interactive animation:** `code 52-q4`
+
+5. Maximum Rectangles (Pro)
+
+The matrix contains `0` and `1`. Return the area of the largest rectangle that consists of ones only.
+
+```text
+1 0 1 0 0
+1 0 1 1 1     -> 6
+1 1 1 1 1
+1 0 0 1 0
+```
+
+<a id="52-stack-queues-faqs-q5-one-histogram-per-row"></a>
+
+#### 1. One histogram per row **T(N * M), S(M)**
+
+Look at each row as the ground. Above it stand columns of ones: the height grows by 1 for a one and falls to 0 for a zero. The answer is the largest rectangle over all these histograms.
+
+```javascript
+// Approach: One histogram per row
+function maximalRectangle(matrix) {
+    const heights = Array(matrix[0].length).fill(0);
+    let best = 0;
+    for (const row of matrix) {
+        for (let c = 0; c < row.length; c++) heights[c] = row[c] === 1 ? heights[c] + 1 : 0;
+        const stack = [];
+        for (let i = 0; i <= heights.length; i++) {
+            const now = i === heights.length ? 0 : heights[i];
+            while (stack.length && heights[stack[stack.length - 1]] >= now) {
+                const height = heights[stack.pop()];
+                const before = stack.length ? stack[stack.length - 1] : -1;
+                best = Math.max(best, height * (i - before - 1));
+            }
+            stack.push(i);
+        }
+    }
+    return best;
+}
+
+console.log(maximalRectangle([[1, 0, 1, 0, 0], [1, 0, 1, 1, 1], [1, 1, 1, 1, 1], [1, 0, 0, 1, 0]]));  // 6
+
+// Time Complexity: O(N * M) - a histogram pass for every row
+// Space Complexity: O(M) - heights and stack
+```
+
+```python
+# Approach: One histogram per row
+def maximal_rectangle(matrix):
+    heights, best = [0] * len(matrix[0]), 0
+    for row in matrix:
+        for c in range(len(row)):
+            heights[c] = heights[c] + 1 if row[c] == 1 else 0
+        stack = []
+        for i in range(len(heights) + 1):
+            now = 0 if i == len(heights) else heights[i]
+            while stack and heights[stack[-1]] >= now:
+                height = heights[stack.pop()]
+                before = stack[-1] if stack else -1
+                best = max(best, height * (i - before - 1))
+            stack.append(i)
+    return best
+
+print(maximal_rectangle([[1, 0, 1, 0, 0], [1, 0, 1, 1, 1], [1, 1, 1, 1, 1], [1, 0, 0, 1, 0]]))  # 6
+
+# Time Complexity: O(N * M) - a histogram pass for every row
+# Space Complexity: O(M) - heights and stack
+```
+
+> **Interactive animation:** `code 52-q5`
+
+6. Stock span problem (Core)
+
+The span of a day is the number of days in a row, ending with this day, on which the price was at most today's price. Return the span for every day.
+
+```text
+[100, 80, 60, 70, 60, 75, 85] -> [1, 1, 1, 2, 1, 4, 6]
+```
+
+<a id="52-stack-queues-faqs-q6-distance-to-the-previous-greater-price"></a>
+
+#### 1. Distance to the previous greater price **T(N), S(N)**
+
+The span ends directly after the last day with a **higher** price. Remove all days with a price that is not higher. The day that remains on top is the limit.
+
+```javascript
+// Approach: Distance to the previous greater price
+function stockSpan(prices) {
+    const stack = [], out = [];
+    for (let i = 0; i < prices.length; i++) {
+        while (stack.length && prices[stack[stack.length - 1]] <= prices[i]) stack.pop();
+        const before = stack.length ? stack[stack.length - 1] : -1;
+        out.push(i - before);
+        stack.push(i);
+    }
+    return out;
+}
+
+console.log(stockSpan([100, 80, 60, 70, 60, 75, 85]));
+// [
+//   1, 1, 1, 2,
+//   1, 4, 6
+// ]
+
+// Time Complexity: O(N) - every day is pushed and popped at most once
+// Space Complexity: O(N) - the stack
+```
+
+```python
+# Approach: Distance to the previous greater price
+def stock_span(prices):
+    stack, out = [], []
+    for i in range(len(prices)):
+        while stack and prices[stack[-1]] <= prices[i]:
+            stack.pop()
+        before = stack[-1] if stack else -1
+        out.append(i - before)
+        stack.append(i)
+    return out
+
+print(stock_span([100, 80, 60, 70, 60, 75, 85]))  # [1, 1, 1, 2, 1, 4, 6]
+
+# Time Complexity: O(N) - every day is pushed and popped at most once
+# Space Complexity: O(N) - the stack
+```
+
+> **Interactive animation:** `code 52-q6`
+
+7. Celebrity Problem (Core)
+
+`knows[a][b]` is 1 if `a` knows `b`. A celebrity is known by everybody and knows nobody. Return the celebrity, or `-1`.
+
+```text
+0 1 1
+0 0 0     -> 1
+1 1 0
+```
+
+<a id="52-stack-queues-faqs-q7-eliminate-then-check"></a>
+
+#### 1. Eliminate, then check **T(N), S(1)**
+
+One question rules out one person: if `a` knows `b`, then `a` is no celebrity; if not, then `b` is none. After one pass only one candidate is left. Check this one, because there may be no celebrity at all.
+
+```javascript
+// Approach: Eliminate, then check
+function celebrity(knows) {
+    let candidate = 0;
+    for (let i = 1; i < knows.length; i++) {
+        if (knows[candidate][i] === 1) candidate = i;
+    }
+    for (let i = 0; i < knows.length; i++) {
+        if (i === candidate) continue;
+        if (knows[candidate][i] === 1 || knows[i][candidate] === 0) return -1;
+    }
+    return candidate;
+}
+
+console.log(celebrity([[0, 1, 1], [0, 0, 0], [1, 1, 0]]));  // 1
+console.log(celebrity([[0, 1], [1, 0]]));  // -1
+
+// Time Complexity: O(N) - n comparisons and one check
+// Space Complexity: O(1) - one candidate
+```
+
+```python
+# Approach: Eliminate, then check
+def celebrity(knows):
+    candidate = 0
+    for i in range(1, len(knows)):
+        if knows[candidate][i] == 1:
+            candidate = i
+    for i in range(len(knows)):
+        if i == candidate:
+            continue
+        if knows[candidate][i] == 1 or knows[i][candidate] == 0:
+            return -1
+    return candidate
+
+print(celebrity([[0, 1, 1], [0, 0, 0], [1, 1, 0]]))  # 1
+print(celebrity([[0, 1], [1, 0]]))  # -1
+
+# Time Complexity: O(N) - n comparisons and one check
+# Space Complexity: O(1) - one candidate
+```
+
+> **Interactive animation:** `code 52-q7`
+
+8. LRU Cache (Pro)
+
+Build a cache with a fixed capacity. `get(key)` returns the value or `-1`. `put(key, value)` stores it. When the cache is full, the key that was **used least recently** is removed. Both take constant time.
+
+```text
+capacity 2: put 1, put 2, get 1, put 3 removes key 2
+```
+
+<a id="52-stack-queues-faqs-q8-map-plus-doubly-linked-list"></a>
+
+#### 1. Map plus doubly linked list **T(1), S(N)**
+
+The map finds the node of a key in one step. The list keeps the order: next to `head` the newest, next to `tail` the oldest. A doubly linked list can remove a node from the middle in one step. Every use moves the node to the front.
+
+```javascript
+// Approach: Map plus doubly linked list
+class CacheNode {
+    constructor(key, val) { this.key = key; this.value = val; this.prev = null; this.next = null; }
+}
+
+class LRUCache {
+    constructor(capacity) {
+        this.capacity = capacity;
+        this.nodes = new Map();
+        this.head = new CacheNode(null, null);
+        this.tail = new CacheNode(null, null);
+        this.head.next = this.tail;
+        this.tail.prev = this.head;
+    }
+    remove(node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+    addFront(node) {
+        node.next = this.head.next;
+        node.prev = this.head;
+        node.next.prev = node;
+        this.head.next = node;
+    }
+    get(key) {
+        const node = this.nodes.get(key);
+        if (!node) return -1;
+        this.remove(node);
+        this.addFront(node);
+        return node.value;
+    }
+    put(key, val) {
+        if (this.nodes.has(key)) this.remove(this.nodes.get(key));
+        const node = new CacheNode(key, val);
+        this.nodes.set(key, node);
+        this.addFront(node);
+        if (this.nodes.size > this.capacity) {
+            const oldest = this.tail.prev;
+            this.remove(oldest);
+            this.nodes.delete(oldest.key);
+        }
+    }
+}
+
+const cache = new LRUCache(2);
+cache.put(1, 10);
+cache.put(2, 20);
+const a = cache.get(1);
+cache.put(3, 30);
+console.log([a, cache.get(2), cache.get(3)]);  // [ 10, -1, 30 ]
+
+// Time Complexity: O(1) - per operation
+// Space Complexity: O(N) - one node per key
+```
+
+```python
+# Approach: Map plus doubly linked list
+class CacheNode:
+    def __init__(self, key, value):
+        self.key = key
+        self.value = value
+        self.prev = None
+        self.next = None
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.nodes = {}
+        self.head = CacheNode(None, None)
+        self.tail = CacheNode(None, None)
+        self.head.next = self.tail
+        self.tail.prev = self.head
+
+    def remove(self, node):
+        node.prev.next = node.next
+        node.next.prev = node.prev
+
+    def add_front(self, node):
+        node.next = self.head.next
+        node.prev = self.head
+        node.next.prev = node
+        self.head.next = node
+
+    def get(self, key):
+        node = self.nodes.get(key)
+        if not node:
+            return -1
+        self.remove(node)
+        self.add_front(node)
+        return node.value
+
+    def put(self, key, value):
+        if key in self.nodes:
+            self.remove(self.nodes[key])
+        node = CacheNode(key, value)
+        self.nodes[key] = node
+        self.add_front(node)
+        if len(self.nodes) > self.capacity:
+            oldest = self.tail.prev
+            self.remove(oldest)
+            del self.nodes[oldest.key]
+
+cache = LRUCache(2)
+cache.put(1, 10)
+cache.put(2, 20)
+a = cache.get(1)
+cache.put(3, 30)
+print([a, cache.get(2), cache.get(3)])  # [10, -1, 30]
+
+# Time Complexity: O(1) - per operation
+# Space Complexity: O(N) - one node per key
+```
+
+> **Tip**
+>
+> A JavaScript `Map` remembers the order of insertion. Deleting and setting a key again moves it to the end, so a short version needs no list. In an interview, be ready to build the list yourself.
+
+> **Interactive animation:** `code 52-q8`
+
+9. LFU Cache (Pro)
+
+Like the LRU cache, but when it is full, remove the key that was **used least often**. On a tie, remove the one among them that was used least recently. Both operations take constant time.
+
+```text
+capacity 2: put 1, put 2, get 1, put 3 removes key 2 (used once, key 1 twice)
+```
+
+<a id="52-stack-queues-faqs-q9-one-ordered-group-per-frequency"></a>
+
+#### 1. One ordered group per frequency **T(1), S(N)**
+
+Keep the value and the number of uses for each key. For each frequency keep a group of keys in the order of use. A use moves the key to the next group. `minFreq` tells which group to remove from. It grows by one only if its group becomes empty, and a new key sets it back to 1.
+
+```javascript
+// Approach: One ordered group per frequency
+class LFUCache {
+    constructor(capacity) {
+        this.capacity = capacity;
+        this.values = new Map();
+        this.freq = new Map();
+        this.groups = new Map();
+        this.minFreq = 0;
+    }
+    touch(key) {
+        const f = this.freq.get(key) ?? 0;
+        if (f > 0) {
+            this.groups.get(f).delete(key);
+            if (this.groups.get(f).size === 0 && this.minFreq === f) this.minFreq++;
+        }
+        this.freq.set(key, f + 1);
+        if (!this.groups.has(f + 1)) this.groups.set(f + 1, new Set());
+        this.groups.get(f + 1).add(key);
+    }
+    get(key) {
+        if (!this.values.has(key)) return -1;
+        this.touch(key);
+        return this.values.get(key);
+    }
+    put(key, val) {
+        if (this.capacity === 0) return;
+        if (!this.values.has(key) && this.values.size === this.capacity) {
+            const group = this.groups.get(this.minFreq);
+            const oldest = group.values().next().value;
+            group.delete(oldest);
+            this.values.delete(oldest);
+            this.freq.delete(oldest);
+        }
+        const isNew = !this.values.has(key);
+        this.values.set(key, val);
+        this.touch(key);
+        if (isNew) this.minFreq = 1;
+    }
+}
+
+const cache = new LFUCache(2);
+cache.put(1, 10);
+cache.put(2, 20);
+const a = cache.get(1);
+cache.put(3, 30);
+console.log([a, cache.get(2), cache.get(3), cache.get(1)]);  // [ 10, -1, 30, 10 ]
+
+// Time Complexity: O(1) - per operation
+// Space Complexity: O(N) - one entry per key and group
+```
+
+```python
+# Approach: One ordered group per frequency
+from collections import OrderedDict
+
+class LFUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.values = {}
+        self.freq = {}
+        self.groups = {}
+        self.min_freq = 0
+
+    def touch(self, key):
+        f = self.freq.get(key, 0)
+        if f > 0:
+            del self.groups[f][key]
+            if not self.groups[f] and self.min_freq == f:
+                self.min_freq += 1
+        self.freq[key] = f + 1
+        self.groups.setdefault(f + 1, OrderedDict())[key] = True
+
+    def get(self, key):
+        if key not in self.values:
+            return -1
+        self.touch(key)
+        return self.values[key]
+
+    def put(self, key, value):
+        if self.capacity == 0:
+            return
+        if key not in self.values and len(self.values) == self.capacity:
+            oldest, _ = self.groups[self.min_freq].popitem(last=False)
+            del self.values[oldest]
+            del self.freq[oldest]
+        is_new = key not in self.values
+        self.values[key] = value
+        self.touch(key)
+        if is_new:
+            self.min_freq = 1
+
+cache = LFUCache(2)
+cache.put(1, 10)
+cache.put(2, 20)
+a = cache.get(1)
+cache.put(3, 30)
+print([a, cache.get(2), cache.get(3), cache.get(1)])  # [10, -1, 30, 10]
+
+# Time Complexity: O(1) - per operation
+# Space Complexity: O(N) - one entry per key and group
+```
+
+> **Interactive animation:** `code 52-q9`
+
+10. Number of Greater Elements to the Right (Core)
+
+For each index in `queries`, return how many items to its right are larger than the item at this index.
+
+```text
+[3, 4, 2, 7, 5, 8, 10, 6], queries [0, 5] -> [6, 1]
+```
+
+<a id="52-stack-queues-faqs-q10-count-for-each-query"></a>
+
+#### 1. Count for each query **T(Q * N), S(1)**
+
+"Next greater" stops at the first larger item, but here you must count all of them. So a monotonic stack does not help: it throws away items that still count. A direct scan is the expected solution for few queries.
+
+```javascript
+// Approach: Count for each query
+function countGreater(nums, queries) {
+    const out = [];
+    for (const q of queries) {
+        let count = 0;
+        for (let j = q + 1; j < nums.length; j++) {
+            if (nums[j] > nums[q]) count++;
+        }
+        out.push(count);
+    }
+    return out;
+}
+
+console.log(countGreater([3, 4, 2, 7, 5, 8, 10, 6], [0, 5]));  // [ 6, 1 ]
+
+// Time Complexity: O(Q * N) - one scan per query
+// Space Complexity: O(1) - only the answer is stored
+```
+
+```python
+# Approach: Count for each query
+def count_greater(nums, queries):
+    out = []
+    for q in queries:
+        count = 0
+        for j in range(q + 1, len(nums)):
+            if nums[j] > nums[q]:
+                count += 1
+        out.append(count)
+    return out
+
+print(count_greater([3, 4, 2, 7, 5, 8, 10, 6], [0, 5]))  # [6, 1]
+
+# Time Complexity: O(Q * N) - one scan per query
+# Space Complexity: O(1) - only the answer is stored
+```
+
+> **Interview**
+>
+> If there are many queries, prepare all answers in `O(N log N)`: go from the right and keep a sorted structure, or count during a merge sort as in "Count Inversions".
+
+> **Interactive animation:** `code 52-q10`
+
+<a id="unit-13"></a>
+
+## Unit 13 — Binary Trees
+
+Traversals first, then questions that combine answers from the left and the right.
+
+---
+
+<a id="53-theory-traversals"></a>
+
+## 53. Theory/Traversals
+
+### Theory
+
+A tree is a structure of nodes where each node has children. In a binary tree there are at most two: left and right. Nearly every tree problem is a traversal with a small extra.
+
+- **Visit all nodes** `O(N)` <!-- good -->
+- **Memory, recursion** `O(height)` <!-- ok -->
+- **Memory, level order** `O(width)` <!-- ok -->
+
+<a id="53-theory-traversals-introduction"></a>
+
+#### Introduction
+
+1. **Root**: the top node. **Leaf**: a node without children. **Height**: the longest way from the root down to a leaf.
+2. **Full**: every node has 0 or 2 children. **Complete**: all levels are filled, the last one from the left. **Perfect**: all levels are full.
+3. **Balanced**: the heights of left and right differ by at most 1 at every node, so the height is `O(log N)`.
+4. **Degenerate**: every node has one child. Such a tree is a linked list, and its height is `N`.
+5. **Traversal order** says when the node itself is visited: before (pre), between (in) or after (post) its subtrees. Level order goes row by row.
+
+```text
+            1
+          /   \
+         2     3
+        / \     \
+       4   5     6
+
+preorder    1 2 4 5 3 6      root, left, right
+inorder     4 2 5 1 3 6      left, root, right
+postorder   4 5 2 6 3 1      left, right, root
+level       1 2 3 4 5 6      row by row
+```
+
+> **Analogy** 🌳
+>
+> **Picture it — visiting a museum with side rooms**
+>
+> In preorder you read the sign of a room before you enter its side rooms. In postorder you read it when you leave, so you already know what was inside. That is why sizes, heights and sums are calculated in postorder.
+
+```javascript
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function size(node) {
+    if (!node) return 0;
+    const left = size(node.left);
+    const right = size(node.right);
+    return left + right + 1;
+}
+
+console.log(size(toTree([1, 2, 3, 4, 5])));  // 5
+```
+
+```python
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def size(node):
+    if not node:
+        return 0
+    left = size(node.left)
+    right = size(node.right)
+    return left + right + 1
+
+print(size(to_tree([1, 2, 3, 4, 5])))  # 5
+```
+
+> **Interactive animation:** `code 53-c1`
+
+> **Tip**
+>
+> In this course a tree is written as an array in level order. The children of index `i` are at `2i + 1` and `2i + 2`, and `null` marks a missing node.
+
+> **Warning**
+>
+> The recursion depth equals the height. In a degenerate tree with 100,000 nodes, a simple recursion overflows the stack.
+
+> **Key idea**
+>
+> Need information from below? Postorder. Pass information down? Preorder. Work by rows? Level order.
+
+### Questions
+
+1. Inorder Traversal (Basic)
+
+Return the values in the order left, root, right.
+
+```text
+    1
+   / \
+  2   3      -> [4, 2, 5, 1, 3]
+ / \
+4   5
+```
+
+<a id="53-theory-traversals-q1-recursive"></a>
+
+#### 1. Recursive **T(N), S(H)**
+
+The function visits the left subtree completely, then the node, then the right subtree.
+
+```javascript
+// Approach: Recursive
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function inorder(root) {
+    const out = [];
+    const visit = (node) => {
+        if (!node) return;
+        visit(node.left);
+        out.push(node.val);
+        visit(node.right);
+    };
+    visit(root);
+    return out;
+}
+
+console.log(inorder(toTree([1, 2, 3, 4, 5])));  // [ 4, 2, 5, 1, 3 ]
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(H) - h is the height
+```
+
+```python
+# Approach: Recursive
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def inorder(root):
+    out = []
+
+    def visit(node):
+        if not node:
+            return
+        visit(node.left)
+        out.append(node.val)
+        visit(node.right)
+
+    visit(root)
+    return out
+
+print(inorder(to_tree([1, 2, 3, 4, 5])))  # [4, 2, 5, 1, 3]
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(H) - h is the height
+```
+
+<a id="53-theory-traversals-q1-own-stack"></a>
+
+#### 2. Own stack **T(N), S(H)**
+
+Go left as far as possible and remember the way in a stack. When there is nothing on the left, take the last node, visit it, and continue in its right subtree.
+
+```javascript
+// Approach: Own stack
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function inorder(root) {
+    const out = [], stack = [];
+    let node = root;
+    while (node || stack.length) {
+        while (node) {
+            stack.push(node);
+            node = node.left;
+        }
+        node = stack.pop();
+        out.push(node.val);
+        node = node.right;
+    }
+    return out;
+}
+
+console.log(inorder(toTree([1, 2, 3, 4, 5])));  // [ 4, 2, 5, 1, 3 ]
+
+// Time Complexity: O(N) - every node is pushed and popped once
+// Space Complexity: O(H) - the stack
+```
+
+```python
+# Approach: Own stack
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def inorder(root):
+    out, stack = [], []
+    node = root
+    while node or stack:
+        while node:
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        out.append(node.val)
+        node = node.right
+    return out
+
+print(inorder(to_tree([1, 2, 3, 4, 5])))  # [4, 2, 5, 1, 3]
+
+# Time Complexity: O(N) - every node is pushed and popped once
+# Space Complexity: O(H) - the stack
+```
+
+> **Interactive animation:** `code 53-q1`
+
+2. Preorder Traversal (Basic)
+
+Return the values in the order root, left, right.
+
+```text
+tree [1, 2, 3, 4, 5] -> [1, 2, 4, 5, 3]
+```
+
+<a id="53-theory-traversals-q2-recursive"></a>
+
+#### 1. Recursive **T(N), S(H)**
+
+Visit the node first, then both subtrees.
+
+```javascript
+// Approach: Recursive
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function preorder(root) {
+    const out = [];
+    const visit = (node) => {
+        if (!node) return;
+        out.push(node.val);
+        visit(node.left);
+        visit(node.right);
+    };
+    visit(root);
+    return out;
+}
+
+console.log(preorder(toTree([1, 2, 3, 4, 5])));  // [ 1, 2, 4, 5, 3 ]
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(H) - h is the height
+```
+
+```python
+# Approach: Recursive
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def preorder(root):
+    out = []
+
+    def visit(node):
+        if not node:
+            return
+        out.append(node.val)
+        visit(node.left)
+        visit(node.right)
+
+    visit(root)
+    return out
+
+print(preorder(to_tree([1, 2, 3, 4, 5])))  # [1, 2, 4, 5, 3]
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(H) - h is the height
+```
+
+<a id="53-theory-traversals-q2-own-stack"></a>
+
+#### 2. Own stack **T(N), S(H)**
+
+Take a node, visit it, and push its children. Push the **right** child first, so that the left one is on top and comes next.
+
+```javascript
+// Approach: Own stack
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function preorder(root) {
+    if (!root) return [];
+    const out = [], stack = [root];
+    while (stack.length) {
+        const node = stack.pop();
+        out.push(node.val);
+        if (node.right) stack.push(node.right);
+        if (node.left) stack.push(node.left);
+    }
+    return out;
+}
+
+console.log(preorder(toTree([1, 2, 3, 4, 5])));  // [ 1, 2, 4, 5, 3 ]
+
+// Time Complexity: O(N) - every node is pushed and popped once
+// Space Complexity: O(H) - the stack
+```
+
+```python
+# Approach: Own stack
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def preorder(root):
+    if not root:
+        return []
+    out, stack = [], [root]
+    while stack:
+        node = stack.pop()
+        out.append(node.val)
+        if node.right:
+            stack.append(node.right)
+        if node.left:
+            stack.append(node.left)
+    return out
+
+print(preorder(to_tree([1, 2, 3, 4, 5])))  # [1, 2, 4, 5, 3]
+
+# Time Complexity: O(N) - every node is pushed and popped once
+# Space Complexity: O(H) - the stack
+```
+
+> **Interactive animation:** `code 53-q2`
+
+3. Postorder Traversal (Basic)
+
+Return the values in the order left, right, root.
+
+```text
+tree [1, 2, 3, 4, 5] -> [4, 5, 2, 3, 1]
+```
+
+<a id="53-theory-traversals-q3-recursive"></a>
+
+#### 1. Recursive **T(N), S(H)**
+
+Both subtrees first, the node last. So when a node is visited, everything below it is finished.
+
+```javascript
+// Approach: Recursive
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function postorder(root) {
+    const out = [];
+    const visit = (node) => {
+        if (!node) return;
+        visit(node.left);
+        visit(node.right);
+        out.push(node.val);
+    };
+    visit(root);
+    return out;
+}
+
+console.log(postorder(toTree([1, 2, 3, 4, 5])));  // [ 4, 5, 2, 3, 1 ]
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(H) - h is the height
+```
+
+```python
+# Approach: Recursive
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def postorder(root):
+    out = []
+
+    def visit(node):
+        if not node:
+            return
+        visit(node.left)
+        visit(node.right)
+        out.append(node.val)
+
+    visit(root)
+    return out
+
+print(postorder(to_tree([1, 2, 3, 4, 5])))  # [4, 5, 2, 3, 1]
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(H) - h is the height
+```
+
+<a id="53-theory-traversals-q3-reversed-preorder"></a>
+
+#### 2. Reversed preorder **T(N), S(N)**
+
+Run a preorder that goes right before left: root, right, left. Read backwards, that is left, right, root.
+
+```javascript
+// Approach: Reversed preorder
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function postorder(root) {
+    if (!root) return [];
+    const out = [], stack = [root];
+    while (stack.length) {
+        const node = stack.pop();
+        out.push(node.val);
+        if (node.left) stack.push(node.left);
+        if (node.right) stack.push(node.right);
+    }
+    return out.reverse();
+}
+
+console.log(postorder(toTree([1, 2, 3, 4, 5])));  // [ 4, 5, 2, 3, 1 ]
+
+// Time Complexity: O(N) - every node is pushed and popped once
+// Space Complexity: O(N) - the stack; the output is reversed
+```
+
+```python
+# Approach: Reversed preorder
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def postorder(root):
+    if not root:
+        return []
+    out, stack = [], [root]
+    while stack:
+        node = stack.pop()
+        out.append(node.val)
+        if node.left:
+            stack.append(node.left)
+        if node.right:
+            stack.append(node.right)
+    return out[::-1]
+
+print(postorder(to_tree([1, 2, 3, 4, 5])))  # [4, 5, 2, 3, 1]
+
+# Time Complexity: O(N) - every node is pushed and popped once
+# Space Complexity: O(N) - the stack; the output is reversed
+```
+
+> **Interactive animation:** `code 53-q3`
+
+4. Level Order Traversal (Core)
+
+Return the values row by row, each row as its own list.
+
+```text
+tree [1, 2, 3, 4, 5] -> [[1], [2, 3], [4, 5]]
+```
+
+<a id="53-theory-traversals-q4-queue-one-row-at-a-time"></a>
+
+#### 1. Queue, one row at a time **T(N), S(N)**
+
+A queue gives back the nodes in the order in which they were found. At the start of a round it holds exactly one row. So take all of them, and collect their children as the next row.
+
+```javascript
+// Approach: Queue, one row at a time
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function levelOrder(root) {
+    const rows = [];
+    let queue = root ? [root] : [];
+    while (queue.length) {
+        const row = [], next = [];
+        for (const node of queue) {
+            row.push(node.val);
+            if (node.left) next.push(node.left);
+            if (node.right) next.push(node.right);
+        }
+        rows.push(row);
+        queue = next;
+    }
+    return rows;
+}
+
+console.log(levelOrder(toTree([1, 2, 3, 4, 5])));  // [ [ 1 ], [ 2, 3 ], [ 4, 5 ] ]
+
+// Time Complexity: O(N) - every node enters and leaves the queue once
+// Space Complexity: O(N) - the widest row
+```
+
+```python
+# Approach: Queue, one row at a time
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def level_order(root):
+    rows = []
+    queue = [root] if root else []
+    while queue:
+        row, following = [], []
+        for node in queue:
+            row.append(node.val)
+            if node.left:
+                following.append(node.left)
+            if node.right:
+                following.append(node.right)
+        rows.append(row)
+        queue = following
+    return rows
+
+print(level_order(to_tree([1, 2, 3, 4, 5])))  # [[1], [2, 3], [4, 5]]
+
+# Time Complexity: O(N) - every node enters and leaves the queue once
+# Space Complexity: O(N) - the widest row
+```
+
+> **Interactive animation:** `code 53-q4`
+
+5. Pre, Post, Inorder in one traversal (Core)
+
+Return all three orders with a single traversal.
+
+```text
+tree [1, 2, 3] -> in [2, 1, 3], pre [1, 2, 3], post [2, 3, 1]
+```
+
+<a id="53-theory-traversals-q5-stack-with-a-state-per-node"></a>
+
+#### 1. Stack with a state per node **T(N), S(N)**
+
+Each node is touched three times: before the left subtree, between the subtrees, and after the right one. Store a counter with each node. State 1 writes preorder and goes left, state 2 writes inorder and goes right, state 3 writes postorder and removes the node.
+
+```javascript
+// Approach: Stack with a state per node
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function allOrders(root) {
+    const pre = [], ino = [], post = [];
+    const stack = root ? [[root, 1]] : [];
+    while (stack.length) {
+        const top = stack[stack.length - 1];
+        const node = top[0], state = top[1]++;
+        if (state === 1) {
+            pre.push(node.val);
+            if (node.left) stack.push([node.left, 1]);
+        } else if (state === 2) {
+            ino.push(node.val);
+            if (node.right) stack.push([node.right, 1]);
+        } else {
+            post.push(node.val);
+            stack.pop();
+        }
+    }
+    return [ino, pre, post];
+}
+
+console.log(allOrders(toTree([1, 2, 3])));  // [ [ 2, 1, 3 ], [ 1, 2, 3 ], [ 2, 3, 1 ] ]
+
+// Time Complexity: O(N) - every node is seen three times
+// Space Complexity: O(N) - the stack
+```
+
+```python
+# Approach: Stack with a state per node
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def all_orders(root):
+    pre, ino, post = [], [], []
+    stack = [[root, 1]] if root else []
+    while stack:
+        top = stack[-1]
+        node, state = top
+        top[1] += 1
+        if state == 1:
+            pre.append(node.val)
+            if node.left:
+                stack.append([node.left, 1])
+        elif state == 2:
+            ino.append(node.val)
+            if node.right:
+                stack.append([node.right, 1])
+        else:
+            post.append(node.val)
+            stack.pop()
+    return [ino, pre, post]
+
+print(all_orders(to_tree([1, 2, 3])))  # [[2, 1, 3], [1, 2, 3], [2, 3, 1]]
+
+# Time Complexity: O(N) - every node is seen three times
+# Space Complexity: O(N) - the stack
+```
+
+> **Interactive animation:** `code 53-q5`
+
+---
+
+<a id="54-binary-trees-medium-problems"></a>
+
+## 54. Binary Trees: Medium Problems
+
+### Theory
+
+The answer for a node comes from the answers of its two children. This is postorder thinking, and one function solves almost every question here.
+
+1. **What does the function return?** Say it in one sentence, for example "the height of this subtree".
+2. **Base case**: the empty tree. Height `0`, sum `0`, "equal" is true.
+3. **Combine**: `1 + max(left, right)`, or a check of both.
+4. **Two values**: sometimes the best answer passes **through** the node but cannot be extended upwards. Then return the part that can be extended, and update the best answer on the side.
+
+> **Analogy** 🌳
+>
+> **Picture it — reports in a company**
+>
+> Each manager asks two employees for their number, adds their own part and reports one number upwards. The boss does not need to know how the employees found theirs.
+
+```javascript
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function heights(root) {
+    const report = [];
+    const height = (node) => {
+        if (!node) return 0;
+        const h = 1 + Math.max(height(node.left), height(node.right));
+        report.push([node.val, h]);
+        return h;
+    };
+    height(root);
+    return report;
+}
+
+console.log(heights(toTree([1, 2, 3, 4])));  // [ [ 4, 1 ], [ 2, 2 ], [ 3, 1 ], [ 1, 3 ] ]
+```
+
+```python
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def heights(root):
+    report = []
+
+    def height(node):
+        if not node:
+            return 0
+        h = 1 + max(height(node.left), height(node.right))
+        report.append([node.val, h])
+        return h
+
+    height(root)
+    return report
+
+print(heights(to_tree([1, 2, 3, 4])))  # [[4, 1], [2, 2], [3, 1], [1, 3]]
+```
+
+> **Interactive animation:** `code 54-c1`
+
+> **Tip**
+>
+> If your solution calls `height` for every node separately, it is `O(N^2)`. Calculate the height and the answer in the **same** traversal.
+
+> **Warning**
+>
+> The path of the diameter or of the maximum sum does not have to pass through the root.
+
+> **Key idea**
+>
+> Return what the parent needs. Keep the best answer outside.
+
+### Questions
+
+1. Maximum Depth in BT (Core)
+
+Return the number of nodes on the longest way from the root to a leaf.
+
+```text
+tree [3, 9, 20, null, null, 15, 7] -> 3
+```
+
+<a id="54-binary-trees-medium-problems-q1-one-more-than-the-deeper-child"></a>
+
+#### 1. One more than the deeper child **T(N), S(H)**
+
+The depth of a tree is 1 for the root plus the depth of the deeper subtree. The empty tree has depth 0.
+
+```javascript
+// Approach: One more than the deeper child
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function maxDepth(root) {
+    if (!root) return 0;
+    const left = maxDepth(root.left);
+    const right = maxDepth(root.right);
+    return 1 + Math.max(left, right);
+}
+
+console.log(maxDepth(toTree([3, 9, 20, null, null, 15, 7])));  // 3
+console.log(maxDepth(null));  // 0
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(H) - the call depth
+```
+
+```python
+# Approach: One more than the deeper child
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def max_depth(root):
+    if not root:
+        return 0
+    left = max_depth(root.left)
+    right = max_depth(root.right)
+    return 1 + max(left, right)
+
+print(max_depth(to_tree([3, 9, 20, None, None, 15, 7])))  # 3
+print(max_depth(None))  # 0
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(H) - the call depth
+```
+
+> **Interactive animation:** `code 54-q1`
+
+2. Check if two trees are identical or not (Core)
+
+Return `true` if both trees have the same shape and the same values.
+
+```text
+[1, 2, 3] and [1, 2, 3] -> true      [1, 2] and [1, null, 2] -> false
+```
+
+<a id="54-binary-trees-medium-problems-q2-walk-both-together"></a>
+
+#### 1. Walk both together **T(N), S(H)**
+
+Compare the two roots, then the two left subtrees, then the two right ones. If one node is missing, the other must be missing too.
+
+```javascript
+// Approach: Walk both together
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function isSame(a, b) {
+    if (!a || !b) return a === b;
+    if (a.val !== b.val) return false;
+    return isSame(a.left, b.left) && isSame(a.right, b.right);
+}
+
+console.log(isSame(toTree([1, 2, 3]), toTree([1, 2, 3])));  // true
+console.log(isSame(toTree([1, 2]), toTree([1, null, 2])));  // false
+
+// Time Complexity: O(N) - every pair of nodes is compared once
+// Space Complexity: O(H) - the call depth
+```
+
+```python
+# Approach: Walk both together
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def is_same(a, b):
+    if not a or not b:
+        return a is b
+    if a.val != b.val:
+        return False
+    return is_same(a.left, b.left) and is_same(a.right, b.right)
+
+print(is_same(to_tree([1, 2, 3]), to_tree([1, 2, 3])))  # True
+print(is_same(to_tree([1, 2]), to_tree([1, None, 2])))  # False
+
+# Time Complexity: O(N) - every pair of nodes is compared once
+# Space Complexity: O(H) - the call depth
+```
+
+> **Interactive animation:** `code 54-q2`
+
+3. Check for balanced binary tree (Core)
+
+Return `true` if at every node the heights of the two subtrees differ by at most 1.
+
+```text
+[3, 9, 20, null, null, 15, 7] -> true      [1, 2, null, 3] -> false
+```
+
+<a id="54-binary-trees-medium-problems-q3-height-with-an-alarm-value"></a>
+
+#### 1. Height with an alarm value **T(N), S(H)**
+
+Return the height, but use `-1` as an alarm: "something below me is not balanced". An alarm goes straight up to the root. So the height and the check need only one traversal.
+
+```javascript
+// Approach: Height with an alarm value
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function isBalanced(root) {
+    const height = (node) => {
+        if (!node) return 0;
+        const left = height(node.left);
+        if (left === -1) return -1;
+        const right = height(node.right);
+        if (right === -1 || Math.abs(left - right) > 1) return -1;
+        return 1 + Math.max(left, right);
+    };
+    return height(root) !== -1;
+}
+
+console.log(isBalanced(toTree([3, 9, 20, null, null, 15, 7])));  // true
+console.log(isBalanced(toTree([1, 2, null, 3])));  // false
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(H) - the call depth
+```
+
+```python
+# Approach: Height with an alarm value
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def is_balanced(root):
+    def height(node):
+        if not node:
+            return 0
+        left = height(node.left)
+        if left == -1:
+            return -1
+        right = height(node.right)
+        if right == -1 or abs(left - right) > 1:
+            return -1
+        return 1 + max(left, right)
+
+    return height(root) != -1
+
+print(is_balanced(to_tree([3, 9, 20, None, None, 15, 7])))  # True
+print(is_balanced(to_tree([1, 2, None, 3])))  # False
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(H) - the call depth
+```
+
+> **Interactive animation:** `code 54-q3`
+
+4. Diameter of Binary Tree (Core)
+
+Return the number of **edges** on the longest path between any two nodes.
+
+```text
+tree [1, 2, 3, 4, 5] -> 3   (4 - 2 - 1 - 3)
+```
+
+<a id="54-binary-trees-medium-problems-q4-height-on-the-way-up"></a>
+
+#### 1. Height on the way up **T(N), S(H)**
+
+Every path has a highest node. The longest path with this top is the left height plus the right height. So calculate the heights in postorder and compare this sum with the best at every node.
+
+```javascript
+// Approach: Height on the way up
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function diameter(root) {
+    let best = 0;
+    const height = (node) => {
+        if (!node) return 0;
+        const left = height(node.left);
+        const right = height(node.right);
+        best = Math.max(best, left + right);
+        return 1 + Math.max(left, right);
+    };
+    height(root);
+    return best;
+}
+
+console.log(diameter(toTree([1, 2, 3, 4, 5])));  // 3
+console.log(diameter(toTree([1])));  // 0
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(H) - the call depth
+```
+
+```python
+# Approach: Height on the way up
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def diameter(root):
+    best = 0
+
+    def height(node):
+        nonlocal best
+        if not node:
+            return 0
+        left = height(node.left)
+        right = height(node.right)
+        best = max(best, left + right)
+        return 1 + max(left, right)
+
+    height(root)
+    return best
+
+print(diameter(to_tree([1, 2, 3, 4, 5])))  # 3
+print(diameter(to_tree([1])))  # 0
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(H) - the call depth
+```
+
+> **Interactive animation:** `code 54-q4`
+
+5. Maximum path sum (Pro)
+
+A path connects any two nodes and uses each node once. Return the largest sum of a path. Values may be negative.
+
+```text
+tree [-10, 9, 20, null, null, 15, 7] -> 42   (15 + 20 + 7)
+```
+
+<a id="54-binary-trees-medium-problems-q5-best-arm-on-the-way-up"></a>
+
+#### 1. Best arm on the way up **T(N), S(H)**
+
+Like the diameter, with sums. Each node returns its best **arm**: its value plus the better of its two sides, because a path can go up only on one side. A side with a negative sum is worse than nothing, so use `0` instead.
+
+```javascript
+// Approach: Best arm on the way up
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function maxPathSum(root) {
+    let best = -Infinity;
+    const arm = (node) => {
+        if (!node) return 0;
+        const left = Math.max(0, arm(node.left));
+        const right = Math.max(0, arm(node.right));
+        best = Math.max(best, left + node.val + right);
+        return node.val + Math.max(left, right);
+    };
+    arm(root);
+    return best;
+}
+
+console.log(maxPathSum(toTree([-10, 9, 20, null, null, 15, 7])));  // 42
+console.log(maxPathSum(toTree([-3])));  // -3
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(H) - the call depth
+```
+
+```python
+# Approach: Best arm on the way up
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def max_path_sum(root):
+    best = float("-inf")
+
+    def arm(node):
+        nonlocal best
+        if not node:
+            return 0
+        left = max(0, arm(node.left))
+        right = max(0, arm(node.right))
+        best = max(best, left + node.val + right)
+        return node.val + max(left, right)
+
+    arm(root)
+    return best
+
+print(max_path_sum(to_tree([-10, 9, 20, None, None, 15, 7])))  # 42
+print(max_path_sum(to_tree([-3])))  # -3
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(H) - the call depth
+```
+
+> **Interactive animation:** `code 54-q5`
+
+6. Check for symmetrical BTs (Core)
+
+Return `true` if the tree is a mirror image of itself.
+
+```text
+[1, 2, 2, 3, 4, 4, 3] -> true      [1, 2, 2, null, 3, null, 3] -> false
+```
+
+<a id="54-binary-trees-medium-problems-q6-compare-mirrored-pairs"></a>
+
+#### 1. Compare mirrored pairs **T(N), S(H)**
+
+Walk both halves together, but in mirrored directions: the left child of one node belongs to the right child of the other.
+
+```javascript
+// Approach: Compare mirrored pairs
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function isSymmetric(root) {
+    const mirror = (a, b) => {
+        if (!a || !b) return a === b;
+        if (a.val !== b.val) return false;
+        return mirror(a.left, b.right) && mirror(a.right, b.left);
+    };
+    return !root || mirror(root.left, root.right);
+}
+
+console.log(isSymmetric(toTree([1, 2, 2, 3, 4, 4, 3])));  // true
+console.log(isSymmetric(toTree([1, 2, 2, null, 3, null, 3])));  // false
+
+// Time Complexity: O(N) - every pair is compared once
+// Space Complexity: O(H) - the call depth
+```
+
+```python
+# Approach: Compare mirrored pairs
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def is_symmetric(root):
+    def mirror(a, b):
+        if not a or not b:
+            return a is b
+        if a.val != b.val:
+            return False
+        return mirror(a.left, b.right) and mirror(a.right, b.left)
+
+    return not root or mirror(root.left, root.right)
+
+print(is_symmetric(to_tree([1, 2, 2, 3, 4, 4, 3])))  # True
+print(is_symmetric(to_tree([1, 2, 2, None, 3, None, 3])))  # False
+
+# Time Complexity: O(N) - every pair is compared once
+# Space Complexity: O(H) - the call depth
+```
+
+> **Interactive animation:** `code 54-q6`
+
+7. Children Sum Property in Binary Tree (Core)
+
+Return `true` if the value of every inner node equals the sum of its children. A missing child counts as 0.
+
+```text
+[35, 20, 15, 15, 5, 10, 5] -> true      [10, 4, 5] -> false
+```
+
+<a id="54-binary-trees-medium-problems-q7-check-every-inner-node"></a>
+
+#### 1. Check every inner node **T(N), S(H)**
+
+Leaves are always fine. For an inner node, compare its value with the sum of the children, then check both subtrees.
+
+```javascript
+// Approach: Check every inner node
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function childrenSum(node) {
+    if (!node || (!node.left && !node.right)) return true;
+    const sum = (node.left?.val ?? 0) + (node.right?.val ?? 0);
+    if (node.val !== sum) return false;
+    return childrenSum(node.left) && childrenSum(node.right);
+}
+
+console.log(childrenSum(toTree([35, 20, 15, 15, 5, 10, 5])));  // true
+console.log(childrenSum(toTree([10, 4, 5])));  // false
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(H) - the call depth
+```
+
+```python
+# Approach: Check every inner node
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def children_sum(node):
+    if not node or (not node.left and not node.right):
+        return True
+    total = 0
+    if node.left:
+        total += node.left.val
+    if node.right:
+        total += node.right.val
+    if node.val != total:
+        return False
+    return children_sum(node.left) and children_sum(node.right)
+
+print(children_sum(to_tree([35, 20, 15, 15, 5, 10, 5])))  # True
+print(children_sum(to_tree([10, 4, 5])))  # False
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(H) - the call depth
+```
+
+> **Interactive animation:** `code 54-q7`
+
+---
+
+<a id="55-binary-trees-faqs"></a>
+
+## 55. Binary Trees: FAQs
+
+### Theory
+
+Views, paths, distances and widths. The nodes get coordinates, or the tree becomes a graph where you can also go up.
+
+1. **Coordinates**: the root is at column 0. Left is `column - 1`, right is `column + 1`, and each level adds one row.
+2. **Views**: for each column (top, bottom) or each row (left, right), only the first or the last node counts.
+3. **Paths**: carry the way from the root down, and undo on the way back.
+4. **Distances**: a node must know its parent. Store the parents in a map, then do a breadth first search in three directions.
+5. **Complete trees**: the shape gives information, so you can skip whole subtrees.
+
+```text
+column   -2  -1   0   1   2
+
+row 0             1
+row 1         2       3
+row 2     4       5       6         top view: 4 2 1 3 6
+```
+
+> **Analogy** 🌳
+>
+> **Picture it — photos of a building**
+>
+> The top view is a photo from a helicopter: for each column you see only the highest part. The right view is a photo from the street on the right: for each floor you see only the outermost window.
+
+```javascript
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function columns(root) {
+    const out = [];
+    let queue = [[root, 0]];
+    while (queue.length) {
+        const next = [];
+        for (const [node, col] of queue) {
+            out.push([node.val, col]);
+            if (node.left) next.push([node.left, col - 1]);
+            if (node.right) next.push([node.right, col + 1]);
+        }
+        queue = next;
+    }
+    return out;
+}
+
+console.log(columns(toTree([1, 2, 3, 4])));  // [ [ 1, 0 ], [ 2, -1 ], [ 3, 1 ], [ 4, -2 ] ]
+```
+
+```python
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def columns(root):
+    out = []
+    queue = [[root, 0]]
+    while queue:
+        following = []
+        for node, col in queue:
+            out.append([node.val, col])
+            if node.left:
+                following.append([node.left, col - 1])
+            if node.right:
+                following.append([node.right, col + 1])
+        queue = following
+    return out
+
+print(columns(to_tree([1, 2, 3, 4])))  # [[1, 0], [2, -1], [3, 1], [4, -2]]
+```
+
+> **Interactive animation:** `code 55-c1`
+
+> **Tip**
+>
+> For views use level order. A depth first search can reach a lower node of a column first, and then the top view is wrong.
+
+> **Warning**
+>
+> In the boundary traversal, a leaf must not appear twice: once as part of the left side and once as a leaf.
+
+> **Key idea**
+>
+> Give the nodes coordinates, or give them a parent. Then it is a simple search.
+
+### Questions
+
+1. Zig Zag or Spiral Traversal (Core)
+
+Return the rows of the tree, alternating between left to right and right to left.
+
+```text
+tree [3, 9, 20, null, null, 15, 7] -> [[3], [20, 9], [15, 7]]
+```
+
+<a id="55-binary-trees-faqs-q1-level-order-reverse-every-second-row"></a>
+
+#### 1. Level order, reverse every second row **T(N), S(N)**
+
+Collect the rows as usual, and turn every second one around. The queue itself always goes from left to right.
+
+```javascript
+// Approach: Level order, reverse every second row
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function zigzag(root) {
+    const rows = [];
+    let queue = root ? [root] : [];
+    while (queue.length) {
+        const row = [], next = [];
+        for (const node of queue) {
+            row.push(node.val);
+            if (node.left) next.push(node.left);
+            if (node.right) next.push(node.right);
+        }
+        if (rows.length % 2 === 1) row.reverse();
+        rows.push(row);
+        queue = next;
+    }
+    return rows;
+}
+
+console.log(zigzag(toTree([3, 9, 20, null, null, 15, 7])));  // [ [ 3 ], [ 20, 9 ], [ 15, 7 ] ]
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(N) - the widest row
+```
+
+```python
+# Approach: Level order, reverse every second row
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def zigzag(root):
+    rows = []
+    queue = [root] if root else []
+    while queue:
+        row, following = [], []
+        for node in queue:
+            row.append(node.val)
+            if node.left:
+                following.append(node.left)
+            if node.right:
+                following.append(node.right)
+        if len(rows) % 2 == 1:
+            row.reverse()
+        rows.append(row)
+        queue = following
+    return rows
+
+print(zigzag(to_tree([3, 9, 20, None, None, 15, 7])))  # [[3], [20, 9], [15, 7]]
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(N) - the widest row
+```
+
+> **Interactive animation:** `code 55-q1`
+
+2. Boundary Traversal (Core)
+
+Return the outline of the tree against the clock: root, left side, all leaves, right side from the bottom to the top.
+
+```text
+tree [1, 2, 3, 4, 5, 6, 7] -> [1, 2, 4, 5, 6, 7, 3]
+```
+
+<a id="55-binary-trees-faqs-q2-three-parts"></a>
+
+#### 1. Three parts **T(N), S(H)**
+
+Handle the parts separately. The left side goes down and prefers the left child; the right side prefers the right child and is reversed at the end. Both skip leaves, because the middle part collects every leaf exactly once.
+
+```javascript
+// Approach: Three parts
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function boundary(root) {
+    if (!root) return [];
+    const isLeaf = (n) => !n.left && !n.right;
+    const out = isLeaf(root) ? [] : [root.val];
+    for (let n = root.left; n; n = n.left ?? n.right) if (!isLeaf(n)) out.push(n.val);
+    const leaves = (n) => {
+        if (!n) return;
+        if (isLeaf(n)) { out.push(n.val); return; }
+        leaves(n.left);
+        leaves(n.right);
+    };
+    leaves(root);
+    const right = [];
+    for (let n = root.right; n; n = n.right ?? n.left) if (!isLeaf(n)) right.push(n.val);
+    return out.concat(right.reverse());
+}
+
+console.log(boundary(toTree([1, 2, 3, 4, 5, 6, 7])));
+// [
+//   1, 2, 4, 5,
+//   6, 7, 3
+// ]
+console.log(boundary(toTree([1, null, 2])));  // [ 1, 2 ]
+
+// Time Complexity: O(N) - two walks and one traversal
+// Space Complexity: O(H) - the call depth
+```
+
+```python
+# Approach: Three parts
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def boundary(root):
+    if not root:
+        return []
+
+    def is_leaf(n):
+        return not n.left and not n.right
+
+    out = [] if is_leaf(root) else [root.val]
+    n = root.left
+    while n:
+        if not is_leaf(n):
+            out.append(n.val)
+        n = n.left or n.right
+
+    def leaves(n):
+        if not n:
+            return
+        if is_leaf(n):
+            out.append(n.val)
+            return
+        leaves(n.left)
+        leaves(n.right)
+
+    leaves(root)
+    right = []
+    n = root.right
+    while n:
+        if not is_leaf(n):
+            right.append(n.val)
+        n = n.right or n.left
+    return out + right[::-1]
+
+print(boundary(to_tree([1, 2, 3, 4, 5, 6, 7])))  # [1, 2, 4, 5, 6, 7, 3]
+print(boundary(to_tree([1, None, 2])))  # [1, 2]
+
+# Time Complexity: O(N) - two walks and one traversal
+# Space Complexity: O(H) - the call depth
+```
+
+> **Interactive animation:** `code 55-q2`
+
+3. Vertical Order Traversal (Pro)
+
+Return the values column by column, from left to right. Inside a column go from top to bottom; nodes in the same row and column are sorted by value.
+
+```text
+tree [1, 2, 3, 4, 6, 5, 7] -> [[4], [2], [1, 5, 6], [3], [7]]
+```
+
+<a id="55-binary-trees-faqs-q3-sort-by-column-row-value"></a>
+
+#### 1. Sort by column, row, value **T(N log N), S(N)**
+
+Collect a triple `[column, row, value]` for each node. Sorting by these three keys gives exactly the wanted order. Then group equal columns.
+
+```javascript
+// Approach: Sort by column, row, value
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function verticalOrder(root) {
+    const entries = [];
+    const visit = (node, row, col) => {
+        if (!node) return;
+        entries.push([col, row, node.val]);
+        visit(node.left, row + 1, col - 1);
+        visit(node.right, row + 1, col + 1);
+    };
+    visit(root, 0, 0);
+    entries.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+    const out = [];
+    let last = null;
+    for (const [col, , val] of entries) {
+        if (col !== last) out.push([]);
+        out[out.length - 1].push(val);
+        last = col;
+    }
+    return out;
+}
+
+console.log(verticalOrder(toTree([1, 2, 3, 4, 6, 5, 7])));  // [ [ 4 ], [ 2 ], [ 1, 5, 6 ], [ 3 ], [ 7 ] ]
+
+// Time Complexity: O(N log N) - sorting dominates
+// Space Complexity: O(N) - one entry per node
+```
+
+```python
+# Approach: Sort by column, row, value
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def vertical_order(root):
+    entries = []
+
+    def visit(node, row, col):
+        if not node:
+            return
+        entries.append((col, row, node.val))
+        visit(node.left, row + 1, col - 1)
+        visit(node.right, row + 1, col + 1)
+
+    visit(root, 0, 0)
+    entries.sort()
+    out, last = [], None
+    for col, _, val in entries:
+        if col != last:
+            out.append([])
+        out[-1].append(val)
+        last = col
+    return out
+
+print(vertical_order(to_tree([1, 2, 3, 4, 6, 5, 7])))  # [[4], [2], [1, 5, 6], [3], [7]]
+
+# Time Complexity: O(N log N) - sorting dominates
+# Space Complexity: O(N) - one entry per node
+```
+
+> **Interactive animation:** `code 55-q3`
+
+4. Top View of BT (Core)
+
+Return the first node of every column, seen from above, from left to right.
+
+```text
+tree [1, 2, 3, 4, 5, null, 6] -> [4, 2, 1, 3, 6]
+```
+
+<a id="55-binary-trees-faqs-q4-first-node-per-column"></a>
+
+#### 1. First node per column **T(N), S(N)**
+
+Level order goes from top to bottom. So the first node that arrives in a column is the one you see from above. Later nodes are ignored.
+
+```javascript
+// Approach: First node per column
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function topView(root) {
+    const seen = new Map();
+    let queue = root ? [[root, 0]] : [];
+    while (queue.length) {
+        const next = [];
+        for (const [node, col] of queue) {
+            if (!seen.has(col)) seen.set(col, node.val);
+            if (node.left) next.push([node.left, col - 1]);
+            if (node.right) next.push([node.right, col + 1]);
+        }
+        queue = next;
+    }
+    return [...seen].sort((a, b) => a[0] - b[0]).map((e) => e[1]);
+}
+
+console.log(topView(toTree([1, 2, 3, 4, 5, null, 6])));  // [ 4, 2, 1, 3, 6 ]
+
+// Time Complexity: O(N) - plus sorting the columns
+// Space Complexity: O(N) - one map entry per column
+```
+
+```python
+# Approach: First node per column
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def top_view(root):
+    seen = {}
+    queue = [(root, 0)] if root else []
+    while queue:
+        following = []
+        for node, col in queue:
+            if col not in seen:
+                seen[col] = node.val
+            if node.left:
+                following.append((node.left, col - 1))
+            if node.right:
+                following.append((node.right, col + 1))
+        queue = following
+    return [seen[col] for col in sorted(seen)]
+
+print(top_view(to_tree([1, 2, 3, 4, 5, None, 6])))  # [4, 2, 1, 3, 6]
+
+# Time Complexity: O(N) - plus sorting the columns
+# Space Complexity: O(N) - one map entry per column
+```
+
+> **Interactive animation:** `code 55-q4`
+
+5. Bottom view of BT (Core)
+
+Return the last node of every column, seen from below, from left to right. If two nodes share the lowest place, the right one counts.
+
+```text
+tree [1, 2, 3, 4, 5, 6, 7] -> [4, 2, 6, 3, 7]
+```
+
+<a id="55-binary-trees-faqs-q5-last-node-per-column"></a>
+
+#### 1. Last node per column **T(N), S(N)**
+
+Remove one condition from the top view: always overwrite. The last node that arrives in a column is the lowest one.
+
+```javascript
+// Approach: Last node per column
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function bottomView(root) {
+    const seen = new Map();
+    let queue = root ? [[root, 0]] : [];
+    while (queue.length) {
+        const next = [];
+        for (const [node, col] of queue) {
+            seen.set(col, node.val);
+            if (node.left) next.push([node.left, col - 1]);
+            if (node.right) next.push([node.right, col + 1]);
+        }
+        queue = next;
+    }
+    return [...seen].sort((a, b) => a[0] - b[0]).map((e) => e[1]);
+}
+
+console.log(bottomView(toTree([1, 2, 3, 4, 5, 6, 7])));  // [ 4, 2, 6, 3, 7 ]
+
+// Time Complexity: O(N) - plus sorting the columns
+// Space Complexity: O(N) - one map entry per column
+```
+
+```python
+# Approach: Last node per column
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def bottom_view(root):
+    seen = {}
+    queue = [(root, 0)] if root else []
+    while queue:
+        following = []
+        for node, col in queue:
+            seen[col] = node.val
+            if node.left:
+                following.append((node.left, col - 1))
+            if node.right:
+                following.append((node.right, col + 1))
+        queue = following
+    return [seen[col] for col in sorted(seen)]
+
+print(bottom_view(to_tree([1, 2, 3, 4, 5, 6, 7])))  # [4, 2, 6, 3, 7]
+
+# Time Complexity: O(N) - plus sorting the columns
+# Space Complexity: O(N) - one map entry per column
+```
+
+> **Interactive animation:** `code 55-q5`
+
+6. Right/Left View of BT (Core)
+
+Return the last node of every row (right view). For the left view, take the first.
+
+```text
+tree [1, 2, 3, null, 5, null, 4] -> right [1, 3, 4], left [1, 2, 5]
+```
+
+<a id="55-binary-trees-faqs-q6-first-visit-of-each-row"></a>
+
+#### 1. First visit of each row **T(N), S(H)**
+
+Visit the wanted side first. The first node that reaches a new row is the one you see from that side. The length of the answer tells you which rows are already done.
+
+```javascript
+// Approach: First visit of each row
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function sideView(root, fromRight) {
+    const out = [];
+    const visit = (node, row) => {
+        if (!node) return;
+        if (row === out.length) out.push(node.val);
+        visit(fromRight ? node.right : node.left, row + 1);
+        visit(fromRight ? node.left : node.right, row + 1);
+    };
+    visit(root, 0);
+    return out;
+}
+
+console.log(sideView(toTree([1, 2, 3, null, 5, null, 4]), true));  // [ 1, 3, 4 ]
+console.log(sideView(toTree([1, 2, 3, null, 5, null, 4]), false));  // [ 1, 2, 5 ]
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(H) - the call depth
+```
+
+```python
+# Approach: First visit of each row
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def side_view(root, from_right):
+    out = []
+
+    def visit(node, row):
+        if not node:
+            return
+        if row == len(out):
+            out.append(node.val)
+        visit(node.right if from_right else node.left, row + 1)
+        visit(node.left if from_right else node.right, row + 1)
+
+    visit(root, 0)
+    return out
+
+print(side_view(to_tree([1, 2, 3, None, 5, None, 4]), True))  # [1, 3, 4]
+print(side_view(to_tree([1, 2, 3, None, 5, None, 4]), False))  # [1, 2, 5]
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(H) - the call depth
+```
+
+> **Interactive animation:** `code 55-q6`
+
+7. Print root to leaf path in BT (Core)
+
+Return all paths from the root to a leaf.
+
+```text
+tree [1, 2, 3, 4, 5] -> [1, 2, 4], [1, 2, 5], [1, 3]
+```
+
+<a id="55-binary-trees-faqs-q7-carry-the-path"></a>
+
+#### 1. Carry the path **T(N * H), S(H)**
+
+Add the node to the path, visit the children, and remove the node on the way back. At a leaf, store a copy.
+
+```javascript
+// Approach: Carry the path
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function rootToLeaf(root) {
+    const out = [], path = [];
+    const visit = (node) => {
+        if (!node) return;
+        path.push(node.val);
+        if (!node.left && !node.right) out.push([...path]);
+        visit(node.left);
+        visit(node.right);
+        path.pop();
+    };
+    visit(root);
+    return out;
+}
+
+console.log(rootToLeaf(toTree([1, 2, 3, 4, 5])));  // [ [ 1, 2, 4 ], [ 1, 2, 5 ], [ 1, 3 ] ]
+
+// Time Complexity: O(N * H) - copying a path at each leaf
+// Space Complexity: O(H) - the path and the call depth
+```
+
+```python
+# Approach: Carry the path
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def root_to_leaf(root):
+    out, path = [], []
+
+    def visit(node):
+        if not node:
+            return
+        path.append(node.val)
+        if not node.left and not node.right:
+            out.append(path[:])
+        visit(node.left)
+        visit(node.right)
+        path.pop()
+
+    visit(root)
+    return out
+
+print(root_to_leaf(to_tree([1, 2, 3, 4, 5])))  # [[1, 2, 4], [1, 2, 5], [1, 3]]
+
+# Time Complexity: O(N * H) - copying a path at each leaf
+# Space Complexity: O(H) - the path and the call depth
+```
+
+> **Interactive animation:** `code 55-q7`
+
+8. Lowest Common Ancestor in BT (Pro)
+
+Return the deepest node that has both `p` and `q` below it. A node counts as below itself.
+
+```text
+tree [3, 5, 1, 6, 2, 0, 8], p = 6, q = 2 -> 5      p = 5, q = 2 -> 5
+```
+
+<a id="55-binary-trees-faqs-q8-report-what-you-found"></a>
+
+#### 1. Report what you found **T(N), S(H)**
+
+Each call reports `p`, `q`, their meeting point, or nothing. If a node gets something from **both** sides, it is the meeting point. If only one side reports something, pass it on. When you find `p` or `q`, you can stop going down there: if the other one is below, this node is the answer anyway.
+
+```javascript
+// Approach: Report what you found
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function lca(root, p, q) {
+    if (!root || root.val === p || root.val === q) return root;
+    const left = lca(root.left, p, q);
+    const right = lca(root.right, p, q);
+    if (left && right) return root;
+    return left ?? right;
+}
+
+console.log(lca(toTree([3, 5, 1, 6, 2, 0, 8]), 6, 2).val);  // 5
+console.log(lca(toTree([3, 5, 1, 6, 2, 0, 8]), 5, 2).val);  // 5
+console.log(lca(toTree([3, 5, 1, 6, 2, 0, 8]), 6, 8).val);  // 3
+
+// Time Complexity: O(N) - every node is visited at most once
+// Space Complexity: O(H) - the call depth
+```
+
+```python
+# Approach: Report what you found
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def lca(root, p, q):
+    if not root or root.val == p or root.val == q:
+        return root
+    left = lca(root.left, p, q)
+    right = lca(root.right, p, q)
+    if left and right:
+        return root
+    return left or right
+
+print(lca(to_tree([3, 5, 1, 6, 2, 0, 8]), 6, 2).val)  # 5
+print(lca(to_tree([3, 5, 1, 6, 2, 0, 8]), 5, 2).val)  # 5
+print(lca(to_tree([3, 5, 1, 6, 2, 0, 8]), 6, 8).val)  # 3
+
+# Time Complexity: O(N) - every node is visited at most once
+# Space Complexity: O(H) - the call depth
+```
+
+> **Interactive animation:** `code 55-q8`
+
+9. Maximum Width of BT (Pro)
+
+The width of a row is the distance from its first to its last node, counting the empty places between them. Return the largest width.
+
+```text
+tree [1, 3, 2, 5, null, null, 9] -> 4   (5, empty, empty, 9)
+```
+
+<a id="55-binary-trees-faqs-q9-number-the-places"></a>
+
+#### 1. Number the places **T(N), S(N)**
+
+Give each node the index that it would have in a complete tree: children of `i` are `2i` and `2i + 1`. The width of a row is `last - first + 1`. Start each row again at index 0 by subtracting the first index, or the numbers explode in a deep tree.
+
+```javascript
+// Approach: Number the places
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function maxWidth(root) {
+    let best = 0;
+    let queue = root ? [[root, 0]] : [];
+    while (queue.length) {
+        const first = queue[0][1], last = queue[queue.length - 1][1];
+        best = Math.max(best, last - first + 1);
+        const next = [];
+        for (const [node, i] of queue) {
+            const place = i - first;
+            if (node.left) next.push([node.left, 2 * place]);
+            if (node.right) next.push([node.right, 2 * place + 1]);
+        }
+        queue = next;
+    }
+    return best;
+}
+
+console.log(maxWidth(toTree([1, 3, 2, 5, null, null, 9])));  // 4
+console.log(maxWidth(toTree([1, 2])));  // 1
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(N) - the widest row
+```
+
+```python
+# Approach: Number the places
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def max_width(root):
+    best = 0
+    queue = [(root, 0)] if root else []
+    while queue:
+        first, last = queue[0][1], queue[-1][1]
+        best = max(best, last - first + 1)
+        following = []
+        for node, i in queue:
+            place = i - first
+            if node.left:
+                following.append((node.left, 2 * place))
+            if node.right:
+                following.append((node.right, 2 * place + 1))
+        queue = following
+    return best
+
+print(max_width(to_tree([1, 3, 2, 5, None, None, 9])))  # 4
+print(max_width(to_tree([1, 2])))  # 1
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(N) - the widest row
+```
+
+> **Interactive animation:** `code 55-q9`
+
+10. Print all nodes at a distance of K in BT (Pro)
+
+Return the values of all nodes that are exactly `k` edges away from the node with value `target`, in sorted order.
+
+```text
+tree [3, 5, 1, 6, 2, 0, 8], target 5, k = 2 -> [1]      k = 1 -> [2, 3, 6]
+```
+
+<a id="55-binary-trees-faqs-q10-parents-then-search-in-rings"></a>
+
+#### 1. Parents, then search in rings **T(N), S(N)**
+
+From the target you may also go **up**, but a node does not know its parent. So first store the parent of every node. Then spread out from the target in three directions, ring by ring, and stop after `k` rings.
+
+```javascript
+// Approach: Parents, then search in rings
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function distanceK(root, target, k) {
+    const parent = new Map();
+    let start = null;
+    const link = (node, from) => {
+        if (!node) return;
+        parent.set(node, from);
+        if (node.val === target) start = node;
+        link(node.left, node);
+        link(node.right, node);
+    };
+    link(root, null);
+    const seen = new Set([start]);
+    let ring = [start];
+    for (let d = 0; d < k; d++) {
+        const next = [];
+        for (const node of ring) {
+            for (const n of [node.left, node.right, parent.get(node)]) {
+                if (n && !seen.has(n)) { seen.add(n); next.push(n); }
+            }
+        }
+        ring = next;
+    }
+    return ring.map((n) => n.val).sort((a, b) => a - b);
+}
+
+console.log(distanceK(toTree([3, 5, 1, 6, 2, 0, 8]), 5, 2));  // [ 1 ]
+console.log(distanceK(toTree([3, 5, 1, 6, 2, 0, 8]), 5, 1));  // [ 2, 3, 6 ]
+
+// Time Complexity: O(N) - every node is visited twice
+// Space Complexity: O(N) - a parent for each node
+```
+
+```python
+# Approach: Parents, then search in rings
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def distance_k(root, target, k):
+    parent = {}
+    start = None
+
+    def link(node, came_from):
+        nonlocal start
+        if not node:
+            return
+        parent[node] = came_from
+        if node.val == target:
+            start = node
+        link(node.left, node)
+        link(node.right, node)
+
+    link(root, None)
+    seen, ring = {start}, [start]
+    for _ in range(k):
+        following = []
+        for node in ring:
+            for n in (node.left, node.right, parent[node]):
+                if n and n not in seen:
+                    seen.add(n)
+                    following.append(n)
+        ring = following
+    return sorted(n.val for n in ring)
+
+print(distance_k(to_tree([3, 5, 1, 6, 2, 0, 8]), 5, 2))  # [1]
+print(distance_k(to_tree([3, 5, 1, 6, 2, 0, 8]), 5, 1))  # [2, 3, 6]
+
+# Time Complexity: O(N) - every node is visited twice
+# Space Complexity: O(N) - a parent for each node
+```
+
+> **Interactive animation:** `code 55-q10`
+
+11. Minimum time taken to burn the BT from a given Node (Pro)
+
+A fire starts at the node with value `target`. Every second it spreads to all neighbours: children and parent. Return the seconds until the whole tree burns.
+
+```text
+tree [1, 2, 3, 4, null, 5, 6, null, 7], target 1 -> 3
+```
+
+<a id="55-binary-trees-faqs-q11-count-the-rings"></a>
+
+#### 1. Count the rings **T(N), S(N)**
+
+The same search as before, without a limit. The number of rings that contain at least one new node is the burning time.
+
+```javascript
+// Approach: Count the rings
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function burnTime(root, target) {
+    const parent = new Map();
+    let start = null;
+    const link = (node, from) => {
+        if (!node) return;
+        parent.set(node, from);
+        if (node.val === target) start = node;
+        link(node.left, node);
+        link(node.right, node);
+    };
+    link(root, null);
+    const burnt = new Set([start]);
+    let ring = [start], seconds = -1;
+    while (ring.length) {
+        const next = [];
+        for (const node of ring) {
+            for (const n of [node.left, node.right, parent.get(node)]) {
+                if (n && !burnt.has(n)) { burnt.add(n); next.push(n); }
+            }
+        }
+        ring = next;
+        seconds++;
+    }
+    return seconds;
+}
+
+console.log(burnTime(toTree([1, 2, 3, 4, null, 5, 6, null, 7]), 1));  // 3
+console.log(burnTime(toTree([1, 2, 3, 4]), 4));  // 3
+
+// Time Complexity: O(N) - every node is visited twice
+// Space Complexity: O(N) - a parent for each node
+```
+
+```python
+# Approach: Count the rings
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def burn_time(root, target):
+    parent = {}
+    start = None
+
+    def link(node, came_from):
+        nonlocal start
+        if not node:
+            return
+        parent[node] = came_from
+        if node.val == target:
+            start = node
+        link(node.left, node)
+        link(node.right, node)
+
+    link(root, None)
+    burnt, ring, seconds = {start}, [start], -1
+    while ring:
+        following = []
+        for node in ring:
+            for n in (node.left, node.right, parent[node]):
+                if n and n not in burnt:
+                    burnt.add(n)
+                    following.append(n)
+        ring = following
+        seconds += 1
+    return seconds
+
+print(burn_time(to_tree([1, 2, 3, 4, None, 5, 6, None, 7]), 1))  # 3
+print(burn_time(to_tree([1, 2, 3, 4]), 4))  # 3
+
+# Time Complexity: O(N) - every node is visited twice
+# Space Complexity: O(N) - a parent for each node
+```
+
+> **Interactive animation:** `code 55-q11`
+
+12. Count total nodes in a complete BT (Core)
+
+The tree is complete. Return the number of nodes, faster than visiting all of them.
+
+```text
+tree [1, 2, 3, 4, 5, 6] -> 6
+```
+
+<a id="55-binary-trees-faqs-q12-compare-the-outer-heights"></a>
+
+#### 1. Compare the outer heights **T(log^2 N), S(log N)**
+
+Walk down the left edge and the right edge. If both have the same length, the tree is perfect and has `2^h - 1` nodes: no need to look inside. If not, count both subtrees. At least one of them is perfect, so only one real recursion continues.
+
+```javascript
+// Approach: Compare the outer heights
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function countNodes(root) {
+    if (!root) return 0;
+    let left = 0, right = 0;
+    for (let n = root; n; n = n.left) left++;
+    for (let n = root; n; n = n.right) right++;
+    if (left === right) return 2 ** left - 1;
+    return 1 + countNodes(root.left) + countNodes(root.right);
+}
+
+console.log(countNodes(toTree([1, 2, 3, 4, 5, 6])));  // 6
+console.log(countNodes(toTree([1, 2, 3])));  // 3
+
+// Time Complexity: O(log^2 N) - log n levels, two short walks on each
+// Space Complexity: O(log N) - the call depth
+```
+
+```python
+# Approach: Compare the outer heights
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def count_nodes(root):
+    if not root:
+        return 0
+    left = right = 0
+    n = root
+    while n:
+        left += 1
+        n = n.left
+    n = root
+    while n:
+        right += 1
+        n = n.right
+    if left == right:
+        return 2 ** left - 1
+    return 1 + count_nodes(root.left) + count_nodes(root.right)
+
+print(count_nodes(to_tree([1, 2, 3, 4, 5, 6])))  # 6
+print(count_nodes(to_tree([1, 2, 3])))  # 3
+
+# Time Complexity: O(log^2 N) - log n levels, two short walks on each
+# Space Complexity: O(log N) - the call depth
+```
+
+> **Interactive animation:** `code 55-q12`
+
+13. Flatten Binary Tree to Linked List (Pro)
+
+Change the tree so that all nodes form a list through `right`, in preorder. All `left` links become `null`.
+
+```text
+tree [1, 2, 5, 3, 4, null, 6] -> 1, 2, 3, 4, 5, 6
+```
+
+<a id="55-binary-trees-faqs-q13-reverse-preorder-with-recursion"></a>
+
+#### 1. Reverse preorder with recursion **T(N), S(H)**
+
+Build the list from its end. Visit right, then left, then the node: that is preorder backwards. The last visited node is the head of the finished part, so link the current node to it.
+
+```javascript
+// Approach: Reverse preorder with recursion
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+const listOf = (node) => { const out = []; for (; node; node = node.right) out.push(node.val); return out; };
+
+function flatten(root) {
+    let head = null;
+    const visit = (node) => {
+        if (!node) return;
+        visit(node.right);
+        visit(node.left);
+        node.right = head;
+        node.left = null;
+        head = node;
+    };
+    visit(root);
+    return root;
+}
+
+console.log(listOf(flatten(toTree([1, 2, 5, 3, 4, null, 6]))));  // [ 1, 2, 3, 4, 5, 6 ]
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(H) - the call depth
+```
+
+```python
+# Approach: Reverse preorder with recursion
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def list_of(node):
+    out = []
+    while node:
+        out.append(node.val)
+        node = node.right
+    return out
+
+def flatten(root):
+    head = None
+
+    def visit(node):
+        nonlocal head
+        if not node:
+            return
+        visit(node.right)
+        visit(node.left)
+        node.right = head
+        node.left = None
+        head = node
+
+    visit(root)
+    return root
+
+print(list_of(flatten(to_tree([1, 2, 5, 3, 4, None, 6]))))  # [1, 2, 3, 4, 5, 6]
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(H) - the call depth
+```
+
+<a id="55-binary-trees-faqs-q13-move-the-right-subtree"></a>
+
+#### 2. Move the right subtree **T(N), S(1)**
+
+In preorder, the right subtree comes directly after the **last** node of the left subtree. That is the rightmost node there. Hang the right subtree under it, move the left subtree to the right, and go one step on.
+
+```javascript
+// Approach: Move the right subtree
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+const listOf = (node) => { const out = []; for (; node; node = node.right) out.push(node.val); return out; };
+
+function flatten(root) {
+    let node = root;
+    while (node) {
+        if (node.left) {
+            let last = node.left;
+            while (last.right) last = last.right;
+            last.right = node.right;
+            node.right = node.left;
+            node.left = null;
+        }
+        node = node.right;
+    }
+    return root;
+}
+
+console.log(listOf(flatten(toTree([1, 2, 5, 3, 4, null, 6]))));  // [ 1, 2, 3, 4, 5, 6 ]
+
+// Time Complexity: O(N) - every link is followed a constant number of times
+// Space Complexity: O(1) - two references
+```
+
+```python
+# Approach: Move the right subtree
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def list_of(node):
+    out = []
+    while node:
+        out.append(node.val)
+        node = node.right
+    return out
+
+def flatten(root):
+    node = root
+    while node:
+        if node.left:
+            last = node.left
+            while last.right:
+                last = last.right
+            last.right = node.right
+            node.right = node.left
+            node.left = None
+        node = node.right
+    return root
+
+print(list_of(flatten(to_tree([1, 2, 5, 3, 4, None, 6]))))  # [1, 2, 3, 4, 5, 6]
+
+# Time Complexity: O(N) - every link is followed a constant number of times
+# Space Complexity: O(1) - two references
+```
+
+> **Interactive animation:** `code 55-q13`
+
+---
+
+<a id="56-construction-problems"></a>
+
+## 56. Construction Problems
+
+### Theory
+
+Turn lists back into a tree. Preorder or postorder tells you the **root**, and inorder tells you what is **left and right** of it.
+
+1. **Preorder**: the first value is the root.
+2. **Postorder**: the last value is the root.
+3. **Inorder**: everything before the root belongs to the left subtree, everything after it to the right one.
+4. **Look up** the position of the root in a map. Searching it each time makes the solution quadratic.
+5. **Serialisation**: write a mark for missing nodes. Then one traversal is enough to rebuild the tree.
+
+```text
+preorder  [3 | 9 | 20 15 7]        root = 3
+inorder   [9 | 3 | 15 20 7]        left part = 9, right part = 15 20 7
+```
+
+> **Analogy** 🌳
+>
+> **Picture it — a family list**
+>
+> One list names the parent first and then the children. Another list says who stands to the left and to the right of whom. Each list alone fits many families, but both together fit only one.
+
+```javascript
+function splitByRoot(preorder, inorder) {
+    const root = preorder[0];
+    const at = inorder.indexOf(root);
+    return [inorder.slice(0, at), root, inorder.slice(at + 1)];
+}
+
+console.log(splitByRoot([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]));  // [ [ 9 ], 3, [ 15, 20, 7 ] ]
+```
+
+```python
+def split_by_root(preorder, inorder):
+    root = preorder[0]
+    at = inorder.index(root)
+    return [inorder[:at], root, inorder[at + 1:]]
+
+print(split_by_root([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]))  # [[9], 3, [15, 20, 7]]
+```
+
+> **Interactive animation:** `code 56-c1`
+
+> **Tip**
+>
+> From preorder, build the **left** subtree first. From postorder, which you read backwards, build the **right** one first.
+
+> **Warning**
+>
+> All values must be different. With duplicates the position of the root in the inorder list is not clear.
+
+> **Key idea**
+>
+> One list gives the root, the other gives the sides.
+
+### Questions
+
+1. Requirements needed to construct a unique BT (Core)
+
+You know two traversals: 1 = preorder, 2 = inorder, 3 = postorder. Return whether they always define exactly one binary tree.
+
+```text
+1 and 2 -> true      2 and 2 -> false      1 and 3 -> false
+```
+
+<a id="56-construction-problems-q1-inorder-plus-another-one"></a>
+
+#### 1. Inorder plus another one **T(1), S(1)**
+
+Only inorder separates left from right, so it must be one of the two. The other must be different, to tell the root. Preorder and postorder together are not enough: a node with one child looks the same whether the child is left or right.
+
+```javascript
+// Approach: Inorder plus another one
+function isUniquePair(a, b) {
+    const hasInorder = a === 2 || b === 2;
+    return hasInorder && a !== b;
+}
+
+console.log(isUniquePair(1, 2));  // true
+console.log(isUniquePair(2, 2));  // false
+console.log(isUniquePair(1, 3));  // false
+
+// Time Complexity: O(1) - two comparisons
+// Space Complexity: O(1) - no extra memory
+```
+
+```python
+# Approach: Inorder plus another one
+def is_unique_pair(a, b):
+    has_inorder = a == 2 or b == 2
+    return has_inorder and a != b
+
+print(is_unique_pair(1, 2))  # True
+print(is_unique_pair(2, 2))  # False
+print(is_unique_pair(1, 3))  # False
+
+# Time Complexity: O(1) - two comparisons
+# Space Complexity: O(1) - no extra memory
+```
+
+> **Interactive animation:** `code 56-q1`
+
+2. Construct a BT from Preorder and Inorder (Core)
+
+Rebuild the tree from its preorder and inorder lists.
+
+```text
+preorder [3, 9, 20, 15, 7], inorder [9, 3, 15, 20, 7] -> tree [3, 9, 20, null, null, 15, 7]
+```
+
+<a id="56-construction-problems-q2-take-roots-from-the-front"></a>
+
+#### 1. Take roots from the front **T(N), S(N)**
+
+Read the preorder list from left to right: each value is the root of the next subtree. The borders in the inorder list say which values belong to it. An empty range means "no node here". Build left before right, because preorder lists the left subtree first.
+
+```javascript
+// Approach: Take roots from the front
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function buildTree(preorder, inorder) {
+    const at = new Map(inorder.map((v, i) => [v, i]));
+    let next = 0;
+    const build = (low, high) => {
+        if (low > high) return null;
+        const root = new TreeNode(preorder[next++]);
+        const mid = at.get(root.val);
+        root.left = build(low, mid - 1);
+        root.right = build(mid + 1, high);
+        return root;
+    };
+    return build(0, inorder.length - 1);
+}
+
+const tree = buildTree([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]);
+console.log([tree.val, tree.left.val, tree.right.val, tree.right.left.val, tree.right.right.val]);  // [ 3, 9, 20, 15, 7 ]
+
+// Time Complexity: O(N) - one step per node
+// Space Complexity: O(N) - the position map
+```
+
+```python
+# Approach: Take roots from the front
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def build_tree(preorder, inorder):
+    at = {v: i for i, v in enumerate(inorder)}
+    position = 0
+
+    def build(low, high):
+        nonlocal position
+        if low > high:
+            return None
+        root = TreeNode(preorder[position])
+        position += 1
+        mid = at[root.val]
+        root.left = build(low, mid - 1)
+        root.right = build(mid + 1, high)
+        return root
+
+    return build(0, len(inorder) - 1)
+
+tree = build_tree([3, 9, 20, 15, 7], [9, 3, 15, 20, 7])
+print([tree.val, tree.left.val, tree.right.val, tree.right.left.val, tree.right.right.val])  # [3, 9, 20, 15, 7]
+
+# Time Complexity: O(N) - one step per node
+# Space Complexity: O(N) - the position map
+```
+
+> **Interactive animation:** `code 56-q2`
+
+3. Construct a BT from Postorder and Inorder (Core)
+
+Rebuild the tree from its postorder and inorder lists.
+
+```text
+postorder [9, 15, 7, 20, 3], inorder [9, 3, 15, 20, 7] -> tree [3, 9, 20, null, null, 15, 7]
+```
+
+<a id="56-construction-problems-q3-take-roots-from-the-back"></a>
+
+#### 1. Take roots from the back **T(N), S(N)**
+
+In postorder the root is the last value. Read the list from the right. Directly before the root stands the root of the **right** subtree, so build right before left.
+
+```javascript
+// Approach: Take roots from the back
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function buildFromPost(postorder, inorder) {
+    const at = new Map(inorder.map((v, i) => [v, i]));
+    let next = postorder.length - 1;
+    const build = (low, high) => {
+        if (low > high) return null;
+        const root = new TreeNode(postorder[next--]);
+        const mid = at.get(root.val);
+        root.right = build(mid + 1, high);
+        root.left = build(low, mid - 1);
+        return root;
+    };
+    return build(0, inorder.length - 1);
+}
+
+const tree = buildFromPost([9, 15, 7, 20, 3], [9, 3, 15, 20, 7]);
+console.log([tree.val, tree.left.val, tree.right.val, tree.right.left.val, tree.right.right.val]);  // [ 3, 9, 20, 15, 7 ]
+
+// Time Complexity: O(N) - one step per node
+// Space Complexity: O(N) - the position map
+```
+
+```python
+# Approach: Take roots from the back
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def build_from_post(postorder, inorder):
+    at = {v: i for i, v in enumerate(inorder)}
+    position = len(postorder) - 1
+
+    def build(low, high):
+        nonlocal position
+        if low > high:
+            return None
+        root = TreeNode(postorder[position])
+        position -= 1
+        mid = at[root.val]
+        root.right = build(mid + 1, high)
+        root.left = build(low, mid - 1)
+        return root
+
+    return build(0, len(inorder) - 1)
+
+tree = build_from_post([9, 15, 7, 20, 3], [9, 3, 15, 20, 7])
+print([tree.val, tree.left.val, tree.right.val, tree.right.left.val, tree.right.right.val])  # [3, 9, 20, 15, 7]
+
+# Time Complexity: O(N) - one step per node
+# Space Complexity: O(N) - the position map
+```
+
+> **Interactive animation:** `code 56-q3`
+
+4. Serialize and De-serialize BT (Pro)
+
+Turn a tree into a text, and the text back into the same tree.
+
+```text
+tree [1, 2, 3, null, null, 4] -> "1 2 # # 3 4 # # #"
+```
+
+<a id="56-construction-problems-q4-preorder-with-marks"></a>
+
+#### 1. Preorder with marks **T(N), S(N)**
+
+Write the tree in preorder, with `#` for each missing node. The marks show exactly where a subtree ends, so no second list is needed. To read it back, take the next word: a `#` is an empty tree, anything else is a node followed by its left and right subtree.
+
+```javascript
+// Approach: Preorder with marks
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function serialize(node) {
+    if (!node) return "#";
+    return `${node.val} ${serialize(node.left)} ${serialize(node.right)}`;
+}
+
+function deserialize(text) {
+    const words = text.split(" ");
+    let i = 0;
+    const read = () => {
+        const word = words[i++];
+        if (word === "#") return null;
+        const node = new TreeNode(Number(word));
+        node.left = read();
+        node.right = read();
+        return node;
+    };
+    return read();
+}
+
+const text = serialize(toTree([1, 2, 3, null, null, 4]));
+console.log(text);  // 1 2 # # 3 4 # # #
+console.log(serialize(deserialize(text)) === text);  // true
+
+// Time Complexity: O(N) - every node is written and read once
+// Space Complexity: O(N) - the text
+```
+
+```python
+# Approach: Preorder with marks
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def serialize(node):
+    if not node:
+        return "#"
+    return f"{node.val} {serialize(node.left)} {serialize(node.right)}"
+
+def deserialize(text):
+    words = text.split(" ")
+    i = 0
+
+    def read():
+        nonlocal i
+        word = words[i]
+        i += 1
+        if word == "#":
+            return None
+        node = TreeNode(int(word))
+        node.left = read()
+        node.right = read()
+        return node
+
+    return read()
+
+text = serialize(to_tree([1, 2, 3, None, None, 4]))
+print(text)  # 1 2 # # 3 4 # # #
+print(serialize(deserialize(text)) == text)  # True
+
+# Time Complexity: O(N) - every node is written and read once
+# Space Complexity: O(N) - the text
+```
+
+> **Interactive animation:** `code 56-q4`
+
+---
+
+<a id="57-traversal-in-constant-space"></a>
+
+## 57. Traversal in Constant Space
+
+### Theory
+
+A traversal needs a way back from the left subtree to the node. Recursion stores this way on the call stack. Morris traversal stores it in the tree itself, in links that are empty anyway.
+
+- **Time** `O(N)` <!-- good -->
+- **Extra memory** `O(1)` <!-- great -->
+- **Changes the tree** `only for a moment` <!-- ok -->
+
+1. **Predecessor**: the rightmost node of the left subtree. It is visited directly before the node, and its `right` link is empty.
+2. **First arrival**: set `predecessor.right = node` as a way back (a **thread**), then go left.
+3. **Second arrival**: the thread exists already, so the left side is finished. Remove the thread and go right.
+4. **No left child**: visit the node and go right. This may be a thread that leads back up.
+
+```text
+        1                        1
+       / \                      /^ \
+      2   3     ->             2 |  3
+     / \                      / \|
+    4   5                    4   5      5.right leads back to 1
+```
+
+> **Analogy** 🌳
+>
+> **Picture it — a thread in a maze**
+>
+> Before you go down a corridor, you tie a thread from its last room to the place where you stand. At the end of the corridor you follow the thread back, and then you cut it, so that nobody notices you were there.
+
+```javascript
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function predecessor(node) {
+    let p = node.left;
+    while (p.right && p.right !== node) p = p.right;
+    return p.val;
+}
+
+console.log(predecessor(toTree([1, 2, 3, 4, 5])));  // 5
+```
+
+```python
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def predecessor(node):
+    p = node.left
+    while p.right and p.right is not node:
+        p = p.right
+    return p.val
+
+print(predecessor(to_tree([1, 2, 3, 4, 5])))  # 5
+```
+
+> **Interactive animation:** `code 57-c1`
+
+> **Tip**
+>
+> The only difference between inorder and preorder is the moment of the visit: when the thread is removed, or when it is set.
+
+> **Warning**
+>
+> While the traversal runs, the tree contains loops. Do not stop in the middle, or the threads stay.
+
+> **Interview**
+>
+> It is still `O(N)`: every edge is walked at most a constant number of times, although the search for the predecessor is a loop inside a loop.
+
+### Questions
+
+1. Morris Inorder Traversal (Pro)
+
+Return the inorder traversal without recursion and without a stack.
+
+```text
+tree [1, 2, 3, 4, 5] -> [4, 2, 5, 1, 3]
+```
+
+<a id="57-traversal-in-constant-space-q1-visit-when-the-thread-is-removed"></a>
+
+#### 1. Visit when the thread is removed **T(N), S(1)**
+
+In inorder, the node comes **after** its left subtree. That is the second arrival, when the thread leads back to the node.
+
+```javascript
+// Approach: Visit when the thread is removed
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function morrisInorder(root) {
+    const out = [];
+    let node = root;
+    while (node) {
+        if (!node.left) {
+            out.push(node.val);
+            node = node.right;
+            continue;
+        }
+        let pred = node.left;
+        while (pred.right && pred.right !== node) pred = pred.right;
+        if (!pred.right) {
+            pred.right = node;
+            node = node.left;
+        } else {
+            pred.right = null;
+            out.push(node.val);
+            node = node.right;
+        }
+    }
+    return out;
+}
+
+console.log(morrisInorder(toTree([1, 2, 3, 4, 5])));  // [ 4, 2, 5, 1, 3 ]
+
+// Time Complexity: O(N) - every edge is walked a constant number of times
+// Space Complexity: O(1) - two references; the output is not counted
+```
+
+```python
+# Approach: Visit when the thread is removed
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def morris_inorder(root):
+    out = []
+    node = root
+    while node:
+        if not node.left:
+            out.append(node.val)
+            node = node.right
+            continue
+        pred = node.left
+        while pred.right and pred.right is not node:
+            pred = pred.right
+        if not pred.right:
+            pred.right = node
+            node = node.left
+        else:
+            pred.right = None
+            out.append(node.val)
+            node = node.right
+    return out
+
+print(morris_inorder(to_tree([1, 2, 3, 4, 5])))  # [4, 2, 5, 1, 3]
+
+# Time Complexity: O(N) - every edge is walked a constant number of times
+# Space Complexity: O(1) - two references; the output is not counted
+```
+
+> **Interactive animation:** `code 57-q1`
+
+2. Morris Preorder Traversal (Pro)
+
+Return the preorder traversal without recursion and without a stack.
+
+```text
+tree [1, 2, 3, 4, 5] -> [1, 2, 4, 5, 3]
+```
+
+<a id="57-traversal-in-constant-space-q2-visit-when-the-thread-is-set"></a>
+
+#### 1. Visit when the thread is set **T(N), S(1)**
+
+In preorder, the node comes **before** its left subtree. That is the first arrival, so only one line moves.
+
+```javascript
+// Approach: Visit when the thread is set
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) => (i < a.length && a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function morrisPreorder(root) {
+    const out = [];
+    let node = root;
+    while (node) {
+        if (!node.left) {
+            out.push(node.val);
+            node = node.right;
+            continue;
+        }
+        let pred = node.left;
+        while (pred.right && pred.right !== node) pred = pred.right;
+        if (!pred.right) {
+            pred.right = node;
+            out.push(node.val);
+            node = node.left;
+        } else {
+            pred.right = null;
+            node = node.right;
+        }
+    }
+    return out;
+}
+
+console.log(morrisPreorder(toTree([1, 2, 3, 4, 5])));  // [ 1, 2, 4, 5, 3 ]
+
+// Time Complexity: O(N) - every edge is walked a constant number of times
+// Space Complexity: O(1) - two references; the output is not counted
+```
+
+```python
+# Approach: Visit when the thread is set
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i >= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def morris_preorder(root):
+    out = []
+    node = root
+    while node:
+        if not node.left:
+            out.append(node.val)
+            node = node.right
+            continue
+        pred = node.left
+        while pred.right and pred.right is not node:
+            pred = pred.right
+        if not pred.right:
+            pred.right = node
+            out.append(node.val)
+            node = node.left
+        else:
+            pred.right = None
+            node = node.right
+    return out
+
+print(morris_preorder(to_tree([1, 2, 3, 4, 5])))  # [1, 2, 4, 5, 3]
+
+# Time Complexity: O(N) - every edge is walked a constant number of times
+# Space Complexity: O(1) - two references; the output is not counted
+```
+
+> **Interactive animation:** `code 57-q2`
