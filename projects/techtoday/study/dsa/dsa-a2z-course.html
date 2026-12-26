@@ -99,6 +99,13 @@
                     <li><a href="#55-binary-trees-faqs">FAQs</a></li>
                     <li><a href="#56-construction-problems">Construction Problems</a></li>
                     <li><a href="#57-traversal-in-constant-space">Traversal in Constant Space</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-14"><span class="toc-unit-badge">Unit 14</span><span class="toc-unit-title">Binary Search Trees</span></a></li>
+                    <li><a href="#58-theory-and-basics">Theory and Basics</a></li>
+                    <li><a href="#59-medium">Medium</a></li>
+                    <li><a href="#60-binary-search-trees-faqs">FAQs</a></li>
+                    <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-15"><span class="toc-unit-badge">Unit 15</span><span class="toc-unit-title">Heaps</span></a></li>
+                    <li><a href="#61-theory-and-implementation">Theory and Implementation</a></li>
+                    <li><a href="#62-heaps-faqs">FAQs</a></li>
                 </ol>
             </details>
         </nav>
@@ -109,11 +116,11 @@
 
             <div class="course-toolbar">
                 <div class="course-toolbar-info">
-                    <span>13 Units</span>
+                    <span>15 Units</span>
                     <span class="dot">&bull;</span>
-                    <span>57 Topics</span>
+                    <span>62 Topics</span>
                     <span class="dot">&bull;</span>
-                    <span>307 Questions with Animated Solutions in JavaScript and Python</span>
+                    <span>340 Questions with Animated Solutions in JavaScript and Python</span>
                 </div>
             </div>
             <div class="course-toolbar-actions">
@@ -26063,6 +26070,3250 @@ print(morris_preorder(to_tree([1, 2, 3, 4, 5])))  # [1, 2, 4, 5, 3]
 </code></pre></div>
                     </div>
                     <div class="viz" data-walk="57-q2" data-title="Morris Preorder Traversal: step by step"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+                <div class="unit-divider" id="unit-14">
+                    <div class="unit-divider-badge">Unit 14</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Binary Search Trees<a class="headerlink" href="#unit-14" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">A tree with order: every step rules out a whole side.</p>
+                    </div>
+                </div>
+
+<!-- ====== 58: Theory and Basics ====== -->
+<section class="topic-section is-collapsed" id="sec-58-theory-and-basics" data-topic="58-theory-and-basics">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-58-theory-and-basics">
+        <div class="topic-header-main">
+            <span class="topic-badge">58</span>
+            <h2 id="58-theory-and-basics" class="topic-title">Theory and Basics<a class="headerlink" href="#58-theory-and-basics" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-58-theory-and-basics">
+        <div class="part-section is-collapsed" id="58-theory-and-basics-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-58-theory-and-basics-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#58-theory-and-basics-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-58-theory-and-basics-theory">
+                <p>A binary search tree keeps an order: everything on the left is smaller, everything on the right is larger. So every comparison tells you which side you can ignore.</p>
+                <ul class="meta-strip">
+                    <li><b>Search, balanced</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Search, degenerate</b> <code class="big-o o-bad">O(N)</code></li>
+                    <li><b>Sorted output</b> <code class="big-o o-good">O(N)</code></li>
+                </ul>
+                <h4 id="58-theory-and-basics-introduction-to-bst" class="theory-subheading">Introduction to BST<a class="headerlink" href="#58-theory-and-basics-introduction-to-bst" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>The rule</strong> holds for the whole subtree, not only for the direct children: all values on the left are smaller than the node, all on the right are larger.</li>
+                    <li><strong>Inorder gives the sorted list.</strong> This one fact solves half of the questions about BSTs.</li>
+                    <li><strong>All operations cost the height.</strong> Balanced trees have a height of about <code>log N</code>. If you insert sorted values, the tree becomes a list with height <code>N</code>.</li>
+                    <li><strong>Self-balancing trees</strong> (AVL, red-black) rotate nodes to keep the height small. The sorted maps in C++ and Java are built this way.</li>
+                </ol>
+                <div class="ascii">          8
+        /   \
+       3     10
+      / \      \
+     1   6      14
+
+search 6:  8 -&gt; left, 3 -&gt; right, 6 found: 3 steps instead of 6
+inorder:   1 3 6 8 10 14</div>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function pathTo(root, x) {
+    const path = [];
+    let node = root;
+    while (node) {
+        path.push(node.val);
+        if (node.val === x) break;
+        node = x &lt; node.val ? node.left : node.right;
+    }
+    return path;
+}
+
+console.log(pathTo(toTree([8, 3, 10, 1, 6, null, 14]), 6));  // [ 8, 3, 6 ]
+</code></pre></div>
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def path_to(root, x):
+    path = []
+    node = root
+    while node:
+        path.append(node.val)
+        if node.val == x:
+            break
+        node = node.left if x &lt; node.val else node.right
+    return path
+
+print(path_to(to_tree([8, 3, 10, 1, 6, None, 14]), 6))  # [8, 3, 6]
+</code></pre></div>
+                </div>
+                <div class="viz" data-walk="58-c1" data-title="Watch this code run"></div>
+                <div class="analogy">
+                    <span class="analogy-icon">🧭</span>
+                    <div class="analogy-body"><b>Picture it &mdash; signs at a crossroads</b><p>At every node there is a sign: "smaller numbers left, larger numbers right". You never have to try both ways, so you walk one path from the root to the goal.</p></div>
+                </div>
+                <div class="callout callout-tip"><p>Search in a BST needs no recursion and no stack. A simple loop with one variable is enough.</p></div>
+                <div class="callout callout-warn"><p>Do not say "BST search is O(log N)". It is <code>O(height)</code>, and only a balanced tree guarantees <code>O(log N)</code>.</p></div>
+                <div class="callout callout-key"><p>One comparison, one side gone. And inorder is sorted.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="58-theory-and-basics-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-58-theory-and-basics-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#58-theory-and-basics-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">3</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-58-theory-and-basics-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Search in BST <span class="q-tag q-basic">Basic</span></p>
+                    <p>Return the node with the value <code>x</code>, or <code>null</code>.</p>
+                    <div class="ascii">tree [4, 2, 7, 1, 3], x = 2 -&gt; node 2 with children 1 and 3</div>
+                    <h4 id="58-theory-and-basics-q1-follow-the-signs" class="theory-subheading">1. Follow the signs <span class="sol-complexity">T(H), S(1)</span><a class="headerlink" href="#58-theory-and-basics-q1-follow-the-signs" title="Permanent link">#</a></h4>
+                    <p>Go left if <code>x</code> is smaller, right if it is larger, until you find it or fall off the tree.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Follow the signs
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function searchBst(root, x) {
+    let node = root;
+    while (node &amp;&amp; node.val !== x) {
+        node = x &lt; node.val ? node.left : node.right;
+    }
+    return node;
+}
+
+console.log(searchBst(toTree([4, 2, 7, 1, 3]), 2).left.val);  // 1
+console.log(searchBst(toTree([4, 2, 7, 1, 3]), 5));  // null
+
+// Time Complexity: O(H) - one path from the root
+// Space Complexity: O(1) - one reference
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Follow the signs
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def search_bst(root, x):
+    node = root
+    while node and node.val != x:
+        node = node.left if x &lt; node.val else node.right
+    return node
+
+print(search_bst(to_tree([4, 2, 7, 1, 3]), 2).left.val)  # 1
+print(search_bst(to_tree([4, 2, 7, 1, 3]), 5))  # None
+
+# Time Complexity: O(H) - one path from the root
+# Space Complexity: O(1) - one reference
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="58-q1" data-title="Search in BST: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Floor and Ceil in a BST <span class="q-tag q-core">Core</span></p>
+                    <p>The floor is the largest value <code>&lt;= x</code>, the ceil the smallest value <code>&gt;= x</code>. Return both, with <code>-1</code> for a missing one.</p>
+                    <div class="ascii">tree [8, 4, 12, 2, 6, 10, 14], x = 11 -&gt; [10, 12]</div>
+                    <h4 id="58-theory-and-basics-q2-remember-the-last-turn" class="theory-subheading">1. Remember the last turn <span class="sol-complexity">T(H), S(1)</span><a class="headerlink" href="#58-theory-and-basics-q2-remember-the-last-turn" title="Permanent link">#</a></h4>
+                    <p>This is binary search on a tree. When you go right, the node is smaller than <code>x</code>: it is the best floor so far. When you go left, it is the best ceil so far.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Remember the last turn
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function floorCeil(root, x) {
+    let floor = -1, ceil = -1, node = root;
+    while (node) {
+        if (node.val === x) return [x, x];
+        if (node.val &lt; x) {
+            floor = node.val;
+            node = node.right;
+        } else {
+            ceil = node.val;
+            node = node.left;
+        }
+    }
+    return [floor, ceil];
+}
+
+console.log(floorCeil(toTree([8, 4, 12, 2, 6, 10, 14]), 11));  // [ 10, 12 ]
+console.log(floorCeil(toTree([8, 4, 12, 2, 6, 10, 14]), 1));  // [ -1, 2 ]
+
+// Time Complexity: O(H) - one path from the root
+// Space Complexity: O(1) - two values
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Remember the last turn
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def floor_ceil(root, x):
+    floor = ceil = -1
+    node = root
+    while node:
+        if node.val == x:
+            return [x, x]
+        if node.val &lt; x:
+            floor = node.val
+            node = node.right
+        else:
+            ceil = node.val
+            node = node.left
+    return [floor, ceil]
+
+print(floor_ceil(to_tree([8, 4, 12, 2, 6, 10, 14]), 11))  # [10, 12]
+print(floor_ceil(to_tree([8, 4, 12, 2, 6, 10, 14]), 1))  # [-1, 2]
+
+# Time Complexity: O(H) - one path from the root
+# Space Complexity: O(1) - two values
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="58-q2" data-title="Floor and Ceil in a BST: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Minimum and Maximum in BST <span class="q-tag q-basic">Basic</span></p>
+                    <p>Return the smallest and the largest value.</p>
+                    <div class="ascii">tree [8, 4, 12, 2, 6] -&gt; [2, 12]</div>
+                    <h4 id="58-theory-and-basics-q3-go-to-the-ends" class="theory-subheading">1. Go to the ends <span class="sol-complexity">T(H), S(1)</span><a class="headerlink" href="#58-theory-and-basics-q3-go-to-the-ends" title="Permanent link">#</a></h4>
+                    <p>The smallest value has nothing smaller on its left. So go left as far as possible. The largest one is at the end of the right side.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Go to the ends
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function minMax(root) {
+    let low = root, high = root;
+    while (low.left) low = low.left;
+    while (high.right) high = high.right;
+    return [low.val, high.val];
+}
+
+console.log(minMax(toTree([8, 4, 12, 2, 6])));  // [ 2, 12 ]
+
+// Time Complexity: O(H) - two paths from the root
+// Space Complexity: O(1) - one reference
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Go to the ends
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def min_max(root):
+    low = high = root
+    while low.left:
+        low = low.left
+    while high.right:
+        high = high.right
+    return [low.val, high.val]
+
+print(min_max(to_tree([8, 4, 12, 2, 6])))  # [2, 12]
+
+# Time Complexity: O(H) - two paths from the root
+# Space Complexity: O(1) - one reference
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="58-q3" data-title="Minimum and Maximum in BST: step by step"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 59: Medium ====== -->
+<section class="topic-section is-collapsed" id="sec-59-medium" data-topic="59-medium">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-59-medium">
+        <div class="topic-header-main">
+            <span class="topic-badge">59</span>
+            <h2 id="59-medium" class="topic-title">Medium<a class="headerlink" href="#59-medium" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-59-medium">
+        <div class="part-section is-collapsed" id="59-medium-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-59-medium-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#59-medium-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-59-medium-theory">
+                <p>Change a BST without breaking the rule, and use the sorted order to answer questions faster than in a normal tree.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Insert</strong>: walk as in a search. The place where you fall off the tree is the new place.</li>
+                    <li><strong>Delete</strong>: no child or one child is simple. With two children, connect the two subtrees at the neighbour in the sorted order.</li>
+                    <li><strong>Check</strong>: pass a <strong>range</strong> down. Each node must lie in it, and each step makes it smaller.</li>
+                    <li><strong>Order questions</strong> (k-th, next, previous): think of the inorder list.</li>
+                    <li><strong>LCA</strong>: the first node where the two values go different ways.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">🧭</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a price tag range</b><p>Each room in a shop has a sign "only items from 50 to 100". If you enter the left side room of an item for 70, the sign says "50 to 70". An item is in the wrong room if it does not fit the sign, even if its direct neighbour looks fine.</p></div>
+                </div>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function ranges(root) {
+    const out = [];
+    const visit = (node, low, high) =&gt; {
+        if (!node) return;
+        out.push(`${low} &lt; ${node.val} &lt; ${high}`);
+        visit(node.left, low, node.val);
+        visit(node.right, node.val, high);
+    };
+    visit(root, 0, 100);
+    return out;
+}
+
+console.log(ranges(toTree([50, 20, 70])).join("; "));  // 0 &lt; 50 &lt; 100; 0 &lt; 20 &lt; 50; 50 &lt; 70 &lt; 100
+</code></pre></div>
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def ranges(root):
+    out = []
+
+    def visit(node, low, high):
+        if not node:
+            return
+        out.append(f"{low} &lt; {node.val} &lt; {high}")
+        visit(node.left, low, node.val)
+        visit(node.right, node.val, high)
+
+    visit(root, 0, 100)
+    return out
+
+print("; ".join(ranges(to_tree([50, 20, 70]))))  # 0 &lt; 50 &lt; 100; 0 &lt; 20 &lt; 50; 50 &lt; 70 &lt; 100
+</code></pre></div>
+                </div>
+                <div class="viz" data-walk="59-c1" data-title="Watch this code run"></div>
+                <div class="callout callout-tip"><p>When you are stuck, write down the inorder list. Most BST questions are simple questions about a sorted list.</p></div>
+                <div class="callout callout-warn"><p>Comparing a node only with its direct children is the classic wrong check. A deep node can break the rule for a node far above.</p></div>
+                <div class="callout callout-key"><p>Pass ranges down, use the sorted order, and follow one path.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="59-medium-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-59-medium-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#59-medium-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">7</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-59-medium-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Insert a given node in BST <span class="q-tag q-core">Core</span></p>
+                    <p>Insert the value <code>x</code> into the BST. It is not in the tree yet.</p>
+                    <div class="ascii">tree [4, 2, 7], x = 5 -&gt; 5 becomes the left child of 7</div>
+                    <h4 id="59-medium-q1-walk-to-the-empty-place" class="theory-subheading">1. Walk to the empty place <span class="sol-complexity">T(H), S(1)</span><a class="headerlink" href="#59-medium-q1-walk-to-the-empty-place" title="Permanent link">#</a></h4>
+                    <p>Follow the signs until the next child is missing. Hang the new node there. No other node has to move.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Walk to the empty place
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+const sorted = (n) =&gt; (n ? [...sorted(n.left), n.val, ...sorted(n.right)] : []);
+
+function insertBst(root, x) {
+    const added = new TreeNode(x);
+    if (!root) return added;
+    let node = root;
+    while (true) {
+        if (x &lt; node.val) {
+            if (!node.left) { node.left = added; break; }
+            node = node.left;
+        } else {
+            if (!node.right) { node.right = added; break; }
+            node = node.right;
+        }
+    }
+    return root;
+}
+
+console.log(sorted(insertBst(toTree([4, 2, 7, 1, 3]), 5)));  // [ 1, 2, 3, 4, 5, 7 ]
+
+// Time Complexity: O(H) - one path from the root
+// Space Complexity: O(1) - one reference
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Walk to the empty place
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def sorted_values(n):
+    return sorted_values(n.left) + [n.val] + sorted_values(n.right) if n else []
+
+def insert_bst(root, x):
+    added = TreeNode(x)
+    if not root:
+        return added
+    node = root
+    while True:
+        if x &lt; node.val:
+            if not node.left:
+                node.left = added
+                break
+            node = node.left
+        else:
+            if not node.right:
+                node.right = added
+                break
+            node = node.right
+    return root
+
+print(sorted_values(insert_bst(to_tree([4, 2, 7, 1, 3]), 5)))  # [1, 2, 3, 4, 5, 7]
+
+# Time Complexity: O(H) - one path from the root
+# Space Complexity: O(1) - one reference
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="59-q1" data-title="Insert a given node in BST: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Delete a node in BST <span class="q-tag q-core">Core</span></p>
+                    <p>Delete the value <code>x</code> from the BST, if it exists.</p>
+                    <div class="ascii">tree [5, 3, 6, 2, 4, null, 7], x = 3 -&gt; inorder 2 4 5 6 7</div>
+                    <h4 id="59-medium-q2-connect-the-two-subtrees" class="theory-subheading">1. Connect the two subtrees <span class="sol-complexity">T(H), S(H)</span><a class="headerlink" href="#59-medium-q2-connect-the-two-subtrees" title="Permanent link">#</a></h4>
+                    <p>Search the node. If one child is missing, the other one takes its place. With two children, take the left subtree as the replacement and hang the right subtree under its <strong>largest</strong> node: everything on the right is larger than everything on the left, so the rule holds.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Connect the two subtrees
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+const sorted = (n) =&gt; (n ? [...sorted(n.left), n.val, ...sorted(n.right)] : []);
+
+function deleteBst(root, x) {
+    if (!root) return null;
+    if (x &lt; root.val) {
+        root.left = deleteBst(root.left, x);
+    } else if (x &gt; root.val) {
+        root.right = deleteBst(root.right, x);
+    } else {
+        if (!root.left) return root.right;
+        if (!root.right) return root.left;
+        let largest = root.left;
+        while (largest.right) largest = largest.right;
+        largest.right = root.right;
+        return root.left;
+    }
+    return root;
+}
+
+console.log(sorted(deleteBst(toTree([5, 3, 6, 2, 4, null, 7]), 3)));  // [ 2, 4, 5, 6, 7 ]
+console.log(sorted(deleteBst(toTree([5, 3, 6]), 9)));  // [ 3, 5, 6 ]
+
+// Time Complexity: O(H) - one path from the root
+// Space Complexity: O(H) - the call depth
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Connect the two subtrees
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def sorted_values(n):
+    return sorted_values(n.left) + [n.val] + sorted_values(n.right) if n else []
+
+def delete_bst(root, x):
+    if not root:
+        return None
+    if x &lt; root.val:
+        root.left = delete_bst(root.left, x)
+    elif x &gt; root.val:
+        root.right = delete_bst(root.right, x)
+    else:
+        if not root.left:
+            return root.right
+        if not root.right:
+            return root.left
+        largest = root.left
+        while largest.right:
+            largest = largest.right
+        largest.right = root.right
+        return root.left
+    return root
+
+print(sorted_values(delete_bst(to_tree([5, 3, 6, 2, 4, None, 7]), 3)))  # [2, 4, 5, 6, 7]
+print(sorted_values(delete_bst(to_tree([5, 3, 6]), 9)))  # [3, 5, 6]
+
+# Time Complexity: O(H) - one path from the root
+# Space Complexity: O(H) - the call depth
+</code></pre></div>
+                    </div>
+                    <div class="callout callout-tip"><p>Hanging a whole subtree under another one can make the tree higher. The other common way copies the inorder successor into the node and deletes the successor, which keeps the tree flatter.</p></div>
+                    <div class="viz" data-walk="59-q2" data-title="Delete a node in BST: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Kth Smallest and Largest element in BST <span class="q-tag q-core">Core</span></p>
+                    <p>Return the <code>k</code>-th smallest and the <code>k</code>-th largest value.</p>
+                    <div class="ascii">tree [3, 1, 4, null, 2], k = 1 -&gt; [1, 4]</div>
+                    <h4 id="59-medium-q3-inorder-with-a-counter" class="theory-subheading">1. Inorder with a counter <span class="sol-complexity">T(H + K), S(H)</span><a class="headerlink" href="#59-medium-q3-inorder-with-a-counter" title="Permanent link">#</a></h4>
+                    <p>Inorder visits the values from small to large, so the <code>k</code>-th visited node is the answer. For the <code>k</code>-th largest, go right first. Stop as soon as the counter reaches zero.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Inorder with a counter
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function kthBoth(root, k) {
+    const find = (fromLeft) =&gt; {
+        let rest = k, answer = -1;
+        const visit = (node) =&gt; {
+            if (!node || rest === 0) return;
+            visit(fromLeft ? node.left : node.right);
+            if (rest === 0) return;
+            rest--;
+            if (rest === 0) { answer = node.val; return; }
+            visit(fromLeft ? node.right : node.left);
+        };
+        visit(root);
+        return answer;
+    };
+    return [find(true), find(false)];
+}
+
+console.log(kthBoth(toTree([3, 1, 4, null, 2]), 1));  // [ 1, 4 ]
+console.log(kthBoth(toTree([5, 3, 6, 2, 4]), 3));  // [ 4, 4 ]
+
+// Time Complexity: O(H + K) - the walk stops after k nodes
+// Space Complexity: O(H) - the call depth
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Inorder with a counter
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def kth_both(root, k):
+    def find(from_left):
+        rest, answer = k, -1
+
+        def visit(node):
+            nonlocal rest, answer
+            if not node or rest == 0:
+                return
+            visit(node.left if from_left else node.right)
+            if rest == 0:
+                return
+            rest -= 1
+            if rest == 0:
+                answer = node.val
+                return
+            visit(node.right if from_left else node.left)
+
+        visit(root)
+        return answer
+
+    return [find(True), find(False)]
+
+print(kth_both(to_tree([3, 1, 4, None, 2]), 1))  # [1, 4]
+print(kth_both(to_tree([5, 3, 6, 2, 4]), 3))  # [4, 4]
+
+# Time Complexity: O(H + K) - the walk stops after k nodes
+# Space Complexity: O(H) - the call depth
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="59-q3" data-title="Kth Smallest and Largest element in BST: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Check if a tree is a BST or not <span class="q-tag q-core">Core</span></p>
+                    <p>Return <code>true</code> if the tree follows the BST rule.</p>
+                    <div class="ascii">[2, 1, 3] -&gt; true      [5, 1, 7, null, null, 4, 8] -&gt; false   (4 is in the right part of 5)</div>
+                    <h4 id="59-medium-q4-pass-the-allowed-range-down" class="theory-subheading">1. Pass the allowed range down <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#59-medium-q4-pass-the-allowed-range-down" title="Permanent link">#</a></h4>
+                    <p>Every node has an allowed range. Going left, the node is the new upper limit; going right, the new lower limit. A value outside its range breaks the rule for some node above.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Pass the allowed range down
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function isBst(node, low = -Infinity, high = Infinity) {
+    if (!node) return true;
+    if (node.val &lt;= low || node.val &gt;= high) return false;
+    return isBst(node.left, low, node.val) &amp;&amp; isBst(node.right, node.val, high);
+}
+
+console.log(isBst(toTree([5, 1, 7, null, null, 4, 8])));  // false
+console.log(isBst(toTree([2, 1, 3])));  // true
+
+// Time Complexity: O(N) - every node is visited at most once
+// Space Complexity: O(H) - the call depth
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Pass the allowed range down
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def is_bst(node, low=float("-inf"), high=float("inf")):
+    if not node:
+        return True
+    if node.val &lt;= low or node.val &gt;= high:
+        return False
+    return is_bst(node.left, low, node.val) and is_bst(node.right, node.val, high)
+
+print(is_bst(to_tree([5, 1, 7, None, None, 4, 8])))  # False
+print(is_bst(to_tree([2, 1, 3])))  # True
+
+# Time Complexity: O(N) - every node is visited at most once
+# Space Complexity: O(H) - the call depth
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="59-q4" data-title="Check if a tree is a BST or not: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q5</b>
+                    <p class="worked-q">LCA in BST <span class="q-tag q-core">Core</span></p>
+                    <p>Return the lowest common ancestor of the values <code>p</code> and <code>q</code>.</p>
+                    <div class="ascii">tree [5, 3, 6, 2, 4, null, 7], p = 2, q = 4 -&gt; 3</div>
+                    <h4 id="59-medium-q5-first-node-where-they-separate" class="theory-subheading">1. First node where they separate <span class="sol-complexity">T(H), S(1)</span><a class="headerlink" href="#59-medium-q5-first-node-where-they-separate" title="Permanent link">#</a></h4>
+                    <p>If both values are smaller, the answer is on the left; if both are larger, on the right. At the first node where they go different ways, or where one of them is the node itself, you have found it.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: First node where they separate
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function lcaBst(root, p, q) {
+    let node = root;
+    while (node) {
+        if (p &lt; node.val &amp;&amp; q &lt; node.val) node = node.left;
+        else if (p &gt; node.val &amp;&amp; q &gt; node.val) node = node.right;
+        else return node.val;
+    }
+    return -1;
+}
+
+console.log(lcaBst(toTree([5, 3, 6, 2, 4, null, 7]), 2, 4));  // 3
+console.log(lcaBst(toTree([5, 3, 6, 2, 4, null, 7]), 2, 7));  // 5
+
+// Time Complexity: O(H) - one path from the root
+// Space Complexity: O(1) - one reference
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: First node where they separate
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def lca_bst(root, p, q):
+    node = root
+    while node:
+        if p &lt; node.val and q &lt; node.val:
+            node = node.left
+        elif p &gt; node.val and q &gt; node.val:
+            node = node.right
+        else:
+            return node.val
+    return -1
+
+print(lca_bst(to_tree([5, 3, 6, 2, 4, None, 7]), 2, 4))  # 3
+print(lca_bst(to_tree([5, 3, 6, 2, 4, None, 7]), 2, 7))  # 5
+
+# Time Complexity: O(H) - one path from the root
+# Space Complexity: O(1) - one reference
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="59-q5" data-title="LCA in BST: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q6</b>
+                    <p class="worked-q">Construct a BST from a preorder traversal <span class="q-tag q-core">Core</span></p>
+                    <p>Build the BST that has the given preorder list.</p>
+                    <div class="ascii">[8, 5, 1, 7, 10, 12] -&gt; inorder 1 5 7 8 10 12, root 8</div>
+                    <h4 id="59-medium-q6-upper-limit-for-each-subtree" class="theory-subheading">1. Upper limit for each subtree <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#59-medium-q6-upper-limit-for-each-subtree" title="Permanent link">#</a></h4>
+                    <p>Read the values in order. A subtree may use the next value only if it is below its upper limit. For the left subtree the limit is the node itself, for the right subtree it is the limit of the parent. A value that is too large belongs to somebody further up.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Upper limit for each subtree
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+const sorted = (n) =&gt; (n ? [...sorted(n.left), n.val, ...sorted(n.right)] : []);
+
+function bstFromPreorder(preorder) {
+    let next = 0;
+    const build = (limit) =&gt; {
+        if (next === preorder.length || preorder[next] &gt; limit) return null;
+        const root = new TreeNode(preorder[next++]);
+        root.left = build(root.val);
+        root.right = build(limit);
+        return root;
+    };
+    return build(Infinity);
+}
+
+const tree = bstFromPreorder([8, 5, 1, 7, 10, 12]);
+console.log(sorted(tree), tree.val, tree.left.val, tree.right.val);  // [ 1, 5, 7, 8, 10, 12 ] 8 5 10
+
+// Time Complexity: O(N) - every value is used once
+// Space Complexity: O(H) - the call depth
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Upper limit for each subtree
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def sorted_values(n):
+    return sorted_values(n.left) + [n.val] + sorted_values(n.right) if n else []
+
+def bst_from_preorder(preorder):
+    position = 0
+
+    def build(limit):
+        nonlocal position
+        if position == len(preorder) or preorder[position] &gt; limit:
+            return None
+        root = TreeNode(preorder[position])
+        position += 1
+        root.left = build(root.val)
+        root.right = build(limit)
+        return root
+
+    return build(float("inf"))
+
+tree = bst_from_preorder([8, 5, 1, 7, 10, 12])
+print(sorted_values(tree), tree.val, tree.left.val, tree.right.val)  # [1, 5, 7, 8, 10, 12] 8 5 10
+
+# Time Complexity: O(N) - every value is used once
+# Space Complexity: O(H) - the call depth
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="59-q6" data-title="Construct a BST from a preorder traversal: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q7</b>
+                    <p class="worked-q">Inorder successor and predecessor in BST <span class="q-tag q-core">Core</span></p>
+                    <p>Return the largest value smaller than <code>x</code> and the smallest value larger than <code>x</code>, with <code>-1</code> for a missing one.</p>
+                    <div class="ascii">tree [5, 2, 10, 1, 4, 7, 12], x = 10 -&gt; [7, 12]</div>
+                    <h4 id="59-medium-q7-two-searches-that-remember-the-turn" class="theory-subheading">1. Two searches that remember the turn <span class="sol-complexity">T(H), S(1)</span><a class="headerlink" href="#59-medium-q7-two-searches-that-remember-the-turn" title="Permanent link">#</a></h4>
+                    <p>For the predecessor, every smaller node is a candidate, and a better one can only be on its right. For the successor it is the mirror image. Do not stop at <code>x</code> itself.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Two searches that remember the turn
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function neighbours(root, x) {
+    let before = -1, after = -1;
+    for (let node = root; node; ) {
+        if (node.val &lt; x) { before = node.val; node = node.right; }
+        else node = node.left;
+    }
+    for (let node = root; node; ) {
+        if (node.val &gt; x) { after = node.val; node = node.left; }
+        else node = node.right;
+    }
+    return [before, after];
+}
+
+console.log(neighbours(toTree([5, 2, 10, 1, 4, 7, 12]), 10));  // [ 7, 12 ]
+console.log(neighbours(toTree([5, 2, 10, 1, 4, 7, 12]), 12));  // [ 10, -1 ]
+
+// Time Complexity: O(H) - two paths from the root
+// Space Complexity: O(1) - two values
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Two searches that remember the turn
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def neighbours(root, x):
+    before = after = -1
+    node = root
+    while node:
+        if node.val &lt; x:
+            before = node.val
+            node = node.right
+        else:
+            node = node.left
+    node = root
+    while node:
+        if node.val &gt; x:
+            after = node.val
+            node = node.left
+        else:
+            node = node.right
+    return [before, after]
+
+print(neighbours(to_tree([5, 2, 10, 1, 4, 7, 12]), 10))  # [7, 12]
+print(neighbours(to_tree([5, 2, 10, 1, 4, 7, 12]), 12))  # [10, -1]
+
+# Time Complexity: O(H) - two paths from the root
+# Space Complexity: O(1) - two values
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="59-q7" data-title="Inorder successor and predecessor in BST: step by step"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 60: Binary Search Trees: FAQs ====== -->
+<section class="topic-section is-collapsed" id="sec-60-binary-search-trees-faqs" data-topic="60-binary-search-trees-faqs">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-60-binary-search-trees-faqs">
+        <div class="topic-header-main">
+            <span class="topic-badge">60</span>
+            <h2 id="60-binary-search-trees-faqs" class="topic-title">Binary Search Trees: FAQs<a class="headerlink" href="#60-binary-search-trees-faqs" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-60-binary-search-trees-faqs">
+        <div class="part-section is-collapsed" id="60-binary-search-trees-faqs-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-60-binary-search-trees-faqs-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#60-binary-search-trees-faqs-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-60-binary-search-trees-faqs-theory">
+                <p>Treat the BST as a sorted list that you can read step by step, from either end, without writing it down first.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Iterator</strong>: pause the inorder traversal. The stack holds the nodes whose turn is still to come.</li>
+                    <li><strong>Two iterators</strong>: one forwards, one backwards. Together they are the two pointers of a sorted array.</li>
+                    <li><strong>Swapped nodes</strong>: in the sorted order, a swap creates one or two places where the order falls.</li>
+                    <li><strong>BST inside a tree</strong>: each subtree reports its size, smallest and largest value to its parent.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">🧭</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a bookmark</b><p>An iterator is a bookmark in a book. You read one page, put the bookmark in, and later you continue exactly there. You never have to copy the whole book.</p></div>
+                </div>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function leftSpine(root) {
+    const stack = [];
+    for (let node = root; node; node = node.left) stack.push(node.val);
+    return stack;   // the last item is the smallest value
+}
+
+console.log(leftSpine(toTree([7, 3, 15, 1, 5])));  // [ 7, 3, 1 ]
+</code></pre></div>
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def left_spine(root):
+    stack = []
+    node = root
+    while node:
+        stack.append(node.val)
+        node = node.left
+    return stack   # the last item is the smallest value
+
+print(left_spine(to_tree([7, 3, 15, 1, 5])))  # [7, 3, 1]
+</code></pre></div>
+                </div>
+                <div class="viz" data-walk="60-c1" data-title="Watch this code run"></div>
+                <div class="callout callout-tip"><p>When a question about a BST sounds like "sorted array", take the array solution and replace the index by an iterator.</p></div>
+                <div class="callout callout-key"><p>Pause the traversal, run it from both ends, or watch where the order breaks.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="60-binary-search-trees-faqs-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-60-binary-search-trees-faqs-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#60-binary-search-trees-faqs-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">4</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-60-binary-search-trees-faqs-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">BST iterator <span class="q-tag q-core">Core</span></p>
+                    <p>Build an iterator: <code>next()</code> returns the next smallest value and <code>hasNext()</code> tells whether there is one. Use only <code>O(height)</code> memory.</p>
+                    <div class="ascii">tree [7, 3, 15, null, null, 9, 20] -&gt; 3, 7, 9, 15, 20</div>
+                    <h4 id="60-binary-search-trees-faqs-q1-stack-of-the-left-side" class="theory-subheading">1. Stack of the left side <span class="sol-complexity">T(1), S(H)</span><a class="headerlink" href="#60-binary-search-trees-faqs-q1-stack-of-the-left-side" title="Permanent link">#</a></h4>
+                    <p>The stack holds the way down to the next node. <code>next()</code> takes the top. If it has a right child, the next values are in there, so push this child and its whole left side.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Stack of the left side
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+class BstIterator {
+    constructor(root) { this.stack = []; this.pushLeft(root); }
+    pushLeft(node) {
+        while (node) {
+            this.stack.push(node);
+            node = node.left;
+        }
+    }
+    next() {
+        const node = this.stack.pop();
+        this.pushLeft(node.right);
+        return node.val;
+    }
+    hasNext() { return this.stack.length &gt; 0; }
+}
+
+const it = new BstIterator(toTree([7, 3, 15, null, null, 9, 20]));
+const out = [];
+while (it.hasNext()) out.push(it.next());
+console.log(out);  // [ 3, 7, 9, 15, 20 ]
+
+// Time Complexity: O(1) - per call on average: every node is pushed and popped once
+// Space Complexity: O(H) - the stack
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Stack of the left side
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+class BstIterator:
+    def __init__(self, root):
+        self.stack = []
+        self.push_left(root)
+
+    def push_left(self, node):
+        while node:
+            self.stack.append(node)
+            node = node.left
+
+    def next(self):
+        node = self.stack.pop()
+        self.push_left(node.right)
+        return node.val
+
+    def has_next(self):
+        return len(self.stack) &gt; 0
+
+it = BstIterator(to_tree([7, 3, 15, None, None, 9, 20]))
+out = []
+while it.has_next():
+    out.append(it.next())
+print(out)  # [3, 7, 9, 15, 20]
+
+# Time Complexity: O(1) - per call on average: every node is pushed and popped once
+# Space Complexity: O(H) - the stack
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="60-q1" data-title="BST iterator: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Two sum in BST <span class="q-tag q-core">Core</span></p>
+                    <p>Return whether two different nodes add up to <code>target</code>.</p>
+                    <div class="ascii">tree [5, 3, 6, 2, 4, null, 7], target 9 -&gt; true</div>
+                    <h4 id="60-binary-search-trees-faqs-q2-set-of-seen-values" class="theory-subheading">1. Set of seen values <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#60-binary-search-trees-faqs-q2-set-of-seen-values" title="Permanent link">#</a></h4>
+                    <p>Walk through the tree in any order and look for the partner of each value. This works for every tree and does not use the order.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Set of seen values
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function findTarget(root, target) {
+    const seen = new Set();
+    const visit = (node) =&gt; {
+        if (!node) return false;
+        if (seen.has(target - node.val)) return true;
+        seen.add(node.val);
+        return visit(node.left) || visit(node.right);
+    };
+    return visit(root);
+}
+
+console.log(findTarget(toTree([5, 3, 6, 2, 4, null, 7]), 9));  // true
+console.log(findTarget(toTree([5, 3, 6, 2, 4, null, 7]), 28));  // false
+
+// Time Complexity: O(N) - every node is visited at most once
+// Space Complexity: O(N) - the set
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Set of seen values
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def find_target(root, target):
+    seen = set()
+
+    def visit(node):
+        if not node:
+            return False
+        if target - node.val in seen:
+            return True
+        seen.add(node.val)
+        return visit(node.left) or visit(node.right)
+
+    return visit(root)
+
+print(find_target(to_tree([5, 3, 6, 2, 4, None, 7]), 9))  # True
+print(find_target(to_tree([5, 3, 6, 2, 4, None, 7]), 28))  # False
+
+# Time Complexity: O(N) - every node is visited at most once
+# Space Complexity: O(N) - the set
+</code></pre></div>
+                    </div>
+                    <h4 id="60-binary-search-trees-faqs-q2-two-iterators" class="theory-subheading">2. Two iterators <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#60-binary-search-trees-faqs-q2-two-iterators" title="Permanent link">#</a></h4>
+                    <p>Use one stack for the smallest values and one for the largest. If the sum is too small, move the left iterator; if it is too large, the right one. This is the two pointer method, without an array.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Two iterators
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function findTarget(root, target) {
+    const left = [], right = [];
+    const pushLeft = (n) =&gt; { for (; n; n = n.left) left.push(n); };
+    const pushRight = (n) =&gt; { for (; n; n = n.right) right.push(n); };
+    pushLeft(root);
+    pushRight(root);
+    while (left[left.length - 1] !== right[right.length - 1]) {
+        const a = left[left.length - 1], b = right[right.length - 1];
+        if (a.val + b.val === target) return true;
+        if (a.val + b.val &lt; target) pushLeft(left.pop().right);
+        else pushRight(right.pop().left);
+    }
+    return false;
+}
+
+console.log(findTarget(toTree([5, 3, 6, 2, 4, null, 7]), 9));  // true
+console.log(findTarget(toTree([5, 3, 6, 2, 4, null, 7]), 28));  // false
+
+// Time Complexity: O(N) - every node is passed at most once
+// Space Complexity: O(H) - two stacks
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Two iterators
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def find_target(root, target):
+    left, right = [], []
+
+    def push_left(n):
+        while n:
+            left.append(n)
+            n = n.left
+
+    def push_right(n):
+        while n:
+            right.append(n)
+            n = n.right
+
+    push_left(root)
+    push_right(root)
+    while left[-1] is not right[-1]:
+        a, b = left[-1], right[-1]
+        if a.val + b.val == target:
+            return True
+        if a.val + b.val &lt; target:
+            push_left(left.pop().right)
+        else:
+            push_right(right.pop().left)
+    return False
+
+print(find_target(to_tree([5, 3, 6, 2, 4, None, 7]), 9))  # True
+print(find_target(to_tree([5, 3, 6, 2, 4, None, 7]), 28))  # False
+
+# Time Complexity: O(N) - every node is passed at most once
+# Space Complexity: O(H) - two stacks
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="60-q2" data-title="Two sum in BST: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Correct BST with two nodes swapped <span class="q-tag q-pro">Pro</span></p>
+                    <p>The values of exactly two nodes were swapped by mistake. Repair the tree without changing its shape.</p>
+                    <div class="ascii">inorder 3 2 1 -&gt; 1 and 3 were swapped -&gt; 1 2 3</div>
+                    <h4 id="60-binary-search-trees-faqs-q3-find-the-falls-in-the-sorted-order" class="theory-subheading">1. Find the falls in the sorted order <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#60-binary-search-trees-faqs-q3-find-the-falls-in-the-sorted-order" title="Permanent link">#</a></h4>
+                    <p>Inorder should always rise. A swap creates a fall, a place where a value is smaller than the one before it. The first wrong node is the <strong>larger</strong> one of the first fall. The second wrong node is the <strong>smaller</strong> one of the last fall. If the nodes were neighbours, both come from the same fall.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Find the falls in the sorted order
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+const sorted = (n) =&gt; (n ? [...sorted(n.left), n.val, ...sorted(n.right)] : []);
+
+function recoverTree(root) {
+    let first = null, second = null, before = null;
+    const visit = (node) =&gt; {
+        if (!node) return;
+        visit(node.left);
+        if (before &amp;&amp; before.val &gt; node.val) {
+            first ??= before;
+            second = node;
+        }
+        before = node;
+        visit(node.right);
+    };
+    visit(root);
+    [first.val, second.val] = [second.val, first.val];
+    return root;
+}
+
+console.log(sorted(recoverTree(toTree([1, 3, null, null, 2]))));  // [ 1, 2, 3 ]
+console.log(sorted(recoverTree(toTree([3, 1, 4, null, null, 2]))));  // [ 1, 2, 3, 4 ]
+
+// Time Complexity: O(N) - one traversal
+// Space Complexity: O(H) - the call depth
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Find the falls in the sorted order
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def sorted_values(n):
+    return sorted_values(n.left) + [n.val] + sorted_values(n.right) if n else []
+
+def recover_tree(root):
+    first = second = before = None
+
+    def visit(node):
+        nonlocal first, second, before
+        if not node:
+            return
+        visit(node.left)
+        if before and before.val &gt; node.val:
+            if not first:
+                first = before
+            second = node
+        before = node
+        visit(node.right)
+
+    visit(root)
+    first.val, second.val = second.val, first.val
+    return root
+
+print(sorted_values(recover_tree(to_tree([1, 3, None, None, 2]))))  # [1, 2, 3]
+print(sorted_values(recover_tree(to_tree([3, 1, 4, None, None, 2]))))  # [1, 2, 3, 4]
+
+# Time Complexity: O(N) - one traversal
+# Space Complexity: O(H) - the call depth
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="60-q3" data-title="Correct BST with two nodes swapped: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Largest BST in Binary Tree <span class="q-tag q-pro">Pro</span></p>
+                    <p>Return the number of nodes in the largest subtree that is a BST.</p>
+                    <div class="ascii">tree [10, 5, 15, 1, 8, null, 7] -&gt; 3   (5, 1, 8)</div>
+                    <h4 id="60-binary-search-trees-faqs-q4-report-size-and-range-upwards" class="theory-subheading">1. Report size and range upwards <span class="sol-complexity">T(N), S(H)</span><a class="headerlink" href="#60-binary-search-trees-faqs-q4-report-size-and-range-upwards" title="Permanent link">#</a></h4>
+                    <p>Each subtree reports three things: the size of its largest BST, its smallest and its largest value. A node forms a larger BST if the largest value on the left is smaller and the smallest value on the right is larger. If not, report an impossible range, so that no ancestor can be a BST either.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Report size and range upwards
+class TreeNode {
+    constructor(val, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+}
+const toTree = (a, i = 0) =&gt; (i &lt; a.length &amp;&amp; a[i] !== null ? new TreeNode(a[i], toTree(a, 2 * i + 1), toTree(a, 2 * i + 2)) : null);
+
+function largestBst(root) {
+    const report = (node) =&gt; {
+        if (!node) return [0, Infinity, -Infinity];
+        const [sizeL, minL, maxL] = report(node.left);
+        const [sizeR, minR, maxR] = report(node.right);
+        if (maxL &lt; node.val &amp;&amp; node.val &lt; minR) {
+            return [sizeL + sizeR + 1, Math.min(minL, node.val), Math.max(maxR, node.val)];
+        }
+        return [Math.max(sizeL, sizeR), -Infinity, Infinity];
+    };
+    return report(root)[0];
+}
+
+console.log(largestBst(toTree([10, 5, 15, 1, 8, null, 7])));  // 3
+console.log(largestBst(toTree([2, 1, 3])));  // 3
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(H) - the call depth
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Report size and range upwards
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def to_tree(a, i=0):
+    if i &gt;= len(a) or a[i] is None:
+        return None
+    return TreeNode(a[i], to_tree(a, 2 * i + 1), to_tree(a, 2 * i + 2))
+
+def largest_bst(root):
+    inf = float("inf")
+
+    def report(node):
+        if not node:
+            return 0, inf, -inf
+        size_l, min_l, max_l = report(node.left)
+        size_r, min_r, max_r = report(node.right)
+        if max_l &lt; node.val &lt; min_r:
+            return size_l + size_r + 1, min(min_l, node.val), max(max_r, node.val)
+        return max(size_l, size_r), -inf, inf
+
+    return report(root)[0]
+
+print(largest_bst(to_tree([10, 5, 15, 1, 8, None, 7])))  # 3
+print(largest_bst(to_tree([2, 1, 3])))  # 3
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(H) - the call depth
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="60-q4" data-title="Largest BST in Binary Tree: step by step"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+                <div class="unit-divider" id="unit-15">
+                    <div class="unit-divider-badge">Unit 15</div>
+                    <div class="unit-divider-text">
+                        <h2 class="unit-divider-title">Heaps<a class="headerlink" href="#unit-15" title="Permanent link">#</a></h2>
+                        <p class="unit-divider-desc">Always know the smallest or the largest item, while items come and go.</p>
+                    </div>
+                </div>
+
+<!-- ====== 61: Theory and Implementation ====== -->
+<section class="topic-section is-collapsed" id="sec-61-theory-and-implementation" data-topic="61-theory-and-implementation">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-61-theory-and-implementation">
+        <div class="topic-header-main">
+            <span class="topic-badge">61</span>
+            <h2 id="61-theory-and-implementation" class="topic-title">Theory and Implementation<a class="headerlink" href="#61-theory-and-implementation" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-61-theory-and-implementation">
+        <div class="part-section is-collapsed" id="61-theory-and-implementation-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-61-theory-and-implementation-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#61-theory-and-implementation-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-61-theory-and-implementation-theory">
+                <p>A heap always knows its smallest (or largest) item. It does not keep everything sorted, only as much order as that one question needs, and this makes it fast.</p>
+                <ul class="meta-strip">
+                    <li><b>Look at the top</b> <code class="big-o o-great">O(1)</code></li>
+                    <li><b>Insert</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Remove the top</b> <code class="big-o o-great">O(log N)</code></li>
+                    <li><b>Build from N items</b> <code class="big-o o-good">O(N)</code></li>
+                </ul>
+                <h4 id="61-theory-and-implementation-heaps-theory-video" class="theory-subheading">Heaps (Theory Video)<a class="headerlink" href="#61-theory-and-implementation-heaps-theory-video" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li><strong>Shape</strong>: a complete binary tree. All levels are full, the last one from the left.</li>
+                    <li><strong>Order</strong>: in a min heap every parent is not larger than its children. In a max heap it is not smaller. Brothers have no order.</li>
+                    <li><strong>Stored in an array</strong>: because the shape has no gaps, no links are needed. Children of <code>i</code> are at <code>2i + 1</code> and <code>2i + 2</code>, the parent at <code>floor((i - 1) / 2)</code>.</li>
+                    <li><strong>Insert</strong>: put the item at the end and let it move <strong>up</strong> while it is better than its parent.</li>
+                    <li><strong>Remove the top</strong>: put the <strong>last</strong> item at the top and let it move <strong>down</strong>, always to the better child.</li>
+                    <li><strong>Leaves</strong> begin at index <code>floor(n / 2)</code>. They are heaps already, so building a heap starts just before them.</li>
+                </ol>
+                <div class="ascii">          2                 index  0  1  2  3  4
+        /   \               array  2  5  3  9  6
+       5     3
+      / \                   children of index 1 (value 5): index 3 and 4
+     9   6</div>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+function family(i) {
+    return { parent: Math.floor((i - 1) / 2), left: 2 * i + 1, right: 2 * i + 2 };
+}
+
+const f = family(4);
+console.log([f.parent, f.left, f.right]);  // [ 1, 9, 10 ]
+</code></pre></div>
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+def family(i):
+    return {"parent": (i - 1) // 2, "left": 2 * i + 1, "right": 2 * i + 2}
+
+f = family(4)
+print([f["parent"], f["left"], f["right"]])  # [1, 9, 10]
+</code></pre></div>
+                </div>
+                <div class="viz" data-walk="61-c1" data-title="Watch this code run"></div>
+                <div class="analogy">
+                    <span class="analogy-icon">⛰️</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a hospital waiting room</b><p>The most urgent patient is always called next. The others are not in a perfect order, and nobody cares. A new urgent patient moves ahead of less urgent ones, step by step.</p></div>
+                </div>
+                <div class="callout callout-tip"><p>In an interview you may usually use a ready heap: <code>heapq</code> in Python. JavaScript has none, so practise writing a short one.</p></div>
+                <div class="callout callout-warn"><p>A heap is not a sorted array. You cannot search in it with binary search, and only the first item has a guaranteed place.</p></div>
+                <div class="callout callout-key"><p>Complete tree in an array. New items move up from the end, replacements move down from the top.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="61-theory-and-implementation-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-61-theory-and-implementation-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#61-theory-and-implementation-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">8</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-61-theory-and-implementation-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Heapify Algorithm <span class="q-tag q-core">Core</span></p>
+                    <p><code>nums</code> is a valid min heap. Change the value at <code>index</code> to <code>value</code> and restore the heap.</p>
+                    <div class="ascii">[1, 4, 5, 5, 7, 6], index 5, value 2 -&gt; [1, 4, 2, 5, 7, 5]</div>
+                    <h4 id="61-theory-and-implementation-q1-move-up-or-down" class="theory-subheading">1. Move up or down <span class="sol-complexity">T(log N), S(1)</span><a class="headerlink" href="#61-theory-and-implementation-q1-move-up-or-down" title="Permanent link">#</a></h4>
+                    <p>If the value got smaller, only the parent can be a problem: move up. If it got larger, only the children can be: move down, always swapping with the <strong>smaller</strong> child.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Move up or down
+function changeValue(nums, index, value) {
+    const smaller = value &lt; nums[index];
+    nums[index] = value;
+    let i = index;
+    if (smaller) {
+        while (i &gt; 0) {
+            const parent = (i - 1) &gt;&gt; 1;
+            if (nums[parent] &lt;= nums[i]) break;
+            [nums[parent], nums[i]] = [nums[i], nums[parent]];
+            i = parent;
+        }
+    } else {
+        while (2 * i + 1 &lt; nums.length) {
+            let child = 2 * i + 1;
+            if (child + 1 &lt; nums.length &amp;&amp; nums[child + 1] &lt; nums[child]) child++;
+            if (nums[i] &lt;= nums[child]) break;
+            [nums[child], nums[i]] = [nums[i], nums[child]];
+            i = child;
+        }
+    }
+    return nums;
+}
+
+console.log(changeValue([1, 4, 5, 5, 7, 6], 5, 2));  // [ 1, 4, 2, 5, 7, 5 ]
+console.log(changeValue([1, 2, 3, 4], 0, 9));  // [ 2, 4, 3, 9 ]
+
+// Time Complexity: O(log N) - at most one path in the tree
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Move up or down
+def change_value(nums, index, value):
+    smaller = value &lt; nums[index]
+    nums[index] = value
+    i = index
+    if smaller:
+        while i &gt; 0:
+            parent = (i - 1) &gt;&gt; 1
+            if nums[parent] &lt;= nums[i]:
+                break
+            nums[parent], nums[i] = nums[i], nums[parent]
+            i = parent
+    else:
+        while 2 * i + 1 &lt; len(nums):
+            child = 2 * i + 1
+            if child + 1 &lt; len(nums) and nums[child + 1] &lt; nums[child]:
+                child += 1
+            if nums[i] &lt;= nums[child]:
+                break
+            nums[child], nums[i] = nums[i], nums[child]
+            i = child
+    return nums
+
+print(change_value([1, 4, 5, 5, 7, 6], 5, 2))  # [1, 4, 2, 5, 7, 5]
+print(change_value([1, 2, 3, 4], 0, 9))  # [2, 4, 3, 9]
+
+# Time Complexity: O(log N) - at most one path in the tree
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="61-q1" data-title="Heapify Algorithm: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Build heap from a given Array <span class="q-tag q-core">Core</span></p>
+                    <p>Turn an array into a min heap, in place.</p>
+                    <div class="ascii">[6, 5, 2, 7, 1, 7] -&gt; [1, 5, 2, 7, 6, 7]</div>
+                    <h4 id="61-theory-and-implementation-q2-move-down-from-the-last-parent" class="theory-subheading">1. Move down from the last parent <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#61-theory-and-implementation-q2-move-down-from-the-last-parent" title="Permanent link">#</a></h4>
+                    <p>Leaves are heaps already. Go from the last parent back to the root and let each node move down. When you treat a node, both subtrees are finished heaps. Inserting one by one would cost <code>O(N log N)</code>; this way half of the nodes do not move at all.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Move down from the last parent
+function buildMinHeap(nums) {
+    const n = nums.length;
+    for (let start = Math.floor(n / 2) - 1; start &gt;= 0; start--) {
+        let i = start;
+        while (2 * i + 1 &lt; n) {
+            let child = 2 * i + 1;
+            if (child + 1 &lt; n &amp;&amp; nums[child + 1] &lt; nums[child]) child++;
+            if (nums[i] &lt;= nums[child]) break;
+            [nums[i], nums[child]] = [nums[child], nums[i]];
+            i = child;
+        }
+    }
+    return nums;
+}
+
+console.log(buildMinHeap([6, 5, 2, 7, 1, 7]));  // [ 1, 5, 2, 7, 6, 7 ]
+
+// Time Complexity: O(N) - most nodes are near the bottom and move only a little
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Move down from the last parent
+def build_min_heap(nums):
+    n = len(nums)
+    for start in range(n // 2 - 1, -1, -1):
+        i = start
+        while 2 * i + 1 &lt; n:
+            child = 2 * i + 1
+            if child + 1 &lt; n and nums[child + 1] &lt; nums[child]:
+                child += 1
+            if nums[i] &lt;= nums[child]:
+                break
+            nums[i], nums[child] = nums[child], nums[i]
+            i = child
+    return nums
+
+print(build_min_heap([6, 5, 2, 7, 1, 7]))  # [1, 5, 2, 7, 6, 7]
+
+# Time Complexity: O(N) - most nodes are near the bottom and move only a little
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="61-q2" data-title="Build heap from a given Array: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Implement Min Heap <span class="q-tag q-core">Core</span></p>
+                    <p>Build a min heap with <code>push</code>, <code>pop</code> (remove and return the smallest), <code>peek</code> and <code>size</code>.</p>
+                    <div class="ascii">push 5, 2, 8, 1: pop -&gt; 1, 2, 5</div>
+                    <h4 id="61-theory-and-implementation-q3-up-after-push-down-after-pop" class="theory-subheading">1. Up after push, down after pop <span class="sol-complexity">T(log N), S(N)</span><a class="headerlink" href="#61-theory-and-implementation-q3-up-after-push-down-after-pop" title="Permanent link">#</a></h4>
+                    <p>Both operations use one path of the tree. Keep the two movements as separate helper functions; every other heap function is built from them.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Up after push, down after pop
+class MinHeap {
+    constructor() { this.items = []; }
+    get size() { return this.items.length; }
+    peek() { return this.items[0]; }
+    push(x) {
+        this.items.push(x);
+        this.up(this.items.length - 1);
+    }
+    pop() {
+        const top = this.items[0], last = this.items.pop();
+        if (this.items.length &gt; 0) {
+            this.items[0] = last;
+            this.down(0);
+        }
+        return top;
+    }
+    up(i) {
+        const a = this.items;
+        while (i &gt; 0) {
+            const parent = (i - 1) &gt;&gt; 1;
+            if (a[parent] &lt;= a[i]) return;
+            [a[parent], a[i]] = [a[i], a[parent]];
+            i = parent;
+        }
+    }
+    down(i) {
+        const a = this.items;
+        while (2 * i + 1 &lt; a.length) {
+            let child = 2 * i + 1;
+            if (child + 1 &lt; a.length &amp;&amp; a[child + 1] &lt; a[child]) child++;
+            if (a[i] &lt;= a[child]) return;
+            [a[i], a[child]] = [a[child], a[i]];
+            i = child;
+        }
+    }
+}
+
+const heap = new MinHeap();
+for (const x of [5, 2, 8, 1]) heap.push(x);
+console.log([heap.pop(), heap.pop(), heap.peek(), heap.size]);  // [ 1, 2, 5, 2 ]
+
+// Time Complexity: O(log N) - per push and pop
+// Space Complexity: O(N) - the array
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Up after push, down after pop
+class MinHeap:
+    def __init__(self):
+        self.items = []
+
+    def size(self):
+        return len(self.items)
+
+    def peek(self):
+        return self.items[0]
+
+    def push(self, x):
+        self.items.append(x)
+        self.up(len(self.items) - 1)
+
+    def pop(self):
+        top, last = self.items[0], self.items.pop()
+        if self.items:
+            self.items[0] = last
+            self.down(0)
+        return top
+
+    def up(self, i):
+        a = self.items
+        while i &gt; 0:
+            parent = (i - 1) &gt;&gt; 1
+            if a[parent] &lt;= a[i]:
+                return
+            a[parent], a[i] = a[i], a[parent]
+            i = parent
+
+    def down(self, i):
+        a = self.items
+        while 2 * i + 1 &lt; len(a):
+            child = 2 * i + 1
+            if child + 1 &lt; len(a) and a[child + 1] &lt; a[child]:
+                child += 1
+            if a[i] &lt;= a[child]:
+                return
+            a[i], a[child] = a[child], a[i]
+            i = child
+
+heap = MinHeap()
+for x in [5, 2, 8, 1]:
+    heap.push(x)
+print([heap.pop(), heap.pop(), heap.peek(), heap.size()])  # [1, 2, 5, 2]
+
+# Time Complexity: O(log N) - per push and pop
+# Space Complexity: O(N) - the array
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="61-q3" data-title="Implement Min Heap: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Implement Max Heap <span class="q-tag q-core">Core</span></p>
+                    <p>Build a max heap: the largest item is always on top.</p>
+                    <div class="ascii">push 5, 2, 8, 1: pop -&gt; 8, 5, 2</div>
+                    <h4 id="61-theory-and-implementation-q4-turn-the-comparisons-around" class="theory-subheading">1. Turn the comparisons around <span class="sol-complexity">T(log N), S(N)</span><a class="headerlink" href="#61-theory-and-implementation-q4-turn-the-comparisons-around" title="Permanent link">#</a></h4>
+                    <p>Only two comparisons change: the parent must be <strong>larger</strong>, and on the way down you take the <strong>larger</strong> child. The shape and the index formulas stay the same.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Turn the comparisons around
+class MaxHeap {
+    constructor() { this.items = []; }
+    push(x) {
+        const a = this.items;
+        let i = a.push(x) - 1;
+        while (i &gt; 0) {
+            const parent = (i - 1) &gt;&gt; 1;
+            if (a[parent] &gt;= a[i]) return;
+            [a[parent], a[i]] = [a[i], a[parent]];
+            i = parent;
+        }
+    }
+    pop() {
+        const a = this.items;
+        const top = a[0], last = a.pop();
+        if (a.length === 0) return top;
+        a[0] = last;
+        let i = 0;
+        while (2 * i + 1 &lt; a.length) {
+            let child = 2 * i + 1;
+            if (child + 1 &lt; a.length &amp;&amp; a[child + 1] &gt; a[child]) child++;
+            if (a[i] &gt;= a[child]) break;
+            [a[i], a[child]] = [a[child], a[i]];
+            i = child;
+        }
+        return top;
+    }
+}
+
+const heap = new MaxHeap();
+for (const x of [5, 2, 8, 1]) heap.push(x);
+console.log([heap.pop(), heap.pop(), heap.pop(), heap.pop()]);  // [ 8, 5, 2, 1 ]
+
+// Time Complexity: O(log N) - per push and pop
+// Space Complexity: O(N) - the array
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Turn the comparisons around
+class MaxHeap:
+    def __init__(self):
+        self.items = []
+
+    def push(self, x):
+        a = self.items
+        a.append(x)
+        i = len(a) - 1
+        while i &gt; 0:
+            parent = (i - 1) &gt;&gt; 1
+            if a[parent] &gt;= a[i]:
+                return
+            a[parent], a[i] = a[i], a[parent]
+            i = parent
+
+    def pop(self):
+        a = self.items
+        top, last = a[0], a.pop()
+        if not a:
+            return top
+        a[0] = last
+        i = 0
+        while 2 * i + 1 &lt; len(a):
+            child = 2 * i + 1
+            if child + 1 &lt; len(a) and a[child + 1] &gt; a[child]:
+                child += 1
+            if a[i] &gt;= a[child]:
+                break
+            a[i], a[child] = a[child], a[i]
+            i = child
+        return top
+
+heap = MaxHeap()
+for x in [5, 2, 8, 1]:
+    heap.push(x)
+print([heap.pop(), heap.pop(), heap.pop(), heap.pop()])  # [8, 5, 2, 1]
+
+# Time Complexity: O(log N) - per push and pop
+# Space Complexity: O(N) - the array
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="61-q4" data-title="Implement Max Heap: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q5</b>
+                    <p class="worked-q">Check if an array represents a min heap <span class="q-tag q-core">Core</span></p>
+                    <p>Return <code>true</code> if the array is a valid min heap.</p>
+                    <div class="ascii">[10, 20, 30, 21, 23] -&gt; true      [10, 20, 30, 25, 15] -&gt; false</div>
+                    <h4 id="61-theory-and-implementation-q5-compare-every-item-with-its-parent" class="theory-subheading">1. Compare every item with its parent <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#61-theory-and-implementation-q5-compare-every-item-with-its-parent" title="Permanent link">#</a></h4>
+                    <p>The shape is always right for an array. So only the order must be checked: no item may be smaller than its parent.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Compare every item with its parent
+function isMinHeap(nums) {
+    for (let i = 1; i &lt; nums.length; i++) {
+        const parent = (i - 1) &gt;&gt; 1;
+        if (nums[parent] &gt; nums[i]) return false;
+    }
+    return true;
+}
+
+console.log(isMinHeap([10, 20, 30, 21, 23]));  // true
+console.log(isMinHeap([10, 20, 30, 25, 15]));  // false
+
+// Time Complexity: O(N) - one comparison per item
+// Space Complexity: O(1) - one index
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Compare every item with its parent
+def is_min_heap(nums):
+    for i in range(1, len(nums)):
+        parent = (i - 1) &gt;&gt; 1
+        if nums[parent] &gt; nums[i]:
+            return False
+    return True
+
+print(is_min_heap([10, 20, 30, 21, 23]))  # True
+print(is_min_heap([10, 20, 30, 25, 15]))  # False
+
+# Time Complexity: O(N) - one comparison per item
+# Space Complexity: O(1) - one index
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="61-q5" data-title="Check if an array represents a min heap: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q6</b>
+                    <p class="worked-q">Convert Min Heap to Max Heap <span class="q-tag q-core">Core</span></p>
+                    <p>Change a min heap into a max heap, in place.</p>
+                    <div class="ascii">[10, 20, 30, 21, 23] -&gt; [30, 23, 10, 21, 20]</div>
+                    <h4 id="61-theory-and-implementation-q6-build-it-new" class="theory-subheading">1. Build it new <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#61-theory-and-implementation-q6-build-it-new" title="Permanent link">#</a></h4>
+                    <p>The min heap order does not help here. Forget it and build a max heap from the array, from the last parent to the root. That is linear, so there is nothing to gain from a clever conversion.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Build it new
+function toMaxHeap(nums) {
+    const n = nums.length;
+    for (let start = Math.floor(n / 2) - 1; start &gt;= 0; start--) {
+        let i = start;
+        while (2 * i + 1 &lt; n) {
+            let child = 2 * i + 1;
+            if (child + 1 &lt; n &amp;&amp; nums[child + 1] &gt; nums[child]) child++;
+            if (nums[i] &gt;= nums[child]) break;
+            [nums[i], nums[child]] = [nums[child], nums[i]];
+            i = child;
+        }
+    }
+    return nums;
+}
+
+console.log(toMaxHeap([10, 20, 30, 21, 23]));  // [ 30, 23, 10, 21, 20 ]
+
+// Time Complexity: O(N) - building a heap is linear
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Build it new
+def to_max_heap(nums):
+    n = len(nums)
+    for start in range(n // 2 - 1, -1, -1):
+        i = start
+        while 2 * i + 1 &lt; n:
+            child = 2 * i + 1
+            if child + 1 &lt; n and nums[child + 1] &gt; nums[child]:
+                child += 1
+            if nums[i] &gt;= nums[child]:
+                break
+            nums[i], nums[child] = nums[child], nums[i]
+            i = child
+    return nums
+
+print(to_max_heap([10, 20, 30, 21, 23]))  # [30, 23, 10, 21, 20]
+
+# Time Complexity: O(N) - building a heap is linear
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="61-q6" data-title="Convert Min Heap to Max Heap: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q7</b>
+                    <p class="worked-q">Heap Sort <span class="q-tag q-pro">Pro</span></p>
+                    <p>Sort the array in increasing order with a heap, in place.</p>
+                    <div class="ascii">[4, 1, 3, 9, 7] -&gt; [1, 3, 4, 7, 9]</div>
+                    <h4 id="61-theory-and-implementation-q7-max-heap-then-move-the-top-to-the-end" class="theory-subheading">1. Max heap, then move the top to the end <span class="sol-complexity">T(N log N), S(1)</span><a class="headerlink" href="#61-theory-and-implementation-q7-max-heap-then-move-the-top-to-the-end" title="Permanent link">#</a></h4>
+                    <p>Build a <strong>max</strong> heap. The largest item is at index 0, and its final place is the end. Swap them, make the heap one item smaller, and let the new top move down. The sorted part grows from the back.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Max heap, then move the top to the end
+function heapSort(nums) {
+    const down = (i, size) =&gt; {
+        while (2 * i + 1 &lt; size) {
+            let child = 2 * i + 1;
+            if (child + 1 &lt; size &amp;&amp; nums[child + 1] &gt; nums[child]) child++;
+            if (nums[i] &gt;= nums[child]) return;
+            [nums[i], nums[child]] = [nums[child], nums[i]];
+            i = child;
+        }
+    };
+    for (let i = Math.floor(nums.length / 2) - 1; i &gt;= 0; i--) down(i, nums.length);
+    for (let end = nums.length - 1; end &gt; 0; end--) {
+        [nums[0], nums[end]] = [nums[end], nums[0]];
+        down(0, end);
+    }
+    return nums;
+}
+
+console.log(heapSort([4, 1, 3, 9, 7]));  // [ 1, 3, 4, 7, 9 ]
+
+// Time Complexity: O(N log N) - n removals, each costs log n
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Max heap, then move the top to the end
+def heap_sort(nums):
+    def down(i, size):
+        while 2 * i + 1 &lt; size:
+            child = 2 * i + 1
+            if child + 1 &lt; size and nums[child + 1] &gt; nums[child]:
+                child += 1
+            if nums[i] &gt;= nums[child]:
+                return
+            nums[i], nums[child] = nums[child], nums[i]
+            i = child
+
+    for i in range(len(nums) // 2 - 1, -1, -1):
+        down(i, len(nums))
+    for end in range(len(nums) - 1, 0, -1):
+        nums[0], nums[end] = nums[end], nums[0]
+        down(0, end)
+    return nums
+
+print(heap_sort([4, 1, 3, 9, 7]))  # [1, 3, 4, 7, 9]
+
+# Time Complexity: O(N log N) - n removals, each costs log n
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="61-q7" data-title="Heap Sort: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q8</b>
+                    <p class="worked-q">K-th Largest element in an array <span class="q-tag q-pro">Pro</span></p>
+                    <p>Return the <code>k</code>-th largest item, without sorting the whole array.</p>
+                    <div class="ascii">[3, 2, 1, 5, 6, 4], k = 2 -&gt; 5</div>
+                    <h4 id="61-theory-and-implementation-q8-min-heap-with-k-items" class="theory-subheading">1. Min heap with k items <span class="sol-complexity">T(N log K), S(K)</span><a class="headerlink" href="#61-theory-and-implementation-q8-min-heap-with-k-items" title="Permanent link">#</a></h4>
+                    <p>Keep only the <code>k</code> largest items seen so far, in a <strong>min</strong> heap. The smallest of them is on top: it is the first to leave when something larger arrives. At the end, the top is the <code>k</code>-th largest.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Min heap with k items
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) &gt;&gt; 1; i &gt; 0 &amp;&amp; this.less(a[i], a[p]); i = p, p = (i - 1) &gt;&gt; 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 &lt; a.length &amp;&amp; this.less(a[c + 1], a[c])) c++;
+                if (c &gt;= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function kthLargest(nums, k) {
+    const heap = new Heap((a, b) =&gt; a &lt; b);
+    for (const x of nums) {
+        heap.push(x);
+        if (heap.size &gt; k) heap.pop();
+    }
+    return heap.peek();
+}
+
+console.log(kthLargest([3, 2, 1, 5, 6, 4], 2));  // 5
+console.log(kthLargest([7, 7, 1], 2));  // 7
+
+// Time Complexity: O(N log K) - every item enters the heap once
+// Space Complexity: O(K) - the heap
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Min heap with k items
+import heapq
+
+def kth_largest(nums, k):
+    heap = []
+    for x in nums:
+        heapq.heappush(heap, x)
+        if len(heap) &gt; k:
+            heapq.heappop(heap)
+    return heap[0]
+
+print(kth_largest([3, 2, 1, 5, 6, 4], 2))  # 5
+print(kth_largest([7, 7, 1], 2))  # 7
+
+# Time Complexity: O(N log K) - every item enters the heap once
+# Space Complexity: O(K) - the heap
+</code></pre></div>
+                    </div>
+                    <h4 id="61-theory-and-implementation-q8-quickselect" class="theory-subheading">2. Quickselect <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#61-theory-and-implementation-q8-quickselect" title="Permanent link">#</a></h4>
+                    <p>One partition step of quick sort puts the pivot in its final place. If that is index <code>k - 1</code> of the falling order, you are finished. Otherwise only <strong>one</strong> side can contain the answer, so continue there. The work is <code>N + N/2 + N/4 + ...</code>, which is linear.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Quickselect
+function kthLargest(nums, k) {
+    let low = 0, high = nums.length - 1;
+    while (true) {
+        const pivot = nums[high];
+        let border = low;
+        for (let j = low; j &lt; high; j++) {
+            if (nums[j] &gt; pivot) {
+                [nums[j], nums[border]] = [nums[border], nums[j]];
+                border++;
+            }
+        }
+        [nums[border], nums[high]] = [nums[high], nums[border]];
+        if (border === k - 1) return nums[border];
+        if (border &lt; k - 1) low = border + 1;
+        else high = border - 1;
+    }
+}
+
+console.log(kthLargest([3, 2, 1, 5, 6, 4], 2));  // 5
+console.log(kthLargest([7, 7, 1], 2));  // 7
+
+// Time Complexity: O(N) - on average; O(N^2) in the worst case
+// Space Complexity: O(1) - in place
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Quickselect
+def kth_largest(nums, k):
+    low, high = 0, len(nums) - 1
+    while True:
+        pivot = nums[high]
+        border = low
+        for j in range(low, high):
+            if nums[j] &gt; pivot:
+                nums[j], nums[border] = nums[border], nums[j]
+                border += 1
+        nums[border], nums[high] = nums[high], nums[border]
+        if border == k - 1:
+            return nums[border]
+        if border &lt; k - 1:
+            low = border + 1
+        else:
+            high = border - 1
+
+print(kth_largest([3, 2, 1, 5, 6, 4], 2))  # 5
+print(kth_largest([7, 7, 1], 2))  # 7
+
+# Time Complexity: O(N) - on average; O(N^2) in the worst case
+# Space Complexity: O(1) - in place
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="61-q8" data-title="K-th Largest element in an array: step by step"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== 62: Heaps: FAQs ====== -->
+<section class="topic-section is-collapsed" id="sec-62-heaps-faqs" data-topic="62-heaps-faqs">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-62-heaps-faqs">
+        <div class="topic-header-main">
+            <span class="topic-badge">62</span>
+            <h2 id="62-heaps-faqs" class="topic-title">Heaps: FAQs<a class="headerlink" href="#62-heaps-faqs" title="Permanent link">#</a></h2>
+        </div>
+        <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+    </div>
+    <div class="topic-content" id="content-62-heaps-faqs">
+        <div class="part-section is-collapsed" id="62-heaps-faqs-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-62-heaps-faqs-theory">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-theory"></span>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#62-heaps-faqs-theory" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-62-heaps-faqs-theory">
+                <p>Use a heap when you need the best item again and again while the data changes. If you need it only once, one pass or one sort is simpler.</p>
+                <ol class="theory-ordered-list">
+                    <li><strong>Top k</strong>: a heap with only <code>k</code> items. For the largest, use a <strong>min</strong> heap, so that the weakest is on top.</li>
+                    <li><strong>k sorted sources</strong>: a heap with one item from each source. Take the smallest and refill from the same source.</li>
+                    <li><strong>Median</strong>: two heaps, one for each half.</li>
+                    <li><strong>Repeated merging</strong>: always take the two smallest.</li>
+                    <li><strong>Lazy generation</strong>: start with the best candidate, and add its neighbours only when it is taken.</li>
+                </ol>
+                <h4 id="62-heaps-faqs-which-heap" class="theory-subheading">Which heap?<a class="headerlink" href="#62-heaps-faqs-which-heap" title="Permanent link">#</a></h4>
+                <ol class="theory-ordered-list">
+                    <li>"The k <strong>largest</strong>" needs a <strong>min</strong> heap of size <code>k</code>.</li>
+                    <li>"The k <strong>smallest</strong>" needs a <strong>max</strong> heap of size <code>k</code>.</li>
+                    <li>The top must be the item that you want to throw out next.</li>
+                </ol>
+                <div class="analogy">
+                    <span class="analogy-icon">⛰️</span>
+                    <div class="analogy-body"><b>Picture it &mdash; a list of best scores</b><p>A game shows the ten best scores. A new score is compared only with the tenth, the weakest on the list. If it is better, the weakest one leaves. The list never needs the scores below.</p></div>
+                </div>
+                <div class="code-tabs">
+                    <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) &gt;&gt; 1; i &gt; 0 &amp;&amp; this.less(a[i], a[p]); i = p, p = (i - 1) &gt;&gt; 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 &lt; a.length &amp;&amp; this.less(a[c + 1], a[c])) c++;
+                if (c &gt;= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function topK(nums, k) {
+    const heap = new Heap((a, b) =&gt; a &lt; b);
+    for (const x of nums) {
+        heap.push(x);
+        if (heap.size &gt; k) heap.pop();
+    }
+    const out = [];
+    while (heap.size) out.push(heap.pop());
+    return out;
+}
+
+console.log(topK([4, 9, 1, 7, 5], 2));  // [ 7, 9 ]
+</code></pre></div>
+                    <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+import heapq
+
+def top_k(nums, k):
+    heap = []
+    for x in nums:
+        heapq.heappush(heap, x)
+        if len(heap) &gt; k:
+            heapq.heappop(heap)
+    out = []
+    while heap:
+        out.append(heapq.heappop(heap))
+    return out
+
+print(top_k([4, 9, 1, 7, 5], 2))  # [7, 9]
+</code></pre></div>
+                </div>
+                <div class="viz" data-walk="62-c1" data-title="Watch this code run"></div>
+                <div class="callout callout-tip"><p>In Python, push negative numbers for a max heap, or tuples such as <code>(priority, value)</code> for a sorting key.</p></div>
+                <div class="callout callout-warn"><p>If two tuples have the same priority, Python compares the next field. Add an index if the values themselves cannot be compared.</p></div>
+                <div class="callout callout-key"><p>A heap gives you the best item now. Keep it small, and refill it only when something leaves.</p></div>
+            </div>
+        </div>
+        <div class="part-section is-collapsed" id="62-heaps-faqs-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-62-heaps-faqs-questions">
+                <div class="part-header-left">
+                    <span class="part-indicator ind-questions"></span>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#62-heaps-faqs-questions" title="Permanent link">#</a></h3>
+                </div>
+                <div class="part-header-right"><span class="part-counter">11</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
+            </div>
+            <div class="part-body" id="body-62-heaps-faqs-questions">
+                <div class="worked">
+                    <b>Q1</b>
+                    <p class="worked-q">Kth largest element in a stream of running integers <span class="q-tag q-pro">Pro</span></p>
+                    <p>Numbers arrive one by one. After each one, return the <code>k</code>-th largest number so far.</p>
+                    <div class="ascii">k = 3, start [1, 2, 3, 4], add 5 -&gt; 3, add 2 -&gt; 3, add 7 -&gt; 4</div>
+                    <h4 id="62-heaps-faqs-q1-min-heap-of-size-k" class="theory-subheading">1. Min heap of size k <span class="sol-complexity">T(log K), S(K)</span><a class="headerlink" href="#62-heaps-faqs-q1-min-heap-of-size-k" title="Permanent link">#</a></h4>
+                    <p>The <code>k</code> largest numbers are enough: a number that has left the heap can never come back, because <code>k</code> larger ones exist. The top is the answer.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Min heap of size k
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) &gt;&gt; 1; i &gt; 0 &amp;&amp; this.less(a[i], a[p]); i = p, p = (i - 1) &gt;&gt; 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 &lt; a.length &amp;&amp; this.less(a[c + 1], a[c])) c++;
+                if (c &gt;= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+class KthLargest {
+    constructor(k, nums) {
+        this.k = k;
+        this.heap = new Heap((a, b) =&gt; a &lt; b);
+        for (const x of nums) this.add(x);
+    }
+    add(x) {
+        this.heap.push(x);
+        if (this.heap.size &gt; this.k) this.heap.pop();
+        return this.heap.peek();
+    }
+}
+
+const stream = new KthLargest(3, [1, 2, 3, 4]);
+console.log([stream.add(5), stream.add(2), stream.add(7)]);  // [ 3, 3, 4 ]
+
+// Time Complexity: O(log K) - per number
+// Space Complexity: O(K) - the heap
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Min heap of size k
+import heapq
+
+class KthLargest:
+    def __init__(self, k, nums):
+        self.k = k
+        self.heap = []
+        for x in nums:
+            self.add(x)
+
+    def add(self, x):
+        heapq.heappush(self.heap, x)
+        if len(self.heap) &gt; self.k:
+            heapq.heappop(self.heap)
+        return self.heap[0]
+
+stream = KthLargest(3, [1, 2, 3, 4])
+print([stream.add(5), stream.add(2), stream.add(7)])  # [3, 3, 4]
+
+# Time Complexity: O(log K) - per number
+# Space Complexity: O(K) - the heap
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="62-q1" data-title="Kth largest element in a stream of running integers: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
+                    <p class="worked-q">Sort a K-Sorted Array <span class="q-tag q-core">Core</span></p>
+                    <p>Every item is at most <code>k</code> places away from its sorted position. Sort the array.</p>
+                    <div class="ascii">[6, 5, 3, 2, 8, 10, 9], k = 3 -&gt; [2, 3, 5, 6, 8, 9, 10]</div>
+                    <h4 id="62-heaps-faqs-q2-heap-with-k-1-items" class="theory-subheading">1. Heap with k + 1 items <span class="sol-complexity">T(N log K), S(K)</span><a class="headerlink" href="#62-heaps-faqs-q2-heap-with-k-1-items" title="Permanent link">#</a></h4>
+                    <p>The smallest item must be among the first <code>k + 1</code>. Keep that many in a min heap. Taking the smallest gives the next item of the answer, and then the next candidate comes in.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Heap with k + 1 items
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) &gt;&gt; 1; i &gt; 0 &amp;&amp; this.less(a[i], a[p]); i = p, p = (i - 1) &gt;&gt; 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 &lt; a.length &amp;&amp; this.less(a[c + 1], a[c])) c++;
+                if (c &gt;= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function sortNearly(nums, k) {
+    const heap = new Heap((a, b) =&gt; a &lt; b);
+    const out = [];
+    for (const x of nums) {
+        heap.push(x);
+        if (heap.size &gt; k) out.push(heap.pop());
+    }
+    while (heap.size) out.push(heap.pop());
+    return out;
+}
+
+console.log(sortNearly([6, 5, 3, 2, 8, 10, 9], 3));
+// [
+//   2, 3,  5, 6,
+//   8, 9, 10
+// ]
+
+// Time Complexity: O(N log K) - every item enters the heap once
+// Space Complexity: O(K) - the heap
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Heap with k + 1 items
+import heapq
+
+def sort_nearly(nums, k):
+    heap, out = [], []
+    for x in nums:
+        heapq.heappush(heap, x)
+        if len(heap) &gt; k:
+            out.append(heapq.heappop(heap))
+    while heap:
+        out.append(heapq.heappop(heap))
+    return out
+
+print(sort_nearly([6, 5, 3, 2, 8, 10, 9], 3))  # [2, 3, 5, 6, 8, 9, 10]
+
+# Time Complexity: O(N log K) - every item enters the heap once
+# Space Complexity: O(K) - the heap
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="62-q2" data-title="Sort a K-Sorted Array: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q3</b>
+                    <p class="worked-q">Merge K sorted Lists <span class="q-tag q-pro">Pro</span></p>
+                    <p>Merge <code>k</code> sorted linked lists into one sorted list.</p>
+                    <div class="ascii">1 -&gt; 4 -&gt; 5,  1 -&gt; 3 -&gt; 4,  2 -&gt; 6   gives   1 1 2 3 4 4 5 6</div>
+                    <h4 id="62-heaps-faqs-q3-heap-with-the-front-of-each-list" class="theory-subheading">1. Heap with the front of each list <span class="sol-complexity">T(N log K), S(K)</span><a class="headerlink" href="#62-heaps-faqs-q3-heap-with-the-front-of-each-list" title="Permanent link">#</a></h4>
+                    <p>The next node of the answer is the smallest of the <code>k</code> front nodes. A heap finds it in <code>log k</code> steps. After taking a node, push the next one from the same list.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Heap with the front of each list
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) =&gt; values.reduceRight((next, val) =&gt; new ListNode(val, next), null);
+const toArray = (head) =&gt; { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) &gt;&gt; 1; i &gt; 0 &amp;&amp; this.less(a[i], a[p]); i = p, p = (i - 1) &gt;&gt; 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 &lt; a.length &amp;&amp; this.less(a[c + 1], a[c])) c++;
+                if (c &gt;= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function mergeAll(lists) {
+    const heap = new Heap((a, b) =&gt; a.val &lt; b.val);
+    for (const head of lists) if (head) heap.push(head);
+    const dummy = new ListNode(0);
+    let tail = dummy;
+    while (heap.size) {
+        const node = heap.pop();
+        tail.next = node;
+        tail = node;
+        if (node.next) heap.push(node.next);
+    }
+    return dummy.next;
+}
+
+console.log(toArray(mergeAll([[1, 4, 5], [1, 3, 4], [2, 6]].map(toList))).join(" "));  // 1 1 2 3 4 4 5 6
+
+// Time Complexity: O(N log K) - every node enters the heap once; n is the total number of nodes
+// Space Complexity: O(K) - one node per list
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Heap with the front of each list
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+import heapq
+
+def merge_all(lists):
+    heap = []
+    for i, head in enumerate(lists):
+        if head:
+            heapq.heappush(heap, (head.val, i, head))
+    dummy = ListNode(0)
+    tail = dummy
+    while heap:
+        _, i, node = heapq.heappop(heap)
+        tail.next = node
+        tail = node
+        if node.next:
+            heapq.heappush(heap, (node.next.val, i, node.next))
+    return dummy.next
+
+merged = merge_all([to_list(v) for v in [[1, 4, 5], [1, 3, 4], [2, 6]]])
+print(" ".join(str(v) for v in to_array(merged)))  # 1 1 2 3 4 4 5 6
+
+# Time Complexity: O(N log K) - every node enters the heap once; n is the total number of nodes
+# Space Complexity: O(K) - one node per list
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="62-q3" data-title="Merge K sorted Lists: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q4</b>
+                    <p class="worked-q">Replace Elements by Their Rank <span class="q-tag q-core">Core</span></p>
+                    <p>Replace each item by its rank. The smallest item has rank 1, and equal items have the same rank.</p>
+                    <div class="ascii">[20, 15, 26, 2, 98, 6] -&gt; [4, 3, 5, 1, 6, 2]</div>
+                    <h4 id="62-heaps-faqs-q4-take-the-items-from-a-heap" class="theory-subheading">1. Take the items from a heap <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#62-heaps-faqs-q4-take-the-items-from-a-heap" title="Permanent link">#</a></h4>
+                    <p>A min heap of pairs <code>(value, index)</code> gives the items from small to large. The rank grows only when the value changes. The index tells you where to write it.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Take the items from a heap
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) &gt;&gt; 1; i &gt; 0 &amp;&amp; this.less(a[i], a[p]); i = p, p = (i - 1) &gt;&gt; 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 &lt; a.length &amp;&amp; this.less(a[c + 1], a[c])) c++;
+                if (c &gt;= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function toRanks(nums) {
+    const heap = new Heap((a, b) =&gt; a[0] &lt; b[0]);
+    nums.forEach((x, i) =&gt; heap.push([x, i]));
+    const out = Array(nums.length).fill(0);
+    let rank = 0, last = null;
+    while (heap.size) {
+        const [x, i] = heap.pop();
+        if (x !== last) rank++;
+        last = x;
+        out[i] = rank;
+    }
+    return out;
+}
+
+console.log(toRanks([20, 15, 26, 2, 98, 6]));  // [ 4, 3, 5, 1, 6, 2 ]
+console.log(toRanks([5, 5, 1]));  // [ 2, 2, 1 ]
+
+// Time Complexity: O(N log N) - n heap operations
+// Space Complexity: O(N) - the heap and the answer
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Take the items from a heap
+import heapq
+
+def to_ranks(nums):
+    heap = [(x, i) for i, x in enumerate(nums)]
+    heapq.heapify(heap)
+    out = [0] * len(nums)
+    rank, last = 0, None
+    while heap:
+        x, i = heapq.heappop(heap)
+        if x != last:
+            rank += 1
+        last = x
+        out[i] = rank
+    return out
+
+print(to_ranks([20, 15, 26, 2, 98, 6]))  # [4, 3, 5, 1, 6, 2]
+print(to_ranks([5, 5, 1]))  # [2, 2, 1]
+
+# Time Complexity: O(N log N) - n heap operations
+# Space Complexity: O(N) - the heap and the answer
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="62-q4" data-title="Replace Elements by Their Rank: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q5</b>
+                    <p class="worked-q">Task Scheduler <span class="q-tag q-core">Core</span></p>
+                    <p>Each task takes one unit of time. Between two equal tasks there must be at least <code>n</code> units. Return the shortest total time, including idle units.</p>
+                    <div class="ascii">tasks A A A B B B, n = 2 -&gt; 8   (A B _ A B _ A B)</div>
+                    <h4 id="62-heaps-faqs-q5-most-frequent-task-first" class="theory-subheading">1. Most frequent task first <span class="sol-complexity">T(T), S(1)</span><a class="headerlink" href="#62-heaps-faqs-q5-most-frequent-task-first" title="Permanent link">#</a></h4>
+                    <p>Work in rounds of <code>n + 1</code> units. In each round run different tasks, those with the most repetitions first, because they cause the waiting. Put the reduced counts back afterwards. The last round may be shorter.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Most frequent task first
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) &gt;&gt; 1; i &gt; 0 &amp;&amp; this.less(a[i], a[p]); i = p, p = (i - 1) &gt;&gt; 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 &lt; a.length &amp;&amp; this.less(a[c + 1], a[c])) c++;
+                if (c &gt;= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function leastTime(tasks, n) {
+    const count = new Map();
+    for (const t of tasks) count.set(t, (count.get(t) ?? 0) + 1);
+    const heap = new Heap((a, b) =&gt; a &gt; b);
+    for (const c of count.values()) heap.push(c);
+    let time = 0;
+    while (heap.size) {
+        const again = [];
+        let used = 0;
+        for (let i = 0; i &lt;= n &amp;&amp; heap.size; i++) {
+            const c = heap.pop();
+            used++;
+            if (c &gt; 1) again.push(c - 1);
+        }
+        for (const c of again) heap.push(c);
+        time += heap.size ? n + 1 : used;
+    }
+    return time;
+}
+
+console.log(leastTime(["A", "A", "A", "B", "B", "B"], 2));  // 8
+console.log(leastTime(["A", "B", "C"], 3));  // 3
+
+// Time Complexity: O(T) - t is the total time; the heap has at most 26 entries
+// Space Complexity: O(1) - 26 counters
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Most frequent task first
+import heapq
+
+def least_time(tasks, n):
+    count = {}
+    for t in tasks:
+        count[t] = count.get(t, 0) + 1
+    heap = [-c for c in count.values()]
+    heapq.heapify(heap)
+    time = 0
+    while heap:
+        again, used = [], 0
+        for _ in range(n + 1):
+            if not heap:
+                break
+            c = -heapq.heappop(heap)
+            used += 1
+            if c &gt; 1:
+                again.append(c - 1)
+        for c in again:
+            heapq.heappush(heap, -c)
+        time += n + 1 if heap else used
+    return time
+
+print(least_time(["A", "A", "A", "B", "B", "B"], 2))  # 8
+print(least_time(["A", "B", "C"], 3))  # 3
+
+# Time Complexity: O(T) - t is the total time; the heap has at most 26 entries
+# Space Complexity: O(1) - 26 counters
+</code></pre></div>
+                    </div>
+                    <h4 id="62-heaps-faqs-q5-count-the-gaps" class="theory-subheading">2. Count the gaps <span class="sol-complexity">T(N), S(1)</span><a class="headerlink" href="#62-heaps-faqs-q5-count-the-gaps" title="Permanent link">#</a></h4>
+                    <p>The most frequent task with <code>m</code> repetitions creates <code>m - 1</code> blocks of <code>n + 1</code> units. Behind the last block stand all tasks that also have <code>m</code> repetitions. If there are more tasks than this frame has places, no idle time is needed at all.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Count the gaps
+function leastTime(tasks, n) {
+    const count = new Map();
+    for (const t of tasks) count.set(t, (count.get(t) ?? 0) + 1);
+    const highest = Math.max(...count.values());
+    let last = 0;
+    for (const c of count.values()) if (c === highest) last++;
+    const frame = (highest - 1) * (n + 1) + last;
+    return Math.max(frame, tasks.length);
+}
+
+console.log(leastTime(["A", "A", "A", "B", "B", "B"], 2));  // 8
+console.log(leastTime(["A", "B", "C"], 3));  // 3
+
+// Time Complexity: O(N) - one pass to count
+// Space Complexity: O(1) - 26 counters
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Count the gaps
+def least_time(tasks, n):
+    count = {}
+    for t in tasks:
+        count[t] = count.get(t, 0) + 1
+    highest = max(count.values())
+    last = 0
+    for c in count.values():
+        if c == highest:
+            last += 1
+    frame = (highest - 1) * (n + 1) + last
+    return max(frame, len(tasks))
+
+print(least_time(["A", "A", "A", "B", "B", "B"], 2))  # 8
+print(least_time(["A", "B", "C"], 3))  # 3
+
+# Time Complexity: O(N) - one pass to count
+# Space Complexity: O(1) - 26 counters
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="62-q5" data-title="Task Scheduler: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q6</b>
+                    <p class="worked-q">Hand of Straights <span class="q-tag q-core">Core</span></p>
+                    <p>Return whether the cards can be divided into groups of <code>size</code> consecutive numbers.</p>
+                    <div class="ascii">[1, 2, 3, 6, 2, 3, 4, 7, 8], size 3 -&gt; true   (1 2 3, 2 3 4, 6 7 8)</div>
+                    <h4 id="62-heaps-faqs-q6-start-at-the-smallest-card" class="theory-subheading">1. Start at the smallest card <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#62-heaps-faqs-q6-start-at-the-smallest-card" title="Permanent link">#</a></h4>
+                    <p>The smallest card can only be the <strong>first</strong> card of a group. So there is no choice: start a group there and take the next <code>size - 1</code> numbers. If one of them is missing, it is impossible. Then continue with the smallest card that is left.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Start at the smallest card
+function isStraightHand(hand, size) {
+    if (hand.length % size !== 0) return false;
+    const count = new Map();
+    for (const c of hand) count.set(c, (count.get(c) ?? 0) + 1);
+    const cards = [...count.keys()].sort((a, b) =&gt; a - b);
+    for (const first of cards) {
+        const groups = count.get(first);
+        if (groups === 0) continue;
+        for (let c = first; c &lt; first + size; c++) {
+            if ((count.get(c) ?? 0) &lt; groups) return false;
+            count.set(c, count.get(c) - groups);
+        }
+    }
+    return true;
+}
+
+console.log(isStraightHand([1, 2, 3, 6, 2, 3, 4, 7, 8], 3));  // true
+console.log(isStraightHand([1, 2, 3, 4, 5], 4));  // false
+
+// Time Complexity: O(N log N) - sorting the different values
+// Space Complexity: O(N) - one counter per different value
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Start at the smallest card
+def is_straight_hand(hand, size):
+    if len(hand) % size != 0:
+        return False
+    count = {}
+    for c in hand:
+        count[c] = count.get(c, 0) + 1
+    for first in sorted(count):
+        groups = count[first]
+        if groups == 0:
+            continue
+        for c in range(first, first + size):
+            if count.get(c, 0) &lt; groups:
+                return False
+            count[c] -= groups
+    return True
+
+print(is_straight_hand([1, 2, 3, 6, 2, 3, 4, 7, 8], 3))  # True
+print(is_straight_hand([1, 2, 3, 4, 5], 4))  # False
+
+# Time Complexity: O(N log N) - sorting the different values
+# Space Complexity: O(N) - one counter per different value
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="62-q6" data-title="Hand of Straights: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q7</b>
+                    <p class="worked-q">Design Twitter <span class="q-tag q-core">Core</span></p>
+                    <p>Build <code>postTweet(user, tweet)</code>, <code>follow(a, b)</code>, <code>unfollow(a, b)</code> and <code>getNewsFeed(user)</code>. The feed shows the 10 newest tweets of the user and of everybody they follow.</p>
+                    <div class="ascii">1 posts 5, 1 follows 2, 2 posts 6 -&gt; feed of 1: [6, 5]</div>
+                    <h4 id="62-heaps-faqs-q7-merge-the-newest-tweets-with-a-heap" class="theory-subheading">1. Merge the newest tweets with a heap <span class="sol-complexity">T(F + 10 log F), S(U + T)</span><a class="headerlink" href="#62-heaps-faqs-q7-merge-the-newest-tweets-with-a-heap" title="Permanent link">#</a></h4>
+                    <p>Each user has a list of tweets with a time stamp, the newest at the end. The feed merges <code>k</code> sorted lists: put the newest tweet of each followed user in a max heap, take the newest, and refill from the same user. Stop after 10.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Merge the newest tweets with a heap
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) &gt;&gt; 1; i &gt; 0 &amp;&amp; this.less(a[i], a[p]); i = p, p = (i - 1) &gt;&gt; 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 &lt; a.length &amp;&amp; this.less(a[c + 1], a[c])) c++;
+                if (c &gt;= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+class Twitter {
+    constructor() { this.time = 0; this.tweets = new Map(); this.following = new Map(); }
+    postTweet(user, tweet) {
+        if (!this.tweets.has(user)) this.tweets.set(user, []);
+        this.tweets.get(user).push([this.time++, tweet]);
+    }
+    follow(a, b) {
+        if (!this.following.has(a)) this.following.set(a, new Set());
+        this.following.get(a).add(b);
+    }
+    unfollow(a, b) { this.following.get(a)?.delete(b); }
+    getNewsFeed(user) {
+        const heap = new Heap((x, y) =&gt; x[0] &gt; y[0]);
+        const add = (who, i) =&gt; {
+            if (i &gt;= 0) heap.push([...this.tweets.get(who)[i], who, i]);
+        };
+        for (const who of new Set([user, ...(this.following.get(user) ?? [])])) {
+            add(who, (this.tweets.get(who)?.length ?? 0) - 1);
+        }
+        const feed = [];
+        while (heap.size &amp;&amp; feed.length &lt; 10) {
+            const [, tweet, who, i] = heap.pop();
+            feed.push(tweet);
+            add(who, i - 1);
+        }
+        return feed;
+    }
+}
+
+const tw = new Twitter();
+tw.postTweet(1, 5);
+tw.follow(1, 2);
+tw.postTweet(2, 6);
+const before = tw.getNewsFeed(1);
+tw.unfollow(1, 2);
+console.log([before, tw.getNewsFeed(1)]);  // [ [ 6, 5 ], [ 5 ] ]
+
+// Time Complexity: O(F + 10 log F) - per feed; f is the number of followed users
+// Space Complexity: O(U + T) - all follow relations and tweets
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Merge the newest tweets with a heap
+import heapq
+
+class Twitter:
+    def __init__(self):
+        self.time = 0
+        self.tweets = {}
+        self.following = {}
+
+    def post_tweet(self, user, tweet):
+        self.tweets.setdefault(user, []).append((self.time, tweet))
+        self.time += 1
+
+    def follow(self, a, b):
+        self.following.setdefault(a, set()).add(b)
+
+    def unfollow(self, a, b):
+        self.following.get(a, set()).discard(b)
+
+    def get_news_feed(self, user):
+        heap = []
+
+        def add(who, i):
+            if i &gt;= 0:
+                time, tweet = self.tweets[who][i]
+                heapq.heappush(heap, (-time, tweet, who, i))
+
+        for who in {user} | self.following.get(user, set()):
+            add(who, len(self.tweets.get(who, [])) - 1)
+        feed = []
+        while heap and len(feed) &lt; 10:
+            _, tweet, who, i = heapq.heappop(heap)
+            feed.append(tweet)
+            add(who, i - 1)
+        return feed
+
+tw = Twitter()
+tw.post_tweet(1, 5)
+tw.follow(1, 2)
+tw.post_tweet(2, 6)
+before = tw.get_news_feed(1)
+tw.unfollow(1, 2)
+print([before, tw.get_news_feed(1)])  # [[6, 5], [5]]
+
+# Time Complexity: O(F + 10 log F) - per feed; f is the number of followed users
+# Space Complexity: O(U + T) - all follow relations and tweets
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="62-q7" data-title="Design Twitter: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q8</b>
+                    <p class="worked-q">Minimum Cost to Connect Sticks <span class="q-tag q-core">Core</span></p>
+                    <p>Connecting two sticks costs the sum of their lengths. Return the smallest cost to connect all sticks to one.</p>
+                    <div class="ascii">[2, 4, 3] -&gt; 14   (2 + 3 = 5, then 5 + 4 = 9)</div>
+                    <h4 id="62-heaps-faqs-q8-always-join-the-two-shortest" class="theory-subheading">1. Always join the two shortest <span class="sol-complexity">T(N log N), S(N)</span><a class="headerlink" href="#62-heaps-faqs-q8-always-join-the-two-shortest" title="Permanent link">#</a></h4>
+                    <p>A stick is paid again in every later join. So long sticks should be joined as late as possible. Always take the two shortest, and put the result back, because it is a stick like any other.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Always join the two shortest
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) &gt;&gt; 1; i &gt; 0 &amp;&amp; this.less(a[i], a[p]); i = p, p = (i - 1) &gt;&gt; 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 &lt; a.length &amp;&amp; this.less(a[c + 1], a[c])) c++;
+                if (c &gt;= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function connectSticks(sticks) {
+    const heap = new Heap((a, b) =&gt; a &lt; b);
+    for (const s of sticks) heap.push(s);
+    let cost = 0;
+    while (heap.size &gt; 1) {
+        const joined = heap.pop() + heap.pop();
+        cost += joined;
+        heap.push(joined);
+    }
+    return cost;
+}
+
+console.log(connectSticks([2, 4, 3]));  // 14
+console.log(connectSticks([1, 8, 3, 5]));  // 30
+
+// Time Complexity: O(N log N) - n - 1 joins
+// Space Complexity: O(N) - the heap
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Always join the two shortest
+import heapq
+
+def connect_sticks(sticks):
+    heap = sticks[:]
+    heapq.heapify(heap)
+    cost = 0
+    while len(heap) &gt; 1:
+        joined = heapq.heappop(heap) + heapq.heappop(heap)
+        cost += joined
+        heapq.heappush(heap, joined)
+    return cost
+
+print(connect_sticks([2, 4, 3]))  # 14
+print(connect_sticks([1, 8, 3, 5]))  # 30
+
+# Time Complexity: O(N log N) - n - 1 joins
+# Space Complexity: O(N) - the heap
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="62-q8" data-title="Minimum Cost to Connect Sticks: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q9</b>
+                    <p class="worked-q">Maximum Sum Combination <span class="q-tag q-core">Core</span></p>
+                    <p>Take one number from each array and add them. Return the <code>k</code> largest sums of all combinations.</p>
+                    <div class="ascii">[7, 3], [1, 6], k = 2 -&gt; [13, 9]</div>
+                    <h4 id="62-heaps-faqs-q9-start-at-the-best-pair-add-its-neighbours" class="theory-subheading">1. Start at the best pair, add its neighbours <span class="sol-complexity">T(N log N + K log K), S(N + K)</span><a class="headerlink" href="#62-heaps-faqs-q9-start-at-the-best-pair-add-its-neighbours" title="Permanent link">#</a></h4>
+                    <p>Sort both arrays from large to small. The best sum is at <code>(0, 0)</code>. The next best can only be a neighbour of a pair that was already taken: <code>(i + 1, j)</code> or <code>(i, j + 1)</code>. A set prevents adding the same pair twice.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Start at the best pair, add its neighbours
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) &gt;&gt; 1; i &gt; 0 &amp;&amp; this.less(a[i], a[p]); i = p, p = (i - 1) &gt;&gt; 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 &lt; a.length &amp;&amp; this.less(a[c + 1], a[c])) c++;
+                if (c &gt;= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function maxCombinations(a, b, k) {
+    a.sort((x, y) =&gt; y - x);
+    b.sort((x, y) =&gt; y - x);
+    const heap = new Heap((p, q) =&gt; p[0] &gt; q[0]);
+    const seen = new Set(["0,0"]);
+    heap.push([a[0] + b[0], 0, 0]);
+    const out = [];
+    while (out.length &lt; k &amp;&amp; heap.size) {
+        const [sum, i, j] = heap.pop();
+        out.push(sum);
+        for (const [x, y] of [[i + 1, j], [i, j + 1]]) {
+            if (x &lt; a.length &amp;&amp; y &lt; b.length &amp;&amp; !seen.has(`${x},${y}`)) {
+                seen.add(`${x},${y}`);
+                heap.push([a[x] + b[y], x, y]);
+            }
+        }
+    }
+    return out;
+}
+
+console.log(maxCombinations([7, 3], [1, 6], 2));  // [ 13, 9 ]
+console.log(maxCombinations([3, 4, 5], [2, 6, 3], 3));  // [ 11, 10, 9 ]
+
+// Time Complexity: O(N log N + K log K) - sorting and k heap operations
+// Space Complexity: O(N + K) - sorted copies, heap and visited pairs
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Start at the best pair, add its neighbours
+import heapq
+
+def max_combinations(a, b, k):
+    a.sort(reverse=True)
+    b.sort(reverse=True)
+    heap = [(-(a[0] + b[0]), 0, 0)]
+    seen = {(0, 0)}
+    out = []
+    while len(out) &lt; k and heap:
+        total, i, j = heapq.heappop(heap)
+        out.append(-total)
+        for x, y in ((i + 1, j), (i, j + 1)):
+            if x &lt; len(a) and y &lt; len(b) and (x, y) not in seen:
+                seen.add((x, y))
+                heapq.heappush(heap, (-(a[x] + b[y]), x, y))
+    return out
+
+print(max_combinations([7, 3], [1, 6], 2))  # [13, 9]
+print(max_combinations([3, 4, 5], [2, 6, 3], 3))  # [11, 10, 9]
+
+# Time Complexity: O(N log N + K log K) - sorting and k heap operations
+# Space Complexity: O(N + K) - sorted copies, heap and visited pairs
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="62-q9" data-title="Maximum Sum Combination: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q10</b>
+                    <p class="worked-q">Find Median from Data Stream <span class="q-tag q-pro">Pro</span></p>
+                    <p>Numbers arrive one by one. Return the median of all numbers so far at any time.</p>
+                    <div class="ascii">add 1, add 2 -&gt; 1.5, add 3 -&gt; 2</div>
+                    <h4 id="62-heaps-faqs-q10-two-heaps" class="theory-subheading">1. Two heaps <span class="sol-complexity">T(log N), S(N)</span><a class="headerlink" href="#62-heaps-faqs-q10-two-heaps" title="Permanent link">#</a></h4>
+                    <p>Divide the numbers into a smaller half in a <strong>max</strong> heap and a larger half in a <strong>min</strong> heap. The median is at the two tops. Push every number through both heaps, so that it lands on the right side, and let the lower half be equal in size or one larger.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Two heaps
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) &gt;&gt; 1; i &gt; 0 &amp;&amp; this.less(a[i], a[p]); i = p, p = (i - 1) &gt;&gt; 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 &lt; a.length &amp;&amp; this.less(a[c + 1], a[c])) c++;
+                if (c &gt;= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+class MedianFinder {
+    constructor() {
+        this.low = new Heap((a, b) =&gt; a &gt; b);
+        this.high = new Heap((a, b) =&gt; a &lt; b);
+    }
+    addNum(x) {
+        this.low.push(x);
+        this.high.push(this.low.pop());
+        if (this.high.size &gt; this.low.size) this.low.push(this.high.pop());
+    }
+    findMedian() {
+        if (this.low.size &gt; this.high.size) return this.low.peek();
+        return (this.low.peek() + this.high.peek()) / 2;
+    }
+}
+
+const m = new MedianFinder();
+m.addNum(1);
+m.addNum(2);
+const first = m.findMedian();
+m.addNum(3);
+console.log([first, m.findMedian()]);  // [ 1.5, 2 ]
+
+// Time Complexity: O(log N) - per number; the median itself takes constant time
+// Space Complexity: O(N) - both heaps
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Two heaps
+import heapq
+
+class MedianFinder:
+    def __init__(self):
+        self.low = []    # max heap, stored as negative numbers
+        self.high = []   # min heap
+
+    def add_num(self, x):
+        heapq.heappush(self.low, -x)
+        heapq.heappush(self.high, -heapq.heappop(self.low))
+        if len(self.high) &gt; len(self.low):
+            heapq.heappush(self.low, -heapq.heappop(self.high))
+
+    def find_median(self):
+        if len(self.low) &gt; len(self.high):
+            return -self.low[0]
+        return (-self.low[0] + self.high[0]) / 2
+
+m = MedianFinder()
+m.add_num(1)
+m.add_num(2)
+first = m.find_median()
+m.add_num(3)
+print([first, m.find_median()])  # [1.5, 2]
+
+# Time Complexity: O(log N) - per number; the median itself takes constant time
+# Space Complexity: O(N) - both heaps
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="62-q10" data-title="Find Median from Data Stream: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q11</b>
+                    <p class="worked-q">Top K Frequent Elements <span class="q-tag q-core">Core</span></p>
+                    <p>Return the <code>k</code> most frequent items, in any order. Here the most frequent comes first.</p>
+                    <div class="ascii">[1, 1, 1, 2, 2, 3], k = 2 -&gt; [1, 2]</div>
+                    <h4 id="62-heaps-faqs-q11-heap-of-size-k" class="theory-subheading">1. Heap of size k <span class="sol-complexity">T(N log K), S(N)</span><a class="headerlink" href="#62-heaps-faqs-q11-heap-of-size-k" title="Permanent link">#</a></h4>
+                    <p>Count first. Then keep the <code>k</code> items with the highest counts in a min heap that compares counts.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Heap of size k
+class Heap {
+    constructor(less) { this.less = less; this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) {
+        const a = this.a;
+        let i = a.push(x) - 1;
+        for (let p = (i - 1) &gt;&gt; 1; i &gt; 0 &amp;&amp; this.less(a[i], a[p]); i = p, p = (i - 1) &gt;&gt; 1) [a[i], a[p]] = [a[p], a[i]];
+    }
+    pop() {
+        const a = this.a, top = a[0], last = a.pop();
+        if (a.length) {
+            a[0] = last;
+            for (let i = 0; ; ) {
+                let c = 2 * i + 1;
+                if (c + 1 &lt; a.length &amp;&amp; this.less(a[c + 1], a[c])) c++;
+                if (c &gt;= a.length || !this.less(a[c], a[i])) break;
+                [a[i], a[c]] = [a[c], a[i]];
+                i = c;
+            }
+        }
+        return top;
+    }
+}
+
+function topFrequent(nums, k) {
+    const count = new Map();
+    for (const x of nums) count.set(x, (count.get(x) ?? 0) + 1);
+    const heap = new Heap((a, b) =&gt; a[0] &lt; b[0]);
+    for (const [x, c] of count) {
+        heap.push([c, x]);
+        if (heap.size &gt; k) heap.pop();
+    }
+    const out = [];
+    while (heap.size) out.push(heap.pop()[1]);
+    return out.reverse();
+}
+
+console.log(topFrequent([1, 1, 1, 2, 2, 3], 2));  // [ 1, 2 ]
+
+// Time Complexity: O(N log K) - one pass, then at most n heap operations
+// Space Complexity: O(N) - the counters
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Heap of size k
+import heapq
+
+def top_frequent(nums, k):
+    count = {}
+    for x in nums:
+        count[x] = count.get(x, 0) + 1
+    heap = []
+    for x, c in count.items():
+        heapq.heappush(heap, (c, x))
+        if len(heap) &gt; k:
+            heapq.heappop(heap)
+    out = []
+    while heap:
+        out.append(heapq.heappop(heap)[1])
+    return out[::-1]
+
+print(top_frequent([1, 1, 1, 2, 2, 3], 2))  # [1, 2]
+
+# Time Complexity: O(N log K) - one pass, then at most n heap operations
+# Space Complexity: O(N) - the counters
+</code></pre></div>
+                    </div>
+                    <h4 id="62-heaps-faqs-q11-buckets-by-frequency" class="theory-subheading">2. Buckets by frequency <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#62-heaps-faqs-q11-buckets-by-frequency" title="Permanent link">#</a></h4>
+                    <p>A frequency is at most <code>n</code>. So use the frequency as an index: bucket <code>f</code> holds all items that appear <code>f</code> times. Read the buckets from the back until you have <code>k</code> items.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Buckets by frequency
+function topFrequent(nums, k) {
+    const count = new Map();
+    for (const x of nums) count.set(x, (count.get(x) ?? 0) + 1);
+    const buckets = Array.from({ length: nums.length + 1 }, () =&gt; []);
+    for (const [x, c] of count) buckets[c].push(x);
+    const out = [];
+    for (let f = nums.length; f &gt; 0; f--) {
+        for (const x of buckets[f]) {
+            if (out.length &lt; k) out.push(x);
+        }
+    }
+    return out;
+}
+
+console.log(topFrequent([1, 1, 1, 2, 2, 3], 2));  // [ 1, 2 ]
+
+// Time Complexity: O(N) - counting and one pass over the buckets
+// Space Complexity: O(N) - the counters and buckets
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Buckets by frequency
+def top_frequent(nums, k):
+    count = {}
+    for x in nums:
+        count[x] = count.get(x, 0) + 1
+    buckets = [[] for _ in range(len(nums) + 1)]
+    for x, c in count.items():
+        buckets[c].append(x)
+    out = []
+    for f in range(len(nums), 0, -1):
+        for x in buckets[f]:
+            if len(out) &lt; k:
+                out.append(x)
+    return out
+
+print(top_frequent([1, 1, 1, 2, 2, 3], 2))  # [1, 2]
+
+# Time Complexity: O(N) - counting and one pass over the buckets
+# Space Complexity: O(N) - the counters and buckets
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="62-q11" data-title="Top K Frequent Elements: step by step"></div>
                 </div>
             </div>
         </div>
