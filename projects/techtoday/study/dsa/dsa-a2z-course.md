@@ -38,6 +38,36 @@ Follow Striver’s A2Z DSA Sheet from the first loop to graphs, dynamic programm
 11. [Basic Strings](#11-basic-strings)
 12. [Basic Recursion](#12-basic-recursion)
 
+*Unit 2 — Sorting*
+
+13. [Algorithms](#13-algorithms)
+
+*Unit 3 — Arrays*
+
+14. [Arrays: Fundamentals](#14-arrays-fundamentals)
+15. [Arrays: Logic Building](#15-arrays-logic-building)
+16. [FAQs(Medium)](#16-faqs-medium)
+17. [FAQs(Hard)](#17-faqs-hard)
+
+*Unit 4 — Hashing*
+
+18. [Hashing: Theory](#18-hashing-theory)
+19. [Hashing: FAQs](#19-hashing-faqs)
+
+*Unit 5 — Binary Search*
+
+20. [Binary Search: Fundamentals](#20-binary-search-fundamentals)
+21. [Binary Search: Logic Building](#21-binary-search-logic-building)
+22. [On answers](#22-on-answers)
+23. [Binary Search: FAQs](#23-binary-search-faqs)
+24. [2D Arrays](#24-2d-arrays)
+
+*Unit 6 — Strings (Basic and Medium)*
+
+25. [Parentheses](#25-parentheses)
+26. [String Conversions](#26-string-conversions)
+27. [Substring Problems](#27-substring-problems)
+
 ---
 
 <a id="unit-1"></a>
@@ -5439,3 +5469,7178 @@ print(fib(10))  # 55
 ```
 
 > **Interactive animation:** `code 12-q10`
+
+<a id="unit-2"></a>
+
+## Unit 2 — Sorting
+
+Seven ways to put values in order. Each one is a different answer to the question: what is already sorted?
+
+---
+
+<a id="13-algorithms"></a>
+
+## 13. Algorithms
+
+### Theory
+
+Sorting puts items in order, so that later questions become easy: search, duplicates, closest values, merging. Each algorithm below keeps one promise (an invariant) and extends it until the whole array is covered.
+
+- **Selection, Bubble, Insertion** `O(N^2)` <!-- bad -->
+- **Merge sort** `O(N log N)` <!-- good -->
+- **Quick sort, average** `O(N log N)` <!-- good -->
+
+1. **Selection**: the front is sorted **and final**. Each round selects the smallest remaining item.
+2. **Bubble**: the back is sorted and final. Each round pushes the largest item to the end.
+3. **Insertion**: the front is sorted but **not final**. Each round inserts the next item into it.
+4. **Merge**: split in half, sort both halves, merge them. Always `O(N log N)`, but needs extra memory.
+5. **Quick**: put one item, the pivot, in its final place, smaller items left and larger right. Then do the same on both sides.
+
+<a id="13-algorithms-stable-and-in-place"></a>
+
+#### Stable and in place
+
+1. **Stable** means that equal items keep their old order. Bubble, insertion and merge sort are stable; selection and quick sort are not.
+2. **In place** means only a little extra memory. Merge sort is the exception here, because it needs a second array.
+3. The simple sorts are not useless: insertion sort is the fastest choice for very small or almost sorted arrays, and real libraries use it for small parts.
+
+```text
+array            almost sorted   random    already sorted
+selection sort   N^2             N^2       N^2
+bubble sort      about N         N^2       N    (with early stop)
+insertion sort   about N         N^2       N
+merge sort       N log N         N log N   N log N
+quick sort       N log N         N log N   N^2  (if the pivot is the first item)
+```
+
+> **Analogy** 🃏
+>
+> **Picture it — playing cards**
+>
+> Insertion sort is how you hold your cards: take the next card and push it into its place among the sorted ones. Merge sort is two people who sorted half the deck each, and then lay the cards together from two piles.
+
+```javascript
+function bothPromises(nums, k) {
+    // after k rounds: selection sort has a final front, insertion sort only a sorted one
+    const bySelection = [...nums].sort((a, b) => a - b).slice(0, k);
+    const byInsertion = nums.slice(0, k).sort((a, b) => a - b);
+    return [bySelection, byInsertion];
+}
+
+console.log(bothPromises([5, 2, 4, 1, 3], 3));  // [ [ 1, 2, 3 ], [ 2, 4, 5 ] ]
+```
+
+```python
+def both_promises(nums, k):
+    # after k rounds: selection sort has a final front, insertion sort only a sorted one
+    by_selection = sorted(nums)[:k]
+    by_insertion = sorted(nums[:k])
+    return [by_selection, by_insertion]
+
+print(both_promises([5, 2, 4, 1, 3], 3))  # [[1, 2, 3], [2, 4, 5]]
+```
+
+> **Interactive animation:** `code 13-c1`
+
+> **Tip**
+>
+> In an interview, say the invariant of the algorithm first, for example "after round i, the first i items are final". The code then almost writes itself.
+
+> **Warning**
+>
+> JavaScript's `sort()` without a comparator sorts numbers as **text**: `[10, 9]` stays `[10, 9]`. Always write `(a, b) => a - b`.
+
+> **Interview**
+>
+> No algorithm that only compares items can beat `O(N log N)` in the worst case, because there are `N!` possible orders to tell apart.
+
+### Questions
+
+1. Selection Sort (Core)
+
+Sort `nums` in increasing order. In each round, select the smallest remaining item and put it at the front.
+
+```text
+[5, 2, 4, 1] -> [1, 2, 4, 5]
+```
+
+<a id="13-algorithms-q1-select-the-minimum"></a>
+
+#### 1. Select the minimum **T(N^2), S(1)**
+
+Before round `i`, positions `0` to `i - 1` are final. Scan the rest, remember the **index** of the smallest item, and swap once at the end of the round.
+
+```javascript
+// Approach: Select the minimum
+function selectionSort(nums) {
+    for (let i = 0; i < nums.length - 1; i++) {
+        let min = i;
+        for (let j = i + 1; j < nums.length; j++) {
+            if (nums[j] < nums[min]) min = j;
+        }
+        [nums[i], nums[min]] = [nums[min], nums[i]];
+    }
+    return nums;
+}
+
+console.log(selectionSort([5, 2, 4, 1]));  // [ 1, 2, 4, 5 ]
+
+// Time Complexity: O(N^2) - n rounds, each scans the rest
+// Space Complexity: O(1) - in place
+```
+
+```python
+# Approach: Select the minimum
+def selection_sort(nums):
+    for i in range(len(nums) - 1):
+        smallest = i
+        for j in range(i + 1, len(nums)):
+            if nums[j] < nums[smallest]:
+                smallest = j
+        nums[i], nums[smallest] = nums[smallest], nums[i]
+    return nums
+
+print(selection_sort([5, 2, 4, 1]))  # [1, 2, 4, 5]
+
+# Time Complexity: O(N^2) - n rounds, each scans the rest
+# Space Complexity: O(1) - in place
+```
+
+> **Tip**
+>
+> It does at most `n - 1` swaps, fewer than any other simple sort. That matters when moving an item is expensive.
+
+> **Interactive animation:** `code 13-q1`
+
+2. Bubble Sort (Core)
+
+Sort `nums` by swapping neighbours that are in the wrong order.
+
+```text
+[4, 1, 3, 2] -> [1, 2, 3, 4]
+```
+
+<a id="13-algorithms-q2-swap-neighbours-stop-early"></a>
+
+#### 1. Swap neighbours, stop early **T(N^2), S(1)**
+
+One pass from left to right carries the largest item to the end. So after round `r`, the last `r` positions are final and the next pass can be shorter. A pass without any swap means that everything is sorted.
+
+```javascript
+// Approach: Swap neighbours, stop early
+function bubbleSort(nums) {
+    for (let end = nums.length - 1; end > 0; end--) {
+        let swapped = false;
+        for (let j = 0; j < end; j++) {
+            if (nums[j] > nums[j + 1]) {
+                [nums[j], nums[j + 1]] = [nums[j + 1], nums[j]];
+                swapped = true;
+            }
+        }
+        if (!swapped) break;
+    }
+    return nums;
+}
+
+console.log(bubbleSort([4, 1, 3, 2]));  // [ 1, 2, 3, 4 ]
+
+// Time Complexity: O(N^2) - n rounds of neighbour checks; O(N) if already sorted
+// Space Complexity: O(1) - in place
+```
+
+```python
+# Approach: Swap neighbours, stop early
+def bubble_sort(nums):
+    for end in range(len(nums) - 1, 0, -1):
+        swapped = False
+        for j in range(end):
+            if nums[j] > nums[j + 1]:
+                nums[j], nums[j + 1] = nums[j + 1], nums[j]
+                swapped = True
+        if not swapped:
+            break
+    return nums
+
+print(bubble_sort([4, 1, 3, 2]))  # [1, 2, 3, 4]
+
+# Time Complexity: O(N^2) - n rounds of neighbour checks; O(N) if already sorted
+# Space Complexity: O(1) - in place
+```
+
+> **Interactive animation:** `code 13-q2`
+
+3. Insertion Sorting (Core)
+
+Sort `nums` by inserting each item into the sorted part in front of it.
+
+```text
+[4, 2, 5, 1] -> [1, 2, 4, 5]
+```
+
+<a id="13-algorithms-q3-shift-and-insert"></a>
+
+#### 1. Shift and insert **T(N^2), S(1)**
+
+Take the next item out, so its place is free. Shift every larger item of the sorted part one step to the right. Then put the item into the gap.
+
+```javascript
+// Approach: Shift and insert
+function insertionSort(nums) {
+    for (let i = 1; i < nums.length; i++) {
+        const item = nums[i];
+        let j = i - 1;
+        while (j >= 0 && nums[j] > item) {
+            nums[j + 1] = nums[j];
+            j--;
+        }
+        nums[j + 1] = item;
+    }
+    return nums;
+}
+
+console.log(insertionSort([4, 2, 5, 1]));  // [ 1, 2, 4, 5 ]
+
+// Time Complexity: O(N^2) - each item may move past all items before it; O(N) if already sorted
+// Space Complexity: O(1) - in place
+```
+
+```python
+# Approach: Shift and insert
+def insertion_sort(nums):
+    for i in range(1, len(nums)):
+        item = nums[i]
+        j = i - 1
+        while j >= 0 and nums[j] > item:
+            nums[j + 1] = nums[j]
+            j -= 1
+        nums[j + 1] = item
+    return nums
+
+print(insertion_sort([4, 2, 5, 1]))  # [1, 2, 4, 5]
+
+# Time Complexity: O(N^2) - each item may move past all items before it; O(N) if already sorted
+# Space Complexity: O(1) - in place
+```
+
+> **Interview**
+>
+> The number of shifts equals the number of inversions, the pairs in wrong order. That is why it is so fast on almost sorted data.
+
+> **Interactive animation:** `code 13-q3`
+
+4. Merge Sorting (Core)
+
+Sort `nums` by dividing it in half, sorting both halves, and merging them.
+
+```text
+[5, 2, 4, 1, 3] -> [1, 2, 3, 4, 5]
+```
+
+<a id="13-algorithms-q4-divide-sort-merge"></a>
+
+#### 1. Divide, sort, merge **T(N log N), S(N)**
+
+One item is always sorted: that is the base case. Two sorted halves are easy to merge, because the smallest remaining item is always at the front of one of them. Use `<=` when comparing, so that equal items from the left come first and the sort is stable.
+
+```javascript
+// Approach: Divide, sort, merge
+function mergeSort(nums) {
+    if (nums.length <= 1) return nums;
+    const mid = Math.floor(nums.length / 2);
+    const left = mergeSort(nums.slice(0, mid));
+    const right = mergeSort(nums.slice(mid));
+    const merged = [];
+    let i = 0, j = 0;
+    while (i < left.length && j < right.length) {
+        if (left[i] <= right[j]) merged.push(left[i++]);
+        else merged.push(right[j++]);
+    }
+    return merged.concat(left.slice(i), right.slice(j));
+}
+
+console.log(mergeSort([5, 2, 4, 1, 3]));  // [ 1, 2, 3, 4, 5 ]
+
+// Time Complexity: O(N log N) - log n levels, each merges n items
+// Space Complexity: O(N) - the merged arrays
+```
+
+```python
+# Approach: Divide, sort, merge
+def merge_sort(nums):
+    if len(nums) <= 1:
+        return nums
+    mid = len(nums) // 2
+    left = merge_sort(nums[:mid])
+    right = merge_sort(nums[mid:])
+    merged = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            merged.append(left[i])
+            i += 1
+        else:
+            merged.append(right[j])
+            j += 1
+    return merged + left[i:] + right[j:]
+
+print(merge_sort([5, 2, 4, 1, 3]))  # [1, 2, 3, 4, 5]
+
+# Time Complexity: O(N log N) - log n levels, each merges n items
+# Space Complexity: O(N) - the merged arrays
+```
+
+> **Tip**
+>
+> Remember the merge step well. It returns in "Count Inversions", "Reverse Pairs" and in sorting linked lists.
+
+> **Interactive animation:** `code 13-q4`
+
+5. Quick Sorting (Core)
+
+Sort `nums` in place by placing a pivot and sorting both sides of it.
+
+```text
+[4, 6, 2, 5, 1, 3] -> [1, 2, 3, 4, 5, 6]
+```
+
+<a id="13-algorithms-q5-partition-around-a-pivot"></a>
+
+#### 1. Partition around a pivot **T(N log N), S(log N)**
+
+Take the last item as the pivot. Keep a border: everything left of it is smaller than the pivot. Each smaller item is swapped to the border, which then moves one step. At the end the pivot is swapped to the border, and that is its final place.
+
+```javascript
+// Approach: Partition around a pivot
+function quickSort(nums, low = 0, high = nums.length - 1) {
+    if (low >= high) return nums;
+    const pivot = nums[high];
+    let border = low;
+    for (let j = low; j < high; j++) {
+        if (nums[j] < pivot) {
+            [nums[j], nums[border]] = [nums[border], nums[j]];
+            border++;
+        }
+    }
+    [nums[border], nums[high]] = [nums[high], nums[border]];
+    quickSort(nums, low, border - 1);
+    quickSort(nums, border + 1, high);
+    return nums;
+}
+
+console.log(quickSort([4, 6, 2, 5, 1, 3]));  // [ 1, 2, 3, 4, 5, 6 ]
+
+// Time Complexity: O(N log N) - average; O(N^2) if every pivot is an extreme value
+// Space Complexity: O(log N) - the call stack, on average
+```
+
+```python
+# Approach: Partition around a pivot
+def quick_sort(nums, low=0, high=None):
+    if high is None:
+        high = len(nums) - 1
+    if low >= high:
+        return nums
+    pivot = nums[high]
+    border = low
+    for j in range(low, high):
+        if nums[j] < pivot:
+            nums[j], nums[border] = nums[border], nums[j]
+            border += 1
+    nums[border], nums[high] = nums[high], nums[border]
+    quick_sort(nums, low, border - 1)
+    quick_sort(nums, border + 1, high)
+    return nums
+
+print(quick_sort([4, 6, 2, 5, 1, 3]))  # [1, 2, 3, 4, 5, 6]
+
+# Time Complexity: O(N log N) - average; O(N^2) if every pivot is an extreme value
+# Space Complexity: O(log N) - the call stack, on average
+```
+
+> **Warning**
+>
+> With a fixed pivot, an already sorted array is the worst case. Swap a **random** item to the end before partitioning, and no fixed input is bad any more.
+
+> **Interactive animation:** `code 13-q5`
+
+6. Recursive Bubble Sort (Core)
+
+Write bubble sort without the outer loop.
+
+```text
+[4, 1, 3, 2] -> [1, 2, 3, 4]
+```
+
+<a id="13-algorithms-q6-one-pass-then-recurse"></a>
+
+#### 1. One pass, then recurse **T(N^2), S(N)**
+
+One pass moves the largest item to the end. The rest is the same problem on an array that is one item shorter. Stop early when a pass makes no swap.
+
+```javascript
+// Approach: One pass, then recurse
+function bubbleSort(nums, end = nums.length - 1) {
+    if (end <= 0) return nums;
+    let swapped = false;
+    for (let j = 0; j < end; j++) {
+        if (nums[j] > nums[j + 1]) {
+            [nums[j], nums[j + 1]] = [nums[j + 1], nums[j]];
+            swapped = true;
+        }
+    }
+    return swapped ? bubbleSort(nums, end - 1) : nums;
+}
+
+console.log(bubbleSort([4, 1, 3, 2]));  // [ 1, 2, 3, 4 ]
+
+// Time Complexity: O(N^2) - n passes
+// Space Complexity: O(N) - n waiting calls
+```
+
+```python
+# Approach: One pass, then recurse
+def bubble_sort(nums, end=None):
+    if end is None:
+        end = len(nums) - 1
+    if end <= 0:
+        return nums
+    swapped = False
+    for j in range(end):
+        if nums[j] > nums[j + 1]:
+            nums[j], nums[j + 1] = nums[j + 1], nums[j]
+            swapped = True
+    return bubble_sort(nums, end - 1) if swapped else nums
+
+print(bubble_sort([4, 1, 3, 2]))  # [1, 2, 3, 4]
+
+# Time Complexity: O(N^2) - n passes
+# Space Complexity: O(N) - n waiting calls
+```
+
+> **Interactive animation:** `code 13-q6`
+
+7. Recursive Insertion Sort (Core)
+
+Write insertion sort without the outer loop.
+
+```text
+[4, 2, 5, 1] -> [1, 2, 4, 5]
+```
+
+<a id="13-algorithms-q7-insert-one-item-then-recurse"></a>
+
+#### 1. Insert one item, then recurse **T(N^2), S(N)**
+
+The parameter `i` says: everything before `i` is sorted. Insert item `i`, then call the function for `i + 1`. When `i` reaches the end, the promise covers the whole array.
+
+```javascript
+// Approach: Insert one item, then recurse
+function insertionSort(nums, i = 1) {
+    if (i >= nums.length) return nums;
+    let j = i;
+    while (j > 0 && nums[j - 1] > nums[j]) {
+        [nums[j - 1], nums[j]] = [nums[j], nums[j - 1]];
+        j--;
+    }
+    return insertionSort(nums, i + 1);
+}
+
+console.log(insertionSort([4, 2, 5, 1]));  // [ 1, 2, 4, 5 ]
+
+// Time Complexity: O(N^2) - n insertions
+// Space Complexity: O(N) - n waiting calls
+```
+
+```python
+# Approach: Insert one item, then recurse
+def insertion_sort(nums, i=1):
+    if i >= len(nums):
+        return nums
+    j = i
+    while j > 0 and nums[j - 1] > nums[j]:
+        nums[j - 1], nums[j] = nums[j], nums[j - 1]
+        j -= 1
+    return insertion_sort(nums, i + 1)
+
+print(insertion_sort([4, 2, 5, 1]))  # [1, 2, 4, 5]
+
+# Time Complexity: O(N^2) - n insertions
+# Space Complexity: O(N) - n waiting calls
+```
+
+> **Interactive animation:** `code 13-q7`
+
+<a id="unit-3"></a>
+
+## Unit 3 — Arrays
+
+The structure behind most interview questions, from a first scan to divide and conquer.
+
+---
+
+<a id="14-arrays-fundamentals"></a>
+
+## 14. Arrays: Fundamentals
+
+### Theory
+
+The basic moves on an array: look at each item, keep the best so far, and shift items by a fixed distance.
+
+1. **Scan** with one remembered value for search, largest and longest run.
+2. **Two remembered values** when you need the second best.
+3. **Rotation is index arithmetic**: after a left rotation by `k`, the item at `i` comes from `(i + k) % n`.
+4. **Three reversals** rotate in place, without index arithmetic and without extra memory.
+
+> **Analogy** 📦
+>
+> **Picture it — a podium**
+>
+> To find first and second place you do not sort all runners. Each new runner is compared with the podium only. If they beat the winner, the old winner moves down one step.
+
+```javascript
+function rotatedIndex(n, k) {
+    const from = [];
+    for (let i = 0; i < n; i++) from.push((i + k) % n);
+    return from;   // position i receives the item from this index
+}
+
+console.log(rotatedIndex(5, 2));  // [ 2, 3, 4, 0, 1 ]
+```
+
+```python
+def rotated_index(n, k):
+    source = []
+    for i in range(n):
+        source.append((i + k) % n)
+    return source   # position i receives the item from this index
+
+print(rotated_index(5, 2))  # [2, 3, 4, 0, 1]
+```
+
+> **Interactive animation:** `code 14-c1`
+
+> **Tip**
+>
+> Start `largest` with the first item, not with `0`. An array of negative numbers would otherwise give the wrong answer.
+
+> **Warning**
+>
+> Reduce `k` with `k % n` first. Rotating 5 items by 12 is the same as rotating them by 2.
+
+> **Key idea**
+>
+> Keep only what the next item needs to be compared with.
+
+### Questions
+
+1. Linear Search (Basic)
+
+Return the index of the first item equal to `target`, or `-1`.
+
+```text
+[4, 7, 1, 7], target 7 -> 1
+```
+
+<a id="14-arrays-fundamentals-q1-look-at-every-item"></a>
+
+#### 1. Look at every item **T(N), S(1)**
+
+The array has no order, so no item can be skipped. Return at the first hit.
+
+```javascript
+// Approach: Look at every item
+function linearSearch(nums, target) {
+    for (let i = 0; i < nums.length; i++) {
+        if (nums[i] === target) return i;
+    }
+    return -1;
+}
+
+console.log(linearSearch([4, 7, 1, 7], 7));  // 1
+console.log(linearSearch([4, 7, 1], 9));  // -1
+
+// Time Complexity: O(N) - at most n comparisons
+// Space Complexity: O(1) - one index
+```
+
+```python
+# Approach: Look at every item
+def linear_search(nums, target):
+    for i in range(len(nums)):
+        if nums[i] == target:
+            return i
+    return -1
+
+print(linear_search([4, 7, 1, 7], 7))  # 1
+print(linear_search([4, 7, 1], 9))  # -1
+
+# Time Complexity: O(N) - at most n comparisons
+# Space Complexity: O(1) - one index
+```
+
+> **Interactive animation:** `code 14-q1`
+
+2. Largest Element (Basic)
+
+Return the largest item of a non-empty array.
+
+```text
+[3, 8, 5, 2] -> 8
+```
+
+<a id="14-arrays-fundamentals-q2-keep-the-best-so-far"></a>
+
+#### 1. Keep the best so far **T(N), S(1)**
+
+After looking at `i` items, `largest` is the largest of them. A new item either beats it or changes nothing.
+
+```javascript
+// Approach: Keep the best so far
+function largestElement(nums) {
+    let largest = nums[0];
+    for (const x of nums) {
+        if (x > largest) largest = x;
+    }
+    return largest;
+}
+
+console.log(largestElement([3, 8, 5, 2]));  // 8
+console.log(largestElement([-4, -2, -9]));  // -2
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - one value
+```
+
+```python
+# Approach: Keep the best so far
+def largest_element(nums):
+    largest = nums[0]
+    for x in nums:
+        if x > largest:
+            largest = x
+    return largest
+
+print(largest_element([3, 8, 5, 2]))  # 8
+print(largest_element([-4, -2, -9]))  # -2
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - one value
+```
+
+> **Interactive animation:** `code 14-q2`
+
+3. Second Largest Element (Basic)
+
+Return the largest value that is **smaller** than the maximum, or `-1` if there is none.
+
+```text
+[8, 3, 8, 6] -> 6      [5, 5] -> -1
+```
+
+<a id="14-arrays-fundamentals-q3-keep-first-and-second"></a>
+
+#### 1. Keep first and second **T(N), S(1)**
+
+There are two ways to change the podium. A new maximum pushes the old one to second place. A value between the two replaces only the second. A value equal to the maximum is ignored.
+
+```javascript
+// Approach: Keep first and second
+function secondLargest(nums) {
+    let first = -Infinity, second = -Infinity;
+    for (const x of nums) {
+        if (x > first) {
+            second = first;
+            first = x;
+        } else if (x > second && x < first) {
+            second = x;
+        }
+    }
+    return second === -Infinity ? -1 : second;
+}
+
+console.log(secondLargest([8, 3, 8, 6]));  // 6
+console.log(secondLargest([5, 5]));  // -1
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two values
+```
+
+```python
+# Approach: Keep first and second
+def second_largest(nums):
+    first = second = float("-inf")
+    for x in nums:
+        if x > first:
+            second = first
+            first = x
+        elif first > x > second:
+            second = x
+    return -1 if second == float("-inf") else second
+
+print(second_largest([8, 3, 8, 6]))  # 6
+print(second_largest([5, 5]))  # -1
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two values
+```
+
+> **Interactive animation:** `code 14-q3`
+
+4. Maximum Consecutive Ones (Basic)
+
+`nums` contains only `0` and `1`. Return the length of the longest run of ones.
+
+```text
+[1, 1, 0, 1, 1, 1] -> 3
+```
+
+<a id="14-arrays-fundamentals-q4-count-and-reset"></a>
+
+#### 1. Count and reset **T(N), S(1)**
+
+`run` is the number of ones that end at the current position. A one makes it longer, a zero sets it back to `0`. Update the best after every step, not only at a zero, or you miss a run at the end.
+
+```javascript
+// Approach: Count and reset
+function maxOnes(nums) {
+    let run = 0, best = 0;
+    for (const x of nums) {
+        run = x === 1 ? run + 1 : 0;
+        best = Math.max(best, run);
+    }
+    return best;
+}
+
+console.log(maxOnes([1, 1, 0, 1, 1, 1]));  // 3
+console.log(maxOnes([0, 0]));  // 0
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two counters
+```
+
+```python
+# Approach: Count and reset
+def max_ones(nums):
+    run = best = 0
+    for x in nums:
+        run = run + 1 if x == 1 else 0
+        best = max(best, run)
+    return best
+
+print(max_ones([1, 1, 0, 1, 1, 1]))  # 3
+print(max_ones([0, 0]))  # 0
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two counters
+```
+
+> **Interactive animation:** `code 14-q4`
+
+5. Left Rotate Array by One (Basic)
+
+Move every item one place to the left. The first item goes to the end.
+
+```text
+[1, 2, 3, 4] -> [2, 3, 4, 1]
+```
+
+<a id="14-arrays-fundamentals-q5-save-the-first-item"></a>
+
+#### 1. Save the first item **T(N), S(1)**
+
+The first item would be overwritten by the first shift, so save it. Then shift from left to right and put it at the end.
+
+```javascript
+// Approach: Save the first item
+function rotateByOne(nums) {
+    const first = nums[0];
+    for (let i = 1; i < nums.length; i++) nums[i - 1] = nums[i];
+    nums[nums.length - 1] = first;
+    return nums;
+}
+
+console.log(rotateByOne([1, 2, 3, 4]));  // [ 2, 3, 4, 1 ]
+
+// Time Complexity: O(N) - every item moves once
+// Space Complexity: O(1) - one saved item
+```
+
+```python
+# Approach: Save the first item
+def rotate_by_one(nums):
+    first = nums[0]
+    for i in range(1, len(nums)):
+        nums[i - 1] = nums[i]
+    nums[-1] = first
+    return nums
+
+print(rotate_by_one([1, 2, 3, 4]))  # [2, 3, 4, 1]
+
+# Time Complexity: O(N) - every item moves once
+# Space Complexity: O(1) - one saved item
+```
+
+> **Interactive animation:** `code 14-q5`
+
+6. Left Rotate Array by K Places (Core)
+
+Rotate the array to the left by `k` places. `k` may be larger than the array.
+
+```text
+[1, 2, 3, 4, 5, 6], k = 2 -> [3, 4, 5, 6, 1, 2]
+```
+
+<a id="14-arrays-fundamentals-q6-copy-with-shifted-indexes"></a>
+
+#### 1. Copy with shifted indexes **T(N), S(N)**
+
+Position `i` of the answer comes from `(i + k) % n`. The remainder wraps the index around the end.
+
+```javascript
+// Approach: Copy with shifted indexes
+function rotateLeft(nums, k) {
+    const n = nums.length;
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(nums[(i + k) % n]);
+    return out;
+}
+
+console.log(rotateLeft([1, 2, 3, 4, 5, 6], 2));  // [ 3, 4, 5, 6, 1, 2 ]
+console.log(rotateLeft([1, 2, 3], 4));  // [ 2, 3, 1 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - a second array
+```
+
+```python
+# Approach: Copy with shifted indexes
+def rotate_left(nums, k):
+    n = len(nums)
+    out = []
+    for i in range(n):
+        out.append(nums[(i + k) % n])
+    return out
+
+print(rotate_left([1, 2, 3, 4, 5, 6], 2))  # [3, 4, 5, 6, 1, 2]
+print(rotate_left([1, 2, 3], 4))  # [2, 3, 1]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - a second array
+```
+
+<a id="14-arrays-fundamentals-q6-three-reversals"></a>
+
+#### 2. Three reversals **T(N), S(1)**
+
+Reverse the first `k` items, reverse the rest, then reverse everything. The last step swaps the two blocks, and the first two steps make sure that each block is in its normal order afterwards.
+
+```javascript
+// Approach: Three reversals
+function rotateLeft(nums, k) {
+    const n = nums.length;
+    k %= n;
+    const reverse = (i, j) => {
+        while (i < j) {
+            [nums[i], nums[j]] = [nums[j], nums[i]];
+            i++;
+            j--;
+        }
+    };
+    reverse(0, k - 1);
+    reverse(k, n - 1);
+    reverse(0, n - 1);
+    return nums;
+}
+
+console.log(rotateLeft([1, 2, 3, 4, 5, 6], 2));  // [ 3, 4, 5, 6, 1, 2 ]
+console.log(rotateLeft([1, 2, 3], 4));  // [ 2, 3, 1 ]
+
+// Time Complexity: O(N) - every item is swapped at most twice
+// Space Complexity: O(1) - in place
+```
+
+```python
+# Approach: Three reversals
+def rotate_left(nums, k):
+    n = len(nums)
+    k %= n
+
+    def reverse(i, j):
+        while i < j:
+            nums[i], nums[j] = nums[j], nums[i]
+            i += 1
+            j -= 1
+
+    reverse(0, k - 1)
+    reverse(k, n - 1)
+    reverse(0, n - 1)
+    return nums
+
+print(rotate_left([1, 2, 3, 4, 5, 6], 2))  # [3, 4, 5, 6, 1, 2]
+print(rotate_left([1, 2, 3], 4))  # [2, 3, 1]
+
+# Time Complexity: O(N) - every item is swapped at most twice
+# Space Complexity: O(1) - in place
+```
+
+> **Tip**
+>
+> For a rotation to the **right** by `k`, rotate to the left by `n - k`.
+
+> **Interactive animation:** `code 14-q6`
+
+---
+
+<a id="15-arrays-logic-building"></a>
+
+## 15. Arrays: Logic Building
+
+### Theory
+
+These problems build a new order inside the same array, or walk through two sorted arrays together. Both need two indexes with clear jobs.
+
+1. **Reader and writer**: the reader looks at every item, the writer marks where the next good item goes. The writer is never ahead of the reader, so nothing is lost.
+2. **Two sorted lists**: compare the two front items and move past the smaller one. Each step finishes one item, so it is linear.
+3. **Missing value**: compare what you have with what you should have, with a sum or with XOR.
+
+> **Analogy** 📦
+>
+> **Picture it — packing a shelf**
+>
+> One hand (the reader) picks each book, the other hand (the writer) points at the next free place on the left. Only books you want to keep are moved to the free place.
+
+```javascript
+function keepEven(nums) {
+    let write = 0;
+    for (let read = 0; read < nums.length; read++) {
+        if (nums[read] % 2 === 0) nums[write++] = nums[read];
+    }
+    return nums.slice(0, write);
+}
+
+console.log(keepEven([3, 4, 1, 8, 6]));  // [ 4, 8, 6 ]
+```
+
+```python
+def keep_even(nums):
+    write = 0
+    for read in range(len(nums)):
+        if nums[read] % 2 == 0:
+            nums[write] = nums[read]
+            write += 1
+    return nums[:write]
+
+print(keep_even([3, 4, 1, 8, 6]))  # [4, 8, 6]
+```
+
+> **Interactive animation:** `code 15-c1`
+
+> **Tip**
+>
+> When both inputs are sorted, a hash map is almost never the best answer. Use two pointers and save the memory.
+
+> **Warning**
+>
+> In the union and intersection problems, decide first how to treat duplicates. Most wrong answers come from there.
+
+> **Key idea**
+>
+> Reader and writer for one array, two front pointers for two sorted arrays.
+
+### Questions
+
+1. Move Zeros to End (Basic)
+
+Move all zeros to the end and keep the order of the other items. Work in place.
+
+```text
+[0, 1, 0, 3, 12] -> [1, 3, 12, 0, 0]
+```
+
+<a id="15-arrays-logic-building-q1-reader-and-writer"></a>
+
+#### 1. Reader and writer **T(N), S(1)**
+
+`write` is the first place that does not hold a kept item yet. When the reader finds a non-zero item, swap it to that place. Everything between the two indexes is zero, so the swap moves a zero to the right.
+
+```javascript
+// Approach: Reader and writer
+function moveZeros(nums) {
+    let write = 0;
+    for (let read = 0; read < nums.length; read++) {
+        if (nums[read] !== 0) {
+            [nums[write], nums[read]] = [nums[read], nums[write]];
+            write++;
+        }
+    }
+    return nums;
+}
+
+console.log(moveZeros([0, 1, 0, 3, 12]));  // [ 1, 3, 12, 0, 0 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two indexes
+```
+
+```python
+# Approach: Reader and writer
+def move_zeros(nums):
+    write = 0
+    for read in range(len(nums)):
+        if nums[read] != 0:
+            nums[write], nums[read] = nums[read], nums[write]
+            write += 1
+    return nums
+
+print(move_zeros([0, 1, 0, 3, 12]))  # [1, 3, 12, 0, 0]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two indexes
+```
+
+> **Interactive animation:** `code 15-q1`
+
+2. Remove duplicates from sorted array (Basic)
+
+`nums` is sorted. Keep each value once at the front of the array and return how many different values there are.
+
+```text
+[1, 1, 2, 2, 3] -> 3, and the array starts with 1, 2, 3
+```
+
+<a id="15-arrays-logic-building-q2-reader-and-writer"></a>
+
+#### 1. Reader and writer **T(N), S(1)**
+
+Because of the order, equal values are neighbours. An item is new exactly when it differs from the **last kept** item. Then it gets the next free place.
+
+```javascript
+// Approach: Reader and writer
+function removeDuplicates(nums) {
+    if (nums.length === 0) return 0;
+    let last = 0;
+    for (let read = 1; read < nums.length; read++) {
+        if (nums[read] !== nums[last]) {
+            last++;
+            nums[last] = nums[read];
+        }
+    }
+    return last + 1;
+}
+
+console.log(removeDuplicates([1, 1, 2, 2, 3]));  // 3
+console.log(removeDuplicates([]));  // 0
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two indexes
+```
+
+```python
+# Approach: Reader and writer
+def remove_duplicates(nums):
+    if not nums:
+        return 0
+    last = 0
+    for read in range(1, len(nums)):
+        if nums[read] != nums[last]:
+            last += 1
+            nums[last] = nums[read]
+    return last + 1
+
+print(remove_duplicates([1, 1, 2, 2, 3]))  # 3
+print(remove_duplicates([]))  # 0
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two indexes
+```
+
+> **Interactive animation:** `code 15-q2`
+
+3. Find missing number (Basic)
+
+`nums` has `n` different numbers from the range `0` to `n`. Exactly one number of the range is missing. Return it.
+
+```text
+[3, 0, 1] -> 2
+```
+
+<a id="15-arrays-logic-building-q3-compare-the-sums"></a>
+
+#### 1. Compare the sums **T(N), S(1)**
+
+The full range has the sum `n(n + 1) / 2`. Subtract what you have, and the missing number remains.
+
+```javascript
+// Approach: Compare the sums
+function missingNumber(nums) {
+    const n = nums.length;
+    let missing = (n * (n + 1)) / 2;
+    for (const x of nums) missing -= x;
+    return missing;
+}
+
+console.log(missingNumber([3, 0, 1]));  // 2
+console.log(missingNumber([0, 1]));  // 2
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - one sum
+```
+
+```python
+# Approach: Compare the sums
+def missing_number(nums):
+    n = len(nums)
+    missing = n * (n + 1) // 2
+    for x in nums:
+        missing -= x
+    return missing
+
+print(missing_number([3, 0, 1]))  # 2
+print(missing_number([0, 1]))  # 2
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - one sum
+```
+
+<a id="15-arrays-logic-building-q3-cancel-with-xor"></a>
+
+#### 2. Cancel with XOR **T(N), S(1)**
+
+`x ^ x = 0`, so equal numbers cancel in any order. XOR all indexes, `n`, and all values: every number appears twice, except the missing one. There is no large sum, so nothing can overflow.
+
+```javascript
+// Approach: Cancel with XOR
+function missingNumber(nums) {
+    let xor = nums.length;
+    for (let i = 0; i < nums.length; i++) xor ^= i ^ nums[i];
+    return xor;
+}
+
+console.log(missingNumber([3, 0, 1]));  // 2
+console.log(missingNumber([0, 1]));  // 2
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - one number
+```
+
+```python
+# Approach: Cancel with XOR
+def missing_number(nums):
+    xor = len(nums)
+    for i in range(len(nums)):
+        xor ^= i ^ nums[i]
+    return xor
+
+print(missing_number([3, 0, 1]))  # 2
+print(missing_number([0, 1]))  # 2
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - one number
+```
+
+> **Interactive animation:** `code 15-q3`
+
+4. Union of two sorted arrays (Core)
+
+Both arrays are sorted. Return all different values that appear in at least one of them, in order.
+
+```text
+[1, 2, 2, 5], [2, 3, 5] -> [1, 2, 3, 5]
+```
+
+<a id="15-arrays-logic-building-q4-put-everything-in-a-set"></a>
+
+#### 1. Put everything in a set **T((N + M) log(N + M)), S(N + M)**
+
+Correct, but it ignores that the inputs are already sorted, and sorts again.
+
+```javascript
+// Approach: Put everything in a set
+function union(a, b) {
+    return [...new Set([...a, ...b])].sort((x, y) => x - y);
+}
+
+console.log(union([1, 2, 2, 5], [2, 3, 5]));  // [ 1, 2, 3, 5 ]
+
+// Time Complexity: O((N + M) log(N + M)) - sorting the set
+// Space Complexity: O(N + M) - the set
+```
+
+```python
+# Approach: Put everything in a set
+def union(a, b):
+    return sorted(set(a) | set(b))
+
+print(union([1, 2, 2, 5], [2, 3, 5]))  # [1, 2, 3, 5]
+
+# Time Complexity: O((N + M) log(N + M)) - sorting the set
+# Space Complexity: O(N + M) - the set
+```
+
+<a id="15-arrays-logic-building-q4-two-pointers"></a>
+
+#### 2. Two pointers **T(N + M), S(1)**
+
+Take the smaller of the two front items and move that pointer. Add the value only if it differs from the last one in the answer: this one rule handles duplicates inside and across the arrays.
+
+```javascript
+// Approach: Two pointers
+function union(a, b) {
+    const out = [];
+    let i = 0, j = 0;
+    while (i < a.length || j < b.length) {
+        const takeA = j === b.length || (i < a.length && a[i] <= b[j]);
+        const x = takeA ? a[i++] : b[j++];
+        if (out[out.length - 1] !== x) out.push(x);
+    }
+    return out;
+}
+
+console.log(union([1, 2, 2, 5], [2, 3, 5]));  // [ 1, 2, 3, 5 ]
+
+// Time Complexity: O(N + M) - every item is passed once
+// Space Complexity: O(1) - only the answer is stored
+```
+
+```python
+# Approach: Two pointers
+def union(a, b):
+    out = []
+    i = j = 0
+    while i < len(a) or j < len(b):
+        if j == len(b) or (i < len(a) and a[i] <= b[j]):
+            x = a[i]
+            i += 1
+        else:
+            x = b[j]
+            j += 1
+        if not out or out[-1] != x:
+            out.append(x)
+    return out
+
+print(union([1, 2, 2, 5], [2, 3, 5]))  # [1, 2, 3, 5]
+
+# Time Complexity: O(N + M) - every item is passed once
+# Space Complexity: O(1) - only the answer is stored
+```
+
+> **Interactive animation:** `code 15-q4`
+
+5. Intersection of two sorted arrays (Core)
+
+Both arrays are sorted. Return the values that appear in both. A value that appears twice in both arrays appears twice in the answer.
+
+```text
+[1, 2, 2, 3], [2, 2, 4] -> [2, 2]
+```
+
+<a id="15-arrays-logic-building-q5-two-pointers"></a>
+
+#### 1. Two pointers **T(N + M), S(1)**
+
+Compare the front items. If they are equal, it is a match: keep it and move both. If not, the smaller one cannot match anything later in the other array, so skip it.
+
+```javascript
+// Approach: Two pointers
+function intersection(a, b) {
+    const out = [];
+    let i = 0, j = 0;
+    while (i < a.length && j < b.length) {
+        if (a[i] === b[j]) {
+            out.push(a[i]);
+            i++;
+            j++;
+        } else if (a[i] < b[j]) {
+            i++;
+        } else {
+            j++;
+        }
+    }
+    return out;
+}
+
+console.log(intersection([1, 2, 2, 3], [2, 2, 4]));  // [ 2, 2 ]
+
+// Time Complexity: O(N + M) - every step moves at least one pointer
+// Space Complexity: O(1) - only the answer is stored
+```
+
+```python
+# Approach: Two pointers
+def intersection(a, b):
+    out = []
+    i = j = 0
+    while i < len(a) and j < len(b):
+        if a[i] == b[j]:
+            out.append(a[i])
+            i += 1
+            j += 1
+        elif a[i] < b[j]:
+            i += 1
+        else:
+            j += 1
+    return out
+
+print(intersection([1, 2, 2, 3], [2, 2, 4]))  # [2, 2]
+
+# Time Complexity: O(N + M) - every step moves at least one pointer
+# Space Complexity: O(1) - only the answer is stored
+```
+
+> **Interactive animation:** `code 15-q5`
+
+---
+
+<a id="16-faqs-medium"></a>
+
+## 16. FAQs(Medium)
+
+### Theory
+
+The most asked array questions. Each one teaches a trick that you will meet again, so learn the idea behind the trick rather than the code.
+
+1. **Look from the other side**: leaders are easy from the right.
+2. **Cancel pairs**: the majority survives when different items remove each other.
+3. **Drop what cannot help**: a negative running sum never helps the next subarray (Kadane).
+4. **Fix one, search the rest**: 3 Sum and 4 Sum fix numbers until a two pointer search is left.
+5. **Matrix as layers**: spiral and rotation work ring by ring, or as transpose plus reverse.
+
+<a id="16-faqs-medium-how-to-choose"></a>
+
+#### How to choose
+
+1. The question says "pair with sum": hash map if unsorted, two pointers if sorted.
+2. The question says "subarray": think of a running value and of when to restart it.
+3. The question says "in place": think of swapping, reversing, or using the array itself as memory.
+
+```text
+transpose, then reverse each row = rotate by 90 degrees
+
+1 2 3        1 4 7        7 4 1
+4 5 6   ->   2 5 8   ->   8 5 2
+7 8 9        3 6 9        9 6 3
+```
+
+> **Analogy** 📦
+>
+> **Picture it — a debt**
+>
+> In Kadane's algorithm the running sum is your wallet. As long as it is positive, take it along. As soon as it is below zero, it is a debt: leave it behind and start again with an empty wallet.
+
+```javascript
+function runningBest(nums) {
+    const wallet = [];
+    let sum = 0;
+    for (const x of nums) {
+        sum = Math.max(sum + x, x);   // continue, or start again here
+        wallet.push(sum);
+    }
+    return wallet;
+}
+
+console.log(runningBest([2, -5, 4, 1]));  // [ 2, -3, 4, 5 ]
+```
+
+```python
+def running_best(nums):
+    wallet = []
+    total = 0
+    for x in nums:
+        total = max(total + x, x)   # continue, or start again here
+        wallet.append(total)
+    return wallet
+
+print(running_best([2, -5, 4, 1]))  # [2, -3, 4, 5]
+```
+
+> **Interactive animation:** `code 16-c1`
+
+> **Tip**
+>
+> Say the brute force first and its complexity. Then name the repeated work. The optimal solution always removes exactly that.
+
+> **Warning**
+>
+> In 3 Sum and 4 Sum, skip equal neighbours **after** using a value, not before. Otherwise you lose answers like `[-1, -1, 2]`.
+
+> **Key idea**
+>
+> Cancel, restart, fix one, or work in layers: one of these four ideas solves every problem in this topic.
+
+### Questions
+
+1. Majority Element-I (Core)
+
+Return the item that appears **more than** `n / 2` times. It always exists.
+
+```text
+[2, 2, 1, 1, 1, 2, 2] -> 2
+```
+
+<a id="16-faqs-medium-q1-count-in-a-map"></a>
+
+#### 1. Count in a map **T(N), S(N)**
+
+Count, and return as soon as one counter passes half of the length.
+
+```javascript
+// Approach: Count in a map
+function majority(nums) {
+    const count = new Map();
+    for (const x of nums) {
+        const c = (count.get(x) ?? 0) + 1;
+        if (c > nums.length / 2) return x;
+        count.set(x, c);
+    }
+    return -1;
+}
+
+console.log(majority([2, 2, 1, 1, 1, 2, 2]));  // 2
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - one entry per different value
+```
+
+```python
+# Approach: Count in a map
+def majority(nums):
+    count = {}
+    for x in nums:
+        c = count.get(x, 0) + 1
+        if c > len(nums) / 2:
+            return x
+        count[x] = c
+    return -1
+
+print(majority([2, 2, 1, 1, 1, 2, 2]))  # 2
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - one entry per different value
+```
+
+<a id="16-faqs-medium-q1-moores-voting"></a>
+
+#### 2. Moore's voting **T(N), S(1)**
+
+Let two different items cancel each other. The majority has more items than all others together, so it cannot be cancelled completely. Keep a candidate and its lead; when the lead is `0`, the next item becomes the candidate.
+
+```javascript
+// Approach: Moore's voting
+function majority(nums) {
+    let candidate = null, lead = 0;
+    for (const x of nums) {
+        if (lead === 0) candidate = x;
+        lead += x === candidate ? 1 : -1;
+    }
+    return candidate;
+}
+
+console.log(majority([2, 2, 1, 1, 1, 2, 2]));  // 2
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - one candidate and one counter
+```
+
+```python
+# Approach: Moore's voting
+def majority(nums):
+    candidate, lead = None, 0
+    for x in nums:
+        if lead == 0:
+            candidate = x
+        lead += 1 if x == candidate else -1
+    return candidate
+
+print(majority([2, 2, 1, 1, 1, 2, 2]))  # 2
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - one candidate and one counter
+```
+
+> **Warning**
+>
+> If a majority is **not** guaranteed, count the candidate in a second pass. The voting always ends with some candidate, even if there is no majority.
+
+> **Interactive animation:** `code 16-q1`
+
+2. Leaders in an Array (Core)
+
+A leader is larger than all items to its right. The last item is always a leader. Return the leaders in the order of the array.
+
+```text
+[16, 17, 4, 3, 5, 2] -> [17, 5, 2]
+```
+
+<a id="16-faqs-medium-q2-check-everything-to-the-right"></a>
+
+#### 1. Check everything to the right **T(N^2), S(1)**
+
+The definition as code. The same right part is scanned again for every item.
+
+```javascript
+// Approach: Check everything to the right
+function leaders(nums) {
+    const out = [];
+    for (let i = 0; i < nums.length; i++) {
+        let isLeader = true;
+        for (let j = i + 1; j < nums.length; j++) {
+            if (nums[j] >= nums[i]) isLeader = false;
+        }
+        if (isLeader) out.push(nums[i]);
+    }
+    return out;
+}
+
+console.log(leaders([10, 4, 3, 5, 2]));  // [ 10, 5, 2 ]
+console.log(leaders([16, 17, 4, 3, 5, 2]));  // [ 17, 5, 2 ]
+
+// Time Complexity: O(N^2) - each item is compared with all later ones
+// Space Complexity: O(1) - only the answer is stored
+```
+
+```python
+# Approach: Check everything to the right
+def leaders(nums):
+    out = []
+    for i in range(len(nums)):
+        is_leader = True
+        for j in range(i + 1, len(nums)):
+            if nums[j] >= nums[i]:
+                is_leader = False
+        if is_leader:
+            out.append(nums[i])
+    return out
+
+print(leaders([10, 4, 3, 5, 2]))  # [10, 5, 2]
+print(leaders([16, 17, 4, 3, 5, 2]))  # [17, 5, 2]
+
+# Time Complexity: O(N^2) - each item is compared with all later ones
+# Space Complexity: O(1) - only the answer is stored
+```
+
+<a id="16-faqs-medium-q2-walk-from-the-right"></a>
+
+#### 2. Walk from the right **T(N), S(1)**
+
+From the right, "larger than everything to its right" is just "larger than the maximum so far". Collect the leaders and reverse them at the end.
+
+```javascript
+// Approach: Walk from the right
+function leaders(nums) {
+    const out = [];
+    let best = -Infinity;
+    for (let i = nums.length - 1; i >= 0; i--) {
+        if (nums[i] > best) {
+            out.push(nums[i]);
+            best = nums[i];
+        }
+    }
+    return out.reverse();
+}
+
+console.log(leaders([10, 4, 3, 5, 2]));  // [ 10, 5, 2 ]
+console.log(leaders([16, 17, 4, 3, 5, 2]));  // [ 17, 5, 2 ]
+
+// Time Complexity: O(N) - one pass and one reversal
+// Space Complexity: O(1) - only the answer is stored
+```
+
+```python
+# Approach: Walk from the right
+def leaders(nums):
+    out = []
+    best = float("-inf")
+    for i in range(len(nums) - 1, -1, -1):
+        if nums[i] > best:
+            out.append(nums[i])
+            best = nums[i]
+    return out[::-1]
+
+print(leaders([10, 4, 3, 5, 2]))  # [10, 5, 2]
+print(leaders([16, 17, 4, 3, 5, 2]))  # [17, 5, 2]
+
+# Time Complexity: O(N) - one pass and one reversal
+# Space Complexity: O(1) - only the answer is stored
+```
+
+> **Interactive animation:** `code 16-q2`
+
+3. Rearrange array elements by sign (Core)
+
+`nums` has as many positive as negative numbers. Rearrange it so that signs alternate, starting with a positive number. Keep the order inside each sign.
+
+```text
+[3, 1, -2, -5, 2, -4] -> [3, -2, 1, -5, 2, -4]
+```
+
+<a id="16-faqs-medium-q3-two-write-positions"></a>
+
+#### 1. Two write positions **T(N), S(N)**
+
+Positive numbers belong on the even places, negative ones on the odd places. Keep the next free place for each sign and jump by 2 after using it.
+
+```javascript
+// Approach: Two write positions
+function rearrange(nums) {
+    const out = Array(nums.length).fill(0);
+    let pos = 0, neg = 1;
+    for (const x of nums) {
+        if (x > 0) {
+            out[pos] = x;
+            pos += 2;
+        } else {
+            out[neg] = x;
+            neg += 2;
+        }
+    }
+    return out;
+}
+
+console.log(rearrange([3, 1, -2, -5, 2, -4]));  // [ 3, -2, 1, -5, 2, -4 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - the answer array
+```
+
+```python
+# Approach: Two write positions
+def rearrange(nums):
+    out = [0] * len(nums)
+    pos, neg = 0, 1
+    for x in nums:
+        if x > 0:
+            out[pos] = x
+            pos += 2
+        else:
+            out[neg] = x
+            neg += 2
+    return out
+
+print(rearrange([3, 1, -2, -5, 2, -4]))  # [3, -2, 1, -5, 2, -4]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - the answer array
+```
+
+> **Interactive animation:** `code 16-q3`
+
+4. Print the matrix in spiral manner (Core)
+
+Return all items of the matrix in spiral order: along the top, down the right, back along the bottom, up the left, then inwards.
+
+```text
+1 2 3
+4 5 6    ->  [1, 2, 3, 6, 9, 8, 7, 4, 5]
+7 8 9
+```
+
+<a id="16-faqs-medium-q4-four-shrinking-borders"></a>
+
+#### 1. Four shrinking borders **T(N * M), S(1)**
+
+Keep the borders of the part that is not visited yet. Walk along one side, then move that border inwards. Before the bottom row and the left column, check that such a row or column still exists.
+
+```javascript
+// Approach: Four shrinking borders
+function spiral(matrix) {
+    const out = [];
+    let top = 0, bottom = matrix.length - 1;
+    let left = 0, right = matrix[0].length - 1;
+    while (top <= bottom && left <= right) {
+        for (let c = left; c <= right; c++) out.push(matrix[top][c]);
+        top++;
+        for (let r = top; r <= bottom; r++) out.push(matrix[r][right]);
+        right--;
+        if (top <= bottom) {
+            for (let c = right; c >= left; c--) out.push(matrix[bottom][c]);
+            bottom--;
+        }
+        if (left <= right) {
+            for (let r = bottom; r >= top; r--) out.push(matrix[r][left]);
+            left++;
+        }
+    }
+    return out;
+}
+
+console.log(spiral([[1, 2, 3], [4, 5, 6], [7, 8, 9]]));
+// [
+//   1, 2, 3, 6, 9,
+//   8, 7, 4, 5
+// ]
+console.log(spiral([[1, 2, 3]]));  // [ 1, 2, 3 ]
+
+// Time Complexity: O(N * M) - every cell is visited once
+// Space Complexity: O(1) - four borders
+```
+
+```python
+# Approach: Four shrinking borders
+def spiral(matrix):
+    out = []
+    top, bottom = 0, len(matrix) - 1
+    left, right = 0, len(matrix[0]) - 1
+    while top <= bottom and left <= right:
+        for c in range(left, right + 1):
+            out.append(matrix[top][c])
+        top += 1
+        for r in range(top, bottom + 1):
+            out.append(matrix[r][right])
+        right -= 1
+        if top <= bottom:
+            for c in range(right, left - 1, -1):
+                out.append(matrix[bottom][c])
+            bottom -= 1
+        if left <= right:
+            for r in range(bottom, top - 1, -1):
+                out.append(matrix[r][left])
+            left += 1
+    return out
+
+print(spiral([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))  # [1, 2, 3, 6, 9, 8, 7, 4, 5]
+print(spiral([[1, 2, 3]]))  # [1, 2, 3]
+
+# Time Complexity: O(N * M) - every cell is visited once
+# Space Complexity: O(1) - four borders
+```
+
+> **Interactive animation:** `code 16-q4`
+
+5. Pascal's Triangle I (Core)
+
+Return the value in row `r` and column `c` of Pascal's triangle. Rows and columns start at 1.
+
+```text
+1
+1 1
+1 2 1
+1 3 3 1      r = 4, c = 2 -> 3
+```
+
+<a id="16-faqs-medium-q5-combination-formula"></a>
+
+#### 1. Combination formula **T(C), S(1)**
+
+The value is `C(r - 1, c - 1)`, the number of ways to choose. Calculate it step by step: multiply by the next top factor, then divide by the next bottom factor. After each step the result is a whole number.
+
+```javascript
+// Approach: Combination formula
+function pascalValue(r, c) {
+    let value = 1;
+    for (let i = 1; i < c; i++) {
+        value = (value * (r - i)) / i;
+    }
+    return value;
+}
+
+console.log(pascalValue(4, 2));  // 3
+console.log(pascalValue(6, 3));  // 10
+
+// Time Complexity: O(C) - c - 1 multiplications
+// Space Complexity: O(1) - one number
+```
+
+```python
+# Approach: Combination formula
+def pascal_value(r, c):
+    value = 1
+    for i in range(1, c):
+        value = value * (r - i) // i
+    return value
+
+print(pascal_value(4, 2))  # 3
+print(pascal_value(6, 3))  # 10
+
+# Time Complexity: O(C) - c - 1 multiplications
+# Space Complexity: O(1) - one number
+```
+
+> **Interactive animation:** `code 16-q5`
+
+6. Pascal's Triangle II (Core)
+
+Return row number `r` of the triangle. Rows start at 1.
+
+```text
+r = 5 -> [1, 4, 6, 4, 1]
+```
+
+<a id="16-faqs-medium-q6-each-value-from-the-one-before"></a>
+
+#### 1. Each value from the one before **T(R), S(1)**
+
+Do not calculate every value from the beginning. The next value is the last one, times `(r - i)`, divided by `i`.
+
+```javascript
+// Approach: Each value from the one before
+function pascalRow(r) {
+    const row = [1];
+    for (let i = 1; i < r; i++) {
+        row.push((row[i - 1] * (r - i)) / i);
+    }
+    return row;
+}
+
+console.log(pascalRow(5));  // [ 1, 4, 6, 4, 1 ]
+console.log(pascalRow(1));  // [ 1 ]
+
+// Time Complexity: O(R) - one step per value
+// Space Complexity: O(1) - only the row is stored
+```
+
+```python
+# Approach: Each value from the one before
+def pascal_row(r):
+    row = [1]
+    for i in range(1, r):
+        row.append(row[i - 1] * (r - i) // i)
+    return row
+
+print(pascal_row(5))  # [1, 4, 6, 4, 1]
+print(pascal_row(1))  # [1]
+
+# Time Complexity: O(R) - one step per value
+# Space Complexity: O(1) - only the row is stored
+```
+
+> **Interactive animation:** `code 16-q6`
+
+7. Pascal's Triangle III (Core)
+
+Return the first `n` rows of the triangle.
+
+```text
+n = 4 -> [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1]]
+```
+
+<a id="16-faqs-medium-q7-add-the-two-values-above"></a>
+
+#### 1. Add the two values above **T(N^2), S(1)**
+
+Every row starts and ends with 1. Every value between them is the sum of the two values above it.
+
+```javascript
+// Approach: Add the two values above
+function pascalTriangle(n) {
+    const rows = [];
+    for (let r = 0; r < n; r++) {
+        const row = Array(r + 1).fill(1);
+        for (let c = 1; c < r; c++) {
+            row[c] = rows[r - 1][c - 1] + rows[r - 1][c];
+        }
+        rows.push(row);
+    }
+    return rows;
+}
+
+console.log(JSON.stringify(pascalTriangle(4)));  // [[1],[1,1],[1,2,1],[1,3,3,1]]
+
+// Time Complexity: O(N^2) - one addition per value
+// Space Complexity: O(1) - only the answer is stored
+```
+
+```python
+# Approach: Add the two values above
+def pascal_triangle(n):
+    rows = []
+    for r in range(n):
+        row = [1] * (r + 1)
+        for c in range(1, r):
+            row[c] = rows[r - 1][c - 1] + rows[r - 1][c]
+        rows.append(row)
+    return rows
+
+print((pascal_triangle(4)))  # [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1]]
+
+# Time Complexity: O(N^2) - one addition per value
+# Space Complexity: O(1) - only the answer is stored
+```
+
+> **Interactive animation:** `code 16-q7`
+
+8. Rotate matrix by 90 degrees (Core)
+
+Rotate the square matrix clockwise, in place.
+
+```text
+1 2 3      7 4 1
+4 5 6  ->  8 5 2
+7 8 9      9 6 3
+```
+
+<a id="16-faqs-medium-q8-write-into-a-new-matrix"></a>
+
+#### 1. Write into a new matrix **T(N^2), S(N^2)**
+
+Row `r` becomes the column `n - 1 - r`. So the cell `(r, c)` moves to `(c, n - 1 - r)`.
+
+```javascript
+// Approach: Write into a new matrix
+function rotate(matrix) {
+    const n = matrix.length;
+    const out = matrix.map((row) => [...row]);
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) out[c][n - 1 - r] = matrix[r][c];
+    }
+    return out;
+}
+
+console.log(JSON.stringify(rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]])));  // [[7,4,1],[8,5,2],[9,6,3]]
+
+// Time Complexity: O(N^2) - every cell once
+// Space Complexity: O(N^2) - a second matrix
+```
+
+```python
+# Approach: Write into a new matrix
+def rotate(matrix):
+    n = len(matrix)
+    out = [row[:] for row in matrix]
+    for r in range(n):
+        for c in range(n):
+            out[c][n - 1 - r] = matrix[r][c]
+    return out
+
+print((rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]])))  # [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
+
+# Time Complexity: O(N^2) - every cell once
+# Space Complexity: O(N^2) - a second matrix
+```
+
+<a id="16-faqs-medium-q8-transpose-then-reverse-rows"></a>
+
+#### 2. Transpose, then reverse rows **T(N^2), S(1)**
+
+Split the move `(r, c) -> (c, n - 1 - r)` into two simple ones. The transpose swaps `r` and `c`, and reversing each row turns the column around. In the transpose, visit only the cells above the diagonal, otherwise every swap is undone.
+
+```javascript
+// Approach: Transpose, then reverse rows
+function rotate(matrix) {
+    const n = matrix.length;
+    for (let r = 0; r < n; r++) {
+        for (let c = r + 1; c < n; c++) {
+            [matrix[r][c], matrix[c][r]] = [matrix[c][r], matrix[r][c]];
+        }
+    }
+    for (const row of matrix) row.reverse();
+    return matrix;
+}
+
+console.log(JSON.stringify(rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]])));  // [[7,4,1],[8,5,2],[9,6,3]]
+
+// Time Complexity: O(N^2) - every cell moves twice
+// Space Complexity: O(1) - in place
+```
+
+```python
+# Approach: Transpose, then reverse rows
+def rotate(matrix):
+    n = len(matrix)
+    for r in range(n):
+        for c in range(r + 1, n):
+            matrix[r][c], matrix[c][r] = matrix[c][r], matrix[r][c]
+    for row in matrix:
+        row.reverse()
+    return matrix
+
+print((rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]])))  # [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
+
+# Time Complexity: O(N^2) - every cell moves twice
+# Space Complexity: O(1) - in place
+```
+
+> **Tip**
+>
+> For a rotation to the left, reverse the rows first and transpose afterwards.
+
+> **Interactive animation:** `code 16-q8`
+
+9. Set Matrix Zeroes (Core)
+
+If a cell is `0`, set its whole row and column to `0`. Only zeros of the original matrix count.
+
+```text
+1 1 1      1 0 1
+1 0 1  ->  0 0 0
+1 1 1      1 0 1
+```
+
+<a id="16-faqs-medium-q9-mark-rows-and-columns"></a>
+
+#### 1. Mark rows and columns **T(N * M), S(N + M)**
+
+Changing cells immediately creates new zeros that spread everywhere. So use two passes: first note the rows and columns that have a zero, then write.
+
+```javascript
+// Approach: Mark rows and columns
+function setZeroes(matrix) {
+    const rows = new Set(), cols = new Set();
+    matrix.forEach((row, r) => row.forEach((x, c) => {
+        if (x === 0) { rows.add(r); cols.add(c); }
+    }));
+    for (let r = 0; r < matrix.length; r++) {
+        for (let c = 0; c < matrix[0].length; c++) {
+            if (rows.has(r) || cols.has(c)) matrix[r][c] = 0;
+        }
+    }
+    return matrix;
+}
+
+console.log(JSON.stringify(setZeroes([[1, 1, 1], [1, 0, 1], [1, 1, 1]])));  // [[1,0,1],[0,0,0],[1,0,1]]
+
+// Time Complexity: O(N * M) - two passes
+// Space Complexity: O(N + M) - one set for rows, one for columns
+```
+
+```python
+# Approach: Mark rows and columns
+def set_zeroes(matrix):
+    rows, cols = set(), set()
+    for r, row in enumerate(matrix):
+        for c, x in enumerate(row):
+            if x == 0:
+                rows.add(r)
+                cols.add(c)
+    for r in range(len(matrix)):
+        for c in range(len(matrix[0])):
+            if r in rows or c in cols:
+                matrix[r][c] = 0
+    return matrix
+
+print((set_zeroes([[1, 1, 1], [1, 0, 1], [1, 1, 1]])))  # [[1, 0, 1], [0, 0, 0], [1, 0, 1]]
+
+# Time Complexity: O(N * M) - two passes
+# Space Complexity: O(N + M) - one set for rows, one for columns
+```
+
+<a id="16-faqs-medium-q9-use-the-first-row-and-column-as-notes"></a>
+
+#### 2. Use the first row and column as notes **T(N * M), S(1)**
+
+The first cell of each row and column can hold the mark. The cell `(0, 0)` belongs to both, so keep one extra flag for the first column. In the second pass go from the bottom right to the top left, so the notes are overwritten last.
+
+```javascript
+// Approach: Use the first row and column as notes
+function setZeroes(matrix) {
+    const n = matrix.length, m = matrix[0].length;
+    let firstCol = 1;
+    for (let r = 0; r < n; r++) {
+        if (matrix[r][0] === 0) firstCol = 0;
+        for (let c = 1; c < m; c++) {
+            if (matrix[r][c] === 0) matrix[r][0] = matrix[0][c] = 0;
+        }
+    }
+    for (let r = n - 1; r >= 0; r--) {
+        for (let c = m - 1; c >= 1; c--) {
+            if (matrix[r][0] === 0 || matrix[0][c] === 0) matrix[r][c] = 0;
+        }
+        if (firstCol === 0) matrix[r][0] = 0;
+    }
+    return matrix;
+}
+
+console.log(JSON.stringify(setZeroes([[1, 1, 1], [1, 0, 1], [1, 1, 1]])));  // [[1,0,1],[0,0,0],[1,0,1]]
+
+// Time Complexity: O(N * M) - two passes
+// Space Complexity: O(1) - the notes live inside the matrix
+```
+
+```python
+# Approach: Use the first row and column as notes
+def set_zeroes(matrix):
+    n, m = len(matrix), len(matrix[0])
+    first_col = 1
+    for r in range(n):
+        if matrix[r][0] == 0:
+            first_col = 0
+        for c in range(1, m):
+            if matrix[r][c] == 0:
+                matrix[r][0] = matrix[0][c] = 0
+    for r in range(n - 1, -1, -1):
+        for c in range(m - 1, 0, -1):
+            if matrix[r][0] == 0 or matrix[0][c] == 0:
+                matrix[r][c] = 0
+        if first_col == 0:
+            matrix[r][0] = 0
+    return matrix
+
+print((set_zeroes([[1, 1, 1], [1, 0, 1], [1, 1, 1]])))  # [[1, 0, 1], [0, 0, 0], [1, 0, 1]]
+
+# Time Complexity: O(N * M) - two passes
+# Space Complexity: O(1) - the notes live inside the matrix
+```
+
+> **Interactive animation:** `code 16-q9`
+
+10. Two Sum (Basic)
+
+Return the indexes of two items that add up to `target`. Exactly one pair exists.
+
+```text
+[2, 7, 11, 15], target 9 -> [0, 1]
+```
+
+<a id="16-faqs-medium-q10-try-every-pair"></a>
+
+#### 1. Try every pair **T(N^2), S(1)**
+
+Two loops over all pairs `i < j`. For each `i`, the inner loop searches for one specific number, `target - nums[i]`.
+
+```javascript
+// Approach: Try every pair
+function twoSum(nums, target) {
+    for (let i = 0; i < nums.length; i++) {
+        for (let j = i + 1; j < nums.length; j++) {
+            if (nums[i] + nums[j] === target) return [i, j];
+        }
+    }
+    return [-1, -1];
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));  // [ 0, 1 ]
+console.log(twoSum([3, 8, 4, 7], 11));  // [ 0, 1 ]
+
+// Time Complexity: O(N^2) - all pairs
+// Space Complexity: O(1) - two indexes
+```
+
+```python
+# Approach: Try every pair
+def two_sum(nums, target):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                return [i, j]
+    return [-1, -1]
+
+print(two_sum([2, 7, 11, 15], 9))  # [0, 1]
+print(two_sum([3, 8, 4, 7], 11))  # [0, 1]
+
+# Time Complexity: O(N^2) - all pairs
+# Space Complexity: O(1) - two indexes
+```
+
+<a id="16-faqs-medium-q10-remember-what-you-have-seen"></a>
+
+#### 2. Remember what you have seen **T(N), S(N)**
+
+Replace the inner search by a map lookup. For each item ask: have I already seen its partner? Look first and store afterwards, so an item is never paired with itself.
+
+```javascript
+// Approach: Remember what you have seen
+function twoSum(nums, target) {
+    const seen = new Map();
+    for (let i = 0; i < nums.length; i++) {
+        const need = target - nums[i];
+        if (seen.has(need)) return [seen.get(need), i];
+        seen.set(nums[i], i);
+    }
+    return [-1, -1];
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));  // [ 0, 1 ]
+console.log(twoSum([3, 8, 4, 7], 11));  // [ 0, 1 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - one entry per item
+```
+
+```python
+# Approach: Remember what you have seen
+def two_sum(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        need = target - x
+        if need in seen:
+            return [seen[need], i]
+        seen[x] = i
+    return [-1, -1]
+
+print(two_sum([2, 7, 11, 15], 9))  # [0, 1]
+print(two_sum([3, 8, 4, 7], 11))  # [0, 1]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - one entry per item
+```
+
+> **Interactive animation:** `code 16-q10`
+
+11. 3 Sum (Core)
+
+Return all different triplets that add up to `0`.
+
+```text
+[-1, 0, 1, 2, -1, -4] -> [[-1, -1, 2], [-1, 0, 1]]
+```
+
+<a id="16-faqs-medium-q11-fix-one-search-a-pair-with-a-set"></a>
+
+#### 1. Fix one, search a pair with a set **T(N^2), S(N)**
+
+For each item `i`, the rest is Two Sum with the target `-nums[i]`. Sort first, so that every triplet has one fixed form and duplicates are easy to detect.
+
+```javascript
+// Approach: Fix one, search a pair with a set
+function threeSum(nums) {
+    nums.sort((a, b) => a - b);
+    const found = new Map();
+    for (let i = 0; i < nums.length; i++) {
+        const seen = new Set();
+        for (let j = i + 1; j < nums.length; j++) {
+            const need = -nums[i] - nums[j];
+            if (seen.has(need)) found.set([nums[i], need, nums[j]].join(), [nums[i], need, nums[j]]);
+            seen.add(nums[j]);
+        }
+    }
+    return [...found.values()];
+}
+
+console.log(JSON.stringify(threeSum([-1, 0, 1, 2, -1, -4])));  // [[-1,0,1],[-1,-1,2]]
+
+// Time Complexity: O(N^2) - a pair search for each item; storing keys adds a little
+// Space Complexity: O(N) - the set of seen items and of found triplets
+```
+
+```python
+# Approach: Fix one, search a pair with a set
+def three_sum(nums):
+    nums.sort()
+    found = {}
+    for i in range(len(nums)):
+        seen = set()
+        for j in range(i + 1, len(nums)):
+            need = -nums[i] - nums[j]
+            if need in seen:
+                found[(nums[i], need, nums[j])] = [nums[i], need, nums[j]]
+            seen.add(nums[j])
+    return list(found.values())
+
+print((three_sum([-1, 0, 1, 2, -1, -4])))  # [[-1, 0, 1], [-1, -1, 2]]
+
+# Time Complexity: O(N^2) - a pair search for each item; storing keys adds a little
+# Space Complexity: O(N) - the set of seen items and of found triplets
+```
+
+<a id="16-faqs-medium-q11-fix-one-two-pointers"></a>
+
+#### 2. Fix one, two pointers **T(N^2), S(1)**
+
+In a sorted array, put one pointer behind `i` and one at the end. If the sum is too small, only moving the left pointer can help; if it is too large, only the right one. After a hit, skip equal values on the left. Also skip an equal `i`.
+
+```javascript
+// Approach: Fix one, two pointers
+function threeSum(nums) {
+    nums.sort((a, b) => a - b);
+    const out = [];
+    for (let i = 0; i < nums.length - 2; i++) {
+        if (i > 0 && nums[i] === nums[i - 1]) continue;
+        let left = i + 1, right = nums.length - 1;
+        while (left < right) {
+            const sum = nums[i] + nums[left] + nums[right];
+            if (sum < 0) left++;
+            else if (sum > 0) right--;
+            else {
+                out.push([nums[i], nums[left], nums[right]]);
+                left++;
+                right--;
+                while (left < right && nums[left] === nums[left - 1]) left++;
+            }
+        }
+    }
+    return out;
+}
+
+console.log(JSON.stringify(threeSum([-1, 0, 1, 2, -1, -4])));  // [[-1,-1,2],[-1,0,1]]
+
+// Time Complexity: O(N^2) - a linear scan for each item
+// Space Complexity: O(1) - sorting in place
+```
+
+```python
+# Approach: Fix one, two pointers
+def three_sum(nums):
+    nums.sort()
+    out = []
+    for i in range(len(nums) - 2):
+        if i > 0 and nums[i] == nums[i - 1]:
+            continue
+        left, right = i + 1, len(nums) - 1
+        while left < right:
+            total = nums[i] + nums[left] + nums[right]
+            if total < 0:
+                left += 1
+            elif total > 0:
+                right -= 1
+            else:
+                out.append([nums[i], nums[left], nums[right]])
+                left += 1
+                right -= 1
+                while left < right and nums[left] == nums[left - 1]:
+                    left += 1
+    return out
+
+print((three_sum([-1, 0, 1, 2, -1, -4])))  # [[-1, -1, 2], [-1, 0, 1]]
+
+# Time Complexity: O(N^2) - a linear scan for each item
+# Space Complexity: O(1) - sorting in place
+```
+
+> **Interactive animation:** `code 16-q11`
+
+12. 4 Sum (Pro)
+
+Return all different quadruplets that add up to `target`.
+
+```text
+[1, 0, -1, 0, -2, 2], target 0 -> [[-2,-1,1,2], [-2,0,0,2], [-1,0,0,1]]
+```
+
+<a id="16-faqs-medium-q12-fix-two-two-pointers"></a>
+
+#### 1. Fix two, two pointers **T(N^3), S(1)**
+
+This is 3 Sum with one more loop. Sort, fix `i` and `j`, and let two pointers find the other two. Each of the levels skips equal neighbours, so every quadruplet appears once.
+
+```javascript
+// Approach: Fix two, two pointers
+function fourSum(nums, target) {
+    nums.sort((a, b) => a - b);
+    const n = nums.length, out = [];
+    for (let i = 0; i < n; i++) {
+        if (i > 0 && nums[i] === nums[i - 1]) continue;
+        for (let j = i + 1; j < n; j++) {
+            if (j > i + 1 && nums[j] === nums[j - 1]) continue;
+            let left = j + 1, right = n - 1;
+            while (left < right) {
+                const sum = nums[i] + nums[j] + nums[left] + nums[right];
+                if (sum < target) left++;
+                else if (sum > target) right--;
+                else {
+                    out.push([nums[i], nums[j], nums[left], nums[right]]);
+                    left++;
+                    right--;
+                    while (left < right && nums[left] === nums[left - 1]) left++;
+                }
+            }
+        }
+    }
+    return out;
+}
+
+console.log(JSON.stringify(fourSum([1, 0, -1, 0, -2, 2], 0)));  // [[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]]
+console.log(JSON.stringify(fourSum([2, 2, 2, 2, 2], 8)));  // [[2,2,2,2]]
+
+// Time Complexity: O(N^3) - a linear scan for each pair
+// Space Complexity: O(1) - sorting in place
+```
+
+```python
+# Approach: Fix two, two pointers
+def four_sum(nums, target):
+    nums.sort()
+    n, out = len(nums), []
+    for i in range(n):
+        if i > 0 and nums[i] == nums[i - 1]:
+            continue
+        for j in range(i + 1, n):
+            if j > i + 1 and nums[j] == nums[j - 1]:
+                continue
+            left, right = j + 1, n - 1
+            while left < right:
+                total = nums[i] + nums[j] + nums[left] + nums[right]
+                if total < target:
+                    left += 1
+                elif total > target:
+                    right -= 1
+                else:
+                    out.append([nums[i], nums[j], nums[left], nums[right]])
+                    left += 1
+                    right -= 1
+                    while left < right and nums[left] == nums[left - 1]:
+                        left += 1
+    return out
+
+print((four_sum([1, 0, -1, 0, -2, 2], 0)))  # [[-2, -1, 1, 2], [-2, 0, 0, 2], [-1, 0, 0, 1]]
+print((four_sum([2, 2, 2, 2, 2], 8)))  # [[2, 2, 2, 2]]
+
+# Time Complexity: O(N^3) - a linear scan for each pair
+# Space Complexity: O(1) - sorting in place
+```
+
+> **Interactive animation:** `code 16-q12`
+
+13. Sort an array of 0's 1's and 2's (Core)
+
+Sort an array that contains only `0`, `1` and `2`, in place.
+
+```text
+[2, 0, 2, 1, 1, 0] -> [0, 0, 1, 1, 2, 2]
+```
+
+<a id="16-faqs-medium-q13-count-and-rewrite"></a>
+
+#### 1. Count and rewrite **T(N), S(1)**
+
+Count how often each value appears, then write the array again. Simple, but it needs two passes.
+
+```javascript
+// Approach: Count and rewrite
+function sortColors(nums) {
+    const count = [0, 0, 0];
+    for (const x of nums) count[x]++;
+    let i = 0;
+    for (let value = 0; value < 3; value++) {
+        for (let k = 0; k < count[value]; k++) nums[i++] = value;
+    }
+    return nums;
+}
+
+console.log(sortColors([2, 0, 2, 1, 1, 0]));  // [ 0, 0, 1, 1, 2, 2 ]
+
+// Time Complexity: O(N) - two passes
+// Space Complexity: O(1) - three counters
+```
+
+```python
+# Approach: Count and rewrite
+def sort_colors(nums):
+    count = [0, 0, 0]
+    for x in nums:
+        count[x] += 1
+    i = 0
+    for value in range(3):
+        for _ in range(count[value]):
+            nums[i] = value
+            i += 1
+    return nums
+
+print(sort_colors([2, 0, 2, 1, 1, 0]))  # [0, 0, 1, 1, 2, 2]
+
+# Time Complexity: O(N) - two passes
+# Space Complexity: O(1) - three counters
+```
+
+<a id="16-faqs-medium-q13-dutch-national-flag"></a>
+
+#### 2. Dutch national flag **T(N), S(1)**
+
+Keep three areas: zeros before `low`, ones between `low` and `mid`, twos after `high`. The unknown items are from `mid` to `high`. A `0` is swapped to the front, a `2` to the back, a `1` stays. After swapping with `high`, do not move `mid`: the item that arrived is still unknown.
+
+```javascript
+// Approach: Dutch national flag
+function sortColors(nums) {
+    let low = 0, mid = 0, high = nums.length - 1;
+    while (mid <= high) {
+        if (nums[mid] === 0) {
+            [nums[low], nums[mid]] = [nums[mid], nums[low]];
+            low++;
+            mid++;
+        } else if (nums[mid] === 1) {
+            mid++;
+        } else {
+            [nums[mid], nums[high]] = [nums[high], nums[mid]];
+            high--;
+        }
+    }
+    return nums;
+}
+
+console.log(sortColors([2, 0, 2, 1, 1, 0]));  // [ 0, 0, 1, 1, 2, 2 ]
+
+// Time Complexity: O(N) - every step finishes one item
+// Space Complexity: O(1) - three positions
+```
+
+```python
+# Approach: Dutch national flag
+def sort_colors(nums):
+    low, mid, high = 0, 0, len(nums) - 1
+    while mid <= high:
+        if nums[mid] == 0:
+            nums[low], nums[mid] = nums[mid], nums[low]
+            low += 1
+            mid += 1
+        elif nums[mid] == 1:
+            mid += 1
+        else:
+            nums[mid], nums[high] = nums[high], nums[mid]
+            high -= 1
+    return nums
+
+print(sort_colors([2, 0, 2, 1, 1, 0]))  # [0, 0, 1, 1, 2, 2]
+
+# Time Complexity: O(N) - every step finishes one item
+# Space Complexity: O(1) - three positions
+```
+
+> **Interactive animation:** `code 16-q13`
+
+14. Kadane's Algorithm (Core)
+
+Return the largest sum of a contiguous, non-empty part of `nums`.
+
+```text
+[-2, 1, -3, 4, -1, 2, 1, -5, 4] -> 6   from [4, -1, 2, 1]
+```
+
+<a id="16-faqs-medium-q14-all-subarrays"></a>
+
+#### 1. All subarrays **T(N^2), S(1)**
+
+Fix the start and extend the end. The sum grows by one item at a time, so no third loop is needed.
+
+```javascript
+// Approach: All subarrays
+function maxSubarray(nums) {
+    let best = -Infinity;
+    for (let i = 0; i < nums.length; i++) {
+        let sum = 0;
+        for (let j = i; j < nums.length; j++) {
+            sum += nums[j];
+            best = Math.max(best, sum);
+        }
+    }
+    return best;
+}
+
+console.log(maxSubarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]));  // 6
+console.log(maxSubarray([-3, -1, -2]));  // -1
+
+// Time Complexity: O(N^2) - every start with every end
+// Space Complexity: O(1) - two sums
+```
+
+```python
+# Approach: All subarrays
+def max_subarray(nums):
+    best = float("-inf")
+    for i in range(len(nums)):
+        total = 0
+        for j in range(i, len(nums)):
+            total += nums[j]
+            best = max(best, total)
+    return best
+
+print(max_subarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]))  # 6
+print(max_subarray([-3, -1, -2]))  # -1
+
+# Time Complexity: O(N^2) - every start with every end
+# Space Complexity: O(1) - two sums
+```
+
+<a id="16-faqs-medium-q14-drop-a-negative-sum"></a>
+
+#### 2. Drop a negative sum **T(N), S(1)**
+
+A subarray that starts with a negative sum is always improved by cutting that part off. So add the item, compare with the best, and set the sum to `0` when it falls below zero. Compare **before** the reset: then an array with only negative numbers also works.
+
+```javascript
+// Approach: Drop a negative sum
+function maxSubarray(nums) {
+    let best = -Infinity, sum = 0;
+    for (const x of nums) {
+        sum += x;
+        best = Math.max(best, sum);
+        if (sum < 0) sum = 0;
+    }
+    return best;
+}
+
+console.log(maxSubarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]));  // 6
+console.log(maxSubarray([-3, -1, -2]));  // -1
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two sums
+```
+
+```python
+# Approach: Drop a negative sum
+def max_subarray(nums):
+    best, total = float("-inf"), 0
+    for x in nums:
+        total += x
+        best = max(best, total)
+        if total < 0:
+            total = 0
+    return best
+
+print(max_subarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]))  # 6
+print(max_subarray([-3, -1, -2]))  # -1
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two sums
+```
+
+> **Interview**
+>
+> Often asked next: return the subarray itself. Remember the start whenever the sum restarts, and store start and end when the best improves.
+
+> **Interactive animation:** `code 16-q14`
+
+15. Next Permutation (Core)
+
+Change `nums` to the next larger order of its items, as in a dictionary. If it is already the largest, return the smallest order.
+
+```text
+[1, 3, 2] -> [2, 1, 3]      [3, 2, 1] -> [1, 2, 3]
+```
+
+<a id="16-faqs-medium-q15-find-the-dip-swap-reverse"></a>
+
+#### 1. Find the dip, swap, reverse **T(N), S(1)**
+
+1. From the right, the items rise as long as nothing can be improved. Find the first item that is smaller than its right neighbour: the **dip**.
+2. Swap it with the smallest larger item to its right. From the right, that is the first one that is larger.
+3. The part behind the dip is still falling. Reverse it to make it as small as possible.
+
+```javascript
+// Approach: Find the dip, swap, reverse
+function nextPermutation(nums) {
+    let dip = nums.length - 2;
+    while (dip >= 0 && nums[dip] >= nums[dip + 1]) dip--;
+    if (dip >= 0) {
+        let j = nums.length - 1;
+        while (nums[j] <= nums[dip]) j--;
+        [nums[dip], nums[j]] = [nums[j], nums[dip]];
+    }
+    let left = dip + 1, right = nums.length - 1;
+    while (left < right) {
+        [nums[left], nums[right]] = [nums[right], nums[left]];
+        left++;
+        right--;
+    }
+    return nums;
+}
+
+console.log(nextPermutation([2, 1, 5, 4, 3]));  // [ 2, 3, 1, 4, 5 ]
+console.log(nextPermutation([1, 3, 2]));  // [ 2, 1, 3 ]
+console.log(nextPermutation([3, 2, 1]));  // [ 1, 2, 3 ]
+
+// Time Complexity: O(N) - at most three passes
+// Space Complexity: O(1) - in place
+```
+
+```python
+# Approach: Find the dip, swap, reverse
+def next_permutation(nums):
+    dip = len(nums) - 2
+    while dip >= 0 and nums[dip] >= nums[dip + 1]:
+        dip -= 1
+    if dip >= 0:
+        j = len(nums) - 1
+        while nums[j] <= nums[dip]:
+            j -= 1
+        nums[dip], nums[j] = nums[j], nums[dip]
+    left, right = dip + 1, len(nums) - 1
+    while left < right:
+        nums[left], nums[right] = nums[right], nums[left]
+        left += 1
+        right -= 1
+    return nums
+
+print(next_permutation([2, 1, 5, 4, 3]))  # [2, 3, 1, 4, 5]
+print(next_permutation([1, 3, 2]))  # [2, 1, 3]
+print(next_permutation([3, 2, 1]))  # [1, 2, 3]
+
+# Time Complexity: O(N) - at most three passes
+# Space Complexity: O(1) - in place
+```
+
+> **Interactive animation:** `code 16-q15`
+
+---
+
+<a id="17-faqs-hard"></a>
+
+## 17. FAQs(Hard)
+
+### Theory
+
+Harder versions of ideas you already have. Voting with two candidates, equations instead of counting, and a merge sort that counts while it merges.
+
+1. **More than n / 3**: at most two values can do that, so vote with two candidates.
+2. **Repeating and missing**: two unknown numbers need two equations.
+3. **Count pairs `i < j` with a condition**: count them in the merge step, when both halves are sorted.
+4. **Products**: a negative number turns the smallest product into the largest, so keep both.
+
+> **Analogy** 📦
+>
+> **Picture it — two sorted queues**
+>
+> You count pairs where someone in the left queue is taller than someone in the right queue. If the first person on the left is taller than the first on the right, then everybody behind them on the left is taller too. One comparison counts many pairs.
+
+```javascript
+function crossPairs(left, right) {
+    // both sorted: count pairs with left item > right item
+    let count = 0, i = 0;
+    for (const y of right) {
+        while (i < left.length && left[i] <= y) i++;
+        count += left.length - i;
+    }
+    return count;
+}
+
+console.log(crossPairs([2, 5, 8], [1, 6]));  // 4
+```
+
+```python
+def cross_pairs(left, right):
+    # both sorted: count pairs with left item > right item
+    count = i = 0
+    for y in right:
+        while i < len(left) and left[i] <= y:
+            i += 1
+        count += len(left) - i
+    return count
+
+print(cross_pairs([2, 5, 8], [1, 6]))  # 4
+```
+
+> **Interactive animation:** `code 17-c1`
+
+> **Tip**
+>
+> Whenever you must count pairs in an unsorted array faster than `O(N^2)`, ask whether merge sort can count them for you.
+
+> **Warning**
+>
+> In voting with two candidates, check the candidates **before** the empty slots. Otherwise the same value can fill both slots.
+
+> **Key idea**
+>
+> Vote, write equations, count while merging, keep minimum and maximum.
+
+### Questions
+
+1. Majority Element-II (Core)
+
+Return all items that appear **more than** `n / 3` times.
+
+```text
+[3, 2, 3, 1, 3, 2, 2] -> [3, 2]
+```
+
+<a id="17-faqs-hard-q1-count-in-a-map"></a>
+
+#### 1. Count in a map **T(N), S(N)**
+
+Count everything and filter. This is the reference solution.
+
+```javascript
+// Approach: Count in a map
+function majorityTwo(nums) {
+    const count = new Map();
+    for (const x of nums) count.set(x, (count.get(x) ?? 0) + 1);
+    const out = [];
+    for (const [x, c] of count) if (c > nums.length / 3) out.push(x);
+    return out;
+}
+
+console.log(majorityTwo([3, 2, 3, 1, 3, 2, 2]));  // [ 3, 2 ]
+console.log(majorityTwo([1, 2, 3]));  // []
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - one entry per different value
+```
+
+```python
+# Approach: Count in a map
+def majority_two(nums):
+    count = {}
+    for x in nums:
+        count[x] = count.get(x, 0) + 1
+    out = []
+    for x, c in count.items():
+        if c > len(nums) / 3:
+            out.append(x)
+    return out
+
+print(majority_two([3, 2, 3, 1, 3, 2, 2]))  # [3, 2]
+print(majority_two([1, 2, 3]))  # []
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - one entry per different value
+```
+
+<a id="17-faqs-hard-q1-voting-with-two-candidates"></a>
+
+#### 2. Voting with two candidates **T(N), S(1)**
+
+Now three **different** items cancel each other. A value with more than a third of all votes survives that. At most two can survive, but survivors are only candidates, so count them in a second pass.
+
+```javascript
+// Approach: Voting with two candidates
+function majorityTwo(nums) {
+    let a = null, b = null, votesA = 0, votesB = 0;
+    for (const x of nums) {
+        if (x === a) votesA++;
+        else if (x === b) votesB++;
+        else if (votesA === 0) { a = x; votesA = 1; }
+        else if (votesB === 0) { b = x; votesB = 1; }
+        else { votesA--; votesB--; }
+    }
+    const out = [];
+    for (const c of [a, b]) {
+        let count = 0;
+        for (const x of nums) if (x === c) count++;
+        if (count > nums.length / 3) out.push(c);
+    }
+    return out;
+}
+
+console.log(majorityTwo([3, 2, 3, 1, 3, 2, 2]));  // [ 3, 2 ]
+console.log(majorityTwo([1, 2, 3]));  // []
+
+// Time Complexity: O(N) - one pass to vote, one to check
+// Space Complexity: O(1) - two candidates and two counters
+```
+
+```python
+# Approach: Voting with two candidates
+def majority_two(nums):
+    a = b = None
+    votes_a = votes_b = 0
+    for x in nums:
+        if x == a:
+            votes_a += 1
+        elif x == b:
+            votes_b += 1
+        elif votes_a == 0:
+            a, votes_a = x, 1
+        elif votes_b == 0:
+            b, votes_b = x, 1
+        else:
+            votes_a -= 1
+            votes_b -= 1
+    out = []
+    for c in (a, b):
+        count = 0
+        for x in nums:
+            if x == c:
+                count += 1
+        if count > len(nums) / 3:
+            out.append(c)
+    return out
+
+print(majority_two([3, 2, 3, 1, 3, 2, 2]))  # [3, 2]
+print(majority_two([1, 2, 3]))  # []
+
+# Time Complexity: O(N) - one pass to vote, one to check
+# Space Complexity: O(1) - two candidates and two counters
+```
+
+> **Interactive animation:** `code 17-q1`
+
+2. Find the repeating and missing number (Core)
+
+`nums` should contain `1` to `n` once each, but one number appears twice and one is missing. Return `[repeating, missing]`.
+
+```text
+[3, 5, 4, 1, 1] -> [1, 2]
+```
+
+<a id="17-faqs-hard-q2-count-array"></a>
+
+#### 1. Count array **T(N), S(N)**
+
+Count each number. The counter `2` is the repeating one, the counter `0` is the missing one.
+
+```javascript
+// Approach: Count array
+function repeatAndMissing(nums) {
+    const count = Array(nums.length + 1).fill(0);
+    for (const x of nums) count[x]++;
+    let repeating = -1, missing = -1;
+    for (let v = 1; v <= nums.length; v++) {
+        if (count[v] === 2) repeating = v;
+        if (count[v] === 0) missing = v;
+    }
+    return [repeating, missing];
+}
+
+console.log(repeatAndMissing([3, 5, 4, 1, 1]));  // [ 1, 2 ]
+
+// Time Complexity: O(N) - two passes
+// Space Complexity: O(N) - one counter per number
+```
+
+```python
+# Approach: Count array
+def repeat_and_missing(nums):
+    count = [0] * (len(nums) + 1)
+    for x in nums:
+        count[x] += 1
+    repeating = missing = -1
+    for v in range(1, len(nums) + 1):
+        if count[v] == 2:
+            repeating = v
+        if count[v] == 0:
+            missing = v
+    return [repeating, missing]
+
+print(repeat_and_missing([3, 5, 4, 1, 1]))  # [1, 2]
+
+# Time Complexity: O(N) - two passes
+# Space Complexity: O(N) - one counter per number
+```
+
+<a id="17-faqs-hard-q2-two-equations"></a>
+
+#### 2. Two equations **T(N), S(1)**
+
+Call the repeating number `x` and the missing one `y`. The sum of the array minus the expected sum is `x - y`. The sum of the squares minus the expected one is `x^2 - y^2`, which equals `(x - y)(x + y)`. Divide to get `x + y`, then solve.
+
+```javascript
+// Approach: Two equations
+function repeatAndMissing(nums) {
+    let diff = 0, squares = 0;
+    for (let i = 0; i < nums.length; i++) {
+        const expected = i + 1;
+        diff += nums[i] - expected;                      // x - y
+        squares += nums[i] ** 2 - expected ** 2;         // x^2 - y^2
+    }
+    const sum = squares / diff;                          // x + y
+    const x = (diff + sum) / 2;
+    return [x, sum - x];
+}
+
+console.log(repeatAndMissing([3, 5, 4, 1, 1]));  // [ 1, 2 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two sums
+```
+
+```python
+# Approach: Two equations
+def repeat_and_missing(nums):
+    diff = squares = 0
+    for i, value in enumerate(nums):
+        expected = i + 1
+        diff += value - expected                      # x - y
+        squares += value ** 2 - expected ** 2         # x^2 - y^2
+    total = squares // diff                           # x + y
+    x = (diff + total) // 2
+    return [x, total - x]
+
+print(repeat_and_missing([3, 5, 4, 1, 1]))  # [1, 2]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two sums
+```
+
+> **Interactive animation:** `code 17-q2`
+
+3. Count Inversions (Pro)
+
+An inversion is a pair `i < j` with `nums[i] > nums[j]`. Return how many there are.
+
+```text
+[2, 3, 7, 1, 3, 5] -> 5
+```
+
+<a id="17-faqs-hard-q3-check-every-pair"></a>
+
+#### 1. Check every pair **T(N^2), S(1)**
+
+Two loops over all pairs.
+
+```javascript
+// Approach: Check every pair
+function countInversions(nums) {
+    let count = 0;
+    for (let i = 0; i < nums.length; i++) {
+        for (let j = i + 1; j < nums.length; j++) {
+            if (nums[i] > nums[j]) count++;
+        }
+    }
+    return count;
+}
+
+console.log(countInversions([2, 3, 7, 1, 3, 5]));  // 5
+console.log(countInversions([5, 3, 2, 4, 1]));  // 8
+
+// Time Complexity: O(N^2) - all pairs
+// Space Complexity: O(1) - one counter
+```
+
+```python
+# Approach: Check every pair
+def count_inversions(nums):
+    count = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] > nums[j]:
+                count += 1
+    return count
+
+print(count_inversions([2, 3, 7, 1, 3, 5]))  # 5
+print(count_inversions([5, 3, 2, 4, 1]))  # 8
+
+# Time Complexity: O(N^2) - all pairs
+# Space Complexity: O(1) - one counter
+```
+
+<a id="17-faqs-hard-q3-count-while-merging"></a>
+
+#### 2. Count while merging **T(N log N), S(N)**
+
+Split the array. All inversions are inside the left half, inside the right half, or across. When you merge and the **right** item is smaller, it is smaller than all items that are left in the left half, because that half is sorted. So add all of them at once.
+
+```javascript
+// Approach: Count while merging
+function countInversions(nums) {
+    let count = 0;
+    const sort = (a) => {
+        if (a.length <= 1) return a;
+        const mid = Math.floor(a.length / 2);
+        const left = sort(a.slice(0, mid)), right = sort(a.slice(mid));
+        const merged = [];
+        let i = 0, j = 0;
+        while (i < left.length || j < right.length) {
+            if (j === right.length || (i < left.length && left[i] <= right[j])) {
+                merged.push(left[i++]);
+            } else {
+                merged.push(right[j++]);
+                count += left.length - i;
+            }
+        }
+        return merged;
+    };
+    sort(nums);
+    return count;
+}
+
+console.log(countInversions([2, 3, 7, 1, 3, 5]));  // 5
+console.log(countInversions([5, 3, 2, 4, 1]));  // 8
+
+// Time Complexity: O(N log N) - merge sort with one extra addition
+// Space Complexity: O(N) - the merged arrays
+```
+
+```python
+# Approach: Count while merging
+def count_inversions(nums):
+    count = 0
+
+    def sort(a):
+        nonlocal count
+        if len(a) <= 1:
+            return a
+        mid = len(a) // 2
+        left, right = sort(a[:mid]), sort(a[mid:])
+        merged = []
+        i = j = 0
+        while i < len(left) or j < len(right):
+            if j == len(right) or (i < len(left) and left[i] <= right[j]):
+                merged.append(left[i])
+                i += 1
+            else:
+                merged.append(right[j])
+                j += 1
+                count += len(left) - i
+        return merged
+
+    sort(nums)
+    return count
+
+print(count_inversions([2, 3, 7, 1, 3, 5]))  # 5
+print(count_inversions([5, 3, 2, 4, 1]))  # 8
+
+# Time Complexity: O(N log N) - merge sort with one extra addition
+# Space Complexity: O(N) - the merged arrays
+```
+
+> **Interactive animation:** `code 17-q3`
+
+4. Reverse Pairs (Pro)
+
+Count the pairs `i < j` with `nums[i] > 2 * nums[j]`.
+
+```text
+[6, 4, 1, 2, 7] -> 3   (6,1), (6,2), (4,1)
+```
+
+<a id="17-faqs-hard-q4-count-before-merging"></a>
+
+#### 1. Count before merging **T(N log N), S(N)**
+
+The condition with the factor 2 does not fit into the merge step itself. So count in a separate scan first: both halves are sorted, and for each left item the pointer in the right half only moves forward. Then merge as usual.
+
+```javascript
+// Approach: Count before merging
+function reversePairs(nums) {
+    let count = 0;
+    const sort = (a) => {
+        if (a.length <= 1) return a;
+        const mid = Math.floor(a.length / 2);
+        const left = sort(a.slice(0, mid)), right = sort(a.slice(mid));
+        let j = 0;
+        for (const x of left) {
+            while (j < right.length && x > 2 * right[j]) j++;
+            count += j;
+        }
+        return left.concat(right).sort((p, q) => p - q);   // stands for the merge step
+    };
+    sort(nums);
+    return count;
+}
+
+console.log(reversePairs([6, 4, 1, 2, 7]));  // 3
+console.log(reversePairs([5, 4, 4, 3, 3]));  // 0
+
+// Time Complexity: O(N log N) - a counting scan and a merge per level
+// Space Complexity: O(N) - the merged arrays
+```
+
+```python
+# Approach: Count before merging
+def reverse_pairs(nums):
+    count = 0
+
+    def sort(a):
+        nonlocal count
+        if len(a) <= 1:
+            return a
+        mid = len(a) // 2
+        left, right = sort(a[:mid]), sort(a[mid:])
+        j = 0
+        for x in left:
+            while j < len(right) and x > 2 * right[j]:
+                j += 1
+            count += j
+        return sorted(left + right)   # stands for the merge step
+
+    sort(nums)
+    return count
+
+print(reverse_pairs([6, 4, 1, 2, 7]))  # 3
+print(reverse_pairs([5, 4, 4, 3, 3]))  # 0
+
+# Time Complexity: O(N log N) - a counting scan and a merge per level
+# Space Complexity: O(N) - the merged arrays
+```
+
+> **Warning**
+>
+> Built-in sorting is used here for the merge to keep the code short. In an interview, write the linear merge from the last question, so that the total stays `O(N log N)`.
+
+> **Interactive animation:** `code 17-q4`
+
+5. Maximum Product Subarray in an Array (Core)
+
+Return the largest product of a contiguous, non-empty part of `nums`.
+
+```text
+[2, 3, -2, 4] -> 6      [-2, 3, -4] -> 24
+```
+
+<a id="17-faqs-hard-q5-keep-the-largest-and-the-smallest"></a>
+
+#### 1. Keep the largest and the smallest **T(N), S(1)**
+
+A sum can only be hurt by a negative number, but a product can be saved by a second one. So keep the largest **and** the smallest product that end here. A negative item swaps their roles. As in Kadane, each item may also start a new subarray.
+
+```javascript
+// Approach: Keep the largest and the smallest
+function maxProduct(nums) {
+    let best = nums[0], high = nums[0], low = nums[0];
+    for (let i = 1; i < nums.length; i++) {
+        const x = nums[i];
+        if (x < 0) [high, low] = [low, high];
+        high = Math.max(x, high * x);
+        low = Math.min(x, low * x);
+        best = Math.max(best, high);
+    }
+    return best;
+}
+
+console.log(maxProduct([2, 3, -2, 4]));  // 6
+console.log(maxProduct([-2, 3, -4]));  // 24
+console.log(maxProduct([-2, 0, 3]));  // 3
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two products
+```
+
+```python
+# Approach: Keep the largest and the smallest
+def max_product(nums):
+    best = high = low = nums[0]
+    for i in range(1, len(nums)):
+        x = nums[i]
+        if x < 0:
+            high, low = low, high
+        high = max(x, high * x)
+        low = min(x, low * x)
+        best = max(best, high)
+    return best
+
+print(max_product([2, 3, -2, 4]))  # 6
+print(max_product([-2, 3, -4]))  # 24
+print(max_product([-2, 0, 3]))  # 3
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two products
+```
+
+<a id="17-faqs-hard-q5-products-from-both-sides"></a>
+
+#### 2. Products from both sides **T(N), S(1)**
+
+If the number of negative items is odd, one of them must be left out: the best part is then a prefix or a suffix. So multiply from the left and from the right, and restart behind a zero.
+
+```javascript
+// Approach: Products from both sides
+function maxProduct(nums) {
+    const n = nums.length;
+    let best = -Infinity, prefix = 1, suffix = 1;
+    for (let i = 0; i < n; i++) {
+        if (prefix === 0) prefix = 1;
+        if (suffix === 0) suffix = 1;
+        prefix *= nums[i];
+        suffix *= nums[n - 1 - i];
+        best = Math.max(best, prefix, suffix);
+    }
+    return best;
+}
+
+console.log(maxProduct([2, 3, -2, 4]));  // 6
+console.log(maxProduct([-2, 3, -4]));  // 24
+console.log(maxProduct([-2, 0, 3]));  // 3
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two products
+```
+
+```python
+# Approach: Products from both sides
+def max_product(nums):
+    n = len(nums)
+    best, prefix, suffix = float("-inf"), 1, 1
+    for i in range(n):
+        if prefix == 0:
+            prefix = 1
+        if suffix == 0:
+            suffix = 1
+        prefix *= nums[i]
+        suffix *= nums[n - 1 - i]
+        best = max(best, prefix, suffix)
+    return best
+
+print(max_product([2, 3, -2, 4]))  # 6
+print(max_product([-2, 3, -4]))  # 24
+print(max_product([-2, 0, 3]))  # 3
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two products
+```
+
+> **Interactive animation:** `code 17-q5`
+
+6. Merge two sorted arrays without extra space (Core)
+
+`nums1` has `m` sorted items and `n` free places (zeros) at the end. `nums2` has `n` sorted items. Merge everything into `nums1`, without a third array.
+
+```text
+nums1 = [1, 3, 5, 0, 0], m = 3, nums2 = [2, 4] -> [1, 2, 3, 4, 5]
+```
+
+<a id="17-faqs-hard-q6-fill-from-the-back"></a>
+
+#### 1. Fill from the back **T(N + M), S(1)**
+
+From the front you would overwrite items that you still need. The free places are at the back, so start there with the **largest** items. The write position can never overtake the unread items of `nums1`. If `nums2` is finished, the rest is already in place.
+
+```javascript
+// Approach: Fill from the back
+function merge(nums1, m, nums2, n) {
+    let i = m - 1, j = n - 1, write = m + n - 1;
+    while (j >= 0) {
+        if (i >= 0 && nums1[i] > nums2[j]) nums1[write] = nums1[i--];
+        else nums1[write] = nums2[j--];
+        write--;
+    }
+    return nums1;
+}
+
+console.log(merge([1, 3, 5, 0, 0], 3, [2, 4], 2));  // [ 1, 2, 3, 4, 5 ]
+console.log(merge([0], 0, [1], 1));  // [ 1 ]
+
+// Time Complexity: O(N + M) - every item is placed once
+// Space Complexity: O(1) - three indexes
+```
+
+```python
+# Approach: Fill from the back
+def merge(nums1, m, nums2, n):
+    i, j, write = m - 1, n - 1, m + n - 1
+    while j >= 0:
+        if i >= 0 and nums1[i] > nums2[j]:
+            nums1[write] = nums1[i]
+            i -= 1
+        else:
+            nums1[write] = nums2[j]
+            j -= 1
+        write -= 1
+    return nums1
+
+print(merge([1, 3, 5, 0, 0], 3, [2, 4], 2))  # [1, 2, 3, 4, 5]
+print(merge([0], 0, [1], 1))  # [1]
+
+# Time Complexity: O(N + M) - every item is placed once
+# Space Complexity: O(1) - three indexes
+```
+
+> **Interview**
+>
+> If the two arrays are separate and have no free places, use the **gap method**: compare items that are `gap` apart over both arrays, swap if needed, and halve the gap until it is 1. That takes `O((N + M) log(N + M))` and no extra memory.
+
+> **Interactive animation:** `code 17-q6`
+
+<a id="unit-4"></a>
+
+## Unit 4 — Hashing
+
+Trade memory for speed: remember what you have seen, and look it up in one step.
+
+---
+
+<a id="18-hashing-theory"></a>
+
+## 18. Hashing: Theory
+
+### Theory
+
+Hashing turns "have I seen this before?" from a search into a single step. That question hides in a large part of all array problems.
+
+- **Insert** `O(1)` <!-- great -->
+- **Lookup** `O(1)` <!-- great -->
+- **Worst case** `O(N)` <!-- bad -->
+- **Memory** `O(N)` <!-- ok -->
+
+<a id="18-hashing-theory-basic-hashing"></a>
+
+#### Basic Hashing
+
+1. **A hash function** turns a key into a number, and the number modulo the table size gives a **bucket**.
+2. **Collision**: two keys land in the same bucket. The table then keeps a short list there (chaining) or uses the next free place (open addressing).
+3. **On average** each bucket has about one item, so lookup is `O(1)`. If all keys fall into one bucket, it becomes `O(N)`.
+4. **When the table gets full**, it is doubled and all keys are placed again. This is rare, so insertion stays `O(1)` on average.
+5. **Small numbers need no hash function.** An array with `count[value]` is a perfect hash table for them.
+
+```text
+table with 5 buckets, bucket = key % 5
+
+bucket 0:  10 -> 25
+bucket 1:
+bucket 2:  7 -> 12        <- collision: 7 and 12 share a bucket
+bucket 3:
+bucket 4:  4
+```
+
+```javascript
+function hashTable(keys, size) {
+    const buckets = Array.from({ length: size }, () => []);
+    for (const key of keys) {
+        const b = key % size;
+        if (!buckets[b].includes(key)) buckets[b].push(key);
+    }
+    return buckets;
+}
+
+console.log(JSON.stringify(hashTable([10, 7, 4, 12, 25], 5)));  // [[10,25],[],[7,12],[],[4]]
+```
+
+```python
+def hash_table(keys, size):
+    buckets = [[] for _ in range(size)]
+    for key in keys:
+        b = key % size
+        if key not in buckets[b]:
+            buckets[b].append(key)
+    return buckets
+
+print((hash_table([10, 7, 4, 12, 25], 5)))  # [[10, 25], [], [7, 12], [], [4]]
+```
+
+> **Interactive animation:** `code 18-c1`
+
+<a id="18-hashing-theory-prefix-sums-with-a-map"></a>
+
+#### Prefix sums with a map
+
+This one pattern solves four of the five questions in the next topic.
+
+1. The sum of the part from `i + 1` to `j` is `prefix[j] - prefix[i]`.
+2. So a part with sum `K` ends at `j` exactly when an **earlier** prefix equals `prefix[j] - K`.
+3. Store the earlier prefixes in a map. For the **longest** part store the first position; for the **number** of parts store the count.
+4. Start with the prefix `0` before the array. Without it you miss all parts that begin at index 0.
+
+> **Analogy** 🗂️
+>
+> **Picture it — a coat check**
+>
+> You hand in the coat and get number 42. Later nobody searches all the coats: number 42 leads straight to the hook. The hash function calculates the hook from the coat itself.
+
+> **Tip**
+>
+> If your inner loop only searches for one specific value, replace it with a map or a set.
+
+> **Warning**
+>
+> In JavaScript a plain object turns all keys into text, so `1` and `"1"` are the same key. Use `Map` and `Set`.
+
+> **Interview**
+>
+> Say "O(1) on average" for a hash map. The worst case is `O(N)`, and interviewers like to hear that you know it.
+
+---
+
+<a id="19-hashing-faqs"></a>
+
+## 19. Hashing: FAQs
+
+### Theory
+
+All five questions ask about sequences or subarrays, and brute force is quadratic. A set or a map of earlier values removes the inner loop.
+
+1. **Set of values** for consecutive numbers.
+2. **Prefix -> first index** for the longest subarray.
+3. **Prefix -> count** for the number of subarrays.
+4. The same works with XOR, because `a ^ b ^ b = a`: XOR can be undone, just like addition.
+
+> **Analogy** 🗂️
+>
+> **Picture it — a mountain path**
+>
+> Write down your height at every step. If you want a part of the path that climbs exactly 100 metres, look for an earlier note that is 100 metres lower than now. You do not need to walk again.
+
+```javascript
+function prefixSums(nums) {
+    const prefix = [0];
+    for (const x of nums) prefix.push(prefix[prefix.length - 1] + x);
+    return prefix;
+}
+
+console.log(prefixSums([3, 1, -2, 4]));  // [ 0, 3, 4, 2, 6 ]
+```
+
+```python
+def prefix_sums(nums):
+    prefix = [0]
+    for x in nums:
+        prefix.append(prefix[-1] + x)
+    return prefix
+
+print(prefix_sums([3, 1, -2, 4]))  # [0, 3, 4, 2, 6]
+```
+
+> **Interactive animation:** `code 19-c1`
+
+> **Tip**
+>
+> Sliding windows work for sums only if all numbers are positive. With negative numbers or zeros, use prefix sums with a map.
+
+> **Warning**
+>
+> Look up first, store afterwards. With `K = 0`, storing first would count the empty subarray.
+
+> **Key idea**
+>
+> An earlier prefix equal to `prefix - K` means: a subarray with sum `K` ends here.
+
+### Questions
+
+1. Longest Consecutive Sequence in an Array (Core)
+
+Return the length of the longest run of consecutive numbers. The order in the array does not matter.
+
+```text
+[100, 4, 200, 1, 3, 2] -> 4   (1, 2, 3, 4)
+```
+
+<a id="19-hashing-faqs-q1-sort-first"></a>
+
+#### 1. Sort first **T(N log N), S(1)**
+
+After sorting, consecutive numbers stand together. Skip equal numbers, extend the run on `+1`, and restart otherwise.
+
+```javascript
+// Approach: Sort first
+function longestConsecutive(nums) {
+    nums.sort((a, b) => a - b);
+    let best = 0, run = 0, last = null;
+    for (const x of nums) {
+        if (x === last) continue;
+        run = last !== null && x === last + 1 ? run + 1 : 1;
+        last = x;
+        best = Math.max(best, run);
+    }
+    return best;
+}
+
+console.log(longestConsecutive([100, 4, 200, 1, 3, 2]));  // 4
+console.log(longestConsecutive([]));  // 0
+
+// Time Complexity: O(N log N) - sorting dominates
+// Space Complexity: O(1) - sorting in place
+```
+
+```python
+# Approach: Sort first
+def longest_consecutive(nums):
+    nums.sort()
+    best, run, last = 0, 0, None
+    for x in nums:
+        if x == last:
+            continue
+        run = run + 1 if last is not None and x == last + 1 else 1
+        last = x
+        best = max(best, run)
+    return best
+
+print(longest_consecutive([100, 4, 200, 1, 3, 2]))  # 4
+print(longest_consecutive([]))  # 0
+
+# Time Complexity: O(N log N) - sorting dominates
+# Space Complexity: O(1) - sorting in place
+```
+
+<a id="19-hashing-faqs-q1-start-only-at-the-beginning-of-a-run"></a>
+
+#### 2. Start only at the beginning of a run **T(N), S(N)**
+
+Put all numbers in a set. A number `x` starts a run only if `x - 1` is missing. Count upwards from these starts only. The loop inside a loop looks quadratic, but each number belongs to one run and is counted once.
+
+```javascript
+// Approach: Start only at the beginning of a run
+function longestConsecutive(nums) {
+    const all = new Set(nums);
+    let best = 0;
+    for (const x of all) {
+        if (all.has(x - 1)) continue;
+        let end = x;
+        while (all.has(end + 1)) end++;
+        best = Math.max(best, end - x + 1);
+    }
+    return best;
+}
+
+console.log(longestConsecutive([100, 4, 200, 1, 3, 2]));  // 4
+console.log(longestConsecutive([]));  // 0
+
+// Time Complexity: O(N) - every number is visited at most twice
+// Space Complexity: O(N) - the set
+```
+
+```python
+# Approach: Start only at the beginning of a run
+def longest_consecutive(nums):
+    everything = set(nums)
+    best = 0
+    for x in everything:
+        if x - 1 in everything:
+            continue
+        end = x
+        while end + 1 in everything:
+            end += 1
+        best = max(best, end - x + 1)
+    return best
+
+print(longest_consecutive([100, 4, 200, 1, 3, 2]))  # 4
+print(longest_consecutive([]))  # 0
+
+# Time Complexity: O(N) - every number is visited at most twice
+# Space Complexity: O(N) - the set
+```
+
+> **Interactive animation:** `code 19-q1`
+
+2. Longest subarray with sum K (Core)
+
+Return the length of the longest contiguous part with sum `k`. The numbers may be negative.
+
+```text
+[10, 5, 2, 7, 1, 9], k = 15 -> 4   (5 + 2 + 7 + 1)
+```
+
+<a id="19-hashing-faqs-q2-all-subarrays"></a>
+
+#### 1. All subarrays **T(N^2), S(1)**
+
+Extend from every start and compare the sum each time.
+
+```javascript
+// Approach: All subarrays
+function longestWithSum(nums, k) {
+    let best = 0;
+    for (let i = 0; i < nums.length; i++) {
+        let sum = 0;
+        for (let j = i; j < nums.length; j++) {
+            sum += nums[j];
+            if (sum === k) best = Math.max(best, j - i + 1);
+        }
+    }
+    return best;
+}
+
+console.log(longestWithSum([10, 5, 2, 7, 1, 9], 15));  // 4
+console.log(longestWithSum([-1, 1, 1], 1));  // 3
+
+// Time Complexity: O(N^2) - every start with every end
+// Space Complexity: O(1) - one sum
+```
+
+```python
+# Approach: All subarrays
+def longest_with_sum(nums, k):
+    best = 0
+    for i in range(len(nums)):
+        total = 0
+        for j in range(i, len(nums)):
+            total += nums[j]
+            if total == k:
+                best = max(best, j - i + 1)
+    return best
+
+print(longest_with_sum([10, 5, 2, 7, 1, 9], 15))  # 4
+print(longest_with_sum([-1, 1, 1], 1))  # 3
+
+# Time Complexity: O(N^2) - every start with every end
+# Space Complexity: O(1) - one sum
+```
+
+<a id="19-hashing-faqs-q2-prefix-sum-and-first-position"></a>
+
+#### 2. Prefix sum and first position **T(N), S(N)**
+
+At position `i`, look for an earlier prefix `sum - k`. The earlier it is, the longer the part. So store only the **first** position of each prefix sum and never overwrite it.
+
+```javascript
+// Approach: Prefix sum and first position
+function longestWithSum(nums, k) {
+    const first = new Map([[0, -1]]);
+    let sum = 0, best = 0;
+    for (let i = 0; i < nums.length; i++) {
+        sum += nums[i];
+        if (first.has(sum - k)) best = Math.max(best, i - first.get(sum - k));
+        if (!first.has(sum)) first.set(sum, i);
+    }
+    return best;
+}
+
+console.log(longestWithSum([10, 5, 2, 7, 1, 9], 15));  // 4
+console.log(longestWithSum([-1, 1, 1], 1));  // 3
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - one entry per different prefix
+```
+
+```python
+# Approach: Prefix sum and first position
+def longest_with_sum(nums, k):
+    first = {0: -1}
+    total = best = 0
+    for i in range(len(nums)):
+        total += nums[i]
+        if total - k in first:
+            best = max(best, i - first[total - k])
+        if total not in first:
+            first[total] = i
+    return best
+
+print(longest_with_sum([10, 5, 2, 7, 1, 9], 15))  # 4
+print(longest_with_sum([-1, 1, 1], 1))  # 3
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - one entry per different prefix
+```
+
+> **Interview**
+>
+> If all numbers are positive or zero, a sliding window solves it in `O(N)` time with `O(1)` memory. Ask about negative numbers before you choose.
+
+> **Interactive animation:** `code 19-q2`
+
+3. Largest Subarray with Sum 0 (Core)
+
+Return the length of the longest contiguous part with sum `0`.
+
+```text
+[15, -2, 2, -8, 1, 7, 10, 23] -> 5   (-2, 2, -8, 1, 7)
+```
+
+<a id="19-hashing-faqs-q3-the-same-prefix-sum-twice"></a>
+
+#### 1. The same prefix sum twice **T(N), S(N)**
+
+If the prefix sum has the same value at two positions, everything between them adds up to `0`. Remember the first position of each prefix sum and measure the distance when it returns.
+
+```javascript
+// Approach: The same prefix sum twice
+function longestZeroSum(nums) {
+    const first = new Map([[0, -1]]);
+    let sum = 0, best = 0;
+    for (let i = 0; i < nums.length; i++) {
+        sum += nums[i];
+        if (first.has(sum)) best = Math.max(best, i - first.get(sum));
+        else first.set(sum, i);
+    }
+    return best;
+}
+
+console.log(longestZeroSum([15, -2, 2, -8, 1, 7, 10, 23]));  // 5
+console.log(longestZeroSum([1, 2, 3]));  // 0
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - one entry per different prefix
+```
+
+```python
+# Approach: The same prefix sum twice
+def longest_zero_sum(nums):
+    first = {0: -1}
+    total = best = 0
+    for i in range(len(nums)):
+        total += nums[i]
+        if total in first:
+            best = max(best, i - first[total])
+        else:
+            first[total] = i
+    return best
+
+print(longest_zero_sum([15, -2, 2, -8, 1, 7, 10, 23]))  # 5
+print(longest_zero_sum([1, 2, 3]))  # 0
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - one entry per different prefix
+```
+
+> **Interactive animation:** `code 19-q3`
+
+4. Count subarrays with given sum (Core)
+
+Return how many contiguous parts have the sum `k`.
+
+```text
+[1, 1, 1], k = 2 -> 2      [3, -3, 1, 1], k = 1 -> 3
+```
+
+<a id="19-hashing-faqs-q4-all-subarrays"></a>
+
+#### 1. All subarrays **T(N^2), S(1)**
+
+Extend from every start and count the hits.
+
+```javascript
+// Approach: All subarrays
+function countWithSum(nums, k) {
+    let count = 0;
+    for (let i = 0; i < nums.length; i++) {
+        let sum = 0;
+        for (let j = i; j < nums.length; j++) {
+            sum += nums[j];
+            if (sum === k) count++;
+        }
+    }
+    return count;
+}
+
+console.log(countWithSum([1, 1, 1], 2));  // 2
+console.log(countWithSum([3, -3, 1, 1], 1));  // 3
+
+// Time Complexity: O(N^2) - every start with every end
+// Space Complexity: O(1) - one sum
+```
+
+```python
+# Approach: All subarrays
+def count_with_sum(nums, k):
+    count = 0
+    for i in range(len(nums)):
+        total = 0
+        for j in range(i, len(nums)):
+            total += nums[j]
+            if total == k:
+                count += 1
+    return count
+
+print(count_with_sum([1, 1, 1], 2))  # 2
+print(count_with_sum([3, -3, 1, 1], 1))  # 3
+
+# Time Complexity: O(N^2) - every start with every end
+# Space Complexity: O(1) - one sum
+```
+
+<a id="19-hashing-faqs-q4-prefix-sum-and-count"></a>
+
+#### 2. Prefix sum and count **T(N), S(N)**
+
+Now every earlier prefix `sum - k` gives one more subarray, so store **how often** each prefix sum has appeared. Start with `{0: 1}` for the empty prefix.
+
+```javascript
+// Approach: Prefix sum and count
+function countWithSum(nums, k) {
+    const seen = new Map([[0, 1]]);
+    let sum = 0, count = 0;
+    for (const x of nums) {
+        sum += x;
+        count += seen.get(sum - k) ?? 0;
+        seen.set(sum, (seen.get(sum) ?? 0) + 1);
+    }
+    return count;
+}
+
+console.log(countWithSum([1, 1, 1], 2));  // 2
+console.log(countWithSum([3, -3, 1, 1], 1));  // 3
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - one entry per different prefix
+```
+
+```python
+# Approach: Prefix sum and count
+def count_with_sum(nums, k):
+    seen = {0: 1}
+    total = count = 0
+    for x in nums:
+        total += x
+        count += seen.get(total - k, 0)
+        seen[total] = seen.get(total, 0) + 1
+    return count
+
+print(count_with_sum([1, 1, 1], 2))  # 2
+print(count_with_sum([3, -3, 1, 1], 1))  # 3
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - one entry per different prefix
+```
+
+> **Interactive animation:** `code 19-q4`
+
+5. Count subarrays with given xor K (Pro)
+
+Return how many contiguous parts have the XOR `k`.
+
+```text
+[4, 2, 2, 6, 4], k = 6 -> 4
+```
+
+<a id="19-hashing-faqs-q5-prefix-xor-and-count"></a>
+
+#### 1. Prefix XOR and count **T(N), S(N)**
+
+Replace the sum by XOR. The part between two prefixes has the XOR `earlier ^ now`. We want this to be `k`, so `earlier = now ^ k`. Everything else stays the same.
+
+```javascript
+// Approach: Prefix XOR and count
+function countWithXor(nums, k) {
+    const seen = new Map([[0, 1]]);
+    let xor = 0, count = 0;
+    for (const x of nums) {
+        xor ^= x;
+        count += seen.get(xor ^ k) ?? 0;
+        seen.set(xor, (seen.get(xor) ?? 0) + 1);
+    }
+    return count;
+}
+
+console.log(countWithXor([4, 2, 2, 6, 4], 6));  // 4
+console.log(countWithXor([5, 6, 7, 8, 9], 5));  // 2
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - one entry per different prefix
+```
+
+```python
+# Approach: Prefix XOR and count
+def count_with_xor(nums, k):
+    seen = {0: 1}
+    xor = count = 0
+    for x in nums:
+        xor ^= x
+        count += seen.get(xor ^ k, 0)
+        seen[xor] = seen.get(xor, 0) + 1
+    return count
+
+print(count_with_xor([4, 2, 2, 6, 4], 6))  # 4
+print(count_with_xor([5, 6, 7, 8, 9], 5))  # 2
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - one entry per different prefix
+```
+
+> **Interactive animation:** `code 19-q5`
+
+<a id="unit-5"></a>
+
+## Unit 5 — Binary Search
+
+Halve the search space, in arrays, in matrices and in the range of possible answers.
+
+---
+
+<a id="20-binary-search-fundamentals"></a>
+
+## 20. Binary Search: Fundamentals
+
+### Theory
+
+Binary search looks at the middle and throws half of the candidates away. You need order, or more exactly: a yes/no question whose answer changes only once.
+
+- **Each step** `halves` <!-- great -->
+- **Total** `O(log N)` <!-- great -->
+- **Memory** `O(1)` <!-- great -->
+
+1. **Search space**: `low` to `high`, both included. It always contains the answer if there is one.
+2. **Middle**: `mid = low + floor((high - low) / 2)`. Written this way it cannot overflow in languages with fixed integers.
+3. **Move past the middle**: `low = mid + 1` or `high = mid - 1`. If you keep `mid`, the loop may never end.
+4. **End**: the loop stops when `low > high`. At that point `high` is the last "no" and `low` the first "yes".
+
+<a id="20-binary-search-fundamentals-the-one-picture-to-remember"></a>
+
+#### The one picture to remember
+
+```text
+question: nums[i] >= 5 ?
+
+index    0  1  2  3  4  5
+value    1  3  4  5  5  8
+answer   no no no YES YES YES
+                  ^
+                  low ends here: the first yes
+```
+
+Every binary search in this unit is this picture with a different question.
+
+> **Analogy** 📖
+>
+> **Picture it — guessing a number**
+>
+> "Think of a number from 1 to 100." You say 50, the other says "higher", and 50 numbers are gone at once. After 7 guesses you always have it.
+
+```javascript
+function firstYes(answers) {
+    // answers look like [false, false, true, true]
+    let low = 0, high = answers.length - 1;
+    while (low <= high) {
+        const mid = low + Math.floor((high - low) / 2);
+        if (answers[mid]) high = mid - 1;
+        else low = mid + 1;
+    }
+    return low;
+}
+
+console.log(firstYes([false, false, false, true, true]));  // 3
+```
+
+```python
+def first_yes(answers):
+    # answers look like [False, False, True, True]
+    low, high = 0, len(answers) - 1
+    while low <= high:
+        mid = low + (high - low) // 2
+        if answers[mid]:
+            high = mid - 1
+        else:
+            low = mid + 1
+    return low
+
+print(first_yes([False, False, False, True, True]))  # 3
+```
+
+> **Interactive animation:** `code 20-c1`
+
+> **Tip**
+>
+> Test every binary search with 1 and 2 items, and with a target smaller and larger than everything. Nearly all bugs show up there.
+
+> **Warning**
+>
+> Mixing the styles `low <= high` with `high = mid` creates an endless loop. Choose one style and stay with it.
+
+> **Key idea**
+>
+> Find a question that is "no" at first and "yes" from some point on. Then search for the first yes.
+
+### Questions
+
+1. Search X in sorted array (Basic)
+
+Return the index of `target` in the sorted array, or `-1`.
+
+```text
+[-1, 0, 3, 5, 9, 12], target 9 -> 4
+```
+
+<a id="20-binary-search-fundamentals-q1-iterative"></a>
+
+#### 1. Iterative **T(log N), S(1)**
+
+Compare with the middle. If the target is larger, everything up to the middle is too small. If it is smaller, everything from the middle on is too large.
+
+```javascript
+// Approach: Iterative
+function search(nums, target) {
+    let low = 0, high = nums.length - 1;
+    while (low <= high) {
+        const mid = low + Math.floor((high - low) / 2);
+        if (nums[mid] === target) return mid;
+        if (nums[mid] < target) low = mid + 1;
+        else high = mid - 1;
+    }
+    return -1;
+}
+
+console.log(search([-1, 0, 3, 5, 9, 12], 9));  // 4
+console.log(search([-1, 0, 3, 5, 9, 12], 2));  // -1
+
+// Time Complexity: O(log N) - the space halves in every step
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Iterative
+def search(nums, target):
+    low, high = 0, len(nums) - 1
+    while low <= high:
+        mid = low + (high - low) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+
+print(search([-1, 0, 3, 5, 9, 12], 9))  # 4
+print(search([-1, 0, 3, 5, 9, 12], 2))  # -1
+
+# Time Complexity: O(log N) - the space halves in every step
+# Space Complexity: O(1) - two borders
+```
+
+<a id="20-binary-search-fundamentals-q1-recursive"></a>
+
+#### 2. Recursive **T(log N), S(log N)**
+
+The borders become parameters. An empty space is the base case.
+
+```javascript
+// Approach: Recursive
+function search(nums, target, low = 0, high = nums.length - 1) {
+    if (low > high) return -1;
+    const mid = low + Math.floor((high - low) / 2);
+    if (nums[mid] === target) return mid;
+    if (nums[mid] < target) return search(nums, target, mid + 1, high);
+    return search(nums, target, low, mid - 1);
+}
+
+console.log(search([-1, 0, 3, 5, 9, 12], 9));  // 4
+console.log(search([-1, 0, 3, 5, 9, 12], 2));  // -1
+
+// Time Complexity: O(log N) - the space halves in every call
+// Space Complexity: O(log N) - one waiting call per step
+```
+
+```python
+# Approach: Recursive
+def search(nums, target, low=0, high=None):
+    if high is None:
+        high = len(nums) - 1
+    if low > high:
+        return -1
+    mid = low + (high - low) // 2
+    if nums[mid] == target:
+        return mid
+    if nums[mid] < target:
+        return search(nums, target, mid + 1, high)
+    return search(nums, target, low, mid - 1)
+
+print(search([-1, 0, 3, 5, 9, 12], 9))  # 4
+print(search([-1, 0, 3, 5, 9, 12], 2))  # -1
+
+# Time Complexity: O(log N) - the space halves in every call
+# Space Complexity: O(log N) - one waiting call per step
+```
+
+> **Interactive animation:** `code 20-q1`
+
+2. Lower Bound (Core)
+
+Return the first index with `nums[i] >= x`. If there is none, return the length of the array.
+
+```text
+[1, 2, 2, 3], x = 2 -> 1      x = 5 -> 4
+```
+
+<a id="20-binary-search-fundamentals-q2-first-yes"></a>
+
+#### 1. First yes **T(log N), S(1)**
+
+The question is `nums[i] >= x`. If the middle says yes, it may be the answer, so store it and look further left. If it says no, the answer is on the right.
+
+```javascript
+// Approach: First yes
+function lowerBound(nums, x) {
+    let low = 0, high = nums.length - 1, answer = nums.length;
+    while (low <= high) {
+        const mid = low + Math.floor((high - low) / 2);
+        if (nums[mid] >= x) {
+            answer = mid;
+            high = mid - 1;
+        } else {
+            low = mid + 1;
+        }
+    }
+    return answer;
+}
+
+console.log(lowerBound([1, 2, 2, 3], 2));  // 1
+console.log(lowerBound([1, 2, 2, 3], 5));  // 4
+
+// Time Complexity: O(log N) - the space halves in every step
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: First yes
+def lower_bound(nums, x):
+    low, high, answer = 0, len(nums) - 1, len(nums)
+    while low <= high:
+        mid = low + (high - low) // 2
+        if nums[mid] >= x:
+            answer = mid
+            high = mid - 1
+        else:
+            low = mid + 1
+    return answer
+
+print(lower_bound([1, 2, 2, 3], 2))  # 1
+print(lower_bound([1, 2, 2, 3], 5))  # 4
+
+# Time Complexity: O(log N) - the space halves in every step
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 20-q2`
+
+3. Upper Bound (Core)
+
+Return the first index with `nums[i] > x`. If there is none, return the length of the array.
+
+```text
+[1, 2, 2, 3], x = 2 -> 3
+```
+
+<a id="20-binary-search-fundamentals-q3-first-yes-with-a-strict-comparison"></a>
+
+#### 1. First yes, with a strict comparison **T(log N), S(1)**
+
+Only one sign changes compared with the lower bound: `>` instead of `>=`. So `upperBound - lowerBound` is the number of times `x` appears.
+
+```javascript
+// Approach: First yes, with a strict comparison
+function upperBound(nums, x) {
+    let low = 0, high = nums.length - 1, answer = nums.length;
+    while (low <= high) {
+        const mid = low + Math.floor((high - low) / 2);
+        if (nums[mid] > x) {
+            answer = mid;
+            high = mid - 1;
+        } else {
+            low = mid + 1;
+        }
+    }
+    return answer;
+}
+
+console.log(upperBound([1, 2, 2, 3], 2));  // 3
+console.log(upperBound([1, 2, 2, 3], 3));  // 4
+
+// Time Complexity: O(log N) - the space halves in every step
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: First yes, with a strict comparison
+def upper_bound(nums, x):
+    low, high, answer = 0, len(nums) - 1, len(nums)
+    while low <= high:
+        mid = low + (high - low) // 2
+        if nums[mid] > x:
+            answer = mid
+            high = mid - 1
+        else:
+            low = mid + 1
+    return answer
+
+print(upper_bound([1, 2, 2, 3], 2))  # 3
+print(upper_bound([1, 2, 2, 3], 3))  # 4
+
+# Time Complexity: O(log N) - the space halves in every step
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 20-q3`
+
+---
+
+<a id="21-binary-search-logic-building"></a>
+
+## 21. Binary Search: Logic Building
+
+### Theory
+
+The array is sorted, or sorted and then rotated. The work is to find the right yes/no question for the middle item.
+
+1. **Bounds**: insert position, floor, ceil, first, last and count are all lower or upper bound.
+2. **Rotated arrays**: at least one half around the middle is sorted normally. Find out which one, and check whether the target lies in it.
+3. **Minimum of a rotated array**: it is in the half that is **not** sorted, or it is the first item of the sorted half.
+4. **Pairs**: when everything appears twice, the position of a pair (even, odd) tells you on which side the single item is.
+
+> **Analogy** 📖
+>
+> **Picture it — a clock**
+>
+> A rotated array is like the hours starting at 9: 9, 10, 11, 12, 1, 2, 3. The order breaks at exactly one place. Cut anywhere, and one side of the cut has no break.
+
+```javascript
+function sortedHalf(nums) {
+    const mid = Math.floor((nums.length - 1) / 2);
+    return nums[0] <= nums[mid] ? "left" : "right";
+}
+
+console.log(sortedHalf([4, 5, 6, 7, 0, 1]));  // left
+console.log(sortedHalf([7, 0, 1, 2, 4, 5]));  // right
+```
+
+```python
+def sorted_half(nums):
+    mid = (len(nums) - 1) // 2
+    return "left" if nums[0] <= nums[mid] else "right"
+
+print(sorted_half([4, 5, 6, 7, 0, 1]))  # left
+print(sorted_half([7, 0, 1, 2, 4, 5]))  # right
+```
+
+> **Interactive animation:** `code 21-c1`
+
+> **Tip**
+>
+> In a rotated array, first decide which half is sorted, and only then ask where the target is. Doing both at once leads to confusion.
+
+> **Warning**
+>
+> Duplicates can hide the break: with `[3, 1, 3, 3, 3]` you cannot see which half is sorted. Then you can only drop one item from each side.
+
+> **Key idea**
+>
+> Always ask: what can I say for sure about one of the two halves?
+
+### Questions
+
+1. Search insert position (Basic)
+
+Return the index of `target`, or the index where it must be inserted to keep the order.
+
+```text
+[1, 3, 5, 6], target 5 -> 2      target 2 -> 1      target 7 -> 4
+```
+
+<a id="21-binary-search-logic-building-q1-this-is-the-lower-bound"></a>
+
+#### 1. This is the lower bound **T(log N), S(1)**
+
+The insert position is the first item that is not smaller than the target. When the loop ends, `low` points exactly there, so no extra variable is needed.
+
+```javascript
+// Approach: This is the lower bound
+function searchInsert(nums, target) {
+    let low = 0, high = nums.length - 1;
+    while (low <= high) {
+        const mid = low + Math.floor((high - low) / 2);
+        if (nums[mid] < target) low = mid + 1;
+        else high = mid - 1;
+    }
+    return low;
+}
+
+console.log(searchInsert([1, 3, 5, 6], 5));  // 2
+console.log(searchInsert([1, 3, 5, 6], 2));  // 1
+console.log(searchInsert([1, 3, 5, 6], 7));  // 4
+
+// Time Complexity: O(log N) - the space halves in every step
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: This is the lower bound
+def search_insert(nums, target):
+    low, high = 0, len(nums) - 1
+    while low <= high:
+        mid = low + (high - low) // 2
+        if nums[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return low
+
+print(search_insert([1, 3, 5, 6], 5))  # 2
+print(search_insert([1, 3, 5, 6], 2))  # 1
+print(search_insert([1, 3, 5, 6], 7))  # 4
+
+# Time Complexity: O(log N) - the space halves in every step
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 21-q1`
+
+2. Floor and Ceil in Sorted Array (Core)
+
+The floor is the largest item `<= x`, the ceil is the smallest item `>= x`. Return both, with `-1` for a missing one.
+
+```text
+[3, 4, 7, 8, 10], x = 5 -> [4, 7]      x = 8 -> [8, 8]
+```
+
+<a id="21-binary-search-logic-building-q2-one-search-for-both"></a>
+
+#### 1. One search for both **T(log N), S(1)**
+
+Every item that you look at is a candidate for one side. If it is smaller than `x`, it is the best floor so far; if it is larger, the best ceil so far. If you hit `x` itself, it is both.
+
+```javascript
+// Approach: One search for both
+function floorAndCeil(nums, x) {
+    let low = 0, high = nums.length - 1;
+    let floor = -1, ceil = -1;
+    while (low <= high) {
+        const mid = low + Math.floor((high - low) / 2);
+        if (nums[mid] === x) return [x, x];
+        if (nums[mid] < x) {
+            floor = nums[mid];
+            low = mid + 1;
+        } else {
+            ceil = nums[mid];
+            high = mid - 1;
+        }
+    }
+    return [floor, ceil];
+}
+
+console.log(floorAndCeil([3, 4, 7, 8, 10], 5));  // [ 4, 7 ]
+console.log(floorAndCeil([3, 4, 7, 8, 10], 8));  // [ 8, 8 ]
+console.log(floorAndCeil([3, 4, 7], 9));  // [ 7, -1 ]
+
+// Time Complexity: O(log N) - the space halves in every step
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: One search for both
+def floor_and_ceil(nums, x):
+    low, high = 0, len(nums) - 1
+    floor = ceil = -1
+    while low <= high:
+        mid = low + (high - low) // 2
+        if nums[mid] == x:
+            return [x, x]
+        if nums[mid] < x:
+            floor = nums[mid]
+            low = mid + 1
+        else:
+            ceil = nums[mid]
+            high = mid - 1
+    return [floor, ceil]
+
+print(floor_and_ceil([3, 4, 7, 8, 10], 5))  # [4, 7]
+print(floor_and_ceil([3, 4, 7, 8, 10], 8))  # [8, 8]
+print(floor_and_ceil([3, 4, 7], 9))  # [7, -1]
+
+# Time Complexity: O(log N) - the space halves in every step
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 21-q2`
+
+3. First and last occurrence (Core)
+
+Return the first and the last index of `target` in the sorted array, or `[-1, -1]`.
+
+```text
+[5, 7, 7, 8, 8, 8, 10], target 8 -> [3, 5]
+```
+
+<a id="21-binary-search-logic-building-q3-two-searches-that-do-not-stop"></a>
+
+#### 1. Two searches that do not stop **T(log N), S(1)**
+
+When you find the target, do not stop. For the first index continue on the left, for the last one on the right. Always remember the last hit.
+
+```javascript
+// Approach: Two searches that do not stop
+function firstAndLast(nums, target) {
+    const find = (goLeft) => {
+        let low = 0, high = nums.length - 1, hit = -1;
+        while (low <= high) {
+            const mid = low + Math.floor((high - low) / 2);
+            if (nums[mid] === target) {
+                hit = mid;
+                if (goLeft) high = mid - 1;
+                else low = mid + 1;
+            } else if (nums[mid] < target) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        return hit;
+    };
+    return [find(true), find(false)];
+}
+
+console.log(firstAndLast([5, 7, 7, 8, 8, 8, 10], 8));  // [ 3, 5 ]
+console.log(firstAndLast([5, 7, 7, 8], 6));  // [ -1, -1 ]
+
+// Time Complexity: O(log N) - two binary searches
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Two searches that do not stop
+def first_and_last(nums, target):
+    def find(go_left):
+        low, high, hit = 0, len(nums) - 1, -1
+        while low <= high:
+            mid = low + (high - low) // 2
+            if nums[mid] == target:
+                hit = mid
+                if go_left:
+                    high = mid - 1
+                else:
+                    low = mid + 1
+            elif nums[mid] < target:
+                low = mid + 1
+            else:
+                high = mid - 1
+        return hit
+
+    return [find(True), find(False)]
+
+print(first_and_last([5, 7, 7, 8, 8, 8, 10], 8))  # [3, 5]
+print(first_and_last([5, 7, 7, 8], 6))  # [-1, -1]
+
+# Time Complexity: O(log N) - two binary searches
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 21-q3`
+
+4. Search in rotated sorted array-I (Core)
+
+A sorted array with different values was rotated. Return the index of `target`, or `-1`.
+
+```text
+[4, 5, 6, 7, 0, 1, 2], target 0 -> 4
+```
+
+<a id="21-binary-search-logic-building-q4-find-the-sorted-half"></a>
+
+#### 1. Find the sorted half **T(log N), S(1)**
+
+Compare `nums[low]` with `nums[mid]` to see which half is sorted. In a sorted half you can check with two comparisons whether the target is inside. If yes, go there; if no, go to the other half.
+
+```javascript
+// Approach: Find the sorted half
+function searchRotated(nums, target) {
+    let low = 0, high = nums.length - 1;
+    while (low <= high) {
+        const mid = low + Math.floor((high - low) / 2);
+        if (nums[mid] === target) return mid;
+        if (nums[low] <= nums[mid]) {
+            // left half is sorted
+            if (nums[low] <= target && target < nums[mid]) high = mid - 1;
+            else low = mid + 1;
+        } else {
+            // right half is sorted
+            if (nums[mid] < target && target <= nums[high]) low = mid + 1;
+            else high = mid - 1;
+        }
+    }
+    return -1;
+}
+
+console.log(searchRotated([4, 5, 6, 7, 0, 1, 2], 0));  // 4
+console.log(searchRotated([4, 5, 6, 7, 0, 1, 2], 3));  // -1
+
+// Time Complexity: O(log N) - the space halves in every step
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Find the sorted half
+def search_rotated(nums, target):
+    low, high = 0, len(nums) - 1
+    while low <= high:
+        mid = low + (high - low) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[low] <= nums[mid]:
+            # left half is sorted
+            if nums[low] <= target < nums[mid]:
+                high = mid - 1
+            else:
+                low = mid + 1
+        else:
+            # right half is sorted
+            if nums[mid] < target <= nums[high]:
+                low = mid + 1
+            else:
+                high = mid - 1
+    return -1
+
+print(search_rotated([4, 5, 6, 7, 0, 1, 2], 0))  # 4
+print(search_rotated([4, 5, 6, 7, 0, 1, 2], 3))  # -1
+
+# Time Complexity: O(log N) - the space halves in every step
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 21-q4`
+
+5. Search in rotated sorted array-II (Core)
+
+Now values may repeat. Return whether `target` is in the array.
+
+```text
+[2, 5, 6, 0, 0, 1, 2], target 0 -> true
+```
+
+<a id="21-binary-search-logic-building-q5-shrink-when-the-ends-are-equal"></a>
+
+#### 1. Shrink when the ends are equal **T(log N), S(1)**
+
+Only one case is new. If `nums[low]`, `nums[mid]` and `nums[high]` are all equal, you cannot see which half is sorted. The middle is not the target, so the two ends are not either: drop both and continue.
+
+```javascript
+// Approach: Shrink when the ends are equal
+function existsRotated(nums, target) {
+    let low = 0, high = nums.length - 1;
+    while (low <= high) {
+        const mid = low + Math.floor((high - low) / 2);
+        if (nums[mid] === target) return true;
+        if (nums[low] === nums[mid] && nums[mid] === nums[high]) {
+            low++;
+            high--;
+        } else if (nums[low] <= nums[mid]) {
+            if (nums[low] <= target && target < nums[mid]) high = mid - 1;
+            else low = mid + 1;
+        } else {
+            if (nums[mid] < target && target <= nums[high]) low = mid + 1;
+            else high = mid - 1;
+        }
+    }
+    return false;
+}
+
+console.log(existsRotated([3, 1, 3, 3, 3], 1));  // true
+console.log(existsRotated([2, 5, 6, 0, 0, 1, 2], 3));  // false
+
+// Time Complexity: O(log N) - on average; O(N) if almost all items are equal
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Shrink when the ends are equal
+def exists_rotated(nums, target):
+    low, high = 0, len(nums) - 1
+    while low <= high:
+        mid = low + (high - low) // 2
+        if nums[mid] == target:
+            return True
+        if nums[low] == nums[mid] == nums[high]:
+            low += 1
+            high -= 1
+        elif nums[low] <= nums[mid]:
+            if nums[low] <= target < nums[mid]:
+                high = mid - 1
+            else:
+                low = mid + 1
+        else:
+            if nums[mid] < target <= nums[high]:
+                low = mid + 1
+            else:
+                high = mid - 1
+    return False
+
+print(exists_rotated([3, 1, 3, 3, 3], 1))  # True
+print(exists_rotated([2, 5, 6, 0, 0, 1, 2], 3))  # False
+
+# Time Complexity: O(log N) - on average; O(N) if almost all items are equal
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 21-q5`
+
+6. Find minimum in Rotated Sorted Array (Core)
+
+A sorted array with different values was rotated. Return its smallest item.
+
+```text
+[4, 5, 6, 7, 0, 1, 2] -> 0
+```
+
+<a id="21-binary-search-logic-building-q6-take-the-first-item-of-the-sorted-half"></a>
+
+#### 1. Take the first item of the sorted half **T(log N), S(1)**
+
+In every step one half is sorted, and its smallest item is its first one. Compare it with the best value, and then this half is finished. Continue in the other half.
+
+```javascript
+// Approach: Take the first item of the sorted half
+function findMin(nums) {
+    let low = 0, high = nums.length - 1, best = Infinity;
+    while (low <= high) {
+        const mid = low + Math.floor((high - low) / 2);
+        if (nums[low] <= nums[mid]) {
+            best = Math.min(best, nums[low]);
+            low = mid + 1;
+        } else {
+            best = Math.min(best, nums[mid]);
+            high = mid - 1;
+        }
+    }
+    return best;
+}
+
+console.log(findMin([4, 5, 6, 7, 0, 1, 2]));  // 0
+console.log(findMin([1, 2, 3]));  // 1
+
+// Time Complexity: O(log N) - the space halves in every step
+// Space Complexity: O(1) - two borders and the best value
+```
+
+```python
+# Approach: Take the first item of the sorted half
+def find_min(nums):
+    low, high, best = 0, len(nums) - 1, float("inf")
+    while low <= high:
+        mid = low + (high - low) // 2
+        if nums[low] <= nums[mid]:
+            best = min(best, nums[low])
+            low = mid + 1
+        else:
+            best = min(best, nums[mid])
+            high = mid - 1
+    return best
+
+print(find_min([4, 5, 6, 7, 0, 1, 2]))  # 0
+print(find_min([1, 2, 3]))  # 1
+
+# Time Complexity: O(log N) - the space halves in every step
+# Space Complexity: O(1) - two borders and the best value
+```
+
+> **Interactive animation:** `code 21-q6`
+
+7. Find out how many times the array is rotated (Core)
+
+A sorted array with different values was rotated to the right `k` times. Return `k`.
+
+```text
+[4, 5, 6, 7, 0, 1, 2] -> 4
+```
+
+<a id="21-binary-search-logic-building-q7-the-index-of-the-minimum"></a>
+
+#### 1. The index of the minimum **T(log N), S(1)**
+
+Before the rotation the minimum was at index `0`. Every rotation moved it one place to the right. So its index **is** the number of rotations. Compare the middle with the last item: if it is larger, the break is on the right.
+
+```javascript
+// Approach: The index of the minimum
+function countRotations(nums) {
+    let low = 0, high = nums.length - 1;
+    while (low < high) {
+        const mid = low + Math.floor((high - low) / 2);
+        if (nums[mid] > nums[high]) low = mid + 1;
+        else high = mid;
+    }
+    return low;
+}
+
+console.log(countRotations([4, 5, 6, 7, 0, 1, 2]));  // 4
+console.log(countRotations([1, 2, 3]));  // 0
+
+// Time Complexity: O(log N) - the space halves in every step
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: The index of the minimum
+def count_rotations(nums):
+    low, high = 0, len(nums) - 1
+    while low < high:
+        mid = low + (high - low) // 2
+        if nums[mid] > nums[high]:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+
+print(count_rotations([4, 5, 6, 7, 0, 1, 2]))  # 4
+print(count_rotations([1, 2, 3]))  # 0
+
+# Time Complexity: O(log N) - the space halves in every step
+# Space Complexity: O(1) - two borders
+```
+
+> **Tip**
+>
+> This version keeps `mid` with `high = mid`, so its loop condition must be `low < high`. Both changes belong together.
+
+> **Interactive animation:** `code 21-q7`
+
+8. Single element in sorted array (Core)
+
+Every item of the sorted array appears twice, except one. Return that one.
+
+```text
+[1, 1, 2, 3, 3, 4, 4] -> 2
+```
+
+<a id="21-binary-search-logic-building-q8-xor-everything"></a>
+
+#### 1. XOR everything **T(N), S(1)**
+
+Pairs cancel. This works for any order, so it does not use that the array is sorted.
+
+```javascript
+// Approach: XOR everything
+function singleElement(nums) {
+    let xor = 0;
+    for (const x of nums) xor ^= x;
+    return xor;
+}
+
+console.log(singleElement([1, 1, 2, 3, 3, 4, 4]));  // 2
+console.log(singleElement([5]));  // 5
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - one number
+```
+
+```python
+# Approach: XOR everything
+def single_element(nums):
+    xor = 0
+    for x in nums:
+        xor ^= x
+    return xor
+
+print(single_element([1, 1, 2, 3, 3, 4, 4]))  # 2
+print(single_element([5]))  # 5
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - one number
+```
+
+<a id="21-binary-search-logic-building-q8-check-the-pair-position"></a>
+
+#### 2. Check the pair position **T(log N), S(1)**
+
+Before the single item, pairs sit at `(even, odd)`. After it, everything is shifted and pairs sit at `(odd, even)`. Move `mid` to an even index and look at its right neighbour. If they are equal, the order is still fine up to here, so the single item is on the right.
+
+```javascript
+// Approach: Check the pair position
+function singleElement(nums) {
+    let low = 0, high = nums.length - 1;
+    while (low < high) {
+        let mid = low + Math.floor((high - low) / 2);
+        if (mid % 2 === 1) mid--;
+        if (nums[mid] === nums[mid + 1]) low = mid + 2;
+        else high = mid;
+    }
+    return nums[low];
+}
+
+console.log(singleElement([1, 1, 2, 3, 3, 4, 4]));  // 2
+console.log(singleElement([5]));  // 5
+
+// Time Complexity: O(log N) - the space halves in every step
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Check the pair position
+def single_element(nums):
+    low, high = 0, len(nums) - 1
+    while low < high:
+        mid = low + (high - low) // 2
+        if mid % 2 == 1:
+            mid -= 1
+        if nums[mid] == nums[mid + 1]:
+            low = mid + 2
+        else:
+            high = mid
+    return nums[low]
+
+print(single_element([1, 1, 2, 3, 3, 4, 4]))  # 2
+print(single_element([5]))  # 5
+
+# Time Complexity: O(log N) - the space halves in every step
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 21-q8`
+
+9. Count Occurrences in a Sorted Array (Core)
+
+Return how many times `target` appears in the sorted array.
+
+```text
+[2, 4, 4, 4, 7], target 4 -> 3
+```
+
+<a id="21-binary-search-logic-building-q9-upper-bound-minus-lower-bound"></a>
+
+#### 1. Upper bound minus lower bound **T(log N), S(1)**
+
+All copies stand together. The lower bound is the index of the first one, the upper bound is the index behind the last one. The difference is the count, and it is `0` if the target is missing.
+
+```javascript
+// Approach: Upper bound minus lower bound
+function countOccurrences(nums, target) {
+    const firstWhere = (test) => {
+        let low = 0, high = nums.length - 1;
+        while (low <= high) {
+            const mid = low + Math.floor((high - low) / 2);
+            if (test(nums[mid])) high = mid - 1;
+            else low = mid + 1;
+        }
+        return low;
+    };
+    return firstWhere((x) => x > target) - firstWhere((x) => x >= target);
+}
+
+console.log(countOccurrences([2, 4, 4, 4, 7], 4));  // 3
+console.log(countOccurrences([2, 4, 4, 4, 7], 5));  // 0
+
+// Time Complexity: O(log N) - two binary searches
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Upper bound minus lower bound
+def count_occurrences(nums, target):
+    def first_where(test):
+        low, high = 0, len(nums) - 1
+        while low <= high:
+            mid = low + (high - low) // 2
+            if test(nums[mid]):
+                high = mid - 1
+            else:
+                low = mid + 1
+        return low
+
+    return first_where(lambda x: x > target) - first_where(lambda x: x >= target)
+
+print(count_occurrences([2, 4, 4, 4, 7], 4))  # 3
+print(count_occurrences([2, 4, 4, 4, 7], 5))  # 0
+
+# Time Complexity: O(log N) - two binary searches
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 21-q9`
+
+---
+
+<a id="22-on-answers"></a>
+
+## 22. On answers
+
+### Theory
+
+Here you do not search in an array. You search in the **range of possible answers**: guess an answer, check it with a simple loop, and halve the range.
+
+1. **Recognise it**: "the smallest speed / capacity / number of days such that ... is possible".
+2. **Range**: the smallest and the largest answer that could make sense.
+3. **Check**: `isPossible(x)`, usually one greedy pass over the array.
+4. **Monotone**: if `x` works, everything larger works too. Without this property binary search is wrong.
+
+```text
+Koko eats at speed s, 8 hours allowed
+
+speed      1   2   3   4   5   6 ...
+hours     27  15  10   8   8   6
+possible   no  no  no YES YES YES
+                       ^ the answer: the first yes
+```
+
+> **Analogy** 📖
+>
+> **Picture it — tuning a tap**
+>
+> You want the smallest opening that fills the bucket in time. You do not calculate it. You try half open, see that it is enough, try a quarter, see that it is too little, and so on.
+
+```javascript
+function smallestSquareAtLeast(target) {
+    let low = 0, high = target;
+    while (low <= high) {
+        const mid = Math.floor((low + high) / 2);
+        const possible = mid * mid >= target;
+        if (possible) high = mid - 1;
+        else low = mid + 1;
+    }
+    return low;
+}
+
+console.log(smallestSquareAtLeast(20));  // 5
+```
+
+```python
+def smallest_square_at_least(target):
+    low, high = 0, target
+    while low <= high:
+        mid = (low + high) // 2
+        possible = mid * mid >= target
+        if possible:
+            high = mid - 1
+        else:
+            low = mid + 1
+    return low
+
+print(smallest_square_at_least(20))  # 5
+```
+
+> **Interactive animation:** `code 22-c1`
+
+> **Tip**
+>
+> Write the check function first and test it alone. The binary search around it is always the same six lines.
+
+> **Warning**
+>
+> Choose the lower limit carefully. In "ship packages" and "allocate books" it is the **largest single item**, because that item must fit somewhere.
+
+> **Key idea**
+>
+> Smallest x that works: search the first yes. Largest x that works: search the last yes.
+
+### Questions
+
+1. Find square root of a number (Core)
+
+Return the square root of `n`, rounded down, without using a square root function.
+
+```text
+n = 28 -> 5      n = 36 -> 6
+```
+
+<a id="22-on-answers-q1-largest-number-whose-square-fits"></a>
+
+#### 1. Largest number whose square fits **T(log N), S(1)**
+
+The question is `mid * mid <= n`. It is yes at first and no from some point on, so search the **last** yes. When the loop ends, `high` points to it.
+
+```javascript
+// Approach: Largest number whose square fits
+function squareRoot(n) {
+    let low = 1, high = n;
+    while (low <= high) {
+        const mid = Math.floor((low + high) / 2);
+        if (mid * mid <= n) low = mid + 1;
+        else high = mid - 1;
+    }
+    return high;
+}
+
+console.log(squareRoot(28));  // 5
+console.log(squareRoot(36));  // 6
+
+// Time Complexity: O(log N) - the range halves in every step
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Largest number whose square fits
+def square_root(n):
+    low, high = 1, n
+    while low <= high:
+        mid = (low + high) // 2
+        if mid * mid <= n:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return high
+
+print(square_root(28))  # 5
+print(square_root(36))  # 6
+
+# Time Complexity: O(log N) - the range halves in every step
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 22-q1`
+
+2. Find Nth root of a number (Core)
+
+Return the whole number `x` with `x^n = m`, or `-1` if there is none.
+
+```text
+n = 3, m = 27 -> 3      n = 4, m = 69 -> -1
+```
+
+<a id="22-on-answers-q2-search-the-base"></a>
+
+#### 1. Search the base **T(N log M), S(1)**
+
+Compare `mid^n` with `m`. Stop multiplying as soon as the product is larger than `m`: the result is already clear, and the number cannot overflow.
+
+```javascript
+// Approach: Search the base
+function nthRoot(n, m) {
+    let low = 1, high = m;
+    while (low <= high) {
+        const mid = Math.floor((low + high) / 2);
+        let power = 1;
+        for (let i = 0; i < n && power <= m; i++) power *= mid;
+        if (power === m) return mid;
+        if (power < m) low = mid + 1;
+        else high = mid - 1;
+    }
+    return -1;
+}
+
+console.log(nthRoot(3, 27));  // 3
+console.log(nthRoot(4, 69));  // -1
+
+// Time Complexity: O(N log M) - a power calculation in each step
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Search the base
+def nth_root(n, m):
+    low, high = 1, m
+    while low <= high:
+        mid = (low + high) // 2
+        power = 1
+        for _ in range(n):
+            power *= mid
+            if power > m:
+                break
+        if power == m:
+            return mid
+        if power < m:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+
+print(nth_root(3, 27))  # 3
+print(nth_root(4, 69))  # -1
+
+# Time Complexity: O(N log M) - a power calculation in each step
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 22-q2`
+
+3. Find the smallest divisor (Core)
+
+Divide each item by a divisor `d` and round **up**. Return the smallest `d` so that the sum of the results is at most `limit`.
+
+```text
+[1, 2, 5, 9], limit 6 -> 5   (1 + 1 + 1 + 2 = 5)
+```
+
+<a id="22-on-answers-q3-search-the-divisor"></a>
+
+#### 1. Search the divisor **T(N log M), S(1)**
+
+A larger divisor makes the sum smaller, so the check is monotone. The range goes from `1` to the largest item: with that divisor every result is `1`.
+
+```javascript
+// Approach: Search the divisor
+function smallestDivisor(nums, limit) {
+    let low = 1, high = Math.max(...nums);
+    while (low <= high) {
+        const d = Math.floor((low + high) / 2);
+        let sum = 0;
+        for (const x of nums) sum += Math.ceil(x / d);
+        if (sum <= limit) high = d - 1;
+        else low = d + 1;
+    }
+    return low;
+}
+
+console.log(smallestDivisor([1, 2, 5, 9], 6));  // 5
+console.log(smallestDivisor([44, 22, 33, 11, 1], 5));  // 44
+
+// Time Complexity: O(N log M) - one pass per guess, m is the largest item
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Search the divisor
+def smallest_divisor(nums, limit):
+    low, high = 1, max(nums)
+    while low <= high:
+        d = (low + high) // 2
+        total = 0
+        for x in nums:
+            total += (x + d - 1) // d
+        if total <= limit:
+            high = d - 1
+        else:
+            low = d + 1
+    return low
+
+print(smallest_divisor([1, 2, 5, 9], 6))  # 5
+print(smallest_divisor([44, 22, 33, 11, 1], 5))  # 44
+
+# Time Complexity: O(N log M) - one pass per guess, m is the largest item
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 22-q3`
+
+4. Koko eating bananas (Pro)
+
+Koko eats `s` bananas per hour from one pile. If the pile has fewer, she waits until the hour is over. Return the smallest speed that finishes all piles in `h` hours.
+
+```text
+piles [3, 6, 7, 11], h = 8 -> 4
+```
+
+<a id="22-on-answers-q4-try-every-speed"></a>
+
+#### 1. Try every speed **T(N * M), S(1)**
+
+Start with speed 1 and calculate the hours. The first speed that is fast enough is the answer.
+
+```javascript
+// Approach: Try every speed
+function minSpeed(piles, h) {
+    for (let speed = 1; ; speed++) {
+        let hours = 0;
+        for (const p of piles) hours += Math.ceil(p / speed);
+        if (hours <= h) return speed;
+    }
+}
+
+console.log(minSpeed([3, 6, 7, 11], 8));  // 4
+console.log(minSpeed([30, 11, 23, 4, 20], 5));  // 30
+
+// Time Complexity: O(N * M) - one pass per speed, m is the largest pile
+// Space Complexity: O(1) - two numbers
+```
+
+```python
+# Approach: Try every speed
+def min_speed(piles, h):
+    speed = 1
+    while True:
+        hours = 0
+        for p in piles:
+            hours += (p + speed - 1) // speed
+        if hours <= h:
+            return speed
+        speed += 1
+
+print(min_speed([3, 6, 7, 11], 8))  # 4
+print(min_speed([30, 11, 23, 4, 20], 5))  # 30
+
+# Time Complexity: O(N * M) - one pass per speed, m is the largest pile
+# Space Complexity: O(1) - two numbers
+```
+
+<a id="22-on-answers-q4-search-the-speed"></a>
+
+#### 2. Search the speed **T(N log M), S(1)**
+
+Faster eating never needs more hours. So the speeds are "too slow" at first and "fast enough" from some point on. A speed above the largest pile never helps, because each pile costs at least one hour.
+
+```javascript
+// Approach: Search the speed
+function minSpeed(piles, h) {
+    let low = 1, high = Math.max(...piles);
+    while (low <= high) {
+        const speed = Math.floor((low + high) / 2);
+        let hours = 0;
+        for (const p of piles) hours += Math.ceil(p / speed);
+        if (hours <= h) high = speed - 1;
+        else low = speed + 1;
+    }
+    return low;
+}
+
+console.log(minSpeed([3, 6, 7, 11], 8));  // 4
+console.log(minSpeed([30, 11, 23, 4, 20], 5));  // 30
+
+// Time Complexity: O(N log M) - one pass per guess, m is the largest pile
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Search the speed
+def min_speed(piles, h):
+    low, high = 1, max(piles)
+    while low <= high:
+        speed = (low + high) // 2
+        hours = 0
+        for p in piles:
+            hours += (p + speed - 1) // speed
+        if hours <= h:
+            high = speed - 1
+        else:
+            low = speed + 1
+    return low
+
+print(min_speed([3, 6, 7, 11], 8))  # 4
+print(min_speed([30, 11, 23, 4, 20], 5))  # 30
+
+# Time Complexity: O(N log M) - one pass per guess, m is the largest pile
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 22-q4`
+
+5. Minimum days to make M bouquets (Pro)
+
+Flower `i` blooms on day `bloom[i]`. A bouquet needs `k` **neighbouring** flowers that bloom. Return the first day on which you can make `m` bouquets, or `-1`.
+
+```text
+bloom [1, 10, 3, 10, 2], m = 3, k = 1 -> 3
+```
+
+<a id="22-on-answers-q5-search-the-day"></a>
+
+#### 1. Search the day **T(N log D), S(1)**
+
+For a given day, count flowers in a row and take a bouquet whenever `k` are together. Later days only add flowers, so the check is monotone. If there are fewer than `m * k` flowers, no day can work.
+
+```javascript
+// Approach: Search the day
+function minDays(bloom, m, k) {
+    if (m * k > bloom.length) return -1;
+    let low = Math.min(...bloom), high = Math.max(...bloom);
+    while (low <= high) {
+        const day = Math.floor((low + high) / 2);
+        let bouquets = 0, row = 0;
+        for (const b of bloom) {
+            row = b <= day ? row + 1 : 0;
+            if (row === k) { bouquets++; row = 0; }
+        }
+        if (bouquets >= m) high = day - 1;
+        else low = day + 1;
+    }
+    return low;
+}
+
+console.log(minDays([1, 10, 3, 10, 2], 3, 1));  // 3
+console.log(minDays([1, 10, 3, 10, 2], 3, 2));  // -1
+console.log(minDays([7, 7, 7, 7, 12, 7, 7], 2, 3));  // 12
+
+// Time Complexity: O(N log D) - one pass per guess, d is the largest day
+// Space Complexity: O(1) - two borders and two counters
+```
+
+```python
+# Approach: Search the day
+def min_days(bloom, m, k):
+    if m * k > len(bloom):
+        return -1
+    low, high = min(bloom), max(bloom)
+    while low <= high:
+        day = (low + high) // 2
+        bouquets = row = 0
+        for b in bloom:
+            row = row + 1 if b <= day else 0
+            if row == k:
+                bouquets += 1
+                row = 0
+        if bouquets >= m:
+            high = day - 1
+        else:
+            low = day + 1
+    return low
+
+print(min_days([1, 10, 3, 10, 2], 3, 1))  # 3
+print(min_days([1, 10, 3, 10, 2], 3, 2))  # -1
+print(min_days([7, 7, 7, 7, 12, 7, 7], 2, 3))  # 12
+
+# Time Complexity: O(N log D) - one pass per guess, d is the largest day
+# Space Complexity: O(1) - two borders and two counters
+```
+
+> **Interactive animation:** `code 22-q5`
+
+6. Capacity to Ship Packages Within D Days (Pro)
+
+Packages must be shipped in the given order. Each day the ship is loaded once, up to its capacity. Return the smallest capacity that ships everything in `d` days.
+
+```text
+[1, 2, 3, 4, 5], d = 2 -> 9   (1+2+3 | 4+5)
+```
+
+<a id="22-on-answers-q6-search-the-capacity"></a>
+
+#### 1. Search the capacity **T(N log S), S(1)**
+
+Load packages until the next one does not fit, then start a new day. The capacity must be at least the heaviest package, and the total weight always works in one day.
+
+```javascript
+// Approach: Search the capacity
+function shipCapacity(weights, d) {
+    let low = Math.max(...weights), high = weights.reduce((a, b) => a + b, 0);
+    while (low <= high) {
+        const cap = Math.floor((low + high) / 2);
+        let days = 1, load = 0;
+        for (const w of weights) {
+            if (load + w > cap) { days++; load = 0; }
+            load += w;
+        }
+        if (days <= d) high = cap - 1;
+        else low = cap + 1;
+    }
+    return low;
+}
+
+console.log(shipCapacity([1, 2, 3, 4, 5], 2));  // 9
+console.log(shipCapacity([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5));  // 15
+
+// Time Complexity: O(N log S) - one pass per guess, s is the sum of all weights
+// Space Complexity: O(1) - two borders and two counters
+```
+
+```python
+# Approach: Search the capacity
+def ship_capacity(weights, d):
+    low, high = max(weights), sum(weights)
+    while low <= high:
+        cap = (low + high) // 2
+        days, load = 1, 0
+        for w in weights:
+            if load + w > cap:
+                days += 1
+                load = 0
+            load += w
+        if days <= d:
+            high = cap - 1
+        else:
+            low = cap + 1
+    return low
+
+print(ship_capacity([1, 2, 3, 4, 5], 2))  # 9
+print(ship_capacity([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5))  # 15
+
+# Time Complexity: O(N log S) - one pass per guess, s is the sum of all weights
+# Space Complexity: O(1) - two borders and two counters
+```
+
+> **Interactive animation:** `code 22-q6`
+
+7. Kth Missing Positive Number (Pro)
+
+The sorted array `nums` has different positive numbers. Return the `k`-th positive number that is **not** in it.
+
+```text
+[2, 3, 4, 7, 11], k = 5 -> 9   (missing: 1, 5, 6, 8, 9)
+```
+
+<a id="22-on-answers-q7-push-k-to-the-right"></a>
+
+#### 1. Push k to the right **T(N), S(1)**
+
+Without any numbers the answer is `k`. Every number that is not larger than the current answer takes one place, so the answer moves one step further.
+
+```javascript
+// Approach: Push k to the right
+function kthMissing(nums, k) {
+    for (const x of nums) {
+        if (x <= k) k++;
+        else break;
+    }
+    return k;
+}
+
+console.log(kthMissing([2, 3, 4, 7, 11], 5));  // 9
+console.log(kthMissing([1, 2, 3], 2));  // 5
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - one number
+```
+
+```python
+# Approach: Push k to the right
+def kth_missing(nums, k):
+    for x in nums:
+        if x <= k:
+            k += 1
+        else:
+            break
+    return k
+
+print(kth_missing([2, 3, 4, 7, 11], 5))  # 9
+print(kth_missing([1, 2, 3], 2))  # 5
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - one number
+```
+
+<a id="22-on-answers-q7-search-by-missing-count"></a>
+
+#### 2. Search by missing count **T(log N), S(1)**
+
+Without gaps, index `i` would hold `i + 1`. So `nums[i] - (i + 1)` numbers are missing before it. This count never falls, so search the first index where it reaches `k`. There are `low` array numbers before the answer, so the answer is `low + k`.
+
+```javascript
+// Approach: Search by missing count
+function kthMissing(nums, k) {
+    let low = 0, high = nums.length - 1;
+    while (low <= high) {
+        const mid = Math.floor((low + high) / 2);
+        const missing = nums[mid] - (mid + 1);
+        if (missing < k) low = mid + 1;
+        else high = mid - 1;
+    }
+    return low + k;
+}
+
+console.log(kthMissing([2, 3, 4, 7, 11], 5));  // 9
+console.log(kthMissing([1, 2, 3], 2));  // 5
+
+// Time Complexity: O(log N) - the space halves in every step
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Search by missing count
+def kth_missing(nums, k):
+    low, high = 0, len(nums) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        missing = nums[mid] - (mid + 1)
+        if missing < k:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return low + k
+
+print(kth_missing([2, 3, 4, 7, 11], 5))  # 9
+print(kth_missing([1, 2, 3], 2))  # 5
+
+# Time Complexity: O(log N) - the space halves in every step
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 22-q7`
+
+8. Painter's Partition (Pro)
+
+`k` painters paint boards of the given lengths. Each painter takes a contiguous part, and one unit of length takes one unit of time. Return the smallest time in which everything is painted.
+
+```text
+[10, 20, 30, 40], k = 2 -> 60   (10+20+30 | 40)
+```
+
+<a id="22-on-answers-q8-search-the-time"></a>
+
+#### 1. Search the time **T(N log S), S(1)**
+
+Guess a time limit and count the painters you need: give boards to one painter until the next board would break the limit. This is exactly the ship problem with other words: days become painters, capacity becomes time.
+
+```javascript
+// Approach: Search the time
+function minPaintTime(boards, k) {
+    let low = Math.max(...boards), high = boards.reduce((a, b) => a + b, 0);
+    while (low <= high) {
+        const limit = Math.floor((low + high) / 2);
+        let painters = 1, time = 0;
+        for (const b of boards) {
+            if (time + b > limit) { painters++; time = 0; }
+            time += b;
+        }
+        if (painters <= k) high = limit - 1;
+        else low = limit + 1;
+    }
+    return low;
+}
+
+console.log(minPaintTime([10, 20, 30, 40], 2));  // 60
+console.log(minPaintTime([5, 5, 5, 5], 2));  // 10
+
+// Time Complexity: O(N log S) - one pass per guess, s is the sum of all lengths
+// Space Complexity: O(1) - two borders and two counters
+```
+
+```python
+# Approach: Search the time
+def min_paint_time(boards, k):
+    low, high = max(boards), sum(boards)
+    while low <= high:
+        limit = (low + high) // 2
+        painters, time = 1, 0
+        for b in boards:
+            if time + b > limit:
+                painters += 1
+                time = 0
+            time += b
+        if painters <= k:
+            high = limit - 1
+        else:
+            low = limit + 1
+    return low
+
+print(min_paint_time([10, 20, 30, 40], 2))  # 60
+print(min_paint_time([5, 5, 5, 5], 2))  # 10
+
+# Time Complexity: O(N log S) - one pass per guess, s is the sum of all lengths
+# Space Complexity: O(1) - two borders and two counters
+```
+
+> **Interactive animation:** `code 22-q8`
+
+---
+
+<a id="23-binary-search-faqs"></a>
+
+## 23. Binary Search: FAQs
+
+### Theory
+
+The classic interview questions with binary search. Three of them are the same problem in different clothes, and two cut **two** sorted arrays at once.
+
+1. **Largest minimum** (Aggressive Cows): search the last yes.
+2. **Smallest maximum** (books, painters, split array): search the first yes.
+3. **Peak**: you do not need a sorted array. It is enough that one side is guaranteed to contain a peak.
+4. **Two sorted arrays**: search how many items the left part takes from the shorter array.
+5. **Decimal answers**: stop when the range is small enough, not when `low > high`.
+
+> **Analogy** 📖
+>
+> **Picture it — cutting two loaves**
+>
+> For the median of two sorted arrays, cut both loaves so that the left pieces together are half of the bread. The cut is right when every slice on the left is not larger than every slice on the right.
+
+```javascript
+function leftPart(a, b, cutA, half) {
+    const cutB = half - cutA;
+    return [a.slice(0, cutA), b.slice(0, cutB)];
+}
+
+console.log(leftPart([1, 3, 8], [2, 7, 9, 11], 2, 4));  // [ [ 1, 3 ], [ 2, 7 ] ]
+```
+
+```python
+def left_part(a, b, cut_a, half):
+    cut_b = half - cut_a
+    return [a[:cut_a], b[:cut_b]]
+
+print(left_part([1, 3, 8], [2, 7, 9, 11], 2, 4))  # [[1, 3], [2, 7]]
+```
+
+> **Interactive animation:** `code 23-c1`
+
+> **Tip**
+>
+> Before you code, name the two directions: "if the guess works, I try smaller or larger?" That decides everything else.
+
+> **Warning**
+>
+> For decimal ranges do not use `==`. Run a fixed number of steps, for example 60, or stop at a difference of `10^-6`.
+
+> **Key idea**
+>
+> Largest minimum: last yes. Smallest maximum: first yes. Two arrays: search the cut.
+
+### Questions
+
+1. Aggressive Cows (Pro)
+
+Place `k` cows in stalls at the given positions, so that the smallest distance between two cows is as large as possible. Return that distance.
+
+```text
+stalls [1, 2, 4, 8, 9], k = 3 -> 3   (1, 4, 8)
+```
+
+<a id="23-binary-search-faqs-q1-search-the-distance"></a>
+
+#### 1. Search the distance **T(N log N + N log D), S(1)**
+
+For a distance `d`, put the first cow in the first stall and each next cow in the first stall that is far enough. If `k` cows fit, try a larger distance. Search the **last** yes, so `high` holds the answer at the end.
+
+```javascript
+// Approach: Search the distance
+function maxMinDistance(stalls, k) {
+    stalls.sort((a, b) => a - b);
+    let low = 1, high = stalls[stalls.length - 1] - stalls[0];
+    while (low <= high) {
+        const d = Math.floor((low + high) / 2);
+        let cows = 1, last = stalls[0];
+        for (const s of stalls) {
+            if (s - last >= d) { cows++; last = s; }
+        }
+        if (cows >= k) low = d + 1;
+        else high = d - 1;
+    }
+    return high;
+}
+
+console.log(maxMinDistance([1, 2, 8, 4, 9], 3));  // 3
+console.log(maxMinDistance([0, 3, 4, 7, 10, 9], 4));  // 3
+
+// Time Complexity: O(N log N + N log D) - sorting, then one pass per guess; d is the range of positions
+// Space Complexity: O(1) - sorting in place
+```
+
+```python
+# Approach: Search the distance
+def max_min_distance(stalls, k):
+    stalls.sort()
+    low, high = 1, stalls[-1] - stalls[0]
+    while low <= high:
+        d = (low + high) // 2
+        cows, last = 1, stalls[0]
+        for s in stalls:
+            if s - last >= d:
+                cows += 1
+                last = s
+        if cows >= k:
+            low = d + 1
+        else:
+            high = d - 1
+    return high
+
+print(max_min_distance([1, 2, 8, 4, 9], 3))  # 3
+print(max_min_distance([0, 3, 4, 7, 10, 9], 4))  # 3
+
+# Time Complexity: O(N log N + N log D) - sorting, then one pass per guess; d is the range of positions
+# Space Complexity: O(1) - sorting in place
+```
+
+> **Interactive animation:** `code 23-q1`
+
+2. Book Allocation Problem (Pro)
+
+Give all books, in order, to `m` students. Each student gets at least one book. Return the smallest possible value of the most pages that one student has to read, or `-1` if there are fewer books than students.
+
+```text
+[12, 34, 67, 90], m = 2 -> 113   (12+34+67 | 90)
+```
+
+<a id="23-binary-search-faqs-q2-search-the-page-limit"></a>
+
+#### 1. Search the page limit **T(N log S), S(1)**
+
+Guess a page limit and count the students you need. It is the painter problem again. If fewer students than `m` are needed, that is fine: you can always split a part further without raising the maximum.
+
+```javascript
+// Approach: Search the page limit
+function minMaxPages(books, m) {
+    if (m > books.length) return -1;
+    let low = Math.max(...books), high = books.reduce((a, b) => a + b, 0);
+    while (low <= high) {
+        const limit = Math.floor((low + high) / 2);
+        let students = 1, pages = 0;
+        for (const b of books) {
+            if (pages + b > limit) { students++; pages = 0; }
+            pages += b;
+        }
+        if (students <= m) high = limit - 1;
+        else low = limit + 1;
+    }
+    return low;
+}
+
+console.log(minMaxPages([12, 34, 67, 90], 2));  // 113
+console.log(minMaxPages([10, 20], 3));  // -1
+
+// Time Complexity: O(N log S) - one pass per guess, s is the sum of all pages
+// Space Complexity: O(1) - two borders and two counters
+```
+
+```python
+# Approach: Search the page limit
+def min_max_pages(books, m):
+    if m > len(books):
+        return -1
+    low, high = max(books), sum(books)
+    while low <= high:
+        limit = (low + high) // 2
+        students, pages = 1, 0
+        for b in books:
+            if pages + b > limit:
+                students += 1
+                pages = 0
+            pages += b
+        if students <= m:
+            high = limit - 1
+        else:
+            low = limit + 1
+    return low
+
+print(min_max_pages([12, 34, 67, 90], 2))  # 113
+print(min_max_pages([10, 20], 3))  # -1
+
+# Time Complexity: O(N log S) - one pass per guess, s is the sum of all pages
+# Space Complexity: O(1) - two borders and two counters
+```
+
+> **Interactive animation:** `code 23-q2`
+
+3. Find peak element (Core)
+
+A peak is larger than its neighbours. Neighbours are always different, and outside the array the values count as minus infinity. Return the index of any peak.
+
+```text
+[1, 2, 3, 1] -> 2
+```
+
+<a id="23-binary-search-faqs-q3-walk-uphill"></a>
+
+#### 1. Walk uphill **T(log N), S(1)**
+
+Compare the middle with its right neighbour. If the right one is larger, you are on a rising slope, and a peak must come on the right: either the slope turns, or it ends at the border, where the outside is lower. Otherwise the peak is at the middle or on the left.
+
+```javascript
+// Approach: Walk uphill
+function findPeak(nums) {
+    let low = 0, high = nums.length - 1;
+    while (low < high) {
+        const mid = Math.floor((low + high) / 2);
+        if (nums[mid] < nums[mid + 1]) low = mid + 1;
+        else high = mid;
+    }
+    return low;
+}
+
+console.log(findPeak([1, 2, 3, 1]));  // 2
+console.log(findPeak([5, 4, 3]));  // 0
+
+// Time Complexity: O(log N) - the space halves in every step
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Walk uphill
+def find_peak(nums):
+    low, high = 0, len(nums) - 1
+    while low < high:
+        mid = (low + high) // 2
+        if nums[mid] < nums[mid + 1]:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+
+print(find_peak([1, 2, 3, 1]))  # 2
+print(find_peak([5, 4, 3]))  # 0
+
+# Time Complexity: O(log N) - the space halves in every step
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 23-q3`
+
+4. Median of 2 sorted arrays (Pro)
+
+Return the median of all items of two sorted arrays.
+
+```text
+[1, 3], [2] -> 2      [1, 2], [3, 4] -> 2.5
+```
+
+<a id="23-binary-search-faqs-q4-merge-until-the-middle"></a>
+
+#### 1. Merge until the middle **T(N + M), S(1)**
+
+Walk through both arrays like in a merge, but only count. Keep the last two values: they are the two middle items when you arrive there.
+
+```javascript
+// Approach: Merge until the middle
+function median(a, b) {
+    const total = a.length + b.length, half = Math.floor(total / 2);
+    let i = 0, j = 0, prev = 0, cur = 0;
+    for (let step = 0; step <= half; step++) {
+        prev = cur;
+        if (j === b.length || (i < a.length && a[i] <= b[j])) cur = a[i++];
+        else cur = b[j++];
+    }
+    return total % 2 === 1 ? cur : (prev + cur) / 2;
+}
+
+console.log(median([1, 3], [2]));  // 2
+console.log(median([1, 2], [3, 4]));  // 2.5
+console.log(median([1, 3, 8], [7, 9, 10, 11]));  // 8
+
+// Time Complexity: O(N + M) - half of the items are visited
+// Space Complexity: O(1) - the last two values
+```
+
+```python
+# Approach: Merge until the middle
+def median(a, b):
+    total = len(a) + len(b)
+    half = total // 2
+    i = j = prev = cur = 0
+    for _ in range(half + 1):
+        prev = cur
+        if j == len(b) or (i < len(a) and a[i] <= b[j]):
+            cur = a[i]
+            i += 1
+        else:
+            cur = b[j]
+            j += 1
+    return cur if total % 2 == 1 else (prev + cur) / 2
+
+print(median([1, 3], [2]))  # 2
+print(median([1, 2], [3, 4]))  # 2.5
+print(median([1, 3, 8], [7, 9, 10, 11]))  # 8
+
+# Time Complexity: O(N + M) - half of the items are visited
+# Space Complexity: O(1) - the last two values
+```
+
+<a id="23-binary-search-faqs-q4-search-the-cut"></a>
+
+#### 2. Search the cut **T(log min(N, M)), S(1)**
+
+The left half has `half` items: `cutA` from the first array and the rest from the second. The cut is right if the last item left in each array is not larger than the first item right in the other array. If `leftA > rightB`, take fewer from `a`; otherwise take more. Missing neighbours count as minus or plus infinity.
+
+```javascript
+// Approach: Search the cut
+function median(a, b) {
+    if (a.length > b.length) return median(b, a);
+    const total = a.length + b.length, half = Math.floor((total + 1) / 2);
+    let low = 0, high = a.length;
+    while (low <= high) {
+        const cutA = Math.floor((low + high) / 2), cutB = half - cutA;
+        const leftA = cutA > 0 ? a[cutA - 1] : -Infinity;
+        const leftB = cutB > 0 ? b[cutB - 1] : -Infinity;
+        const rightA = cutA < a.length ? a[cutA] : Infinity;
+        const rightB = cutB < b.length ? b[cutB] : Infinity;
+        if (leftA > rightB) high = cutA - 1;
+        else if (leftB > rightA) low = cutA + 1;
+        else {
+            const left = Math.max(leftA, leftB);
+            if (total % 2 === 1) return left;
+            return (left + Math.min(rightA, rightB)) / 2;
+        }
+    }
+    return -1;
+}
+
+console.log(median([1, 3], [2]));  // 2
+console.log(median([1, 2], [3, 4]));  // 2.5
+console.log(median([1, 3, 8], [7, 9, 10, 11]));  // 8
+
+// Time Complexity: O(log min(N, M)) - binary search over the shorter array
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Search the cut
+def median(a, b):
+    if len(a) > len(b):
+        return median(b, a)
+    inf = float("inf")
+    total = len(a) + len(b)
+    half = (total + 1) // 2
+    low, high = 0, len(a)
+    while low <= high:
+        cut_a = (low + high) // 2
+        cut_b = half - cut_a
+        left_a = a[cut_a - 1] if cut_a > 0 else -inf
+        left_b = b[cut_b - 1] if cut_b > 0 else -inf
+        right_a = a[cut_a] if cut_a < len(a) else inf
+        right_b = b[cut_b] if cut_b < len(b) else inf
+        if left_a > right_b:
+            high = cut_a - 1
+        elif left_b > right_a:
+            low = cut_a + 1
+        else:
+            left = max(left_a, left_b)
+            if total % 2 == 1:
+                return left
+            return (left + min(right_a, right_b)) / 2
+    return -1
+
+print(median([1, 3], [2]))  # 2
+print(median([1, 2], [3, 4]))  # 2.5
+print(median([1, 3, 8], [7, 9, 10, 11]))  # 8
+
+# Time Complexity: O(log min(N, M)) - binary search over the shorter array
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 23-q4`
+
+5. Kth element of 2 sorted arrays (Pro)
+
+Return the `k`-th smallest item of all items in two sorted arrays. `k` starts at 1.
+
+```text
+[2, 3, 6, 7, 9], [1, 4, 8, 10], k = 5 -> 6
+```
+
+<a id="23-binary-search-faqs-q5-search-the-cut"></a>
+
+#### 1. Search the cut **T(log min(N, M)), S(1)**
+
+This is the median search with `k` items on the left instead of half of them. The answer is the larger of the two last left items. The limits need care: take at least `k - m` items from `a` if `b` is too short, and never more than `k`.
+
+```javascript
+// Approach: Search the cut
+function kthElement(a, b, k) {
+    if (a.length > b.length) return kthElement(b, a, k);
+    let low = Math.max(0, k - b.length), high = Math.min(k, a.length);
+    while (low <= high) {
+        const cutA = Math.floor((low + high) / 2), cutB = k - cutA;
+        const leftA = cutA > 0 ? a[cutA - 1] : -Infinity;
+        const leftB = cutB > 0 ? b[cutB - 1] : -Infinity;
+        const rightA = cutA < a.length ? a[cutA] : Infinity;
+        const rightB = cutB < b.length ? b[cutB] : Infinity;
+        if (leftA > rightB) high = cutA - 1;
+        else if (leftB > rightA) low = cutA + 1;
+        else return Math.max(leftA, leftB);
+    }
+    return -1;
+}
+
+console.log(kthElement([2, 3, 6, 7, 9], [1, 4, 8, 10], 5));  // 6
+console.log(kthElement([1], [2, 3], 3));  // 3
+
+// Time Complexity: O(log min(N, M)) - binary search over the shorter array
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Search the cut
+def kth_element(a, b, k):
+    if len(a) > len(b):
+        return kth_element(b, a, k)
+    inf = float("inf")
+    low, high = max(0, k - len(b)), min(k, len(a))
+    while low <= high:
+        cut_a = (low + high) // 2
+        cut_b = k - cut_a
+        left_a = a[cut_a - 1] if cut_a > 0 else -inf
+        left_b = b[cut_b - 1] if cut_b > 0 else -inf
+        right_a = a[cut_a] if cut_a < len(a) else inf
+        right_b = b[cut_b] if cut_b < len(b) else inf
+        if left_a > right_b:
+            high = cut_a - 1
+        elif left_b > right_a:
+            low = cut_a + 1
+        else:
+            return max(left_a, left_b)
+    return -1
+
+print(kth_element([2, 3, 6, 7, 9], [1, 4, 8, 10], 5))  # 6
+print(kth_element([1], [2, 3], 3))  # 3
+
+# Time Complexity: O(log min(N, M)) - binary search over the shorter array
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 23-q5`
+
+6. Minimize Max Distance to Gas Station (Pro)
+
+Gas stations stand at sorted positions. Add `k` new stations anywhere, also at decimal positions, so that the largest distance between neighbours is as small as possible. Return that distance with 2 decimals.
+
+```text
+[1, 2, 3, 4, 5], k = 4 -> 0.5
+```
+
+<a id="23-binary-search-faqs-q6-search-a-decimal-distance"></a>
+
+#### 1. Search a decimal distance **T(N log(D / precision)), S(1)**
+
+Guess a distance `d`. A gap of length `g` needs `ceil(g / d) - 1` new stations to have no part longer than `d`. If all gaps together need at most `k`, try a smaller distance. The answer is a decimal number, so stop when the range is tiny.
+
+```javascript
+// Approach: Search a decimal distance
+function minMaxGap(stations, k) {
+    let low = 0, high = stations[stations.length - 1] - stations[0];
+    while (high - low > 1e-4) {
+        const d = (low + high) / 2;
+        let needed = 0;
+        for (let i = 1; i < stations.length; i++) {
+            needed += Math.ceil((stations[i] - stations[i - 1]) / d) - 1;
+        }
+        if (needed <= k) high = d;
+        else low = d;
+    }
+    return high.toFixed(2);
+}
+
+console.log(minMaxGap([1, 2, 3, 4, 5], 4));  // 0.50
+console.log(minMaxGap([3, 6, 12, 19, 33], 3));  // 6.00
+
+// Time Complexity: O(N log(D / precision)) - one pass per guess
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Search a decimal distance
+import math
+
+def min_max_gap(stations, k):
+    low, high = 0, stations[-1] - stations[0]
+    while high - low > 1e-4:
+        d = (low + high) / 2
+        needed = 0
+        for i in range(1, len(stations)):
+            needed += math.ceil((stations[i] - stations[i - 1]) / d) - 1
+        if needed <= k:
+            high = d
+        else:
+            low = d
+    return f"{high:.2f}"
+
+print(min_max_gap([1, 2, 3, 4, 5], 4))  # 0.50
+print(min_max_gap([3, 6, 12, 19, 33], 3))  # 6.00
+
+# Time Complexity: O(N log(D / precision)) - one pass per guess
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 23-q6`
+
+7. Split array - largest sum (Pro)
+
+Split `nums` into `k` contiguous, non-empty parts so that the largest sum of a part is as small as possible. Return that sum.
+
+```text
+[7, 2, 5, 10, 8], k = 2 -> 18   (7+2+5 | 10+8)
+```
+
+<a id="23-binary-search-faqs-q7-search-the-largest-sum"></a>
+
+#### 1. Search the largest sum **T(N log S), S(1)**
+
+Books, painters and this one are the same question. Guess a limit, fill parts greedily, count them. If at most `k` parts are needed, the limit is possible, so try a smaller one.
+
+```javascript
+// Approach: Search the largest sum
+function splitArray(nums, k) {
+    let low = Math.max(...nums), high = nums.reduce((a, b) => a + b, 0);
+    while (low <= high) {
+        const limit = Math.floor((low + high) / 2);
+        let parts = 1, sum = 0;
+        for (const x of nums) {
+            if (sum + x > limit) { parts++; sum = 0; }
+            sum += x;
+        }
+        if (parts <= k) high = limit - 1;
+        else low = limit + 1;
+    }
+    return low;
+}
+
+console.log(splitArray([7, 2, 5, 10, 8], 2));  // 18
+console.log(splitArray([1, 2, 3, 4, 5], 3));  // 6
+
+// Time Complexity: O(N log S) - one pass per guess, s is the total sum
+// Space Complexity: O(1) - two borders and two counters
+```
+
+```python
+# Approach: Search the largest sum
+def split_array(nums, k):
+    low, high = max(nums), sum(nums)
+    while low <= high:
+        limit = (low + high) // 2
+        parts, total = 1, 0
+        for x in nums:
+            if total + x > limit:
+                parts += 1
+                total = 0
+            total += x
+        if parts <= k:
+            high = limit - 1
+        else:
+            low = limit + 1
+    return low
+
+print(split_array([7, 2, 5, 10, 8], 2))  # 18
+print(split_array([1, 2, 3, 4, 5], 3))  # 6
+
+# Time Complexity: O(N log S) - one pass per guess, s is the total sum
+# Space Complexity: O(1) - two borders and two counters
+```
+
+> **Interactive animation:** `code 23-q7`
+
+---
+
+<a id="24-2d-arrays"></a>
+
+## 24. 2D Arrays
+
+### Theory
+
+Matrices with order. Sometimes the whole matrix is one sorted list, sometimes only the rows and columns are sorted. That difference decides the method.
+
+1. **Fully sorted** (each row continues the last one): treat it as one array. Index `i` is the cell `(i / m, i % m)`.
+2. **Rows and columns sorted**: start in the top right corner. Everything left is smaller, everything below is larger, so each comparison removes a row or a column.
+3. **Peak in a matrix**: binary search over columns, and take the largest item of the middle column.
+4. **Median**: search the value, and count with an upper bound in each row.
+
+> **Analogy** 📖
+>
+> **Picture it — a staircase**
+>
+> In the top right corner you can go left (smaller) or down (larger). Each step has only one sensible direction, so you walk down a staircase and never turn back. From the top **left** corner both directions are larger, and you would not know where to go.
+
+```javascript
+function cellOf(index, columns) {
+    return [Math.floor(index / columns), index % columns];
+}
+
+console.log(cellOf(6, 4));  // [ 1, 2 ]
+```
+
+```python
+def cell_of(index, columns):
+    return [index // columns, index % columns]
+
+print(cell_of(6, 4))  # [1, 2]
+```
+
+> **Interactive animation:** `code 24-c1`
+
+> **Tip**
+>
+> Ask first: is the first item of a row larger than the last item of the row above? If yes, use one binary search over all cells.
+
+> **Warning**
+>
+> Do not run a binary search in each row out of habit. It costs `O(N log M)`, and the staircase needs only `O(N + M)`.
+
+> **Key idea**
+>
+> One sorted list: one search. Sorted rows and columns: staircase. Counting question: search the value.
+
+### Questions
+
+1. Find row with maximum 1's (Core)
+
+Each row of the matrix has zeros first and then ones. Return the index of the row with the most ones. On a tie take the smallest index, and return `-1` if there are no ones.
+
+```text
+0 0 1
+0 1 1   -> 1
+0 0 0
+```
+
+<a id="24-2d-arrays-q1-first-one-in-every-row"></a>
+
+#### 1. First one in every row **T(N log M), S(1)**
+
+The ones form a "first yes" picture. Search the first one in each row; the count is the number of columns from there on.
+
+```javascript
+// Approach: First one in every row
+function rowWithMostOnes(matrix) {
+    let bestRow = -1, bestCount = 0;
+    for (let r = 0; r < matrix.length; r++) {
+        const row = matrix[r];
+        let low = 0, high = row.length - 1;
+        while (low <= high) {
+            const mid = Math.floor((low + high) / 2);
+            if (row[mid] === 1) high = mid - 1;
+            else low = mid + 1;
+        }
+        const ones = row.length - low;
+        if (ones > bestCount) { bestCount = ones; bestRow = r; }
+    }
+    return bestRow;
+}
+
+console.log(rowWithMostOnes([[0, 0, 1], [0, 1, 1], [0, 0, 0]]));  // 1
+console.log(rowWithMostOnes([[0, 0], [0, 0]]));  // -1
+
+// Time Complexity: O(N log M) - a binary search per row
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: First one in every row
+def row_with_most_ones(matrix):
+    best_row, best_count = -1, 0
+    for r in range(len(matrix)):
+        row = matrix[r]
+        low, high = 0, len(row) - 1
+        while low <= high:
+            mid = (low + high) // 2
+            if row[mid] == 1:
+                high = mid - 1
+            else:
+                low = mid + 1
+        ones = len(row) - low
+        if ones > best_count:
+            best_count = ones
+            best_row = r
+    return best_row
+
+print(row_with_most_ones([[0, 0, 1], [0, 1, 1], [0, 0, 0]]))  # 1
+print(row_with_most_ones([[0, 0], [0, 0]]))  # -1
+
+# Time Complexity: O(N log M) - a binary search per row
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 24-q1`
+
+2. Search in a 2D Matrix (Core)
+
+Each row is sorted, and its first item is larger than the last item of the row above. Return whether `target` is in the matrix.
+
+```text
+1  3  5  7
+10 11 16 20     target 3 -> true
+23 30 34 60
+```
+
+<a id="24-2d-arrays-q2-one-binary-search-over-all-cells"></a>
+
+#### 1. One binary search over all cells **T(log(N * M)), S(1)**
+
+Do not copy the matrix. Search over the indexes `0` to `n * m - 1` and turn each middle index into a row and a column.
+
+```javascript
+// Approach: One binary search over all cells
+function searchMatrix(matrix, target) {
+    const m = matrix[0].length;
+    let low = 0, high = matrix.length * m - 1;
+    while (low <= high) {
+        const mid = Math.floor((low + high) / 2);
+        const r = Math.floor(mid / m), c = mid % m;
+        if (matrix[r][c] === target) return true;
+        if (matrix[r][c] < target) low = mid + 1;
+        else high = mid - 1;
+    }
+    return false;
+}
+
+console.log(searchMatrix([[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], 3));  // true
+console.log(searchMatrix([[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], 13));  // false
+
+// Time Complexity: O(log(N * M)) - the cells form one sorted list
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: One binary search over all cells
+def search_matrix(matrix, target):
+    m = len(matrix[0])
+    low, high = 0, len(matrix) * m - 1
+    while low <= high:
+        mid = (low + high) // 2
+        r, c = mid // m, mid % m
+        if matrix[r][c] == target:
+            return True
+        if matrix[r][c] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return False
+
+print(search_matrix([[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], 3))  # True
+print(search_matrix([[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], 13))  # False
+
+# Time Complexity: O(log(N * M)) - the cells form one sorted list
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 24-q2`
+
+3. Search in 2D matrix - II (Core)
+
+Rows are sorted from left to right and columns from top to bottom, but a row may start with smaller numbers than the row above ends with. Return whether `target` is in the matrix.
+
+```text
+1 4 7
+2 5 8     target 6 -> true
+3 6 9
+```
+
+<a id="24-2d-arrays-q3-staircase-from-the-top-right"></a>
+
+#### 1. Staircase from the top right **T(N + M), S(1)**
+
+In the top right corner the item is the largest of its row and the smallest of its column. If it is too large, its whole column is too large. If it is too small, its whole row is too small.
+
+```javascript
+// Approach: Staircase from the top right
+function searchSorted(matrix, target) {
+    let r = 0, c = matrix[0].length - 1;
+    while (r < matrix.length && c >= 0) {
+        if (matrix[r][c] === target) return true;
+        if (matrix[r][c] > target) c--;
+        else r++;
+    }
+    return false;
+}
+
+console.log(searchSorted([[1, 4, 7], [2, 5, 8], [3, 6, 9]], 6));  // true
+console.log(searchSorted([[1, 4], [2, 5]], 3));  // false
+
+// Time Complexity: O(N + M) - every step removes a row or a column
+// Space Complexity: O(1) - one position
+```
+
+```python
+# Approach: Staircase from the top right
+def search_sorted(matrix, target):
+    r, c = 0, len(matrix[0]) - 1
+    while r < len(matrix) and c >= 0:
+        if matrix[r][c] == target:
+            return True
+        if matrix[r][c] > target:
+            c -= 1
+        else:
+            r += 1
+    return False
+
+print(search_sorted([[1, 4, 7], [2, 5, 8], [3, 6, 9]], 6))  # True
+print(search_sorted([[1, 4], [2, 5]], 3))  # False
+
+# Time Complexity: O(N + M) - every step removes a row or a column
+# Space Complexity: O(1) - one position
+```
+
+> **Interactive animation:** `code 24-q3`
+
+4. Find Peak Element - II (Core)
+
+A peak in a matrix is larger than its four neighbours. Neighbours are always different, and outside the matrix the values count as `-1`. Return the position of any peak.
+
+```text
+10 20 15
+21 30 14    -> [1, 1]   (30)
+ 7 16 32
+```
+
+<a id="24-2d-arrays-q4-largest-item-of-the-middle-column"></a>
+
+#### 1. Largest item of the middle column **T(N log M), S(1)**
+
+Take the largest item of the middle column. It already beats its upper and lower neighbour. If the left neighbour is larger, there must be a peak in the left part, because the path uphill can never come back over this column. The same holds for the right.
+
+```javascript
+// Approach: Largest item of the middle column
+function findPeakGrid(matrix) {
+    let low = 0, high = matrix[0].length - 1;
+    while (low <= high) {
+        const c = Math.floor((low + high) / 2);
+        let r = 0;
+        for (let i = 1; i < matrix.length; i++) if (matrix[i][c] > matrix[r][c]) r = i;
+        const left = c > 0 ? matrix[r][c - 1] : -1;
+        const right = c < matrix[0].length - 1 ? matrix[r][c + 1] : -1;
+        if (left > matrix[r][c]) high = c - 1;
+        else if (right > matrix[r][c]) low = c + 1;
+        else return [r, c];
+    }
+    return [-1, -1];
+}
+
+console.log(findPeakGrid([[10, 20, 15], [21, 30, 14], [7, 16, 32]]));  // [ 1, 1 ]
+console.log(findPeakGrid([[1, 4], [3, 2]]));  // [ 1, 0 ]
+
+// Time Complexity: O(N log M) - a column scan per step
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Largest item of the middle column
+def find_peak_grid(matrix):
+    low, high = 0, len(matrix[0]) - 1
+    while low <= high:
+        c = (low + high) // 2
+        r = 0
+        for i in range(1, len(matrix)):
+            if matrix[i][c] > matrix[r][c]:
+                r = i
+        left = matrix[r][c - 1] if c > 0 else -1
+        right = matrix[r][c + 1] if c < len(matrix[0]) - 1 else -1
+        if left > matrix[r][c]:
+            high = c - 1
+        elif right > matrix[r][c]:
+            low = c + 1
+        else:
+            return [r, c]
+    return [-1, -1]
+
+print(find_peak_grid([[10, 20, 15], [21, 30, 14], [7, 16, 32]]))  # [1, 1]
+print(find_peak_grid([[1, 4], [3, 2]]))  # [1, 0]
+
+# Time Complexity: O(N log M) - a column scan per step
+# Space Complexity: O(1) - two borders
+```
+
+> **Interactive animation:** `code 24-q4`
+
+5. Matrix Median (Pro)
+
+Each row is sorted, and the number of cells is odd. Return the median of all cells.
+
+```text
+1 4 9
+2 5 6    -> 5     sorted: 1 2 3 4 5 6 7 8 9
+3 7 8
+```
+
+<a id="24-2d-arrays-q5-search-the-value"></a>
+
+#### 1. Search the value **T(N log M * log V), S(1)**
+
+The median is the smallest value `v` for which more than half of the cells are `<= v`. Search `v` between the smallest and the largest item. To count the cells `<= v`, use an upper bound in each sorted row.
+
+```javascript
+// Approach: Search the value
+function countAtMost(row, v) {
+    let low = 0, high = row.length - 1;
+    while (low <= high) {
+        const mid = Math.floor((low + high) / 2);
+        if (row[mid] <= v) low = mid + 1;
+        else high = mid - 1;
+    }
+    return low;
+}
+
+function matrixMedian(matrix) {
+    const m = matrix[0].length;
+    const half = Math.floor((matrix.length * m) / 2);
+    let low = Math.min(...matrix.map((row) => row[0]));
+    let high = Math.max(...matrix.map((row) => row[m - 1]));
+    while (low <= high) {
+        const v = Math.floor((low + high) / 2);
+        let count = 0;
+        for (const row of matrix) count += countAtMost(row, v);
+        if (count <= half) low = v + 1;
+        else high = v - 1;
+    }
+    return low;
+}
+
+console.log(matrixMedian([[1, 4, 9], [2, 5, 6], [3, 7, 8]]));  // 5
+console.log(matrixMedian([[1, 3, 5], [2, 6, 9], [3, 6, 9]]));  // 5
+
+// Time Complexity: O(N log M * log V) - a count over all rows per guess, v is the range of values
+// Space Complexity: O(1) - two borders
+```
+
+```python
+# Approach: Search the value
+def count_at_most(row, v):
+    low, high = 0, len(row) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if row[mid] <= v:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return low
+
+def matrix_median(matrix):
+    m = len(matrix[0])
+    half = len(matrix) * m // 2
+    low = min(row[0] for row in matrix)
+    high = max(row[-1] for row in matrix)
+    while low <= high:
+        v = (low + high) // 2
+        count = 0
+        for row in matrix:
+            count += count_at_most(row, v)
+        if count <= half:
+            low = v + 1
+        else:
+            high = v - 1
+    return low
+
+print(matrix_median([[1, 4, 9], [2, 5, 6], [3, 7, 8]]))  # 5
+print(matrix_median([[1, 3, 5], [2, 6, 9], [3, 6, 9]]))  # 5
+
+# Time Complexity: O(N log M * log V) - a count over all rows per guess, v is the range of values
+# Space Complexity: O(1) - two borders
+```
+
+> **Warning**
+>
+> The guess `v` does not have to be in the matrix. The first value that passes the check always is, because the count only changes at real items.
+
+> **Interactive animation:** `code 24-q5`
+
+<a id="unit-6"></a>
+
+## Unit 6 — Strings (Basic and Medium)
+
+Counting depth, converting values and scanning substrings.
+
+---
+
+<a id="25-parentheses"></a>
+
+## 25. Parentheses
+
+### Theory
+
+Brackets that are balanced behave like a staircase: `(` goes one step up, `)` goes one step down. One counter, the **depth**, answers most questions.
+
+1. **Depth** is the number of brackets that are open at the moment.
+2. A string is balanced if the depth never falls below `0` and ends at `0`.
+3. **An outermost bracket** opens at depth `0` or closes back to depth `0`.
+4. With several kinds of brackets a counter is not enough. Then you need a stack, which comes in a later unit.
+
+```text
+(  (  )  (  )  )
+1  2  1  2  1  0     <- depth after each bracket
+```
+
+> **Analogy** 🔤
+>
+> **Picture it — boxes in boxes**
+>
+> Every `(` opens a new box inside the current one, every `)` closes the box you are in. The depth tells you how many boxes are around you.
+
+```javascript
+function depths(s) {
+    const out = [];
+    let depth = 0;
+    for (const ch of s) {
+        depth += ch === "(" ? 1 : -1;
+        out.push(depth);
+    }
+    return out;
+}
+
+console.log(depths("(()())"));  // [ 1, 2, 1, 2, 1, 0 ]
+```
+
+```python
+def depths(s):
+    out = []
+    depth = 0
+    for ch in s:
+        depth += 1 if ch == "(" else -1
+        out.append(depth)
+    return out
+
+print(depths("(()())"))  # [1, 2, 1, 2, 1, 0]
+```
+
+> **Interactive animation:** `code 25-c1`
+
+> **Tip**
+>
+> Decide whether you look at the depth before or after the update. For `(` and `)` the right moment is different.
+
+> **Key idea**
+>
+> One kind of bracket: a counter. Several kinds: a stack.
+
+### Questions
+
+1. Remove Outermost Parentheses (Core)
+
+A primitive part is a balanced string that cannot be split into two balanced strings. Remove the outer pair of each primitive part of `s`.
+
+```text
+"(()())(())" -> "()()()"   from (()()) and (())
+```
+
+<a id="25-parentheses-q1-keep-brackets-that-are-not-at-the-border"></a>
+
+#### 1. Keep brackets that are not at the border **T(N), S(1)**
+
+An opening bracket is outermost if the depth is `0` **before** it. A closing bracket is outermost if the depth is `0` **after** it. Keep all others.
+
+```javascript
+// Approach: Keep brackets that are not at the border
+function removeOuter(s) {
+    let depth = 0;
+    const out = [];
+    for (const ch of s) {
+        if (ch === ")") depth--;
+        if (depth > 0) out.push(ch);
+        if (ch === "(") depth++;
+    }
+    return out.join("");
+}
+
+console.log(removeOuter("(()())(())"));  // ()()()
+console.log(removeOuter("()()") === "");  // true
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - only the depth and the answer
+```
+
+```python
+# Approach: Keep brackets that are not at the border
+def remove_outer(s):
+    depth = 0
+    out = []
+    for ch in s:
+        if ch == ")":
+            depth -= 1
+        if depth > 0:
+            out.append(ch)
+        if ch == "(":
+            depth += 1
+    return "".join(out)
+
+print(remove_outer("(()())(())"))  # ()()()
+print(remove_outer("()()") == "")  # True
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - only the depth and the answer
+```
+
+> **Interactive animation:** `code 25-q1`
+
+2. Maximum Nesting Depth of the Parentheses (Core)
+
+Return the largest number of brackets that are open at the same time.
+
+```text
+"(1+(2*3)+((8)/4))+1" -> 3
+```
+
+<a id="25-parentheses-q2-track-the-depth"></a>
+
+#### 1. Track the depth **T(N), S(1)**
+
+Everything that is not a bracket is ignored. The highest depth on the way is the answer.
+
+```javascript
+// Approach: Track the depth
+function maxDepth(s) {
+    let depth = 0, best = 0;
+    for (const ch of s) {
+        if (ch === "(") best = Math.max(best, ++depth);
+        else if (ch === ")") depth--;
+    }
+    return best;
+}
+
+console.log(maxDepth("(1+(2*3)+((8)/4))+1"));  // 3
+console.log(maxDepth("1+2"));  // 0
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two counters
+```
+
+```python
+# Approach: Track the depth
+def max_depth(s):
+    depth = best = 0
+    for ch in s:
+        if ch == "(":
+            depth += 1
+            best = max(best, depth)
+        elif ch == ")":
+            depth -= 1
+    return best
+
+print(max_depth("(1+(2*3)+((8)/4))+1"))  # 3
+print(max_depth("1+2"))  # 0
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two counters
+```
+
+> **Interactive animation:** `code 25-q2`
+
+---
+
+<a id="26-string-conversions"></a>
+
+## 26. String Conversions
+
+### Theory
+
+Reading a value from text: go from left to right, add each character to a result, and take care of the special rules.
+
+1. **Digits**: `value = value * 10 + digit`.
+2. **Roman numerals**: a symbol counts as minus if a larger one follows.
+3. **Order of the rules matters**: spaces first, then the sign, then the digits. Stop at the first character that does not fit.
+4. **Limits**: check the range while reading, not after the number has overflowed.
+
+> **Analogy** 🔤
+>
+> **Picture it — reading aloud**
+>
+> When someone dictates "4, 7, 2", you first hear 4, then you correct yourself to 47, then to 472. Each new digit moves everything before it one place to the left.
+
+```javascript
+function readDigits(text) {
+    const steps = [];
+    let value = 0;
+    for (const ch of text) {
+        value = value * 10 + Number(ch);
+        steps.push(value);
+    }
+    return steps;
+}
+
+console.log(readDigits("472"));  // [ 4, 47, 472 ]
+```
+
+```python
+def read_digits(text):
+    steps = []
+    value = 0
+    for ch in text:
+        value = value * 10 + int(ch)
+        steps.append(value)
+    return steps
+
+print(read_digits("472"))  # [4, 47, 472]
+```
+
+> **Interactive animation:** `code 26-c1`
+
+> **Tip**
+>
+> Write the list of special inputs before you code: empty text, only spaces, only a sign, letters after the digits.
+
+> **Key idea**
+>
+> One pass, one result, and a clear order of the rules.
+
+### Questions
+
+1. Roman to Integer (Basic)
+
+Convert a Roman numeral to a number. `I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000`.
+
+```text
+"XLII" -> 42      "MCMXCIV" -> 1994
+```
+
+<a id="26-string-conversions-q1-subtract-before-a-larger-symbol"></a>
+
+#### 1. Subtract before a larger symbol **T(N), S(1)**
+
+Normally symbols fall from left to right and you add them. If a smaller symbol stands before a larger one, as in `IV`, it is subtracted. So compare each symbol with the next one.
+
+```javascript
+// Approach: Subtract before a larger symbol
+function romanToInt(s) {
+    const value = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+    let total = 0;
+    for (let i = 0; i < s.length; i++) {
+        const now = value[s[i]], next = value[s[i + 1]] ?? 0;
+        total += now < next ? -now : now;
+    }
+    return total;
+}
+
+console.log(romanToInt("XLII"));  // 42
+console.log(romanToInt("MCMXCIV"));  // 1994
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - a fixed table
+```
+
+```python
+# Approach: Subtract before a larger symbol
+def roman_to_int(s):
+    value = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+    total = 0
+    for i in range(len(s)):
+        now = value[s[i]]
+        next_value = value[s[i + 1]] if i + 1 < len(s) else 0
+        total += -now if now < next_value else now
+    return total
+
+print(roman_to_int("XLII"))  # 42
+print(roman_to_int("MCMXCIV"))  # 1994
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - a fixed table
+```
+
+> **Interactive animation:** `code 26-q1`
+
+2. String to Integer (atoi) (Core)
+
+Read a whole number from the start of a text. Skip spaces, read one optional sign, then digits until something else appears. Results outside the 32-bit range are cut to the nearest limit. Return `0` if there is no number.
+
+```text
+"  -042abc" -> -42      "words 987" -> 0      "91283472332" -> 2147483647
+```
+
+<a id="26-string-conversions-q2-follow-the-rules-in-order"></a>
+
+#### 1. Follow the rules in order **T(N), S(1)**
+
+Use one index that only moves forward. Every rule reads its part and hands the index to the next one. Check the limit inside the loop, so that very long inputs stop early.
+
+```javascript
+// Approach: Follow the rules in order
+function atoi(s) {
+    const MAX = 2 ** 31 - 1, MIN = -(2 ** 31);
+    let i = 0;
+    while (s[i] === " ") i++;
+    let sign = 1;
+    if (s[i] === "+" || s[i] === "-") {
+        if (s[i] === "-") sign = -1;
+        i++;
+    }
+    let value = 0;
+    while (i < s.length && s[i] >= "0" && s[i] <= "9") {
+        value = value * 10 + Number(s[i]);
+        if (sign * value > MAX) return MAX;
+        if (sign * value < MIN) return MIN;
+        i++;
+    }
+    return value === 0 ? 0 : sign * value;
+}
+
+console.log(atoi("  -042abc"));  // -42
+console.log(atoi("words 987"));  // 0
+console.log(atoi("91283472332"));  // 2147483647
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - a few numbers
+```
+
+```python
+# Approach: Follow the rules in order
+def atoi(s):
+    MAX, MIN = 2 ** 31 - 1, -2 ** 31
+    i, n = 0, len(s)
+    while i < n and s[i] == " ":
+        i += 1
+    sign = 1
+    if i < n and s[i] in "+-":
+        if s[i] == "-":
+            sign = -1
+        i += 1
+    value = 0
+    while i < n and "0" <= s[i] <= "9":
+        value = value * 10 + int(s[i])
+        if sign * value > MAX:
+            return MAX
+        if sign * value < MIN:
+            return MIN
+        i += 1
+    return sign * value
+
+print(atoi("  -042abc"))  # -42
+print(atoi("words 987"))  # 0
+print(atoi("91283472332"))  # 2147483647
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - a few numbers
+```
+
+> **Warning**
+>
+> In Python, `isdigit()` also accepts characters such as `²`. Comparing with `"0"` and `"9"` is safer here.
+
+> **Interactive animation:** `code 26-q2`
+
+---
+
+<a id="27-substring-problems"></a>
+
+## 27. Substring Problems
+
+### Theory
+
+A string of length `n` has `n(n + 1) / 2` substrings. The work is to avoid looking at each of them letter by letter.
+
+1. **Fix the start, extend the end.** Then you can update counters instead of counting again.
+2. **Grow from the middle.** Every palindrome has a centre, and there are only `2n - 1` centres.
+3. **Prefix states.** If you know the state before `i` and after `j`, you know what happened between them. For odd and even counts the state is a bit mask.
+
+> **Analogy** 🔤
+>
+> **Picture it — light switches**
+>
+> For each letter there is a switch that turns over whenever the letter appears. If all switches are the same at two moments, every letter appeared an even number of times in between.
+
+```javascript
+function parityMasks(s) {
+    const masks = [0];
+    let mask = 0;
+    for (const ch of s) {
+        mask ^= 1 << (ch.charCodeAt(0) - 97);
+        masks.push(mask);
+    }
+    return masks;
+}
+
+console.log(parityMasks("abab"));  // [ 0, 1, 3, 2, 0 ]
+```
+
+```python
+def parity_masks(s):
+    masks = [0]
+    mask = 0
+    for ch in s:
+        mask ^= 1 << (ord(ch) - 97)
+        masks.append(mask)
+    return masks
+
+print(parity_masks("abab"))  # [0, 1, 3, 2, 0]
+```
+
+> **Interactive animation:** `code 27-c1`
+
+> **Tip**
+>
+> If a question speaks about odd or even counts, think of a bit mask. If it speaks about sums, think of prefix sums. Both work with the same map.
+
+> **Warning**
+>
+> Cutting out a substring costs `O(length)`. Doing it inside two loops gives `O(N^3)`.
+
+> **Key idea**
+>
+> Extend from a start, grow from a centre, or compare prefix states.
+
+### Questions
+
+1. Count Number of Substrings (Pro)
+
+`s` has only letters from `a` to `j`. A substring is valid if **at most one** letter appears an odd number of times in it. Return the number of valid substrings.
+
+```text
+"aba" -> 4   (a, b, a, aba)      "aabb" -> 9
+```
+
+<a id="27-substring-problems-q1-extend-from-every-start"></a>
+
+#### 1. Extend from every start **T(N^2), S(1)**
+
+Keep one bit per letter: `1` means an odd count so far. A new letter turns its bit over. The substring is valid if at most one bit is set, and `mask & (mask - 1)` is `0` exactly in that case, because it removes the lowest set bit.
+
+```javascript
+// Approach: Extend from every start
+function countValid(s) {
+    let count = 0;
+    for (let i = 0; i < s.length; i++) {
+        let mask = 0;
+        for (let j = i; j < s.length; j++) {
+            mask ^= 1 << (s.charCodeAt(j) - 97);
+            if ((mask & (mask - 1)) === 0) count++;
+        }
+    }
+    return count;
+}
+
+console.log(countValid("aba"));  // 4
+console.log(countValid("aabb"));  // 9
+
+// Time Complexity: O(N^2) - every start with every end
+// Space Complexity: O(1) - one mask
+```
+
+```python
+# Approach: Extend from every start
+def count_valid(s):
+    count = 0
+    for i in range(len(s)):
+        mask = 0
+        for j in range(i, len(s)):
+            mask ^= 1 << (ord(s[j]) - 97)
+            if mask & (mask - 1) == 0:
+                count += 1
+    return count
+
+print(count_valid("aba"))  # 4
+print(count_valid("aabb"))  # 9
+
+# Time Complexity: O(N^2) - every start with every end
+# Space Complexity: O(1) - one mask
+```
+
+<a id="27-substring-problems-q1-prefix-masks-in-a-map"></a>
+
+#### 2. Prefix masks in a map **T(10 * N), S(2^10)**
+
+The mask of a substring is `prefix[j] ^ prefix[i]`. It is valid if the two prefix masks are equal (all counts even) or differ in exactly one bit (one odd letter). So for each position, add how often the same mask and its ten one-bit neighbours appeared before.
+
+```javascript
+// Approach: Prefix masks in a map
+function countValid(s) {
+    const seen = new Map([[0, 1]]);
+    let mask = 0, count = 0;
+    for (const ch of s) {
+        mask ^= 1 << (ch.charCodeAt(0) - 97);
+        count += seen.get(mask) ?? 0;
+        for (let bit = 0; bit < 10; bit++) count += seen.get(mask ^ (1 << bit)) ?? 0;
+        seen.set(mask, (seen.get(mask) ?? 0) + 1);
+    }
+    return count;
+}
+
+console.log(countValid("aba"));  // 4
+console.log(countValid("aabb"));  // 9
+
+// Time Complexity: O(10 * N) - eleven lookups per letter
+// Space Complexity: O(2^10) - at most 1024 different masks
+```
+
+```python
+# Approach: Prefix masks in a map
+def count_valid(s):
+    seen = {0: 1}
+    mask = count = 0
+    for ch in s:
+        mask ^= 1 << (ord(ch) - 97)
+        count += seen.get(mask, 0)
+        for bit in range(10):
+            count += seen.get(mask ^ (1 << bit), 0)
+        seen[mask] = seen.get(mask, 0) + 1
+    return count
+
+print(count_valid("aba"))  # 4
+print(count_valid("aabb"))  # 9
+
+# Time Complexity: O(10 * N) - eleven lookups per letter
+# Space Complexity: O(2^10) - at most 1024 different masks
+```
+
+> **Interactive animation:** `code 27-q1`
+
+2. Longest Palindromic Substring (Core)
+
+Return the longest contiguous part of `s` that is a palindrome. If several have the same length, return the first.
+
+```text
+"babad" -> "bab"      "cbbd" -> "bb"
+```
+
+<a id="27-substring-problems-q2-grow-from-every-centre"></a>
+
+#### 1. Grow from every centre **T(N^2), S(1)**
+
+A palindrome mirrors around its centre. The centre is a letter (odd length) or a gap between two letters (even length). From each centre, grow outwards while both sides are equal.
+
+```javascript
+// Approach: Grow from every centre
+function longestPalindrome(s) {
+    let start = 0, length = 0;
+    const grow = (left, right) => {
+        while (left >= 0 && right < s.length && s[left] === s[right]) {
+            left--;
+            right++;
+        }
+        if (right - left - 1 > length) {
+            length = right - left - 1;
+            start = left + 1;
+        }
+    };
+    for (let i = 0; i < s.length; i++) {
+        grow(i, i);
+        grow(i, i + 1);
+    }
+    return s.slice(start, start + length);
+}
+
+console.log(longestPalindrome("babad"));  // bab
+console.log(longestPalindrome("cbbd"));  // bb
+
+// Time Complexity: O(N^2) - 2n - 1 centres, each grows at most n steps
+// Space Complexity: O(1) - only positions
+```
+
+```python
+# Approach: Grow from every centre
+def longest_palindrome(s):
+    start = length = 0
+
+    def grow(left, right):
+        nonlocal start, length
+        while left >= 0 and right < len(s) and s[left] == s[right]:
+            left -= 1
+            right += 1
+        if right - left - 1 > length:
+            length = right - left - 1
+            start = left + 1
+
+    for i in range(len(s)):
+        grow(i, i)
+        grow(i, i + 1)
+    return s[start:start + length]
+
+print(longest_palindrome("babad"))  # bab
+print(longest_palindrome("cbbd"))  # bb
+
+# Time Complexity: O(N^2) - 2n - 1 centres, each grows at most n steps
+# Space Complexity: O(1) - only positions
+```
+
+> **Interview**
+>
+> Manacher's algorithm finds it in `O(N)`. Name it, but offer the centre method: it is what interviewers expect to see written.
+
+> **Interactive animation:** `code 27-q2`
+
+3. Sum of Beauty of All Substrings (Core)
+
+The beauty of a string is the highest letter count minus the lowest letter count of the letters that appear. Return the sum over all substrings.
+
+```text
+"aabcb" -> 5
+```
+
+<a id="27-substring-problems-q3-extend-and-update-the-counts"></a>
+
+#### 1. Extend and update the counts **T(26 * N^2), S(1)**
+
+Fix the start and extend the end. Only one counter changes per step, so you never count a substring again. The scan for the highest and the lowest count has a fixed length of 26.
+
+```javascript
+// Approach: Extend and update the counts
+function beautySum(s) {
+    let total = 0;
+    for (let i = 0; i < s.length; i++) {
+        const count = new Map();
+        for (let j = i; j < s.length; j++) {
+            count.set(s[j], (count.get(s[j]) ?? 0) + 1);
+            const counts = [...count.values()];
+            total += Math.max(...counts) - Math.min(...counts);
+        }
+    }
+    return total;
+}
+
+console.log(beautySum("aabcb"));  // 5
+console.log(beautySum("aabcbaa"));  // 17
+
+// Time Complexity: O(26 * N^2) - a scan over 26 counters for every substring
+// Space Complexity: O(1) - 26 counters
+```
+
+```python
+# Approach: Extend and update the counts
+def beauty_sum(s):
+    total = 0
+    for i in range(len(s)):
+        count = {}
+        for j in range(i, len(s)):
+            count[s[j]] = count.get(s[j], 0) + 1
+            total += max(count.values()) - min(count.values())
+    return total
+
+print(beauty_sum("aabcb"))  # 5
+print(beauty_sum("aabcbaa"))  # 17
+
+# Time Complexity: O(26 * N^2) - a scan over 26 counters for every substring
+# Space Complexity: O(1) - 26 counters
+```
+
+> **Interactive animation:** `code 27-q3`
