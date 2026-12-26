@@ -68,6 +68,29 @@ Follow Striver’s A2Z DSA Sheet from the first loop to graphs, dynamic programm
 26. [String Conversions](#26-string-conversions)
 27. [Substring Problems](#27-substring-problems)
 
+*Unit 7 — Recursion*
+
+28. [Implementation Problems](#28-implementation-problems)
+29. [Subsequence Pattern Problems](#29-subsequence-pattern-problems)
+30. [Recursion: FAQs (Medium)](#30-recursion-faqs-medium)
+31. [Recursion: Hard](#31-recursion-hard)
+32. [Recursion: FAQs (Hard)](#32-recursion-faqs-hard)
+
+*Unit 8 — Linked-List*
+
+33. [Fundamentals (Single LL)](#33-fundamentals-single-ll)
+34. [Fundamentals (Doubly LL)](#34-fundamentals-doubly-ll)
+35. [Linked-List: Logic Building](#35-linked-list-logic-building)
+36. [Linked-List: FAQs (Medium)](#36-linked-list-faqs-medium)
+37. [Linked-List: FAQs (Hard)](#37-linked-list-faqs-hard)
+38. [FAQS (DLL)](#38-faqs-dll)
+
+*Unit 9 — Bit Manipulation*
+
+39. [Bit Manipulation: Theory](#39-bit-manipulation-theory)
+40. [Bit Fundamentals](#40-bit-fundamentals)
+41. [Bit Manipulation: Problems](#41-bit-manipulation-problems)
+
 ---
 
 <a id="unit-1"></a>
@@ -12644,3 +12667,7539 @@ print(beauty_sum("aabcbaa"))  # 17
 ```
 
 > **Interactive animation:** `code 27-q3`
+
+<a id="unit-7"></a>
+
+## Unit 7 — Recursion
+
+Solve a problem with a smaller copy of itself, then explore every choice and undo it.
+
+---
+
+<a id="28-implementation-problems"></a>
+
+## 28. Implementation Problems
+
+### Theory
+
+Recursion practice before the big patterns: halve the work, build strings step by step, and use the call stack as storage.
+
+1. **Halve instead of reduce by one.** `x^n` needs only `log n` steps, because `x^n = (x^2)^(n/2)`.
+2. **Build and undo.** Add a character, recurse, remove it again. This is backtracking in its smallest form.
+3. **Prune early.** Do not start a branch that can never become valid.
+4. **The call stack stores values.** Local variables of waiting calls are free memory that you may use.
+
+```text
+generate parentheses, n = 2
+
+            ""
+            (
+         ((     ()
+        (()     ()(
+        (())    ()()
+```
+
+> **Analogy** 🪆
+>
+> **Picture it — folding paper**
+>
+> To get 1024 layers you do not add sheets one by one. You fold ten times, and each fold doubles the layers. Fast power is the same: square instead of multiplying.
+
+```javascript
+function buildAndUndo(options, length) {
+    const out = [], path = [];
+    const go = () => {
+        if (path.length === length) { out.push(path.join("")); return; }
+        for (const x of options) {
+            path.push(x);
+            go();
+            path.pop();
+        }
+    };
+    go();
+    return out;
+}
+
+console.log(buildAndUndo(["a", "b"], 2));  // [ 'aa', 'ab', 'ba', 'bb' ]
+```
+
+```python
+def build_and_undo(options, length):
+    out, path = [], []
+
+    def go():
+        if len(path) == length:
+            out.append("".join(path))
+            return
+        for x in options:
+            path.append(x)
+            go()
+            path.pop()
+
+    go()
+    return out
+
+print(build_and_undo(["a", "b"], 2))  # ['aa', 'ab', 'ba', 'bb']
+```
+
+> **Interactive animation:** `code 28-c1`
+
+> **Tip**
+>
+> Draw the call tree for the smallest interesting input. The number of its leaves is usually the time complexity.
+
+> **Warning**
+>
+> Every `push` before a recursive call needs a `pop` after it. A forgotten `pop` gives answers that are too long.
+
+> **Key idea**
+>
+> Choose, explore, undo. And cut a branch as soon as it cannot win.
+
+### Questions
+
+1. Pow(x,n) (Core)
+
+Return `x` to the power of `n`. `n` may be negative.
+
+```text
+x = 2, n = 10 -> 1024      x = 2, n = -2 -> 0.25
+```
+
+<a id="28-implementation-problems-q1-multiply-n-times"></a>
+
+#### 1. Multiply n times **T(N), S(1)**
+
+Multiply step by step, and take `1 / result` for a negative `n`. With `n` up to two billion this is far too slow.
+
+```javascript
+// Approach: Multiply n times
+function power(x, n) {
+    let result = 1;
+    for (let i = 0; i < Math.abs(n); i++) result *= x;
+    return n < 0 ? 1 / result : result;
+}
+
+console.log(power(2, 10));  // 1024
+console.log(power(2, -2));  // 0.25
+
+// Time Complexity: O(N) - n multiplications
+// Space Complexity: O(1) - one product
+```
+
+```python
+# Approach: Multiply n times
+def power(x, n):
+    result = 1
+    for _ in range(abs(n)):
+        result *= x
+    return 1 / result if n < 0 else result
+
+print(power(2, 10))  # 1024
+print(power(2, -2))  # 0.25
+
+# Time Complexity: O(N) - n multiplications
+# Space Complexity: O(1) - one product
+```
+
+<a id="28-implementation-problems-q1-square-and-halve"></a>
+
+#### 2. Square and halve **T(log N), S(log N)**
+
+If `n` is even, `x^n = (x * x)^(n / 2)`. If it is odd, take one `x` out first, and the rest is even. For a negative `n`, calculate the positive power and turn it over.
+
+```javascript
+// Approach: Square and halve
+function power(x, n) {
+    if (n < 0) return 1 / power(x, -n);
+    if (n === 0) return 1;
+    if (n % 2 === 0) return power(x * x, n / 2);
+    return x * power(x, n - 1);
+}
+
+console.log(power(2, 10));  // 1024
+console.log(power(2, -2));  // 0.25
+
+// Time Complexity: O(log N) - n halves in every call
+// Space Complexity: O(log N) - one waiting call per halving
+```
+
+```python
+# Approach: Square and halve
+def power(x, n):
+    if n < 0:
+        return 1 / power(x, -n)
+    if n == 0:
+        return 1
+    if n % 2 == 0:
+        return power(x * x, n // 2)
+    return x * power(x, n - 1)
+
+print(power(2, 10))  # 1024
+print(power(2, -2))  # 0.25
+
+# Time Complexity: O(log N) - n halves in every call
+# Space Complexity: O(log N) - one waiting call per halving
+```
+
+> **Interactive animation:** `code 28-q1`
+
+2. Generate Parentheses (Core)
+
+Return all balanced strings with `n` pairs of brackets.
+
+```text
+n = 3 -> ((())), (()()), (())(), ()(()), ()()()
+```
+
+<a id="28-implementation-problems-q2-add-only-what-is-allowed"></a>
+
+#### 1. Add only what is allowed **T(4^N / sqrt N), S(N)**
+
+Do not create all `2^(2n)` strings and test them. Two rules keep every partial string valid: add `(` while some are left, and add `)` only if more are open than closed. Then every path ends in a correct answer.
+
+```javascript
+// Approach: Add only what is allowed
+function generate(n) {
+    const out = [];
+    const go = (text, open, close) => {
+        if (text.length === 2 * n) { out.push(text); return; }
+        if (open < n) go(text + "(", open + 1, close);
+        if (close < open) go(text + ")", open, close + 1);
+    };
+    go("", 0, 0);
+    return out;
+}
+
+console.log(generate(3));  // [ '((()))', '(()())', '(())()', '()(())', '()()()' ]
+
+// Time Complexity: O(4^N / sqrt N) - the number of valid strings, each of length 2n
+// Space Complexity: O(N) - the call depth
+```
+
+```python
+# Approach: Add only what is allowed
+def generate(n):
+    out = []
+
+    def go(text, opened, closed):
+        if len(text) == 2 * n:
+            out.append(text)
+            return
+        if opened < n:
+            go(text + "(", opened + 1, closed)
+        if closed < opened:
+            go(text + ")", opened, closed + 1)
+
+    go("", 0, 0)
+    return out
+
+print(generate(3))  # ['((()))', '(()())', '(())()', '()(())', '()()()']
+
+# Time Complexity: O(4^N / sqrt N) - the number of valid strings, each of length 2n
+# Space Complexity: O(N) - the call depth
+```
+
+> **Interactive animation:** `code 28-q2`
+
+3. Power Set (Core)
+
+Return all subsets of `nums`. All items are different.
+
+```text
+[1, 2, 3] -> [], [3], [2], [2,3], [1], [1,3], [1,2], [1,2,3]
+```
+
+<a id="28-implementation-problems-q3-skip-or-take"></a>
+
+#### 1. Skip or take **T(N * 2^N), S(N)**
+
+For every item there are exactly two choices: not in the subset, or in it. The call tree has one level per item, and each leaf is one subset. Copy the path at the leaf, because the same array is used again.
+
+```javascript
+// Approach: Skip or take
+function subsets(nums) {
+    const out = [], path = [];
+    const go = (i) => {
+        if (i === nums.length) { out.push([...path]); return; }
+        go(i + 1);
+        path.push(nums[i]);
+        go(i + 1);
+        path.pop();
+    };
+    go(0);
+    return out;
+}
+
+console.log(JSON.stringify(subsets([1, 2, 3])));  // [[],[3],[2],[2,3],[1],[1,3],[1,2],[1,2,3]]
+
+// Time Complexity: O(N * 2^N) - 2^n subsets, each copied in O(n)
+// Space Complexity: O(N) - the call depth
+```
+
+```python
+# Approach: Skip or take
+def subsets(nums):
+    out, path = [], []
+
+    def go(i):
+        if i == len(nums):
+            out.append(path[:])
+            return
+        go(i + 1)
+        path.append(nums[i])
+        go(i + 1)
+        path.pop()
+
+    go(0)
+    return out
+
+print((subsets([1, 2, 3])))  # [[], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 3]]
+
+# Time Complexity: O(N * 2^N) - 2^n subsets, each copied in O(n)
+# Space Complexity: O(N) - the call depth
+```
+
+> **Interactive animation:** `code 28-q3`
+
+4. Count Good Numbers (Core)
+
+A digit string of length `n` is good if the digits at even indexes are even (`0 2 4 6 8`) and the digits at odd indexes are prime (`2 3 5 7`). Return the number of good strings modulo `10^9 + 7`.
+
+```text
+n = 1 -> 5      n = 4 -> 400   (5 * 4 * 5 * 4)
+```
+
+<a id="28-implementation-problems-q4-count-choices-with-fast-power"></a>
+
+#### 1. Count choices with fast power **T(log N), S(log N)**
+
+Every even index has 5 choices, every odd index has 4. The choices are independent, so the answer is `5^(even places) * 4^(odd places)`. `n` can be huge, so use the fast power with a remainder after every multiplication. In JavaScript the products need `BigInt`.
+
+```javascript
+// Approach: Count choices with fast power
+function countGood(n) {
+    const MOD = 1000000007n;
+    const power = (x, k) => {
+        if (k === 0) return 1n;
+        const half = power((x * x) % MOD, Math.floor(k / 2));
+        return k % 2 === 0 ? half : (half * x) % MOD;
+    };
+    const even = Math.ceil(n / 2), odd = Math.floor(n / 2);
+    return Number((power(5n, even) * power(4n, odd)) % MOD);
+}
+
+console.log(countGood(4));  // 400
+console.log(countGood(1));  // 5
+console.log(countGood(50));  // 564908303
+
+// Time Complexity: O(log N) - two fast powers
+// Space Complexity: O(log N) - the call depth
+```
+
+```python
+# Approach: Count choices with fast power
+def count_good(n):
+    MOD = 1000000007
+
+    def power(x, k):
+        if k == 0:
+            return 1
+        half = power(x * x % MOD, k // 2)
+        return half if k % 2 == 0 else half * x % MOD
+
+    even, odd = (n + 1) // 2, n // 2
+    return power(5, even) * power(4, odd) % MOD
+
+print(count_good(4))  # 400
+print(count_good(1))  # 5
+print(count_good(50))  # 564908303
+
+# Time Complexity: O(log N) - two fast powers
+# Space Complexity: O(log N) - the call depth
+```
+
+> **Interactive animation:** `code 28-q4`
+
+5. Reverse a Stack (Core)
+
+Reverse a stack using only `push`, `pop` and recursion. No other data structure is allowed.
+
+```text
+bottom [1, 2, 3, 4] top -> bottom [4, 3, 2, 1] top
+```
+
+<a id="28-implementation-problems-q5-take-out-reverse-insert-at-the-bottom"></a>
+
+#### 1. Take out, reverse, insert at the bottom **T(N^2), S(N)**
+
+1. Remove the top item and let recursion reverse the rest.
+2. Put the removed item **at the bottom**. For that, a second recursion takes everything out, places the item in the empty stack, and puts the others back.
+
+The waiting calls keep the removed items. That is the hidden storage.
+
+```javascript
+// Approach: Take out, reverse, insert at the bottom
+function insertAtBottom(stack, item) {
+    if (stack.length === 0) { stack.push(item); return; }
+    const top = stack.pop();
+    insertAtBottom(stack, item);
+    stack.push(top);
+}
+
+function reverseStack(stack) {
+    if (stack.length === 0) return stack;
+    const top = stack.pop();
+    reverseStack(stack);
+    insertAtBottom(stack, top);
+    return stack;
+}
+
+console.log(reverseStack([1, 2, 3, 4]));  // [ 4, 3, 2, 1 ]
+
+// Time Complexity: O(N^2) - every insertion walks through the stack
+// Space Complexity: O(N) - the call depth
+```
+
+```python
+# Approach: Take out, reverse, insert at the bottom
+def insert_at_bottom(stack, item):
+    if not stack:
+        stack.append(item)
+        return
+    top = stack.pop()
+    insert_at_bottom(stack, item)
+    stack.append(top)
+
+def reverse_stack(stack):
+    if not stack:
+        return stack
+    top = stack.pop()
+    reverse_stack(stack)
+    insert_at_bottom(stack, top)
+    return stack
+
+print(reverse_stack([1, 2, 3, 4]))  # [4, 3, 2, 1]
+
+# Time Complexity: O(N^2) - every insertion walks through the stack
+# Space Complexity: O(N) - the call depth
+```
+
+> **Interactive animation:** `code 28-q5`
+
+---
+
+<a id="29-subsequence-pattern-problems"></a>
+
+## 29. Subsequence Pattern Problems
+
+### Theory
+
+A subsequence keeps the order of the items but may leave some out. There are `2^n` of them, and one small recursion creates them all.
+
+<a id="29-subsequence-pattern-problems-learn-all-patterns-of-subsequences-theory"></a>
+
+#### Learn All Patterns of Subsequences (Theory)
+
+The same "take or skip" function answers four different questions. Only the **return value** changes.
+
+1. **All answers**: collect the path at the leaf. The function returns nothing.
+2. **One answer**: return `true` when you find it, and stop every other branch with `if (go(...)) return true`.
+3. **Does one exist?** Like "one answer", without storing the path.
+4. **How many?** Return `1` for a hit and `0` for a miss, and return the sum of both branches.
+
+```text
+                       go(0)
+               take a0 /   \ skip a0
+                  go(1)     go(1)
+                  /  \      /  \
+               ...    ...  ...   ...      one level per item, 2^n leaves
+```
+
+> **Analogy** 🪆
+>
+> **Picture it — packing a bag**
+>
+> You go through your things one by one. For each you decide: in or out. When the last thing is decided, the bag is one possible subset. Going back means changing the latest decision first.
+
+```javascript
+function count(nums, target) {
+    const go = (i, sum) => {
+        if (i === nums.length) return sum === target ? 1 : 0;
+        return go(i + 1, sum + nums[i]) + go(i + 1, sum);
+    };
+    return go(0, 0);
+}
+
+console.log(count([1, 2, 1], 2));  // 2
+```
+
+```python
+def count(nums, target):
+    def go(i, total):
+        if i == len(nums):
+            return 1 if total == target else 0
+        return go(i + 1, total + nums[i]) + go(i + 1, total)
+
+    return go(0, 0)
+
+print(count([1, 2, 1], 2))  # 2
+```
+
+> **Interactive animation:** `code 29-c1`
+
+> **Tip**
+>
+> If the recursion has only the parameters "index" and "remaining sum", the same pairs return again and again. Storing them turns it into dynamic programming.
+
+> **Warning**
+>
+> Stop early with `sum > target` only if all numbers are positive. A later negative number could bring the sum back.
+
+> **Key idea**
+>
+> All: collect. One: return true. Count: add both branches.
+
+### Questions
+
+1. Check if there exists a subsequence with sum K (Core)
+
+Return `true` if some subsequence of `nums` has the sum `k`. All numbers are positive.
+
+```text
+[4, 3, 9, 2], k = 11 -> true   (9 + 2)
+```
+
+<a id="29-subsequence-pattern-problems-q1-take-or-skip-stop-at-the-first-hit"></a>
+
+#### 1. Take or skip, stop at the first hit **T(2^N), S(N)**
+
+The `||` does the work: if the first branch returns `true`, the second one is never started. Stop a branch when the remaining sum is negative.
+
+```javascript
+// Approach: Take or skip, stop at the first hit
+function hasSum(nums, k, i = 0) {
+    if (k === 0) return true;
+    if (i === nums.length || k < 0) return false;
+    return hasSum(nums, k - nums[i], i + 1) || hasSum(nums, k, i + 1);
+}
+
+console.log(hasSum([4, 3, 9, 2], 11));  // true
+console.log(hasSum([4, 3, 9, 2], 10));  // false
+
+// Time Complexity: O(2^N) - two choices per item
+// Space Complexity: O(N) - the call depth
+```
+
+```python
+# Approach: Take or skip, stop at the first hit
+def has_sum(nums, k, i=0):
+    if k == 0:
+        return True
+    if i == len(nums) or k < 0:
+        return False
+    return has_sum(nums, k - nums[i], i + 1) or has_sum(nums, k, i + 1)
+
+print(has_sum([4, 3, 9, 2], 11))  # True
+print(has_sum([4, 3, 9, 2], 10))  # False
+
+# Time Complexity: O(2^N) - two choices per item
+# Space Complexity: O(N) - the call depth
+```
+
+> **Interactive animation:** `code 29-q1`
+
+2. Count all subsequences with sum K (Core)
+
+Return how many subsequences of `nums` have the sum `k`. All numbers are positive.
+
+```text
+[4, 9, 2, 5, 1], k = 10 -> 2   (4 + 5 + 1 and 9 + 1)
+```
+
+<a id="29-subsequence-pattern-problems-q2-add-both-branches"></a>
+
+#### 1. Add both branches **T(2^N), S(N)**
+
+Now every branch must be visited. A leaf returns `1` or `0`, and every call returns the sum of its two branches. Decide only at the leaf: stopping at `k = 0` would miss other subsequences if zeros were allowed.
+
+```javascript
+// Approach: Add both branches
+function countSum(nums, k, i = 0) {
+    if (k < 0) return 0;
+    if (i === nums.length) return k === 0 ? 1 : 0;
+    return countSum(nums, k - nums[i], i + 1) + countSum(nums, k, i + 1);
+}
+
+console.log(countSum([4, 9, 2, 5, 1], 10));  // 2
+console.log(countSum([1, 1, 1], 2));  // 3
+
+// Time Complexity: O(2^N) - two choices per item
+// Space Complexity: O(N) - the call depth
+```
+
+```python
+# Approach: Add both branches
+def count_sum(nums, k, i=0):
+    if k < 0:
+        return 0
+    if i == len(nums):
+        return 1 if k == 0 else 0
+    return count_sum(nums, k - nums[i], i + 1) + count_sum(nums, k, i + 1)
+
+print(count_sum([4, 9, 2, 5, 1], 10))  # 2
+print(count_sum([1, 1, 1], 2))  # 3
+
+# Time Complexity: O(2^N) - two choices per item
+# Space Complexity: O(N) - the call depth
+```
+
+> **Interactive animation:** `code 29-q2`
+
+3. Generate Binary Strings Without Consecutive 1s (Core)
+
+Return all binary strings of length `n` in which no two ones stand next to each other.
+
+```text
+n = 3 -> 000, 001, 010, 100, 101
+```
+
+<a id="29-subsequence-pattern-problems-q3-look-at-the-last-character"></a>
+
+#### 1. Look at the last character **T(F(N) * N), S(N)**
+
+A `0` is always allowed. A `1` is allowed only if the last character is not a `1`. So no invalid string is ever built.
+
+```javascript
+// Approach: Look at the last character
+function binaryStrings(n) {
+    const out = [];
+    const go = (text) => {
+        if (text.length === n) { out.push(text); return; }
+        go(text + "0");
+        if (!text.endsWith("1")) go(text + "1");
+    };
+    go("");
+    return out;
+}
+
+console.log(binaryStrings(3));  // [ '000', '001', '010', '100', '101' ]
+
+// Time Complexity: O(F(N) * N) - the number of answers is a Fibonacci number
+// Space Complexity: O(N) - the call depth
+```
+
+```python
+# Approach: Look at the last character
+def binary_strings(n):
+    out = []
+
+    def go(text):
+        if len(text) == n:
+            out.append(text)
+            return
+        go(text + "0")
+        if not text.endswith("1"):
+            go(text + "1")
+
+    go("")
+    return out
+
+print(binary_strings(3))  # ['000', '001', '010', '100', '101']
+
+# Time Complexity: O(F(N) * N) - the number of answers is a Fibonacci number
+# Space Complexity: O(N) - the call depth
+```
+
+> **Interactive animation:** `code 29-q3`
+
+---
+
+<a id="30-recursion-faqs-medium"></a>
+
+## 30. Recursion: FAQs (Medium)
+
+### Theory
+
+Five questions with one template. What differs: may an item be used again, and how are duplicates avoided?
+
+1. **Use again**: recurse with the **same** index `i`.
+2. **Use once**: recurse with `i + 1`.
+3. **Duplicates in the input**: sort, and skip an item if it equals the one before it **on the same level**.
+4. **Fixed size**: stop when the path has `k` items.
+
+```text
+[1, 2, 2]: which 2 may start a branch?
+
+level loop:   1        2        2
+                       take     skip, same value on the same level
+```
+
+> **Analogy** 🪆
+>
+> **Picture it — a menu with the same dish twice**
+>
+> If the menu lists "soup" two times, you should not count two different dinners that both start with soup. But a dinner with two soups is fine. So skip equal items next to each other as a **start**, not inside the dinner.
+
+```javascript
+function firstChoices(sorted) {
+    const starts = [];
+    for (let i = 0; i < sorted.length; i++) {
+        if (i > 0 && sorted[i] === sorted[i - 1]) continue;
+        starts.push(sorted[i]);
+    }
+    return starts;
+}
+
+console.log(firstChoices([1, 1, 2, 5, 5]));  // [ 1, 2, 5 ]
+```
+
+```python
+def first_choices(ordered):
+    starts = []
+    for i in range(len(ordered)):
+        if i > 0 and ordered[i] == ordered[i - 1]:
+            continue
+        starts.append(ordered[i])
+    return starts
+
+print(first_choices([1, 1, 2, 5, 5]))  # [1, 2, 5]
+```
+
+> **Interactive animation:** `code 30-c1`
+
+> **Tip**
+>
+> After sorting, you can leave the loop with `break` as soon as an item is larger than the remaining sum. All later items are larger too.
+
+> **Warning**
+>
+> The condition is `i > start`, not `i > 0`. With `i > 0` you forbid taking the second copy on a deeper level.
+
+> **Key idea**
+>
+> Same index: reuse. Next index: once. Sort and skip equals on one level: no duplicates.
+
+### Questions
+
+1. Combination Sum (Core)
+
+All candidates are different and positive. Return all combinations with the sum `target`. A candidate may be used any number of times.
+
+```text
+[2, 3, 6, 7], target 7 -> [2, 2, 3], [7]
+```
+
+<a id="30-recursion-faqs-medium-q1-take-again-or-move-on"></a>
+
+#### 1. Take again or move on **T(2^T), S(T)**
+
+At index `i` there are two choices: use the candidate and stay at `i`, or leave it for good and go to `i + 1`. Because you never go back to an earlier index, the same combination cannot appear in another order.
+
+```javascript
+// Approach: Take again or move on
+function combinationSum(candidates, target) {
+    const out = [], path = [];
+    const go = (i, rest) => {
+        if (rest === 0) { out.push([...path]); return; }
+        if (i === candidates.length || rest < 0) return;
+        path.push(candidates[i]);
+        go(i, rest - candidates[i]);
+        path.pop();
+        go(i + 1, rest);
+    };
+    go(0, target);
+    return out;
+}
+
+console.log(JSON.stringify(combinationSum([2, 3, 6, 7], 7)));  // [[2,2,3],[7]]
+
+// Time Complexity: O(2^T) - roughly; t is the target divided by the smallest candidate
+// Space Complexity: O(T) - the call depth
+```
+
+```python
+# Approach: Take again or move on
+def combination_sum(candidates, target):
+    out, path = [], []
+
+    def go(i, rest):
+        if rest == 0:
+            out.append(path[:])
+            return
+        if i == len(candidates) or rest < 0:
+            return
+        path.append(candidates[i])
+        go(i, rest - candidates[i])
+        path.pop()
+        go(i + 1, rest)
+
+    go(0, target)
+    return out
+
+print((combination_sum([2, 3, 6, 7], 7)))  # [[2, 2, 3], [7]]
+
+# Time Complexity: O(2^T) - roughly; t is the target divided by the smallest candidate
+# Space Complexity: O(T) - the call depth
+```
+
+> **Interactive animation:** `code 30-q1`
+
+2. Combination Sum II (Core)
+
+The candidates may contain duplicates, and each one may be used once. Return all **different** combinations with the sum `target`.
+
+```text
+[2, 5, 2, 1, 2], target 5 -> [1, 2, 2], [5]
+```
+
+<a id="30-recursion-faqs-medium-q2-choose-the-next-item-in-a-loop"></a>
+
+#### 1. Choose the next item in a loop **T(N * 2^N), S(N)**
+
+Each call chooses which item comes next. Sort first: equal items then stand together, and only the first of them may start a branch on this level. Leave the loop when an item is too large.
+
+```javascript
+// Approach: Choose the next item in a loop
+function combinationSum2(candidates, target) {
+    candidates.sort((a, b) => a - b);
+    const out = [], path = [];
+    const go = (start, rest) => {
+        if (rest === 0) { out.push([...path]); return; }
+        for (let i = start; i < candidates.length; i++) {
+            if (i > start && candidates[i] === candidates[i - 1]) continue;
+            if (candidates[i] > rest) break;
+            path.push(candidates[i]);
+            go(i + 1, rest - candidates[i]);
+            path.pop();
+        }
+    };
+    go(0, target);
+    return out;
+}
+
+console.log(JSON.stringify(combinationSum2([2, 5, 2, 1, 2], 5)));  // [[1,2,2],[5]]
+
+// Time Complexity: O(N * 2^N) - at most 2^n paths
+// Space Complexity: O(N) - the call depth
+```
+
+```python
+# Approach: Choose the next item in a loop
+def combination_sum2(candidates, target):
+    candidates.sort()
+    out, path = [], []
+
+    def go(start, rest):
+        if rest == 0:
+            out.append(path[:])
+            return
+        for i in range(start, len(candidates)):
+            if i > start and candidates[i] == candidates[i - 1]:
+                continue
+            if candidates[i] > rest:
+                break
+            path.append(candidates[i])
+            go(i + 1, rest - candidates[i])
+            path.pop()
+
+    go(0, target)
+    return out
+
+print(combination_sum2([2, 5, 2, 1, 2], 5))  # [[1, 2, 2], [5]]
+
+# Time Complexity: O(N * 2^N) - at most 2^n paths
+# Space Complexity: O(N) - the call depth
+```
+
+> **Interactive animation:** `code 30-q2`
+
+3. Subsets I (Core)
+
+Return the **sums** of all subsets of `nums`, in any order. Here they are sorted.
+
+```text
+[2, 3] -> [0, 2, 3, 5]      [5, 2, 1] -> [0, 1, 2, 3, 5, 6, 7, 8]
+```
+
+<a id="30-recursion-faqs-medium-q3-take-or-skip-carry-only-the-sum"></a>
+
+#### 1. Take or skip, carry only the sum **T(2^N), S(N)**
+
+You do not need the subset itself, so the path disappears. The sum travels down as a parameter, and every leaf adds one number.
+
+```javascript
+// Approach: Take or skip, carry only the sum
+function subsetSums(nums) {
+    const out = [];
+    const go = (i, sum) => {
+        if (i === nums.length) { out.push(sum); return; }
+        go(i + 1, sum + nums[i]);
+        go(i + 1, sum);
+    };
+    go(0, 0);
+    return out.sort((a, b) => a - b);
+}
+
+console.log(subsetSums([2, 3]));  // [ 0, 2, 3, 5 ]
+console.log(subsetSums([5, 2, 1]));
+// [
+//   0, 1, 2, 3,
+//   5, 6, 7, 8
+// ]
+
+// Time Complexity: O(2^N) - one leaf per subset; sorting the output costs more
+// Space Complexity: O(N) - the call depth
+```
+
+```python
+# Approach: Take or skip, carry only the sum
+def subset_sums(nums):
+    out = []
+
+    def go(i, total):
+        if i == len(nums):
+            out.append(total)
+            return
+        go(i + 1, total + nums[i])
+        go(i + 1, total)
+
+    go(0, 0)
+    return sorted(out)
+
+print(subset_sums([2, 3]))  # [0, 2, 3, 5]
+print(subset_sums([5, 2, 1]))  # [0, 1, 2, 3, 5, 6, 7, 8]
+
+# Time Complexity: O(2^N) - one leaf per subset; sorting the output costs more
+# Space Complexity: O(N) - the call depth
+```
+
+> **Interactive animation:** `code 30-q3`
+
+4. Subsets II (Core)
+
+`nums` may contain duplicates. Return all **different** subsets.
+
+```text
+[1, 2, 2] -> [], [1], [1, 2], [1, 2, 2], [2], [2, 2]
+```
+
+<a id="30-recursion-faqs-medium-q4-every-node-is-an-answer"></a>
+
+#### 1. Every node is an answer **T(N * 2^N), S(N)**
+
+In the loop form, each call already holds a finished subset, so store the path at the **start** of every call. Sort, and skip equal items on the same level.
+
+```javascript
+// Approach: Every node is an answer
+function subsetsWithDup(nums) {
+    nums.sort((a, b) => a - b);
+    const out = [], path = [];
+    const go = (start) => {
+        out.push([...path]);
+        for (let i = start; i < nums.length; i++) {
+            if (i > start && nums[i] === nums[i - 1]) continue;
+            path.push(nums[i]);
+            go(i + 1);
+            path.pop();
+        }
+    };
+    go(0);
+    return out;
+}
+
+console.log(JSON.stringify(subsetsWithDup([1, 2, 2])));  // [[],[1],[1,2],[1,2,2],[2],[2,2]]
+console.log(JSON.stringify(subsetsWithDup([1, 2])));  // [[],[1],[1,2],[2]]
+
+// Time Complexity: O(N * 2^N) - at most 2^n subsets
+// Space Complexity: O(N) - the call depth
+```
+
+```python
+# Approach: Every node is an answer
+def subsets_with_dup(nums):
+    nums.sort()
+    out, path = [], []
+
+    def go(start):
+        out.append(path[:])
+        for i in range(start, len(nums)):
+            if i > start and nums[i] == nums[i - 1]:
+                continue
+            path.append(nums[i])
+            go(i + 1)
+            path.pop()
+
+    go(0)
+    return out
+
+print((subsets_with_dup([1, 2, 2])))  # [[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]
+print((subsets_with_dup([1, 2])))  # [[], [1], [1, 2], [2]]
+
+# Time Complexity: O(N * 2^N) - at most 2^n subsets
+# Space Complexity: O(N) - the call depth
+```
+
+> **Interactive animation:** `code 30-q4`
+
+5. Combination Sum III (Pro)
+
+Use `k` different digits from `1` to `9` with the sum `n`. Return all combinations.
+
+```text
+k = 3, n = 9 -> [1, 2, 6], [1, 3, 5], [2, 3, 4]
+```
+
+<a id="30-recursion-faqs-medium-q5-loop-over-the-next-digit"></a>
+
+#### 1. Loop over the next digit **T(C(9, K) * K), S(K)**
+
+The digits are the candidates, already sorted and different. There are two limits now: the number of digits and the sum. A branch is an answer only if both are used up at the same time.
+
+```javascript
+// Approach: Loop over the next digit
+function combinationSum3(k, n) {
+    const out = [], path = [];
+    const go = (start, rest) => {
+        if (path.length === k) {
+            if (rest === 0) out.push([...path]);
+            return;
+        }
+        for (let d = start; d <= 9 && d <= rest; d++) {
+            path.push(d);
+            go(d + 1, rest - d);
+            path.pop();
+        }
+    };
+    go(1, n);
+    return out;
+}
+
+console.log(JSON.stringify(combinationSum3(3, 9)));  // [[1,2,6],[1,3,5],[2,3,4]]
+console.log(JSON.stringify(combinationSum3(4, 1)));  // []
+
+// Time Complexity: O(C(9, K) * K) - combinations of k digits
+// Space Complexity: O(K) - the call depth
+```
+
+```python
+# Approach: Loop over the next digit
+def combination_sum3(k, n):
+    out, path = [], []
+
+    def go(start, rest):
+        if len(path) == k:
+            if rest == 0:
+                out.append(path[:])
+            return
+        for d in range(start, 10):
+            if d > rest:
+                break
+            path.append(d)
+            go(d + 1, rest - d)
+            path.pop()
+
+    go(1, n)
+    return out
+
+print(combination_sum3(3, 9))  # [[1, 2, 6], [1, 3, 5], [2, 3, 4]]
+print(combination_sum3(4, 1))  # []
+
+# Time Complexity: O(C(9, K) * K) - combinations of k digits
+# Space Complexity: O(K) - the call depth
+```
+
+> **Interactive animation:** `code 30-q5`
+
+---
+
+<a id="31-recursion-hard"></a>
+
+## 31. Recursion: Hard
+
+### Theory
+
+One problem that shows a new shape of the call tree: the number of choices is different on every level.
+
+1. **Level** = position in the input, here the pressed key.
+2. **Choices** = the letters of that key, 3 or 4 of them.
+3. **Leaf** = one finished word.
+
+> **Analogy** 🪆
+>
+> **Picture it — a combination lock**
+>
+> Each ring has its own letters. You turn the last ring through all its letters, then the ring before it moves one step, and the last ring starts again.
+
+```javascript
+function countWords(digits) {
+    const letters = { 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 4, 8: 3, 9: 4 };
+    let total = 1;
+    for (const d of digits) total *= letters[d];
+    return total;
+}
+
+console.log(countWords("279"));  // 48
+```
+
+```python
+def count_words(digits):
+    letters = {"2": 3, "3": 3, "4": 3, "5": 3, "6": 3, "7": 4, "8": 3, "9": 4}
+    total = 1
+    for d in digits:
+        total *= letters[d]
+    return total
+
+print(count_words("279"))  # 48
+```
+
+> **Interactive animation:** `code 31-c1`
+
+> **Tip**
+>
+> Multiply the number of choices per level first. If the result is small, simple backtracking is the expected solution.
+
+> **Key idea**
+>
+> One level per key, one branch per letter.
+
+### Questions
+
+1. Letter Combinations of a Phone Number (Pro)
+
+Each digit from `2` to `9` stands for letters, as on an old phone. Return all words that the digits can mean. For an empty input return an empty list.
+
+```text
+"23" -> ad, ae, af, bd, be, bf, cd, ce, cf
+```
+
+<a id="31-recursion-hard-q1-one-level-per-digit"></a>
+
+#### 1. One level per digit **T(4^N * N), S(N)**
+
+Take the letters of the current digit, add each one, and continue with the next digit. Strings are not changed in place, so there is nothing to undo.
+
+```javascript
+// Approach: One level per digit
+function letterCombinations(digits) {
+    if (digits === "") return [];
+    const keys = ["", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"];
+    const out = [];
+    const go = (i, word) => {
+        if (i === digits.length) { out.push(word); return; }
+        for (const letter of keys[digits[i]]) go(i + 1, word + letter);
+    };
+    go(0, "");
+    return out;
+}
+
+console.log(letterCombinations("23").join(" "));  // ad ae af bd be bf cd ce cf
+console.log(letterCombinations("").length);  // 0
+
+// Time Complexity: O(4^N * N) - at most four letters per digit
+// Space Complexity: O(N) - the call depth
+```
+
+```python
+# Approach: One level per digit
+def letter_combinations(digits):
+    if digits == "":
+        return []
+    keys = ["", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"]
+    out = []
+
+    def go(i, word):
+        if i == len(digits):
+            out.append(word)
+            return
+        for letter in keys[int(digits[i])]:
+            go(i + 1, word + letter)
+
+    go(0, "")
+    return out
+
+print(" ".join(letter_combinations("23")))  # ad ae af bd be bf cd ce cf
+print(len(letter_combinations("")))  # 0
+
+# Time Complexity: O(4^N * N) - at most four letters per digit
+# Space Complexity: O(N) - the call depth
+```
+
+> **Interactive animation:** `code 31-q1`
+
+---
+
+<a id="32-recursion-faqs-hard"></a>
+
+## 32. Recursion: FAQs (Hard)
+
+### Theory
+
+Backtracking on boards, grids and strings. The template stays the same; the skill is a fast check whether a choice is allowed.
+
+1. **State**: the board, the grid or the current position in the string.
+2. **Choices**: rows, directions, colours, digits, or cut positions.
+3. **Check**: is this choice allowed right now? Make it `O(1)` with sets or counters if possible.
+4. **Mark, recurse, unmark**: leave the state exactly as you found it.
+5. **One answer or all**: return `true` to stop everything, or collect and continue.
+
+```text
+template
+
+go(state):
+    if finished: store the answer, return
+    for each choice:
+        if allowed:
+            make the choice
+            go(next state)
+            undo the choice
+```
+
+> **Analogy** 🪆
+>
+> **Picture it — a maze with chalk**
+>
+> You mark the squares you walk on. At a dead end you go back, and you wipe off the mark, because another route may need that square.
+
+```javascript
+function attacks(queens, row, col) {
+    // queens[r] is the column of the queen in row r
+    for (let r = 0; r < row; r++) {
+        const c = queens[r];
+        if (c === col || Math.abs(c - col) === row - r) return true;
+    }
+    return false;
+}
+
+console.log(attacks([1, 3], 2, 0));  // false
+console.log(attacks([1, 3], 2, 2));  // true
+```
+
+```python
+def attacks(queens, row, col):
+    # queens[r] is the column of the queen in row r
+    for r in range(row):
+        c = queens[r]
+        if c == col or abs(c - col) == row - r:
+            return True
+    return False
+
+print(attacks([1, 3], 2, 0))  # False
+print(attacks([1, 3], 2, 2))  # True
+```
+
+> **Interactive animation:** `code 32-c1`
+
+> **Tip**
+>
+> Check **before** you recurse, not at the start of the next call. It saves a whole level of calls.
+
+> **Warning**
+>
+> If you return early after finding an answer, still undo your marks when the caller needs the original state.
+
+> **Interview**
+>
+> Say the size of the search tree without pruning, then name what each check removes. For N queens, one queen per row already reduces `N^(2N)` to `N^N`.
+
+### Questions
+
+1. Palindrome partitioning (Pro)
+
+Cut `s` into parts so that every part is a palindrome. Return all ways to do that.
+
+```text
+"aab" -> ["a","a","b"], ["aa","b"]
+```
+
+<a id="32-recursion-faqs-hard-q1-choose-the-next-cut"></a>
+
+#### 1. Choose the next cut **T(N * 2^N), S(N)**
+
+From the current start, try every end. If the piece is a palindrome, keep it and solve the rest. A piece that is not a palindrome cuts off the whole branch.
+
+```javascript
+// Approach: Choose the next cut
+function partition(s) {
+    const out = [], path = [];
+    const isPalindrome = (i, j) => { while (i < j) if (s[i++] !== s[j--]) return false; return true; };
+    const go = (start) => {
+        if (start === s.length) { out.push([...path]); return; }
+        for (let end = start; end < s.length; end++) {
+            if (!isPalindrome(start, end)) continue;
+            path.push(s.slice(start, end + 1));
+            go(end + 1);
+            path.pop();
+        }
+    };
+    go(0);
+    return out;
+}
+
+console.log(JSON.stringify(partition("aab")));  // [["a","a","b"],["aa","b"]]
+
+// Time Complexity: O(N * 2^N) - at most 2^(n - 1) ways to cut
+// Space Complexity: O(N) - the call depth
+```
+
+```python
+# Approach: Choose the next cut
+def partition(s):
+    out, path = [], []
+
+    def go(start):
+        if start == len(s):
+            out.append(path[:])
+            return
+        for end in range(start, len(s)):
+            piece = s[start:end + 1]
+            if piece != piece[::-1]:
+                continue
+            path.append(piece)
+            go(end + 1)
+            path.pop()
+
+    go(0)
+    return out
+
+print((partition("aab")))  # [['a', 'a', 'b'], ['aa', 'b']]
+
+# Time Complexity: O(N * 2^N) - at most 2^(n - 1) ways to cut
+# Space Complexity: O(N) - the call depth
+```
+
+> **Interactive animation:** `code 32-q1`
+
+2. Word Search (Pro)
+
+Return `true` if `word` can be built from neighbouring cells (up, down, left, right). A cell may be used once.
+
+```text
+A B C E
+S F C S     "SEE" -> true      "ABCB" -> false
+A D E E
+```
+
+<a id="32-recursion-faqs-hard-q2-walk-with-marks"></a>
+
+#### 1. Walk with marks **T(N * M * 3^L), S(L)**
+
+Start at every cell. If the cell fits the current letter, mark it with `#`, try the four neighbours for the next letter, and restore the letter afterwards. The mark prevents using a cell twice, without a second grid.
+
+```javascript
+// Approach: Walk with marks
+function exist(board, word) {
+    const go = (r, c, i) => {
+        if (i === word.length) return true;
+        if (board[r]?.[c] !== word[i]) return false;
+        board[r][c] = "#";
+        const found = go(r + 1, c, i + 1) || go(r - 1, c, i + 1)
+            || go(r, c + 1, i + 1) || go(r, c - 1, i + 1);
+        board[r][c] = word[i];
+        return found;
+    };
+    for (let r = 0; r < board.length; r++) {
+        for (let c = 0; c < board[0].length; c++) {
+            if (go(r, c, 0)) return true;
+        }
+    }
+    return false;
+}
+
+console.log(exist([["A", "B", "C", "E"], ["S", "F", "C", "S"], ["A", "D", "E", "E"]], "SEE"));  // true
+console.log(exist([["A", "B", "C", "E"], ["S", "F", "C", "S"], ["A", "D", "E", "E"]], "ABCB"));  // false
+
+// Time Complexity: O(N * M * 3^L) - from each cell at most 3 new directions, l is the word length
+// Space Complexity: O(L) - the call depth
+```
+
+```python
+# Approach: Walk with marks
+def exist(board, word):
+    def go(r, c, i):
+        if i == len(word):
+            return True
+        if not (0 <= r < len(board) and 0 <= c < len(board[0])) or board[r][c] != word[i]:
+            return False
+        board[r][c] = "#"
+        found = (go(r + 1, c, i + 1) or go(r - 1, c, i + 1)
+                 or go(r, c + 1, i + 1) or go(r, c - 1, i + 1))
+        board[r][c] = word[i]
+        return found
+
+    for r in range(len(board)):
+        for c in range(len(board[0])):
+            if go(r, c, 0):
+                return True
+    return False
+
+print(exist([["A", "B", "C", "E"], ["S", "F", "C", "S"], ["A", "D", "E", "E"]], "SEE"))  # True
+print(exist([["A", "B", "C", "E"], ["S", "F", "C", "S"], ["A", "D", "E", "E"]], "ABCB"))  # False
+
+# Time Complexity: O(N * M * 3^L) - from each cell at most 3 new directions, l is the word length
+# Space Complexity: O(L) - the call depth
+```
+
+> **Interactive animation:** `code 32-q2`
+
+3. N Queen (Pro)
+
+Place `n` queens on an `n` by `n` board so that no two share a row, a column or a diagonal. Return all boards.
+
+```text
+n = 4 -> 2 boards     .Q..  ..Q.
+                      ...Q  Q...
+                      Q...  ...Q
+                      ..Q.  .Q..
+```
+
+<a id="32-recursion-faqs-hard-q3-one-queen-per-row-sets-for-the-rest"></a>
+
+#### 1. One queen per row, sets for the rest **T(N!), S(N)**
+
+Place one queen in each row, so rows are never a problem. On one diagonal `row - col` is constant, on the other `row + col`. Three sets answer "is this column or diagonal taken?" in one step.
+
+```javascript
+// Approach: One queen per row, sets for the rest
+function solveQueens(n) {
+    const boards = [], queens = [];
+    const cols = new Set(), down = new Set(), up = new Set();
+    const go = (row) => {
+        if (row === n) {
+            boards.push(queens.map((c) => ".".repeat(c) + "Q" + ".".repeat(n - c - 1)));
+            return;
+        }
+        for (let col = 0; col < n; col++) {
+            if (cols.has(col) || down.has(row - col) || up.has(row + col)) continue;
+            queens.push(col); cols.add(col); down.add(row - col); up.add(row + col);
+            go(row + 1);
+            queens.pop(); cols.delete(col); down.delete(row - col); up.delete(row + col);
+        }
+    };
+    go(0);
+    return boards;
+}
+
+console.log(solveQueens(4));
+// [
+//   [ '.Q..', '...Q', 'Q...', '..Q.' ],
+//   [ '..Q.', 'Q...', '...Q', '.Q..' ]
+// ]
+console.log(solveQueens(6).length);  // 4
+
+// Time Complexity: O(N!) - at most n choices, then n - 1, and so on
+// Space Complexity: O(N) - three sets and the call depth
+```
+
+```python
+# Approach: One queen per row, sets for the rest
+def solve_queens(n):
+    boards, queens = [], []
+    cols, down, up = set(), set(), set()
+
+    def go(row):
+        if row == n:
+            boards.append(["." * c + "Q" + "." * (n - c - 1) for c in queens])
+            return
+        for col in range(n):
+            if col in cols or row - col in down or row + col in up:
+                continue
+            queens.append(col)
+            cols.add(col)
+            down.add(row - col)
+            up.add(row + col)
+            go(row + 1)
+            queens.pop()
+            cols.remove(col)
+            down.remove(row - col)
+            up.remove(row + col)
+
+    go(0)
+    return boards
+
+print(solve_queens(4))  # [['.Q..', '...Q', 'Q...', '..Q.'], ['..Q.', 'Q...', '...Q', '.Q..']]
+print(len(solve_queens(6)))  # 4
+
+# Time Complexity: O(N!) - at most n choices, then n - 1, and so on
+# Space Complexity: O(N) - three sets and the call depth
+```
+
+> **Interactive animation:** `code 32-q3`
+
+4. Rat in a Maze (Pro)
+
+A rat starts in the top left corner and wants to reach the bottom right corner of an `n` by `n` grid. It may walk on cells with `1`, and visit each cell once. Return all paths as strings of `D`, `L`, `R`, `U`, in alphabetical order.
+
+```text
+1 0 0 0
+1 1 0 1     -> DDRDRR, DRDDRR
+1 1 0 0
+0 1 1 1
+```
+
+<a id="32-recursion-faqs-hard-q4-try-the-directions-in-order"></a>
+
+#### 1. Try the directions in order **T(4^(N * N)), S(N * N)**
+
+Try the moves in the order `D L R U`, and the answers come out sorted. Set a visited cell to `0`, so that it acts like a wall, and set it back to `1` when you return.
+
+```javascript
+// Approach: Try the directions in order
+function ratPaths(maze) {
+    const n = maze.length, out = [];
+    const moves = [["D", 1, 0], ["L", 0, -1], ["R", 0, 1], ["U", -1, 0]];
+    const go = (r, c, path) => {
+        if (r < 0 || c < 0 || r === n || c === n || maze[r][c] === 0) return;
+        if (r === n - 1 && c === n - 1) { out.push(path); return; }
+        maze[r][c] = 0;
+        for (const [name, dr, dc] of moves) go(r + dr, c + dc, path + name);
+        maze[r][c] = 1;
+    };
+    go(0, 0, "");
+    return out;
+}
+
+console.log(ratPaths([[1, 0, 0, 0], [1, 1, 0, 1], [1, 1, 0, 0], [0, 1, 1, 1]]));  // [ 'DDRDRR', 'DRDDRR' ]
+console.log(ratPaths([[1, 0], [0, 1]]));  // []
+
+// Time Complexity: O(4^(N * N)) - upper limit; walls and marks cut most of it
+// Space Complexity: O(N * N) - the call depth
+```
+
+```python
+# Approach: Try the directions in order
+def rat_paths(maze):
+    n, out = len(maze), []
+    moves = [("D", 1, 0), ("L", 0, -1), ("R", 0, 1), ("U", -1, 0)]
+
+    def go(r, c, path):
+        if r < 0 or c < 0 or r == n or c == n or maze[r][c] == 0:
+            return
+        if r == n - 1 and c == n - 1:
+            out.append(path)
+            return
+        maze[r][c] = 0
+        for name, dr, dc in moves:
+            go(r + dr, c + dc, path + name)
+        maze[r][c] = 1
+
+    go(0, 0, "")
+    return out
+
+print(rat_paths([[1, 0, 0, 0], [1, 1, 0, 1], [1, 1, 0, 0], [0, 1, 1, 1]]))  # ['DDRDRR', 'DRDDRR']
+print(rat_paths([[1, 0], [0, 1]]))  # []
+
+# Time Complexity: O(4^(N * N)) - upper limit; walls and marks cut most of it
+# Space Complexity: O(N * N) - the call depth
+```
+
+> **Interactive animation:** `code 32-q4`
+
+5. M Coloring Problem (Pro)
+
+Colour the nodes of a graph with at most `m` colours so that no edge connects two nodes of the same colour. Return whether it is possible.
+
+```text
+triangle 0-1, 1-2, 2-0 plus 2-3:   m = 3 -> true      m = 2 -> false
+```
+
+<a id="32-recursion-faqs-hard-q5-colour-node-by-node"></a>
+
+#### 1. Colour node by node **T(M^N), S(N)**
+
+Go through the nodes in order. For each one try all colours that no neighbour has yet. If no colour works, the mistake was made earlier: go back and change the last node.
+
+```javascript
+// Approach: Colour node by node
+function canColor(n, edges, m) {
+    const graph = Array.from({ length: n }, () => []);
+    for (const [a, b] of edges) { graph[a].push(b); graph[b].push(a); }
+    const color = Array(n).fill(0);
+    const go = (node) => {
+        if (node === n) return true;
+        for (let c = 1; c <= m; c++) {
+            if (graph[node].some((v) => color[v] === c)) continue;
+            color[node] = c;
+            if (go(node + 1)) return true;
+            color[node] = 0;
+        }
+        return false;
+    };
+    return go(0);
+}
+
+console.log(canColor(4, [[0, 1], [1, 2], [2, 0], [2, 3]], 3));  // true
+console.log(canColor(4, [[0, 1], [1, 2], [2, 0], [2, 3]], 2));  // false
+
+// Time Complexity: O(M^N) - m choices for each node
+// Space Complexity: O(N) - the colours and the call depth
+```
+
+```python
+# Approach: Colour node by node
+def can_color(n, edges, m):
+    graph = [[] for _ in range(n)]
+    for a, b in edges:
+        graph[a].append(b)
+        graph[b].append(a)
+    color = [0] * n
+
+    def go(node):
+        if node == n:
+            return True
+        for c in range(1, m + 1):
+            if any(color[v] == c for v in graph[node]):
+                continue
+            color[node] = c
+            if go(node + 1):
+                return True
+            color[node] = 0
+        return False
+
+    return go(0)
+
+print(can_color(4, [[0, 1], [1, 2], [2, 0], [2, 3]], 3))  # True
+print(can_color(4, [[0, 1], [1, 2], [2, 0], [2, 3]], 2))  # False
+
+# Time Complexity: O(M^N) - m choices for each node
+# Space Complexity: O(N) - the colours and the call depth
+```
+
+> **Interactive animation:** `code 32-q5`
+
+6. Sudoku Solver (Pro)
+
+Fill the empty cells (`.`) of a 9 by 9 Sudoku. Each digit appears once in every row, column and 3 by 3 box. There is exactly one solution.
+
+```text
+box number of a cell = 3 * floor(r / 3) + floor(c / 3)
+```
+
+<a id="32-recursion-faqs-hard-q6-try-digits-stop-at-the-first-solution"></a>
+
+#### 1. Try digits, stop at the first solution **T(9^E), S(E)**
+
+Collect the empty cells and fill them one after another. Three tables of sets remember the digits used in each row, column and box, so each check takes one step. Return `true` as soon as all cells are filled, and the finished board stays as it is.
+
+```javascript
+// Approach: Try digits, stop at the first solution
+const PUZZLE = [
+    "53..7....", "6..195...", ".98....6.", "8...6...3", "4..8.3..1",
+    "7...2...6", ".6....28.", "...419..5", "....8..79",
+];
+
+function solveSudoku(rows) {
+    const board = rows.map((row) => [...row]);
+    const make = () => Array.from({ length: 9 }, () => new Set());
+    const inRow = make(), inCol = make(), inBox = make(), empty = [];
+    const box = (r, c) => 3 * Math.floor(r / 3) + Math.floor(c / 3);
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+        const d = board[r][c];
+        if (d === ".") empty.push([r, c]);
+        else { inRow[r].add(d); inCol[c].add(d); inBox[box(r, c)].add(d); }
+    }
+    const go = (i) => {
+        if (i === empty.length) return true;
+        const [r, c] = empty[i], b = box(r, c);
+        for (const d of "123456789") {
+            if (inRow[r].has(d) || inCol[c].has(d) || inBox[b].has(d)) continue;
+            board[r][c] = d; inRow[r].add(d); inCol[c].add(d); inBox[b].add(d);
+            if (go(i + 1)) return true;
+            board[r][c] = "."; inRow[r].delete(d); inCol[c].delete(d); inBox[b].delete(d);
+        }
+        return false;
+    };
+    go(0);
+    return board.map((row) => row.join(""));
+}
+
+console.log(solveSudoku(PUZZLE)[0]);  // 534678912
+console.log(solveSudoku(PUZZLE)[8]);  // 345286179
+
+// Time Complexity: O(9^E) - nine choices per empty cell, e is the number of empty cells
+// Space Complexity: O(E) - the call depth
+```
+
+```python
+# Approach: Try digits, stop at the first solution
+PUZZLE = [
+    "53..7....", "6..195...", ".98....6.", "8...6...3", "4..8.3..1",
+    "7...2...6", ".6....28.", "...419..5", "....8..79",
+]
+
+def solve_sudoku(rows):
+    board = [list(row) for row in rows]
+    in_row = [set() for _ in range(9)]
+    in_col = [set() for _ in range(9)]
+    in_box = [set() for _ in range(9)]
+    empty = []
+    for r in range(9):
+        for c in range(9):
+            d = board[r][c]
+            if d == ".":
+                empty.append((r, c))
+            else:
+                in_row[r].add(d)
+                in_col[c].add(d)
+                in_box[r // 3 * 3 + c // 3].add(d)
+
+    def go(i):
+        if i == len(empty):
+            return True
+        r, c = empty[i]
+        b = r // 3 * 3 + c // 3
+        for d in "123456789":
+            if d in in_row[r] or d in in_col[c] or d in in_box[b]:
+                continue
+            board[r][c] = d
+            in_row[r].add(d)
+            in_col[c].add(d)
+            in_box[b].add(d)
+            if go(i + 1):
+                return True
+            board[r][c] = "."
+            in_row[r].remove(d)
+            in_col[c].remove(d)
+            in_box[b].remove(d)
+        return False
+
+    go(0)
+    return ["".join(row) for row in board]
+
+print(solve_sudoku(PUZZLE)[0])  # 534678912
+print(solve_sudoku(PUZZLE)[8])  # 345286179
+
+# Time Complexity: O(9^E) - nine choices per empty cell, e is the number of empty cells
+# Space Complexity: O(E) - the call depth
+```
+
+> **Interactive animation:** `code 32-q6`
+
+7. Expression Add Operators (Pro)
+
+`num` contains only digits. Insert `+`, `-` or `*` between them so that the value is `target`. Return all expressions. Numbers have no leading zeros.
+
+```text
+"123", target 6 -> 1+2+3, 1*2*3
+```
+
+<a id="32-recursion-faqs-hard-q7-remember-the-last-term"></a>
+
+#### 1. Remember the last term **T(4^N * N), S(N)**
+
+Take the next number (one or more digits) and add it with each operator. The difficulty is `*`, because it binds stronger than `+`. Keep the **last term** separately. For `*`, take it out of the value and put it back multiplied: `value - last + last * x`.
+
+```javascript
+// Approach: Remember the last term
+function addOperators(num, target) {
+    const out = [];
+    const go = (i, text, value, last) => {
+        if (i === num.length) {
+            if (value === target) out.push(text);
+            return;
+        }
+        for (let j = i + 1; j <= num.length; j++) {
+            if (j > i + 1 && num[i] === "0") break;
+            const part = num.slice(i, j), x = Number(part);
+            if (i === 0) {
+                go(j, part, x, x);
+            } else {
+                go(j, `${text}+${part}`, value + x, x);
+                go(j, `${text}-${part}`, value - x, -x);
+                go(j, `${text}*${part}`, value - last + last * x, last * x);
+            }
+        }
+    };
+    go(0, "", 0, 0);
+    return out;
+}
+
+console.log(addOperators("123", 6));  // [ '1+2+3', '1*2*3' ]
+console.log(addOperators("105", 5));  // [ '1*0+5', '10-5' ]
+
+// Time Complexity: O(4^N * N) - at each gap: one of three operators or no operator
+// Space Complexity: O(N) - the call depth
+```
+
+```python
+# Approach: Remember the last term
+def add_operators(num, target):
+    out = []
+
+    def go(i, text, value, last):
+        if i == len(num):
+            if value == target:
+                out.append(text)
+            return
+        for j in range(i + 1, len(num) + 1):
+            if j > i + 1 and num[i] == "0":
+                break
+            part = num[i:j]
+            x = int(part)
+            if i == 0:
+                go(j, part, x, x)
+            else:
+                go(j, f"{text}+{part}", value + x, x)
+                go(j, f"{text}-{part}", value - x, -x)
+                go(j, f"{text}*{part}", value - last + last * x, last * x)
+
+    go(0, "", 0, 0)
+    return out
+
+print(add_operators("123", 6))  # ['1+2+3', '1*2*3']
+print(add_operators("105", 5))  # ['1*0+5', '10-5']
+
+# Time Complexity: O(4^N * N) - at each gap: one of three operators or no operator
+# Space Complexity: O(N) - the call depth
+```
+
+> **Interactive animation:** `code 32-q7`
+
+<a id="unit-8"></a>
+
+## Unit 8 — Linked-List
+
+Nodes joined by pointers. The skill is to move links in the right order.
+
+---
+
+<a id="33-fundamentals-single-ll"></a>
+
+## 33. Fundamentals (Single LL)
+
+### Theory
+
+A linked list stores each value in its own node, and each node knows where the next one is. You lose access by index, but you gain cheap insertion and deletion.
+
+- **Insert at head** `O(1)` <!-- great -->
+- **Delete after a node** `O(1)` <!-- great -->
+- **Search** `O(N)` <!-- ok -->
+- **Access by index** `O(N)` <!-- bad -->
+
+<a id="33-fundamentals-single-ll-introduction-to-singly-linkedlist"></a>
+
+#### Introduction to Singly LinkedList
+
+1. A **node** has a value and a reference `next`. The last node points to `null`.
+2. The list is known only by its **head**. If you lose the head, you lose the list.
+3. Nodes can lie anywhere in memory, so there is no way to jump to item `k`. You must walk.
+4. Changing the list means changing `next` references. The nodes themselves do not move.
+
+```text
+head
+ |
+[4 | o]--->[7 | o]--->[1 | o]---> null
+```
+
+```javascript
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+const head = toList([4, 7, 1]);
+let node = head;
+const seen = [];
+while (node) {
+    seen.push(node.val);
+    node = node.next;
+}
+console.log(seen);  // [ 4, 7, 1 ]
+```
+
+```python
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+head = to_list([4, 7, 1])
+node = head
+seen = []
+while node:
+    seen.append(node.val)
+    node = node.next
+print(seen)  # [4, 7, 1]
+```
+
+> **Interactive animation:** `code 33-c1`
+
+<a id="33-fundamentals-single-ll-deletion-in-linked-list"></a>
+
+#### Deletion in Linked List
+
+To delete a node, let the node **before** it point to the node **after** it. So you always need the previous node.
+
+1. Head: return `head.next`.
+2. Anywhere else: walk to the node before it, then `prev.next = prev.next.next`.
+3. Check the special cases first: empty list, one node, position outside the list.
+
+```text
+[4]--->[7]--->[1]        delete 7:  node(4).next = node(1)
+  \____________^
+```
+
+<a id="33-fundamentals-single-ll-insertion-in-linked-list"></a>
+
+#### Insertion in Linked List
+
+To insert, connect the **new** node first and change the old link second. In the other order the rest of the list is lost.
+
+1. Head: `new.next = head`, and the new node becomes the head.
+2. Anywhere else: walk to the node before the position, then `new.next = prev.next`, then `prev.next = new`.
+
+```text
+1. new.next = prev.next     [4]--->[7]
+                              [9]---^
+2. prev.next = new          [4]--->[9]--->[7]
+```
+
+> **Analogy** 🚂
+>
+> **Picture it — a treasure hunt**
+>
+> Every note tells you only where the next note is. To add a stop, write the old next place on the new note first, then change the note before it. If you change the old note first, nobody knows any more where the hunt continued.
+
+> **Tip**
+>
+> A **dummy node** before the head removes the special case for the head. Return `dummy.next` at the end.
+
+> **Warning**
+>
+> In every loop, check `node` before you read `node.next`. Reading `next` of `null` is the most common crash in this unit.
+
+> **Key idea**
+>
+> New link first, old link second. And always stop one node before the change.
+
+### Questions
+
+1. Traversal in Linked List (Basic)
+
+Return all values of the list in order.
+
+```text
+4 -> 7 -> 1   gives   [4, 7, 1]
+```
+
+<a id="33-fundamentals-single-ll-q1-walk-with-one-reference"></a>
+
+#### 1. Walk with one reference **T(N), S(1)**
+
+Move a second variable, never the head itself. The loop ends when the variable is `null`.
+
+```javascript
+// Approach: Walk with one reference
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function traverse(head) {
+    const out = [];
+    let node = head;
+    while (node) {
+        out.push(node.val);
+        node = node.next;
+    }
+    return out;
+}
+
+console.log(traverse(toList([4, 7, 1])));  // [ 4, 7, 1 ]
+console.log(traverse(null));  // []
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(1) - one reference; the output is not counted
+```
+
+```python
+# Approach: Walk with one reference
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def traverse(head):
+    out = []
+    node = head
+    while node:
+        out.append(node.val)
+        node = node.next
+    return out
+
+print(traverse(to_list([4, 7, 1])))  # [4, 7, 1]
+print(traverse(None))  # []
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(1) - one reference; the output is not counted
+```
+
+> **Interactive animation:** `code 33-q1`
+
+2. Deletion of the head of LL (Core)
+
+Delete the first node and return the new head.
+
+```text
+4 -> 7 -> 1   gives   7 -> 1
+```
+
+<a id="33-fundamentals-single-ll-q2-move-the-head"></a>
+
+#### 1. Move the head **T(1), S(1)**
+
+The second node becomes the new head. The old head is no longer reachable and its memory is freed automatically.
+
+```javascript
+// Approach: Move the head
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function deleteHead(head) {
+    if (!head) return null;
+    return head.next;
+}
+
+console.log(toArray(deleteHead(toList([4, 7, 1]))));  // [ 7, 1 ]
+console.log(toArray(deleteHead(toList([4]))));  // []
+
+// Time Complexity: O(1) - one step
+// Space Complexity: O(1) - no extra memory
+```
+
+```python
+# Approach: Move the head
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def delete_head(head):
+    if not head:
+        return None
+    return head.next
+
+print(to_array(delete_head(to_list([4, 7, 1]))))  # [7, 1]
+print(to_array(delete_head(to_list([4]))))  # []
+
+# Time Complexity: O(1) - one step
+# Space Complexity: O(1) - no extra memory
+```
+
+> **Interactive animation:** `code 33-q2`
+
+3. Deletion of the tail of Linked List (Core)
+
+Delete the last node.
+
+```text
+4 -> 7 -> 1   gives   4 -> 7
+```
+
+<a id="33-fundamentals-single-ll-q3-stop-at-the-second-last-node"></a>
+
+#### 1. Stop at the second last node **T(N), S(1)**
+
+You can only cut the link from the node before the tail. So stop when `node.next.next` is `null`. A list with one node becomes empty.
+
+```javascript
+// Approach: Stop at the second last node
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function deleteTail(head) {
+    if (!head || !head.next) return null;
+    let node = head;
+    while (node.next.next) node = node.next;
+    node.next = null;
+    return head;
+}
+
+console.log(toArray(deleteTail(toList([4, 7, 1]))));  // [ 4, 7 ]
+console.log(toArray(deleteTail(toList([4]))));  // []
+
+// Time Complexity: O(N) - walk to the end
+// Space Complexity: O(1) - one reference
+```
+
+```python
+# Approach: Stop at the second last node
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def delete_tail(head):
+    if not head or not head.next:
+        return None
+    node = head
+    while node.next.next:
+        node = node.next
+    node.next = None
+    return head
+
+print(to_array(delete_tail(to_list([4, 7, 1]))))  # [4, 7]
+print(to_array(delete_tail(to_list([4]))))  # []
+
+# Time Complexity: O(N) - walk to the end
+# Space Complexity: O(1) - one reference
+```
+
+> **Interactive animation:** `code 33-q3`
+
+4. Deletion of the Kth element of Linked List (Core)
+
+Delete the `k`-th node. `k` starts at 1.
+
+```text
+4 -> 7 -> 1 -> 9, k = 3   gives   4 -> 7 -> 9
+```
+
+<a id="33-fundamentals-single-ll-q4-stop-at-node-k-1"></a>
+
+#### 1. Stop at node k - 1 **T(K), S(1)**
+
+Handle `k = 1` as deleting the head. Otherwise walk `k - 2` steps to the node before it, and skip over the node.
+
+```javascript
+// Approach: Stop at node k - 1
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function deleteKth(head, k) {
+    if (!head) return null;
+    if (k === 1) return head.next;
+    let node = head;
+    for (let i = 1; i < k - 1 && node; i++) node = node.next;
+    if (node && node.next) node.next = node.next.next;
+    return head;
+}
+
+console.log(toArray(deleteKth(toList([4, 7, 1, 9]), 3)));  // [ 4, 7, 9 ]
+console.log(toArray(deleteKth(toList([4, 7]), 1)));  // [ 7 ]
+console.log(toArray(deleteKth(toList([4, 7]), 5)));  // [ 4, 7 ]
+
+// Time Complexity: O(K) - walk k - 1 steps
+// Space Complexity: O(1) - one reference
+```
+
+```python
+# Approach: Stop at node k - 1
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def delete_kth(head, k):
+    if not head:
+        return None
+    if k == 1:
+        return head.next
+    node = head
+    for _ in range(k - 2):
+        if not node:
+            break
+        node = node.next
+    if node and node.next:
+        node.next = node.next.next
+    return head
+
+print(to_array(delete_kth(to_list([4, 7, 1, 9]), 3)))  # [4, 7, 9]
+print(to_array(delete_kth(to_list([4, 7]), 1)))  # [7]
+print(to_array(delete_kth(to_list([4, 7]), 5)))  # [4, 7]
+
+# Time Complexity: O(K) - walk k - 1 steps
+# Space Complexity: O(1) - one reference
+```
+
+> **Interactive animation:** `code 33-q4`
+
+5. Delete the element with value X (Core)
+
+Delete the first node with the value `x`. If there is none, change nothing.
+
+```text
+4 -> 7 -> 1, x = 7   gives   4 -> 1
+```
+
+<a id="33-fundamentals-single-ll-q5-dummy-node-before-the-head"></a>
+
+#### 1. Dummy node before the head **T(N), S(1)**
+
+With a dummy in front, the head is a node like all others: it also has a node before it. Look at `prev.next`, and cut it out when it has the value.
+
+```javascript
+// Approach: Dummy node before the head
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function deleteValue(head, x) {
+    const dummy = new ListNode(0, head);
+    let prev = dummy;
+    while (prev.next && prev.next.val !== x) prev = prev.next;
+    if (prev.next) prev.next = prev.next.next;
+    return dummy.next;
+}
+
+console.log(toArray(deleteValue(toList([4, 7, 1]), 7)));  // [ 4, 1 ]
+console.log(toArray(deleteValue(toList([4, 7, 1]), 4)));  // [ 7, 1 ]
+
+// Time Complexity: O(N) - at most one walk
+// Space Complexity: O(1) - one dummy node
+```
+
+```python
+# Approach: Dummy node before the head
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def delete_value(head, x):
+    dummy = ListNode(0, head)
+    prev = dummy
+    while prev.next and prev.next.val != x:
+        prev = prev.next
+    if prev.next:
+        prev.next = prev.next.next
+    return dummy.next
+
+print(to_array(delete_value(to_list([4, 7, 1]), 7)))  # [4, 1]
+print(to_array(delete_value(to_list([4, 7, 1]), 4)))  # [7, 1]
+
+# Time Complexity: O(N) - at most one walk
+# Space Complexity: O(1) - one dummy node
+```
+
+> **Interactive animation:** `code 33-q5`
+
+6. Insertion at the head of Linked List (Core)
+
+Insert a node with value `x` at the front.
+
+```text
+7 -> 1, x = 4   gives   4 -> 7 -> 1
+```
+
+<a id="33-fundamentals-single-ll-q6-point-to-the-old-head"></a>
+
+#### 1. Point to the old head **T(1), S(1)**
+
+The new node points to the old head and becomes the head. This also works for an empty list.
+
+```javascript
+// Approach: Point to the old head
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function insertHead(head, x) {
+    return new ListNode(x, head);
+}
+
+console.log(toArray(insertHead(toList([7, 1]), 4)));  // [ 4, 7, 1 ]
+console.log(toArray(insertHead(null, 4)));  // [ 4 ]
+
+// Time Complexity: O(1) - one step
+// Space Complexity: O(1) - one new node
+```
+
+```python
+# Approach: Point to the old head
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def insert_head(head, x):
+    return ListNode(x, head)
+
+print(to_array(insert_head(to_list([7, 1]), 4)))  # [4, 7, 1]
+print(to_array(insert_head(None, 4)))  # [4]
+
+# Time Complexity: O(1) - one step
+# Space Complexity: O(1) - one new node
+```
+
+> **Interactive animation:** `code 33-q6`
+
+7. Insertion at the tail of Linked List (Core)
+
+Insert a node with value `x` at the end.
+
+```text
+4 -> 7, x = 1   gives   4 -> 7 -> 1
+```
+
+<a id="33-fundamentals-single-ll-q7-walk-to-the-last-node"></a>
+
+#### 1. Walk to the last node **T(N), S(1)**
+
+Stop at the node whose `next` is `null`, and connect the new node there. An empty list has no last node, so the new node is the whole list.
+
+```javascript
+// Approach: Walk to the last node
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function insertTail(head, x) {
+    const added = new ListNode(x);
+    if (!head) return added;
+    let node = head;
+    while (node.next) node = node.next;
+    node.next = added;
+    return head;
+}
+
+console.log(toArray(insertTail(toList([4, 7]), 1)));  // [ 4, 7, 1 ]
+console.log(toArray(insertTail(null, 1)));  // [ 1 ]
+
+// Time Complexity: O(N) - walk to the end
+// Space Complexity: O(1) - one new node
+```
+
+```python
+# Approach: Walk to the last node
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def insert_tail(head, x):
+    added = ListNode(x)
+    if not head:
+        return added
+    node = head
+    while node.next:
+        node = node.next
+    node.next = added
+    return head
+
+print(to_array(insert_tail(to_list([4, 7]), 1)))  # [4, 7, 1]
+print(to_array(insert_tail(None, 1)))  # [1]
+
+# Time Complexity: O(N) - walk to the end
+# Space Complexity: O(1) - one new node
+```
+
+> **Tip**
+>
+> If you insert at the end often, store a `tail` reference as well. Then it is `O(1)`.
+
+> **Interactive animation:** `code 33-q7`
+
+8. Insertion at the Kth position of Linked List (Core)
+
+Insert a node with value `x` so that it becomes the `k`-th node. `k` starts at 1.
+
+```text
+4 -> 7 -> 1, x = 9, k = 2   gives   4 -> 9 -> 7 -> 1
+```
+
+<a id="33-fundamentals-single-ll-q8-stop-at-node-k-1"></a>
+
+#### 1. Stop at node k - 1 **T(K), S(1)**
+
+Walk `k - 1` steps from the dummy: then you stand on the node before the position. Connect the new node to the rest first, then the node before it to the new node.
+
+```javascript
+// Approach: Stop at node k - 1
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function insertAt(head, x, k) {
+    const dummy = new ListNode(0, head);
+    let prev = dummy;
+    for (let i = 1; i < k && prev.next; i++) prev = prev.next;
+    prev.next = new ListNode(x, prev.next);
+    return dummy.next;
+}
+
+console.log(toArray(insertAt(toList([4, 7, 1]), 9, 2)));  // [ 4, 9, 7, 1 ]
+console.log(toArray(insertAt(toList([4, 7, 1]), 9, 1)));  // [ 9, 4, 7, 1 ]
+
+// Time Complexity: O(K) - walk k - 1 steps
+// Space Complexity: O(1) - one dummy and one new node
+```
+
+```python
+# Approach: Stop at node k - 1
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def insert_at(head, x, k):
+    dummy = ListNode(0, head)
+    prev = dummy
+    for _ in range(k - 1):
+        if not prev.next:
+            break
+        prev = prev.next
+    prev.next = ListNode(x, prev.next)
+    return dummy.next
+
+print(to_array(insert_at(to_list([4, 7, 1]), 9, 2)))  # [4, 9, 7, 1]
+print(to_array(insert_at(to_list([4, 7, 1]), 9, 1)))  # [9, 4, 7, 1]
+
+# Time Complexity: O(K) - walk k - 1 steps
+# Space Complexity: O(1) - one dummy and one new node
+```
+
+> **Interactive animation:** `code 33-q8`
+
+9. Insertion before the value X in Linked List (Core)
+
+Insert a node with value `x` before the first node with the value `target`. If the target is missing, change nothing.
+
+```text
+4 -> 7 -> 1, x = 9, target = 1   gives   4 -> 7 -> 9 -> 1
+```
+
+<a id="33-fundamentals-single-ll-q9-look-one-node-ahead"></a>
+
+#### 1. Look one node ahead **T(N), S(1)**
+
+A node does not know its predecessor. So do not walk to the target, but to the node whose `next` is the target.
+
+```javascript
+// Approach: Look one node ahead
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function insertBefore(head, x, target) {
+    const dummy = new ListNode(0, head);
+    let prev = dummy;
+    while (prev.next && prev.next.val !== target) prev = prev.next;
+    if (prev.next) prev.next = new ListNode(x, prev.next);
+    return dummy.next;
+}
+
+console.log(toArray(insertBefore(toList([4, 7, 1]), 9, 1)));  // [ 4, 7, 9, 1 ]
+console.log(toArray(insertBefore(toList([4, 7, 1]), 9, 5)));  // [ 4, 7, 1 ]
+
+// Time Complexity: O(N) - at most one walk
+// Space Complexity: O(1) - one dummy and one new node
+```
+
+```python
+# Approach: Look one node ahead
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def insert_before(head, x, target):
+    dummy = ListNode(0, head)
+    prev = dummy
+    while prev.next and prev.next.val != target:
+        prev = prev.next
+    if prev.next:
+        prev.next = ListNode(x, prev.next)
+    return dummy.next
+
+print(to_array(insert_before(to_list([4, 7, 1]), 9, 1)))  # [4, 7, 9, 1]
+print(to_array(insert_before(to_list([4, 7, 1]), 9, 5)))  # [4, 7, 1]
+
+# Time Complexity: O(N) - at most one walk
+# Space Complexity: O(1) - one dummy and one new node
+```
+
+> **Interactive animation:** `code 33-q9`
+
+10. Find the length of the Linked List (Basic)
+
+Return the number of nodes.
+
+```text
+4 -> 7 -> 1   gives   3
+```
+
+<a id="33-fundamentals-single-ll-q10-count-while-walking"></a>
+
+#### 1. Count while walking **T(N), S(1)**
+
+The list does not store its size, so count the steps until `null`.
+
+```javascript
+// Approach: Count while walking
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function listLength(head) {
+    let count = 0;
+    for (let node = head; node; node = node.next) count++;
+    return count;
+}
+
+console.log(listLength(toList([4, 7, 1])));  // 3
+console.log(listLength(null));  // 0
+
+// Time Complexity: O(N) - one walk
+// Space Complexity: O(1) - one counter
+```
+
+```python
+# Approach: Count while walking
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def list_length(head):
+    count = 0
+    node = head
+    while node:
+        count += 1
+        node = node.next
+    return count
+
+print(list_length(to_list([4, 7, 1])))  # 3
+print(list_length(None))  # 0
+
+# Time Complexity: O(N) - one walk
+# Space Complexity: O(1) - one counter
+```
+
+> **Interactive animation:** `code 33-q10`
+
+11. Search in Linked List (Core)
+
+Return `true` if the value `x` is in the list.
+
+```text
+4 -> 7 -> 1, x = 7   gives   true
+```
+
+<a id="33-fundamentals-single-ll-q11-linear-search"></a>
+
+#### 1. Linear search **T(N), S(1)**
+
+Even a sorted list needs this walk: binary search does not work, because you cannot jump to the middle.
+
+```javascript
+// Approach: Linear search
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function contains(head, x) {
+    for (let node = head; node; node = node.next) {
+        if (node.val === x) return true;
+    }
+    return false;
+}
+
+console.log(contains(toList([4, 7, 1]), 7));  // true
+console.log(contains(toList([4, 7, 1]), 5));  // false
+
+// Time Complexity: O(N) - at most one walk
+// Space Complexity: O(1) - one reference
+```
+
+```python
+# Approach: Linear search
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def contains(head, x):
+    node = head
+    while node:
+        if node.val == x:
+            return True
+        node = node.next
+    return False
+
+print(contains(to_list([4, 7, 1]), 7))  # True
+print(contains(to_list([4, 7, 1]), 5))  # False
+
+# Time Complexity: O(N) - at most one walk
+# Space Complexity: O(1) - one reference
+```
+
+> **Interactive animation:** `code 33-q11`
+
+---
+
+<a id="34-fundamentals-doubly-ll"></a>
+
+## 34. Fundamentals (Doubly LL)
+
+### Theory
+
+A doubly linked list also knows the way back. Each node has `next` **and** `prev`, so a node can remove itself without searching its predecessor.
+
+- **Delete a given node** `O(1)` <!-- great -->
+- **Walk backwards** `yes` <!-- good -->
+- **Extra memory** `one reference per node` <!-- ok -->
+
+<a id="34-fundamentals-doubly-ll-introduction-to-doubly-ll"></a>
+
+#### Introduction to Doubly LL
+
+1. `head.prev` and `tail.next` are `null`.
+2. For two neighbours the links must agree: `a.next === b` means `b.prev === a`.
+3. Every change touches up to **four** links. Draw them before you write code.
+4. This structure is behind browser history, undo lists and the LRU cache.
+
+```text
+null <---[4]<--->[7]<--->[1]---> null
+```
+
+```javascript
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+let node = toDll([4, 7, 1]);
+while (node.next) node = node.next;
+const backwards = [];
+while (node) {
+    backwards.push(node.val);
+    node = node.prev;
+}
+console.log(backwards);  // [ 1, 7, 4 ]
+```
+
+```python
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+node = to_dll([4, 7, 1])
+while node.next:
+    node = node.next
+backwards = []
+while node:
+    backwards.append(node.val)
+    node = node.prev
+print(backwards)  # [1, 7, 4]
+```
+
+> **Interactive animation:** `code 34-c1`
+
+<a id="34-fundamentals-doubly-ll-deletion-in-doubly-ll"></a>
+
+#### Deletion in Doubly LL
+
+Let the two neighbours point to each other. Each neighbour may be missing, so check both.
+
+1. `if (prev) prev.next = next`
+2. `if (next) next.prev = prev`
+3. If the deleted node was the head, the new head is `next`.
+
+<a id="34-fundamentals-doubly-ll-insertion-in-dll"></a>
+
+#### Insertion in DLL
+
+First set both links of the **new** node, then correct the neighbours.
+
+1. `new.prev = before`, `new.next = after`
+2. `before.next = new` if `before` exists
+3. `after.prev = new` if `after` exists
+
+> **Analogy** 🚂
+>
+> **Picture it — people holding hands**
+>
+> In a singly linked list everyone holds only the hand of the person in front. In a doubly linked list everyone uses both hands. If one person leaves, the two neighbours must take each other's hand, on both sides.
+
+> **Tip**
+>
+> Test the result in both directions. A list that is right forwards can still have wrong `prev` links.
+
+> **Warning**
+>
+> Forgetting `head.prev = null` after deleting the head leaves a hidden link to the old node.
+
+> **Key idea**
+>
+> Two neighbours, up to four links. New node first, neighbours second.
+
+### Questions
+
+1. Convert Array to Doubly Linked List (Core)
+
+Build a doubly linked list from an array and return its head.
+
+```text
+[4, 7, 1]   gives   4 <-> 7 <-> 1
+```
+
+<a id="34-fundamentals-doubly-ll-q1-append-at-the-tail"></a>
+
+#### 1. Append at the tail **T(N), S(1)**
+
+Keep a reference to the last node. Each new node gets `prev = tail`, the tail gets `next = node`, and then the new node is the tail.
+
+```javascript
+// Approach: Append at the tail
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function arrayToDll(values) {
+    if (values.length === 0) return null;
+    const head = new DNode(values[0]);
+    let tail = head;
+    for (let i = 1; i < values.length; i++) {
+        const node = new DNode(values[i], tail);
+        tail.next = node;
+        tail = node;
+    }
+    return head;
+}
+
+console.log(toArray(arrayToDll([4, 7, 1])));  // [ 4, 7, 1 ]
+
+// Time Complexity: O(N) - one step per item
+// Space Complexity: O(1) - one tail reference besides the new nodes
+```
+
+```python
+# Approach: Append at the tail
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def array_to_dll(values):
+    if not values:
+        return None
+    head = tail = DNode(values[0])
+    for i in range(1, len(values)):
+        node = DNode(values[i], tail)
+        tail.next = node
+        tail = node
+    return head
+
+print(to_array(array_to_dll([4, 7, 1])))  # [4, 7, 1]
+
+# Time Complexity: O(N) - one step per item
+# Space Complexity: O(1) - one tail reference besides the new nodes
+```
+
+> **Interactive animation:** `code 34-q1`
+
+2. Delete Tail of Doubly Linked List (Core)
+
+Delete the last node.
+
+```text
+4 <-> 7 <-> 1   gives   4 <-> 7
+```
+
+<a id="34-fundamentals-doubly-ll-q2-go-to-the-tail-step-back"></a>
+
+#### 1. Go to the tail, step back **T(N), S(1)**
+
+Walk to the last node itself. Its `prev` is the new tail, so cut the link there.
+
+```javascript
+// Approach: Go to the tail, step back
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function deleteTail(head) {
+    if (!head || !head.next) return null;
+    let tail = head;
+    while (tail.next) tail = tail.next;
+    tail.prev.next = null;
+    tail.prev = null;
+    return head;
+}
+
+console.log(toArray(deleteTail(toDll([4, 7, 1]))));  // [ 4, 7 ]
+console.log(toArray(deleteTail(toDll([4]))));  // []
+
+// Time Complexity: O(N) - walk to the end
+// Space Complexity: O(1) - one reference
+```
+
+```python
+# Approach: Go to the tail, step back
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def delete_tail(head):
+    if not head or not head.next:
+        return None
+    tail = head
+    while tail.next:
+        tail = tail.next
+    tail.prev.next = None
+    tail.prev = None
+    return head
+
+print(to_array(delete_tail(to_dll([4, 7, 1]))))  # [4, 7]
+print(to_array(delete_tail(to_dll([4]))))  # []
+
+# Time Complexity: O(N) - walk to the end
+# Space Complexity: O(1) - one reference
+```
+
+> **Interactive animation:** `code 34-q2`
+
+3. Delete Kth Element of Doubly Linked List (Core)
+
+Delete the `k`-th node. `k` starts at 1 and is valid.
+
+```text
+4 <-> 7 <-> 1, k = 2   gives   4 <-> 1
+```
+
+<a id="34-fundamentals-doubly-ll-q3-walk-to-the-node-connect-its-neighbours"></a>
+
+#### 1. Walk to the node, connect its neighbours **T(K), S(1)**
+
+Go to the node itself and read both neighbours. Four cases come from which of them are missing, and two `if` statements cover them all.
+
+```javascript
+// Approach: Walk to the node, connect its neighbours
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function deleteKth(head, k) {
+    let node = head;
+    for (let i = 1; i < k; i++) node = node.next;
+    const before = node.prev, after = node.next;
+    if (before) before.next = after;
+    if (after) after.prev = before;
+    return before ? head : after;
+}
+
+console.log(toArray(deleteKth(toDll([4, 7, 1]), 2)));  // [ 4, 1 ]
+console.log(toArray(deleteKth(toDll([4, 7, 1]), 1)));  // [ 7, 1 ]
+console.log(toArray(deleteKth(toDll([4, 7, 1]), 3)));  // [ 4, 7 ]
+
+// Time Complexity: O(K) - walk k - 1 steps
+// Space Complexity: O(1) - three references
+```
+
+```python
+# Approach: Walk to the node, connect its neighbours
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def delete_kth(head, k):
+    node = head
+    for _ in range(k - 1):
+        node = node.next
+    before, after = node.prev, node.next
+    if before:
+        before.next = after
+    if after:
+        after.prev = before
+    return head if before else after
+
+print(to_array(delete_kth(to_dll([4, 7, 1]), 2)))  # [4, 1]
+print(to_array(delete_kth(to_dll([4, 7, 1]), 1)))  # [7, 1]
+print(to_array(delete_kth(to_dll([4, 7, 1]), 3)))  # [4, 7]
+
+# Time Complexity: O(K) - walk k - 1 steps
+# Space Complexity: O(1) - three references
+```
+
+> **Interactive animation:** `code 34-q3`
+
+4. Removing given node in Doubly Linked List (Core)
+
+You get a reference to a node that is **not** the head. Remove it from its list.
+
+```text
+4 <-> 7 <-> 1, node 7   gives   4 <-> 1
+```
+
+<a id="34-fundamentals-doubly-ll-q4-constant-time"></a>
+
+#### 1. Constant time **T(1), S(1)**
+
+This is the strength of the doubly linked list: no search is needed. The node knows both neighbours.
+
+```javascript
+// Approach: Constant time
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function removeNode(node) {
+    const before = node.prev, after = node.next;
+    before.next = after;
+    if (after) after.prev = before;
+    node.prev = node.next = null;
+}
+
+const list = toDll([4, 7, 1]);
+removeNode(list.next);
+console.log(toArray(list));  // [ 4, 1 ]
+
+// Time Complexity: O(1) - at most two links change
+// Space Complexity: O(1) - two references
+```
+
+```python
+# Approach: Constant time
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def remove_node(node):
+    before, after = node.prev, node.next
+    before.next = after
+    if after:
+        after.prev = before
+    node.prev = node.next = None
+
+items = to_dll([4, 7, 1])
+remove_node(items.next)
+print(to_array(items))  # [4, 1]
+
+# Time Complexity: O(1) - at most two links change
+# Space Complexity: O(1) - two references
+```
+
+> **Interactive animation:** `code 34-q4`
+
+5. Insert node before head in Doubly Linked List (Core)
+
+Insert a node with value `x` in front of the head.
+
+```text
+7 <-> 1, x = 4   gives   4 <-> 7 <-> 1
+```
+
+<a id="34-fundamentals-doubly-ll-q5-link-to-the-old-head"></a>
+
+#### 1. Link to the old head **T(1), S(1)**
+
+The new node points forward to the old head. The old head must also point back.
+
+```javascript
+// Approach: Link to the old head
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function insertHead(head, x) {
+    const added = new DNode(x, null, head);
+    if (head) head.prev = added;
+    return added;
+}
+
+console.log(toArray(insertHead(toDll([7, 1]), 4)));  // [ 4, 7, 1 ]
+
+// Time Complexity: O(1) - two links change
+// Space Complexity: O(1) - one new node
+```
+
+```python
+# Approach: Link to the old head
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def insert_head(head, x):
+    added = DNode(x, None, head)
+    if head:
+        head.prev = added
+    return added
+
+print(to_array(insert_head(to_dll([7, 1]), 4)))  # [4, 7, 1]
+
+# Time Complexity: O(1) - two links change
+# Space Complexity: O(1) - one new node
+```
+
+> **Interactive animation:** `code 34-q5`
+
+6. Insert node before tail in Doubly Linked List (Core)
+
+Insert a node with value `x` directly before the last node.
+
+```text
+4 <-> 1, x = 7   gives   4 <-> 7 <-> 1
+```
+
+<a id="34-fundamentals-doubly-ll-q6-go-to-the-tail-use-its-prev"></a>
+
+#### 1. Go to the tail, use its prev **T(N), S(1)**
+
+Walk to the tail. The new node goes between `tail.prev` and `tail`. If the tail is also the head, the new node becomes the head.
+
+```javascript
+// Approach: Go to the tail, use its prev
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function insertBeforeTail(head, x) {
+    let tail = head;
+    while (tail.next) tail = tail.next;
+    const before = tail.prev;
+    const added = new DNode(x, before, tail);
+    tail.prev = added;
+    if (!before) return added;
+    before.next = added;
+    return head;
+}
+
+console.log(toArray(insertBeforeTail(toDll([4, 1]), 7)));  // [ 4, 7, 1 ]
+console.log(toArray(insertBeforeTail(toDll([1]), 7)));  // [ 7, 1 ]
+
+// Time Complexity: O(N) - walk to the end
+// Space Complexity: O(1) - one new node
+```
+
+```python
+# Approach: Go to the tail, use its prev
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def insert_before_tail(head, x):
+    tail = head
+    while tail.next:
+        tail = tail.next
+    before = tail.prev
+    added = DNode(x, before, tail)
+    tail.prev = added
+    if not before:
+        return added
+    before.next = added
+    return head
+
+print(to_array(insert_before_tail(to_dll([4, 1]), 7)))  # [4, 7, 1]
+print(to_array(insert_before_tail(to_dll([1]), 7)))  # [7, 1]
+
+# Time Complexity: O(N) - walk to the end
+# Space Complexity: O(1) - one new node
+```
+
+> **Interactive animation:** `code 34-q6`
+
+7. Insert node before (kth node) in Doubly Linked List (Core)
+
+Insert a node with value `x` before the `k`-th node. `k` starts at 1 and is valid.
+
+```text
+4 <-> 7 <-> 1, k = 3, x = 9   gives   4 <-> 7 <-> 9 <-> 1
+```
+
+<a id="34-fundamentals-doubly-ll-q7-walk-to-node-k"></a>
+
+#### 1. Walk to node k **T(K), S(1)**
+
+Go to the `k`-th node itself, not to the one before it. The same four links as before then finish the work.
+
+```javascript
+// Approach: Walk to node k
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function insertBeforeKth(head, k, x) {
+    let node = head;
+    for (let i = 1; i < k; i++) node = node.next;
+    const before = node.prev;
+    const added = new DNode(x, before, node);
+    node.prev = added;
+    if (!before) return added;
+    before.next = added;
+    return head;
+}
+
+console.log(toArray(insertBeforeKth(toDll([4, 7, 1]), 3, 9)));  // [ 4, 7, 9, 1 ]
+console.log(toArray(insertBeforeKth(toDll([4, 7, 1]), 1, 9)));  // [ 9, 4, 7, 1 ]
+
+// Time Complexity: O(K) - walk k - 1 steps
+// Space Complexity: O(1) - one new node
+```
+
+```python
+# Approach: Walk to node k
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def insert_before_kth(head, k, x):
+    node = head
+    for _ in range(k - 1):
+        node = node.next
+    before = node.prev
+    added = DNode(x, before, node)
+    node.prev = added
+    if not before:
+        return added
+    before.next = added
+    return head
+
+print(to_array(insert_before_kth(to_dll([4, 7, 1]), 3, 9)))  # [4, 7, 9, 1]
+print(to_array(insert_before_kth(to_dll([4, 7, 1]), 1, 9)))  # [9, 4, 7, 1]
+
+# Time Complexity: O(K) - walk k - 1 steps
+# Space Complexity: O(1) - one new node
+```
+
+> **Interactive animation:** `code 34-q7`
+
+8. Insert before given node in Doubly Linked List (Core)
+
+You get a reference to a node that is **not** the head. Insert a node with value `x` before it.
+
+```text
+4 <-> 1, node 1, x = 7   gives   4 <-> 7 <-> 1
+```
+
+<a id="34-fundamentals-doubly-ll-q8-constant-time"></a>
+
+#### 1. Constant time **T(1), S(1)**
+
+No walk is needed. Set the two links of the new node first, then correct the two neighbours.
+
+```javascript
+// Approach: Constant time
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function insertBeforeNode(node, x) {
+    const before = node.prev;
+    const added = new DNode(x, before, node);
+    before.next = added;
+    node.prev = added;
+}
+
+const list = toDll([4, 1]);
+insertBeforeNode(list.next, 7);
+console.log(toArray(list));  // [ 4, 7, 1 ]
+
+// Time Complexity: O(1) - four links change
+// Space Complexity: O(1) - one new node
+```
+
+```python
+# Approach: Constant time
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def insert_before_node(node, x):
+    before = node.prev
+    added = DNode(x, before, node)
+    before.next = added
+    node.prev = added
+
+items = to_dll([4, 1])
+insert_before_node(items.next, 7)
+print(to_array(items))  # [4, 7, 1]
+
+# Time Complexity: O(1) - four links change
+# Space Complexity: O(1) - one new node
+```
+
+> **Interactive animation:** `code 34-q8`
+
+9. Delete head of Doubly Linked List (Core)
+
+Delete the first node and return the new head.
+
+```text
+4 <-> 7 <-> 1   gives   7 <-> 1
+```
+
+<a id="34-fundamentals-doubly-ll-q9-move-the-head-clear-its-prev"></a>
+
+#### 1. Move the head, clear its prev **T(1), S(1)**
+
+The second node becomes the head, so its `prev` must be `null`. This one extra line is the difference to the singly linked list.
+
+```javascript
+// Approach: Move the head, clear its prev
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function deleteHead(head) {
+    if (!head || !head.next) return null;
+    const next = head.next;
+    next.prev = null;
+    head.next = null;
+    return next;
+}
+
+console.log(toArray(deleteHead(toDll([4, 7, 1]))));  // [ 7, 1 ]
+console.log(toArray(deleteHead(toDll([4]))));  // []
+
+// Time Complexity: O(1) - two links change
+// Space Complexity: O(1) - no extra memory
+```
+
+```python
+# Approach: Move the head, clear its prev
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def delete_head(head):
+    if not head or not head.next:
+        return None
+    following = head.next
+    following.prev = None
+    head.next = None
+    return following
+
+print(to_array(delete_head(to_dll([4, 7, 1]))))  # [7, 1]
+print(to_array(delete_head(to_dll([4]))))  # []
+
+# Time Complexity: O(1) - two links change
+# Space Complexity: O(1) - no extra memory
+```
+
+> **Interactive animation:** `code 34-q9`
+
+10. Reverse a Doubly Linked List (Core)
+
+Reverse the list and return the new head.
+
+```text
+4 <-> 7 <-> 1   gives   1 <-> 7 <-> 4
+```
+
+<a id="34-fundamentals-doubly-ll-q10-swap-both-links-of-every-node"></a>
+
+#### 1. Swap both links of every node **T(N), S(1)**
+
+In every node, swap `prev` and `next`. After the swap, the way forward is in `prev`, so continue there. The last node that you visit is the new head.
+
+```javascript
+// Approach: Swap both links of every node
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function reverseDll(head) {
+    let node = head, last = null;
+    while (node) {
+        const next = node.next;
+        node.next = node.prev;
+        node.prev = next;
+        last = node;
+        node = next;
+    }
+    return last;
+}
+
+console.log(toArray(reverseDll(toDll([4, 7, 1]))));  // [ 1, 7, 4 ]
+
+// Time Complexity: O(N) - every node is visited once
+// Space Complexity: O(1) - two references
+```
+
+```python
+# Approach: Swap both links of every node
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def reverse_dll(head):
+    node, last = head, None
+    while node:
+        following = node.next
+        node.next = node.prev
+        node.prev = following
+        last = node
+        node = following
+    return last
+
+print(to_array(reverse_dll(to_dll([4, 7, 1]))))  # [1, 7, 4]
+
+# Time Complexity: O(N) - every node is visited once
+# Space Complexity: O(1) - two references
+```
+
+> **Interactive animation:** `code 34-q10`
+
+---
+
+<a id="35-linked-list-logic-building"></a>
+
+## 35. Linked-List: Logic Building
+
+### Theory
+
+The first real problems on lists. Three techniques appear here, and they solve almost everything that follows.
+
+1. **Dummy node and tail**: build a new list by adding at the end.
+2. **Several chains**: sort nodes into two or three lists and connect them at the end.
+3. **Two pointers with a gap**: to find the n-th node from the end, start one pointer n steps earlier.
+4. **Reverse the links**: `prev`, `cur` and `next`. You need three references, because one link is cut in every step.
+
+> **Analogy** 🚂
+>
+> **Picture it — two runners**
+>
+> The first runner starts 3 steps before the second one, and both run at the same speed. When the first runner reaches the finish, the second is exactly 3 steps away from it.
+
+```javascript
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function nthFromEnd(head, n) {
+    let fast = head, slow = head;
+    for (let i = 0; i < n; i++) fast = fast.next;
+    while (fast) {
+        fast = fast.next;
+        slow = slow.next;
+    }
+    return slow.val;
+}
+
+console.log(nthFromEnd(toList([1, 2, 3, 4, 5]), 2));  // 4
+```
+
+```python
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def nth_from_end(head, n):
+    fast = slow = head
+    for _ in range(n):
+        fast = fast.next
+    while fast:
+        fast = fast.next
+        slow = slow.next
+    return slow.val
+
+print(nth_from_end(to_list([1, 2, 3, 4, 5]), 2))  # 4
+```
+
+> **Interactive animation:** `code 35-c1`
+
+> **Tip**
+>
+> Draw three nodes and write the reference names above them. After every line of code, move the names.
+
+> **Warning**
+>
+> After splitting a list into chains, set the end of the last chain to `null`. Otherwise an old link can create a loop.
+
+> **Key idea**
+>
+> Dummy, chains, gap, reverse: four tools for the whole unit.
+
+### Questions
+
+1. Add two numbers in Linked List (Core)
+
+Two numbers are stored as lists with the digits in **reverse** order. Return their sum in the same form.
+
+```text
+2 -> 4 -> 3 (342)  +  5 -> 6 -> 4 (465)   gives   7 -> 0 -> 8 (807)
+```
+
+<a id="35-linked-list-logic-building-q1-add-digit-by-digit-with-a-carry"></a>
+
+#### 1. Add digit by digit with a carry **T(max(N, M)), S(1)**
+
+The lowest digits come first, just as in adding on paper. Add both digits and the carry, store `sum % 10`, and take `sum / 10` along. Continue while there is a digit **or** a carry left.
+
+```javascript
+// Approach: Add digit by digit with a carry
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function addNumbers(a, b) {
+    const dummy = new ListNode(0);
+    let tail = dummy, carry = 0;
+    while (a || b || carry) {
+        const sum = (a?.val ?? 0) + (b?.val ?? 0) + carry;
+        carry = Math.floor(sum / 10);
+        tail.next = new ListNode(sum % 10);
+        tail = tail.next;
+        a = a?.next;
+        b = b?.next;
+    }
+    return dummy.next;
+}
+
+console.log(toArray(addNumbers(toList([2, 4, 3]), toList([5, 6, 4]))));  // [ 7, 0, 8 ]
+console.log(toArray(addNumbers(toList([9, 9]), toList([1]))));  // [ 0, 0, 1 ]
+
+// Time Complexity: O(max(N, M)) - one step per digit
+// Space Complexity: O(1) - a carry; the answer is not counted
+```
+
+```python
+# Approach: Add digit by digit with a carry
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def add_numbers(a, b):
+    dummy = ListNode(0)
+    tail, carry = dummy, 0
+    while a or b or carry:
+        total = carry
+        if a:
+            total += a.val
+            a = a.next
+        if b:
+            total += b.val
+            b = b.next
+        carry = total // 10
+        tail.next = ListNode(total % 10)
+        tail = tail.next
+    return dummy.next
+
+print(to_array(add_numbers(to_list([2, 4, 3]), to_list([5, 6, 4]))))  # [7, 0, 8]
+print(to_array(add_numbers(to_list([9, 9]), to_list([1]))))  # [0, 0, 1]
+
+# Time Complexity: O(max(N, M)) - one step per digit
+# Space Complexity: O(1) - a carry; the answer is not counted
+```
+
+> **Interactive animation:** `code 35-q1`
+
+2. Segregate odd and even nodes in Linked List (Core)
+
+Put all nodes at odd **positions** first, then all nodes at even positions. Keep the order inside each group.
+
+```text
+1 -> 2 -> 3 -> 4 -> 5   gives   1 -> 3 -> 5 -> 2 -> 4
+```
+
+<a id="35-linked-list-logic-building-q2-two-chains"></a>
+
+#### 1. Two chains **T(N), S(1)**
+
+Let `odd` and `even` each jump over the other's node. Remember the first even node, because at the end the odd chain must be connected to it.
+
+```javascript
+// Approach: Two chains
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function oddEven(head) {
+    if (!head) return null;
+    let odd = head, even = head.next;
+    const evenHead = even;
+    while (even && even.next) {
+        odd.next = even.next;
+        odd = odd.next;
+        even.next = odd.next;
+        even = even.next;
+    }
+    odd.next = evenHead;
+    return head;
+}
+
+console.log(toArray(oddEven(toList([1, 2, 3, 4, 5]))));  // [ 1, 3, 5, 2, 4 ]
+
+// Time Complexity: O(N) - one walk
+// Space Complexity: O(1) - three references
+```
+
+```python
+# Approach: Two chains
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def odd_even(head):
+    if not head:
+        return None
+    odd, even = head, head.next
+    even_head = even
+    while even and even.next:
+        odd.next = even.next
+        odd = odd.next
+        even.next = odd.next
+        even = even.next
+    odd.next = even_head
+    return head
+
+print(to_array(odd_even(to_list([1, 2, 3, 4, 5]))))  # [1, 3, 5, 2, 4]
+
+# Time Complexity: O(N) - one walk
+# Space Complexity: O(1) - three references
+```
+
+> **Interactive animation:** `code 35-q2`
+
+3. Sort a Linked List of 0's 1's and 2's (Core)
+
+The list contains only `0`, `1` and `2`. Sort it by moving links, without changing values.
+
+```text
+1 -> 0 -> 2 -> 1 -> 0   gives   0 -> 0 -> 1 -> 1 -> 2
+```
+
+<a id="35-linked-list-logic-building-q3-three-chains"></a>
+
+#### 1. Three chains **T(N), S(1)**
+
+Add every node to the chain of its value. At the end connect zeros to ones and ones to twos. The dummy nodes make empty chains harmless, if you connect from back to front.
+
+```javascript
+// Approach: Three chains
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function sortList012(head) {
+    const starts = [new ListNode(0), new ListNode(0), new ListNode(0)];
+    const tails = [...starts];
+    for (let node = head; node; node = node.next) {
+        tails[node.val].next = node;
+        tails[node.val] = node;
+    }
+    tails[2].next = null;
+    tails[1].next = starts[2].next;
+    tails[0].next = starts[1].next;
+    return starts[0].next;
+}
+
+console.log(toArray(sortList012(toList([1, 0, 2, 1, 0]))));  // [ 0, 0, 1, 1, 2 ]
+console.log(toArray(sortList012(toList([2, 0]))));  // [ 0, 2 ]
+
+// Time Complexity: O(N) - one walk
+// Space Complexity: O(1) - three dummy nodes
+```
+
+```python
+# Approach: Three chains
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def sort_list012(head):
+    starts = [ListNode(0), ListNode(0), ListNode(0)]
+    tails = starts[:]
+    node = head
+    while node:
+        tails[node.val].next = node
+        tails[node.val] = node
+        node = node.next
+    tails[2].next = None
+    tails[1].next = starts[2].next
+    tails[0].next = starts[1].next
+    return starts[0].next
+
+print(to_array(sort_list012(to_list([1, 0, 2, 1, 0]))))  # [0, 0, 1, 1, 2]
+print(to_array(sort_list012(to_list([2, 0]))))  # [0, 2]
+
+# Time Complexity: O(N) - one walk
+# Space Complexity: O(1) - three dummy nodes
+```
+
+> **Interactive animation:** `code 35-q3`
+
+4. Remove Nth node from the back of the LL (Core)
+
+Delete the `n`-th node counted from the end. `n` is valid.
+
+```text
+1 -> 2 -> 3 -> 4 -> 5, n = 2   gives   1 -> 2 -> 3 -> 5
+```
+
+<a id="35-linked-list-logic-building-q4-count-first"></a>
+
+#### 1. Count first **T(N), S(1)**
+
+Count the nodes. The node to delete is number `length - n` from the start, so stop one before it.
+
+```javascript
+// Approach: Count first
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function removeFromEnd(head, n) {
+    let length = 0;
+    for (let node = head; node; node = node.next) length++;
+    const dummy = new ListNode(0, head);
+    let prev = dummy;
+    for (let i = 0; i < length - n; i++) prev = prev.next;
+    prev.next = prev.next.next;
+    return dummy.next;
+}
+
+console.log(toArray(removeFromEnd(toList([1, 2, 3, 4, 5]), 2)));  // [ 1, 2, 3, 5 ]
+console.log(toArray(removeFromEnd(toList([1, 2]), 2)));  // [ 2 ]
+
+// Time Complexity: O(N) - two walks
+// Space Complexity: O(1) - one counter
+```
+
+```python
+# Approach: Count first
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def remove_from_end(head, n):
+    length = 0
+    node = head
+    while node:
+        length += 1
+        node = node.next
+    dummy = ListNode(0, head)
+    prev = dummy
+    for _ in range(length - n):
+        prev = prev.next
+    prev.next = prev.next.next
+    return dummy.next
+
+print(to_array(remove_from_end(to_list([1, 2, 3, 4, 5]), 2)))  # [1, 2, 3, 5]
+print(to_array(remove_from_end(to_list([1, 2]), 2)))  # [2]
+
+# Time Complexity: O(N) - two walks
+# Space Complexity: O(1) - one counter
+```
+
+<a id="35-linked-list-logic-building-q4-two-pointers-with-a-gap"></a>
+
+#### 2. Two pointers with a gap **T(N), S(1)**
+
+Send `fast` `n` steps ahead, then move both. When `fast` stands on the last node, `slow` stands directly before the node to delete. Starting at the dummy covers the case that the head is deleted.
+
+```javascript
+// Approach: Two pointers with a gap
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function removeFromEnd(head, n) {
+    const dummy = new ListNode(0, head);
+    let fast = dummy, slow = dummy;
+    for (let i = 0; i < n; i++) fast = fast.next;
+    while (fast.next) {
+        fast = fast.next;
+        slow = slow.next;
+    }
+    slow.next = slow.next.next;
+    return dummy.next;
+}
+
+console.log(toArray(removeFromEnd(toList([1, 2, 3, 4, 5]), 2)));  // [ 1, 2, 3, 5 ]
+console.log(toArray(removeFromEnd(toList([1, 2]), 2)));  // [ 2 ]
+
+// Time Complexity: O(N) - one walk
+// Space Complexity: O(1) - two references
+```
+
+```python
+# Approach: Two pointers with a gap
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def remove_from_end(head, n):
+    dummy = ListNode(0, head)
+    fast = slow = dummy
+    for _ in range(n):
+        fast = fast.next
+    while fast.next:
+        fast = fast.next
+        slow = slow.next
+    slow.next = slow.next.next
+    return dummy.next
+
+print(to_array(remove_from_end(to_list([1, 2, 3, 4, 5]), 2)))  # [1, 2, 3, 5]
+print(to_array(remove_from_end(to_list([1, 2]), 2)))  # [2]
+
+# Time Complexity: O(N) - one walk
+# Space Complexity: O(1) - two references
+```
+
+> **Interactive animation:** `code 35-q4`
+
+5. Reverse a LL (Core)
+
+Reverse the list and return the new head.
+
+```text
+1 -> 2 -> 3   gives   3 -> 2 -> 1
+```
+
+<a id="35-linked-list-logic-building-q5-turn-the-links-one-by-one"></a>
+
+#### 1. Turn the links one by one **T(N), S(1)**
+
+The nodes before `cur` are already reversed, and `prev` is their head. Save the next node, turn the link of `cur` around, and move both references one step.
+
+```javascript
+// Approach: Turn the links one by one
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function reverseList(head) {
+    let prev = null, cur = head;
+    while (cur) {
+        const next = cur.next;
+        cur.next = prev;
+        prev = cur;
+        cur = next;
+    }
+    return prev;
+}
+
+console.log(toArray(reverseList(toList([1, 2, 3]))));  // [ 3, 2, 1 ]
+console.log(toArray(reverseList(null)));  // []
+
+// Time Complexity: O(N) - one walk
+// Space Complexity: O(1) - three references
+```
+
+```python
+# Approach: Turn the links one by one
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def reverse_list(head):
+    prev, cur = None, head
+    while cur:
+        following = cur.next
+        cur.next = prev
+        prev = cur
+        cur = following
+    return prev
+
+print(to_array(reverse_list(to_list([1, 2, 3]))))  # [3, 2, 1]
+print(to_array(reverse_list(None)))  # []
+
+# Time Complexity: O(N) - one walk
+# Space Complexity: O(1) - three references
+```
+
+<a id="35-linked-list-logic-building-q5-recursive"></a>
+
+#### 2. Recursive **T(N), S(N)**
+
+Let recursion reverse everything behind the head. Then `head.next` is the **last** node of the reversed part, so it must point back to the head. Cut the old link of the head.
+
+```javascript
+// Approach: Recursive
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function reverseList(head) {
+    if (!head || !head.next) return head;
+    const newHead = reverseList(head.next);
+    head.next.next = head;
+    head.next = null;
+    return newHead;
+}
+
+console.log(toArray(reverseList(toList([1, 2, 3]))));  // [ 3, 2, 1 ]
+console.log(toArray(reverseList(null)));  // []
+
+// Time Complexity: O(N) - one call per node
+// Space Complexity: O(N) - the call depth
+```
+
+```python
+# Approach: Recursive
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def reverse_list(head):
+    if not head or not head.next:
+        return head
+    new_head = reverse_list(head.next)
+    head.next.next = head
+    head.next = None
+    return new_head
+
+print(to_array(reverse_list(to_list([1, 2, 3]))))  # [3, 2, 1]
+print(to_array(reverse_list(None)))  # []
+
+# Time Complexity: O(N) - one call per node
+# Space Complexity: O(N) - the call depth
+```
+
+> **Interactive animation:** `code 35-q5`
+
+---
+
+<a id="36-linked-list-faqs-medium"></a>
+
+## 36. Linked-List: FAQs (Medium)
+
+### Theory
+
+Fast and slow pointers. One moves two steps, the other one step, and this simple difference finds middles and loops.
+
+1. **Middle**: when `fast` is at the end, `slow` has done half the way.
+2. **Loop**: in a loop `fast` catches up one node per step, so the two must meet.
+3. **Start of the loop**: from the meeting point and from the head, walk at the same speed. They meet at the start.
+4. **Length of the loop**: stay at the meeting point with one pointer and count one round with the other.
+
+<a id="36-linked-list-faqs-medium-why-the-second-meeting-is-the-start"></a>
+
+#### Why the second meeting is the start
+
+1. Let the head be `L` steps before the loop, and the first meeting `d` steps after its start.
+2. `slow` walked `L + d` steps, `fast` twice as many. The difference, `L + d`, is a number of full rounds.
+3. So from the meeting point, `L` more steps end a full round, exactly at the start of the loop. From the head it is also `L` steps.
+
+> **Analogy** 🚂
+>
+> **Picture it — a running track**
+>
+> Two runners start together, one twice as fast. On a straight road they never meet again. On a round track the fast one always comes from behind.
+
+```javascript
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function middle(head) {
+    let slow = head, fast = head;
+    while (fast && fast.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    return slow.val;
+}
+
+console.log(middle(toList([1, 2, 3, 4, 5])));  // 3
+```
+
+```python
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def middle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow.val
+
+print(middle(to_list([1, 2, 3, 4, 5])))  # 3
+```
+
+> **Interactive animation:** `code 36-c1`
+
+> **Tip**
+>
+> Decide which middle you need for an even length. Starting `fast` at `head` gives the second middle, starting it at `head.next` gives the first.
+
+> **Warning**
+>
+> The order in the condition matters: test `fast` before `fast.next`.
+
+> **Key idea**
+>
+> Half the speed gives half the way. In a loop, a different speed means a meeting.
+
+### Questions
+
+1. Add one to a number represented by LL (Core)
+
+The digits of a number are stored in normal order, highest first. Add 1 and return the head.
+
+```text
+1 -> 2 -> 9   gives   1 -> 3 -> 0
+```
+
+<a id="36-linked-list-faqs-medium-q1-reverse-add-reverse"></a>
+
+#### 1. Reverse, add, reverse **T(N), S(1)**
+
+The carry moves from the last digit to the first, but the list only goes forward. So reverse it, add, and reverse it back.
+
+```javascript
+// Approach: Reverse, add, reverse
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function addOne(head) {
+    const reverse = (node) => {
+        let prev = null;
+        while (node) [node.next, prev, node] = [prev, node, node.next];
+        return prev;
+    };
+    const last = reverse(head);
+    let node = last;
+    while (node.val === 9 && node.next) {
+        node.val = 0;
+        node = node.next;
+    }
+    if (node.val === 9) {
+        node.val = 0;
+        node.next = new ListNode(1);
+    } else {
+        node.val++;
+    }
+    return reverse(last);
+}
+
+console.log(toArray(addOne(toList([1, 2, 9]))));  // [ 1, 3, 0 ]
+console.log(toArray(addOne(toList([9, 9]))));  // [ 1, 0, 0 ]
+
+// Time Complexity: O(N) - three walks
+// Space Complexity: O(1) - a few references
+```
+
+```python
+# Approach: Reverse, add, reverse
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def add_one(head):
+    def reverse(node):
+        prev = None
+        while node:
+            following = node.next
+            node.next = prev
+            prev = node
+            node = following
+        return prev
+
+    last = reverse(head)
+    node = last
+    while node.val == 9 and node.next:
+        node.val = 0
+        node = node.next
+    if node.val == 9:
+        node.val = 0
+        node.next = ListNode(1)
+    else:
+        node.val += 1
+    return reverse(last)
+
+print(to_array(add_one(to_list([1, 2, 9]))))  # [1, 3, 0]
+print(to_array(add_one(to_list([9, 9]))))  # [1, 0, 0]
+
+# Time Complexity: O(N) - three walks
+# Space Complexity: O(1) - a few references
+```
+
+<a id="36-linked-list-faqs-medium-q1-find-the-last-digit-that-is-not-9"></a>
+
+#### 2. Find the last digit that is not 9 **T(N), S(1)**
+
+Only the nines at the end change, together with the digit before them. Remember the last node that is not `9`. Add 1 there and set everything behind it to `0`. If all digits are nines, put a new `1` in front.
+
+```javascript
+// Approach: Find the last digit that is not 9
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function addOne(head) {
+    const dummy = new ListNode(0, head);
+    let grow = dummy;
+    for (let node = head; node; node = node.next) {
+        if (node.val !== 9) grow = node;
+    }
+    grow.val++;
+    for (let node = grow.next; node; node = node.next) node.val = 0;
+    return dummy.val === 1 ? dummy : head;
+}
+
+console.log(toArray(addOne(toList([1, 2, 9]))));  // [ 1, 3, 0 ]
+console.log(toArray(addOne(toList([9, 9]))));  // [ 1, 0, 0 ]
+
+// Time Complexity: O(N) - two short walks
+// Space Complexity: O(1) - one reference
+```
+
+```python
+# Approach: Find the last digit that is not 9
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def add_one(head):
+    dummy = ListNode(0, head)
+    grow = dummy
+    node = head
+    while node:
+        if node.val != 9:
+            grow = node
+        node = node.next
+    grow.val += 1
+    node = grow.next
+    while node:
+        node.val = 0
+        node = node.next
+    return dummy if dummy.val == 1 else head
+
+print(to_array(add_one(to_list([1, 2, 9]))))  # [1, 3, 0]
+print(to_array(add_one(to_list([9, 9]))))  # [1, 0, 0]
+
+# Time Complexity: O(N) - two short walks
+# Space Complexity: O(1) - one reference
+```
+
+> **Interactive animation:** `code 36-q1`
+
+2. Find Middle of Linked List (Basic)
+
+Return the list from its middle node on. With an even number of nodes, take the second middle.
+
+```text
+1 -> 2 -> 3 -> 4 -> 5   gives   3 -> 4 -> 5
+```
+
+<a id="36-linked-list-faqs-medium-q2-fast-and-slow"></a>
+
+#### 1. Fast and slow **T(N), S(1)**
+
+`fast` moves twice as far in the same time. When it cannot move any more, `slow` is in the middle.
+
+```javascript
+// Approach: Fast and slow
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function middleNode(head) {
+    let slow = head, fast = head;
+    while (fast && fast.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    return slow;
+}
+
+console.log(toArray(middleNode(toList([1, 2, 3, 4, 5]))));  // [ 3, 4, 5 ]
+console.log(toArray(middleNode(toList([1, 2, 3, 4]))));  // [ 3, 4 ]
+
+// Time Complexity: O(N) - half a walk for slow
+// Space Complexity: O(1) - two references
+```
+
+```python
+# Approach: Fast and slow
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def middle_node(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow
+
+print(to_array(middle_node(to_list([1, 2, 3, 4, 5]))))  # [3, 4, 5]
+print(to_array(middle_node(to_list([1, 2, 3, 4]))))  # [3, 4]
+
+# Time Complexity: O(N) - half a walk for slow
+# Space Complexity: O(1) - two references
+```
+
+> **Interactive animation:** `code 36-q2`
+
+3. Delete the middle node in LL (Core)
+
+Delete the middle node. With an even number of nodes, delete the second middle.
+
+```text
+1 -> 2 -> 3 -> 4 -> 5   gives   1 -> 2 -> 4 -> 5
+```
+
+<a id="36-linked-list-faqs-medium-q3-start-fast-two-steps-ahead"></a>
+
+#### 1. Start fast two steps ahead **T(N), S(1)**
+
+You need the node **before** the middle. If `fast` starts two nodes ahead, `slow` ends exactly one node earlier.
+
+```javascript
+// Approach: Start fast two steps ahead
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function deleteMiddle(head) {
+    if (!head || !head.next) return null;
+    let slow = head, fast = head.next.next;
+    while (fast && fast.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    slow.next = slow.next.next;
+    return head;
+}
+
+console.log(toArray(deleteMiddle(toList([1, 2, 3, 4, 5]))));  // [ 1, 2, 4, 5 ]
+console.log(toArray(deleteMiddle(toList([1, 2]))));  // [ 1 ]
+
+// Time Complexity: O(N) - half a walk for slow
+// Space Complexity: O(1) - two references
+```
+
+```python
+# Approach: Start fast two steps ahead
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def delete_middle(head):
+    if not head or not head.next:
+        return None
+    slow, fast = head, head.next.next
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    slow.next = slow.next.next
+    return head
+
+print(to_array(delete_middle(to_list([1, 2, 3, 4, 5]))))  # [1, 2, 4, 5]
+print(to_array(delete_middle(to_list([1, 2]))))  # [1]
+
+# Time Complexity: O(N) - half a walk for slow
+# Space Complexity: O(1) - two references
+```
+
+> **Interactive animation:** `code 36-q3`
+
+4. Check if LL is palindrome or not (Core)
+
+Return `true` if the values read the same from both sides.
+
+```text
+1 -> 2 -> 2 -> 1   gives   true
+```
+
+<a id="36-linked-list-faqs-medium-q4-copy-to-an-array"></a>
+
+#### 1. Copy to an array **T(N), S(N)**
+
+An array can be read from both ends. This is the simple reference solution.
+
+```javascript
+// Approach: Copy to an array
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function isPalindromeList(head) {
+    const values = [];
+    for (let node = head; node; node = node.next) values.push(node.val);
+    for (let i = 0, j = values.length - 1; i < j; i++, j--) {
+        if (values[i] !== values[j]) return false;
+    }
+    return true;
+}
+
+console.log(isPalindromeList(toList([1, 2, 2, 1])));  // true
+console.log(isPalindromeList(toList([1, 2, 3])));  // false
+
+// Time Complexity: O(N) - one walk and one comparison
+// Space Complexity: O(N) - all values
+```
+
+```python
+# Approach: Copy to an array
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def is_palindrome_list(head):
+    values = []
+    node = head
+    while node:
+        values.append(node.val)
+        node = node.next
+    i, j = 0, len(values) - 1
+    while i < j:
+        if values[i] != values[j]:
+            return False
+        i += 1
+        j -= 1
+    return True
+
+print(is_palindrome_list(to_list([1, 2, 2, 1])))  # True
+print(is_palindrome_list(to_list([1, 2, 3])))  # False
+
+# Time Complexity: O(N) - one walk and one comparison
+# Space Complexity: O(N) - all values
+```
+
+<a id="36-linked-list-faqs-medium-q4-reverse-the-second-half"></a>
+
+#### 2. Reverse the second half **T(N), S(1)**
+
+Find the middle, reverse the second half, and compare both halves from their heads. The second half is never longer than the first one here, so it decides when to stop.
+
+```javascript
+// Approach: Reverse the second half
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function isPalindromeList(head) {
+    let slow = head, fast = head;
+    while (fast && fast.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    let prev = null;
+    while (slow) {
+        const next = slow.next;
+        slow.next = prev;
+        prev = slow;
+        slow = next;
+    }
+    let left = head, right = prev;
+    while (right) {
+        if (left.val !== right.val) return false;
+        left = left.next;
+        right = right.next;
+    }
+    return true;
+}
+
+console.log(isPalindromeList(toList([1, 2, 2, 1])));  // true
+console.log(isPalindromeList(toList([1, 2, 3])));  // false
+
+// Time Complexity: O(N) - find the middle, reverse, compare
+// Space Complexity: O(1) - a few references
+```
+
+```python
+# Approach: Reverse the second half
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def is_palindrome_list(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    prev = None
+    while slow:
+        following = slow.next
+        slow.next = prev
+        prev = slow
+        slow = following
+    left, right = head, prev
+    while right:
+        if left.val != right.val:
+            return False
+        left = left.next
+        right = right.next
+    return True
+
+print(is_palindrome_list(to_list([1, 2, 2, 1])))  # True
+print(is_palindrome_list(to_list([1, 2, 3])))  # False
+
+# Time Complexity: O(N) - find the middle, reverse, compare
+# Space Complexity: O(1) - a few references
+```
+
+> **Interview**
+>
+> Mention that this changes the list. Reverse the second half again before you return if the caller still needs it.
+
+> **Interactive animation:** `code 36-q4`
+
+5. Find the intersection point of Y LL (Core)
+
+Two lists may join and share all nodes from there on. Return the first shared node, or `null`.
+
+```text
+4 -> 1 \
+        8 -> 5      gives node 8
+6 ----/
+```
+
+<a id="36-linked-list-faqs-medium-q5-remember-all-nodes-of-one-list"></a>
+
+#### 1. Remember all nodes of one list **T(N + M), S(N)**
+
+Put the **nodes** (not the values) of the first list in a set. The first node of the second list that is in the set is the answer.
+
+```javascript
+// Approach: Remember all nodes of one list
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function intersection(a, b) {
+    const seen = new Set();
+    for (let node = a; node; node = node.next) seen.add(node);
+    for (let node = b; node; node = node.next) if (seen.has(node)) return node;
+    return null;
+}
+
+const shared = toList([8, 5]);
+const listA = new ListNode(4, new ListNode(1, shared)), listB = new ListNode(6, shared);
+console.log(intersection(listA, listB).val);  // 8
+
+// Time Complexity: O(N + M) - one walk each
+// Space Complexity: O(N) - a set of nodes
+```
+
+```python
+# Approach: Remember all nodes of one list
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def intersection(a, b):
+    seen = set()
+    node = a
+    while node:
+        seen.add(node)
+        node = node.next
+    node = b
+    while node:
+        if node in seen:
+            return node
+        node = node.next
+    return None
+
+shared = to_list([8, 5])
+list_a = ListNode(4, ListNode(1, shared))
+list_b = ListNode(6, shared)
+print(intersection(list_a, list_b).val)  # 8
+
+# Time Complexity: O(N + M) - one walk each
+# Space Complexity: O(N) - a set of nodes
+```
+
+<a id="36-linked-list-faqs-medium-q5-switch-to-the-other-list"></a>
+
+#### 2. Switch to the other list **T(N + M), S(1)**
+
+Each pointer walks its own list and then the other one. Both walk `n + m` steps in total, so on the second list they arrive at the shared part at the same time. If there is no shared part, both reach `null` together.
+
+```javascript
+// Approach: Switch to the other list
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function intersection(a, b) {
+    let p = a, q = b;
+    while (p !== q) {
+        p = p ? p.next : b;
+        q = q ? q.next : a;
+    }
+    return p;
+}
+
+const shared = toList([8, 5]);
+const listA = new ListNode(4, new ListNode(1, shared)), listB = new ListNode(6, shared);
+console.log(intersection(listA, listB).val);  // 8
+
+// Time Complexity: O(N + M) - each pointer walks both lists once
+// Space Complexity: O(1) - two references
+```
+
+```python
+# Approach: Switch to the other list
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def intersection(a, b):
+    p, q = a, b
+    while p is not q:
+        p = p.next if p else b
+        q = q.next if q else a
+    return p
+
+shared = to_list([8, 5])
+list_a = ListNode(4, ListNode(1, shared))
+list_b = ListNode(6, shared)
+print(intersection(list_a, list_b).val)  # 8
+
+# Time Complexity: O(N + M) - each pointer walks both lists once
+# Space Complexity: O(1) - two references
+```
+
+> **Interactive animation:** `code 36-q5`
+
+6. Detect a loop in LL (Core)
+
+Return `true` if the list has a loop.
+
+```text
+1 -> 2 -> 3 -> 4
+     ^_________|      gives true
+```
+
+<a id="36-linked-list-faqs-medium-q6-remember-the-visited-nodes"></a>
+
+#### 1. Remember the visited nodes **T(N), S(N)**
+
+If you arrive at a node that you already know, there is a loop.
+
+```javascript
+// Approach: Remember the visited nodes
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function hasLoop(head) {
+    const seen = new Set();
+    for (let node = head; node; node = node.next) {
+        if (seen.has(node)) return true;
+        seen.add(node);
+    }
+    return false;
+}
+
+const loop = toList([1, 2, 3, 4]);
+loop.next.next.next.next = loop.next;
+console.log(hasLoop(loop));  // true
+console.log(hasLoop(toList([1, 2])));  // false
+
+// Time Complexity: O(N) - one walk
+// Space Complexity: O(N) - a set of nodes
+```
+
+```python
+# Approach: Remember the visited nodes
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def has_loop(head):
+    seen = set()
+    node = head
+    while node:
+        if node in seen:
+            return True
+        seen.add(node)
+        node = node.next
+    return False
+
+loop = to_list([1, 2, 3, 4])
+loop.next.next.next.next = loop.next
+print(has_loop(loop))  # True
+print(has_loop(to_list([1, 2])))  # False
+
+# Time Complexity: O(N) - one walk
+# Space Complexity: O(N) - a set of nodes
+```
+
+<a id="36-linked-list-faqs-medium-q6-floyds-fast-and-slow-pointers"></a>
+
+#### 2. Floyd's fast and slow pointers **T(N), S(1)**
+
+Inside a loop the distance between the two shrinks by one node per step. So they cannot jump over each other, and they meet. Without a loop, `fast` reaches the end.
+
+```javascript
+// Approach: Floyd's fast and slow pointers
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function hasLoop(head) {
+    let slow = head, fast = head;
+    while (fast && fast.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (slow === fast) return true;
+    }
+    return false;
+}
+
+const loop = toList([1, 2, 3, 4]);
+loop.next.next.next.next = loop.next;
+console.log(hasLoop(loop));  // true
+console.log(hasLoop(toList([1, 2])));  // false
+
+// Time Complexity: O(N) - they meet within one round of the loop
+// Space Complexity: O(1) - two references
+```
+
+```python
+# Approach: Floyd's fast and slow pointers
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def has_loop(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            return True
+    return False
+
+loop = to_list([1, 2, 3, 4])
+loop.next.next.next.next = loop.next
+print(has_loop(loop))  # True
+print(has_loop(to_list([1, 2])))  # False
+
+# Time Complexity: O(N) - they meet within one round of the loop
+# Space Complexity: O(1) - two references
+```
+
+> **Interactive animation:** `code 36-q6`
+
+7. Find the starting point in LL (Core)
+
+Return the node where the loop begins, or `null` if there is no loop.
+
+```text
+1 -> 2 -> 3 -> 4 -> back to 2      gives node 2
+```
+
+<a id="36-linked-list-faqs-medium-q7-meet-then-walk-from-the-head"></a>
+
+#### 1. Meet, then walk from the head **T(N), S(1)**
+
+First let the pointers meet. Then move one of them back to the head, and let both walk **one** step at a time. The place where they meet again is the start of the loop. The theory part explains why.
+
+```javascript
+// Approach: Meet, then walk from the head
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function loopStart(head) {
+    let slow = head, fast = head;
+    while (fast && fast.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (slow === fast) {
+            slow = head;
+            while (slow !== fast) {
+                slow = slow.next;
+                fast = fast.next;
+            }
+            return slow;
+        }
+    }
+    return null;
+}
+
+const loop = toList([1, 2, 3, 4]);
+loop.next.next.next.next = loop.next;
+console.log(loopStart(loop).val);  // 2
+console.log(loopStart(toList([1, 2])));  // null
+
+// Time Complexity: O(N) - at most two rounds
+// Space Complexity: O(1) - two references
+```
+
+```python
+# Approach: Meet, then walk from the head
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def loop_start(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            slow = head
+            while slow is not fast:
+                slow = slow.next
+                fast = fast.next
+            return slow
+    return None
+
+loop = to_list([1, 2, 3, 4])
+loop.next.next.next.next = loop.next
+print(loop_start(loop).val)  # 2
+print(loop_start(to_list([1, 2])))  # None
+
+# Time Complexity: O(N) - at most two rounds
+# Space Complexity: O(1) - two references
+```
+
+> **Interactive animation:** `code 36-q7`
+
+8. Length of loop in LL (Core)
+
+Return the number of nodes in the loop, or `0` if there is no loop.
+
+```text
+1 -> 2 -> 3 -> 4 -> back to 2      gives 3
+```
+
+<a id="36-linked-list-faqs-medium-q8-meet-then-count-one-round"></a>
+
+#### 1. Meet, then count one round **T(N), S(1)**
+
+Any meeting point lies inside the loop. Stay there with one pointer and walk around with the other until it comes back.
+
+```javascript
+// Approach: Meet, then count one round
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function loopLength(head) {
+    let slow = head, fast = head;
+    while (fast && fast.next) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (slow === fast) {
+            let count = 1;
+            for (let node = slow.next; node !== slow; node = node.next) count++;
+            return count;
+        }
+    }
+    return 0;
+}
+
+const loop = toList([1, 2, 3, 4]);
+loop.next.next.next.next = loop.next;
+console.log(loopLength(loop));  // 3
+console.log(loopLength(toList([1, 2])));  // 0
+
+// Time Complexity: O(N) - at most two rounds
+// Space Complexity: O(1) - two references and a counter
+```
+
+```python
+# Approach: Meet, then count one round
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def loop_length(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            count = 1
+            node = slow.next
+            while node is not slow:
+                count += 1
+                node = node.next
+            return count
+    return 0
+
+loop = to_list([1, 2, 3, 4])
+loop.next.next.next.next = loop.next
+print(loop_length(loop))  # 3
+print(loop_length(to_list([1, 2])))  # 0
+
+# Time Complexity: O(N) - at most two rounds
+# Space Complexity: O(1) - two references and a counter
+```
+
+> **Interactive animation:** `code 36-q8`
+
+---
+
+<a id="37-linked-list-faqs-hard"></a>
+
+## 37. Linked-List: FAQs (Hard)
+
+### Theory
+
+Combinations of what you know: reversing parts, merging, splitting in the middle, and copying a list with extra links.
+
+1. **Work in groups**: first check that a full group exists, then change links.
+2. **Merge step**: two sorted lists become one with a dummy node and a tail.
+3. **Divide and conquer**: find the middle, cut, solve both halves, merge.
+4. **Copies**: remember which new node belongs to which old node, with a map or by placing the copy next to the original.
+
+> **Analogy** 🚂
+>
+> **Picture it — zipping a jacket**
+>
+> Merging two sorted lists is like closing a zip: at each step, the smaller tooth of the two sides goes in next, and the slider (the tail) moves up.
+
+```javascript
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function takeSmaller(a, b) {
+    const order = [];
+    while (a && b) {
+        if (a.val <= b.val) { order.push(a.val); a = a.next; }
+        else { order.push(b.val); b = b.next; }
+    }
+    return order;
+}
+
+console.log(takeSmaller(toList([1, 4, 6]), toList([2, 3, 9])));  // [ 1, 2, 3, 4, 6 ]
+```
+
+```python
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def take_smaller(a, b):
+    order = []
+    while a and b:
+        if a.val <= b.val:
+            order.append(a.val)
+            a = a.next
+        else:
+            order.append(b.val)
+            b = b.next
+    return order
+
+print(take_smaller(to_list([1, 4, 6]), to_list([2, 3, 9])))  # [1, 2, 3, 4, 6]
+```
+
+> **Interactive animation:** `code 37-c1`
+
+> **Tip**
+>
+> Write small helper functions such as `reverse`, `merge` and `middle`. Hard list problems are then only a few lines long.
+
+> **Warning**
+>
+> When you cut a list in two, set the last link of the first part to `null` **before** you work on the parts.
+
+> **Key idea**
+>
+> Hard list problems are easy list operations in the right order.
+
+### Questions
+
+1. Reverse LL in group of given size K (Pro)
+
+Reverse the nodes in groups of `k`. A last group with fewer than `k` nodes stays as it is.
+
+```text
+1 -> 2 -> 3 -> 4 -> 5, k = 2   gives   2 -> 1 -> 4 -> 3 -> 5
+```
+
+<a id="37-linked-list-faqs-hard-q1-check-reverse-connect"></a>
+
+#### 1. Check, reverse, connect **T(N), S(1)**
+
+Keep `before`, the last node of the finished part. Look for the `k`-th node after it; if it is missing, stop. Reverse the links inside the group, starting with `prev = next group`, so the group is connected to the rest immediately. The old first node of the group is now its last one.
+
+```javascript
+// Approach: Check, reverse, connect
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function reverseGroups(head, k) {
+    const dummy = new ListNode(0, head);
+    let before = dummy;
+    while (true) {
+        let kth = before;
+        for (let i = 0; i < k && kth; i++) kth = kth.next;
+        if (!kth) return dummy.next;
+        const first = before.next, after = kth.next;
+        let prev = after, cur = first;
+        while (cur !== after) {
+            const next = cur.next;
+            cur.next = prev;
+            prev = cur;
+            cur = next;
+        }
+        before.next = kth;
+        before = first;
+    }
+}
+
+console.log(toArray(reverseGroups(toList([1, 2, 3, 4, 5]), 2)));  // [ 2, 1, 4, 3, 5 ]
+console.log(toArray(reverseGroups(toList([1, 2, 3, 4, 5]), 3)));  // [ 3, 2, 1, 4, 5 ]
+
+// Time Complexity: O(N) - every node is visited twice
+// Space Complexity: O(1) - a few references
+```
+
+```python
+# Approach: Check, reverse, connect
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def reverse_groups(head, k):
+    dummy = ListNode(0, head)
+    before = dummy
+    while True:
+        kth = before
+        for _ in range(k):
+            if not kth:
+                break
+            kth = kth.next
+        if not kth:
+            return dummy.next
+        first, after = before.next, kth.next
+        prev, cur = after, first
+        while cur is not after:
+            following = cur.next
+            cur.next = prev
+            prev = cur
+            cur = following
+        before.next = kth
+        before = first
+
+print(to_array(reverse_groups(to_list([1, 2, 3, 4, 5]), 2)))  # [2, 1, 4, 3, 5]
+print(to_array(reverse_groups(to_list([1, 2, 3, 4, 5]), 3)))  # [3, 2, 1, 4, 5]
+
+# Time Complexity: O(N) - every node is visited twice
+# Space Complexity: O(1) - a few references
+```
+
+> **Interactive animation:** `code 37-q1`
+
+2. Rotate a LL (Core)
+
+Rotate the list to the right by `k` places. `k` may be larger than the length.
+
+```text
+1 -> 2 -> 3 -> 4 -> 5, k = 2   gives   4 -> 5 -> 1 -> 2 -> 3
+```
+
+<a id="37-linked-list-faqs-hard-q2-close-the-ring-cut-it-elsewhere"></a>
+
+#### 1. Close the ring, cut it elsewhere **T(N), S(1)**
+
+Walk to the tail and count the nodes. Connect the tail to the head, and the list is a ring. The new tail is `n - k % n` steps from the start: cut behind it.
+
+```javascript
+// Approach: Close the ring, cut it elsewhere
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function rotateRight(head, k) {
+    if (!head) return null;
+    let tail = head, n = 1;
+    while (tail.next) { tail = tail.next; n++; }
+    tail.next = head;
+    for (let i = 0; i < n - (k % n); i++) tail = tail.next;
+    const newHead = tail.next;
+    tail.next = null;
+    return newHead;
+}
+
+console.log(toArray(rotateRight(toList([1, 2, 3, 4, 5]), 2)));  // [ 4, 5, 1, 2, 3 ]
+console.log(toArray(rotateRight(toList([1, 2, 3]), 4)));  // [ 3, 1, 2 ]
+
+// Time Complexity: O(N) - at most two walks
+// Space Complexity: O(1) - two references
+```
+
+```python
+# Approach: Close the ring, cut it elsewhere
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def rotate_right(head, k):
+    if not head:
+        return None
+    tail, n = head, 1
+    while tail.next:
+        tail = tail.next
+        n += 1
+    tail.next = head
+    for _ in range(n - k % n):
+        tail = tail.next
+    new_head = tail.next
+    tail.next = None
+    return new_head
+
+print(to_array(rotate_right(to_list([1, 2, 3, 4, 5]), 2)))  # [4, 5, 1, 2, 3]
+print(to_array(rotate_right(to_list([1, 2, 3]), 4)))  # [3, 1, 2]
+
+# Time Complexity: O(N) - at most two walks
+# Space Complexity: O(1) - two references
+```
+
+> **Interactive animation:** `code 37-q2`
+
+3. Merge two Sorted Lists (Basic)
+
+Merge two sorted lists into one sorted list, using the existing nodes.
+
+```text
+1 -> 3 -> 5  and  2 -> 4   gives   1 -> 2 -> 3 -> 4 -> 5
+```
+
+<a id="37-linked-list-faqs-hard-q3-dummy-node-and-tail"></a>
+
+#### 1. Dummy node and tail **T(N + M), S(1)**
+
+Always add the smaller front node behind the tail. When one list is empty, connect the whole rest of the other one with a single link.
+
+```javascript
+// Approach: Dummy node and tail
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function mergeLists(a, b) {
+    const dummy = new ListNode(0);
+    let tail = dummy;
+    while (a && b) {
+        if (a.val <= b.val) { tail.next = a; a = a.next; }
+        else { tail.next = b; b = b.next; }
+        tail = tail.next;
+    }
+    tail.next = a ?? b;
+    return dummy.next;
+}
+
+console.log(toArray(mergeLists(toList([1, 3, 5]), toList([2, 4]))));  // [ 1, 2, 3, 4, 5 ]
+console.log(toArray(mergeLists(null, toList([1]))));  // [ 1 ]
+
+// Time Complexity: O(N + M) - every node is added once
+// Space Complexity: O(1) - one dummy node
+```
+
+```python
+# Approach: Dummy node and tail
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def merge_lists(a, b):
+    dummy = ListNode(0)
+    tail = dummy
+    while a and b:
+        if a.val <= b.val:
+            tail.next = a
+            a = a.next
+        else:
+            tail.next = b
+            b = b.next
+        tail = tail.next
+    tail.next = a or b
+    return dummy.next
+
+print(to_array(merge_lists(to_list([1, 3, 5]), to_list([2, 4]))))  # [1, 2, 3, 4, 5]
+print(to_array(merge_lists(None, to_list([1]))))  # [1]
+
+# Time Complexity: O(N + M) - every node is added once
+# Space Complexity: O(1) - one dummy node
+```
+
+> **Interactive animation:** `code 37-q3`
+
+4. Flattening of LL (Pro)
+
+Every node has `next` to the right and `child` downwards. Each column is sorted. Flatten everything into one sorted list that uses only `child`.
+
+```text
+5 -> 10 -> 19
+|     |     |        gives   5, 7, 8, 10, 19, 20, 22, 50
+7    20    22
+|           |
+8          50
+```
+
+<a id="37-linked-list-faqs-hard-q4-merge-the-columns-from-the-right"></a>
+
+#### 1. Merge the columns from the right **T(N * M), S(N)**
+
+Assume that everything to the right is already flat. Then only two sorted columns are left: your own and that result. Merge them with the known merge step, but along `child`.
+
+```javascript
+// Approach: Merge the columns from the right
+class ColumnNode {
+    constructor(val, child = null, next = null) { this.val = val; this.child = child; this.next = next; }
+}
+const column = (values) => values.reduceRight((child, v) => new ColumnNode(v, child), null);
+
+function mergeColumns(a, b) {
+    const dummy = new ColumnNode(0);
+    let tail = dummy;
+    while (a && b) {
+        if (a.val <= b.val) { tail.child = a; a = a.child; }
+        else { tail.child = b; b = b.child; }
+        tail = tail.child;
+    }
+    tail.child = a ?? b;
+    return dummy.child;
+}
+
+function flatten(head) {
+    if (!head || !head.next) return head;
+    const right = flatten(head.next);
+    head.next = null;
+    return mergeColumns(head, right);
+}
+
+const columns = [[5, 7, 8], [10, 20], [19, 22, 50]].map(column);
+columns[0].next = columns[1];
+columns[1].next = columns[2];
+const flat = [];
+for (let node = flatten(columns[0]); node; node = node.child) flat.push(node.val);
+console.log(flat.join(" "));  // 5 7 8 10 19 20 22 50
+
+// Time Complexity: O(N * M) - n columns, m nodes per column; every merge walks the collected list
+// Space Complexity: O(N) - the call depth
+```
+
+```python
+# Approach: Merge the columns from the right
+class ColumnNode:
+    def __init__(self, val, child=None, next=None):
+        self.val = val
+        self.child = child
+        self.next = next
+
+def column(values):
+    child = None
+    for v in reversed(values):
+        child = ColumnNode(v, child)
+    return child
+
+def merge_columns(a, b):
+    dummy = ColumnNode(0)
+    tail = dummy
+    while a and b:
+        if a.val <= b.val:
+            tail.child = a
+            a = a.child
+        else:
+            tail.child = b
+            b = b.child
+        tail = tail.child
+    tail.child = a or b
+    return dummy.child
+
+def flatten(head):
+    if not head or not head.next:
+        return head
+    right = flatten(head.next)
+    head.next = None
+    return merge_columns(head, right)
+
+columns = [column(v) for v in [[5, 7, 8], [10, 20], [19, 22, 50]]]
+columns[0].next = columns[1]
+columns[1].next = columns[2]
+flat = []
+node = flatten(columns[0])
+while node:
+    flat.append(str(node.val))
+    node = node.child
+print(" ".join(flat))  # 5 7 8 10 19 20 22 50
+
+# Time Complexity: O(N * M) - n columns, m nodes per column; every merge walks the collected list
+# Space Complexity: O(N) - the call depth
+```
+
+> **Interactive animation:** `code 37-q4`
+
+5. Sort LL (Core)
+
+Sort a linked list in increasing order.
+
+```text
+4 -> 2 -> 1 -> 3   gives   1 -> 2 -> 3 -> 4
+```
+
+<a id="37-linked-list-faqs-hard-q5-copy-sort-write-back"></a>
+
+#### 1. Copy, sort, write back **T(N log N), S(N)**
+
+Easy and correct. It changes the values, not the links, and needs an array.
+
+```javascript
+// Approach: Copy, sort, write back
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function sortList(head) {
+    const values = toArray(head).sort((a, b) => a - b);
+    let i = 0;
+    for (let node = head; node; node = node.next) node.val = values[i++];
+    return head;
+}
+
+console.log(toArray(sortList(toList([4, 2, 1, 3]))));  // [ 1, 2, 3, 4 ]
+
+// Time Complexity: O(N log N) - sorting dominates
+// Space Complexity: O(N) - all values
+```
+
+```python
+# Approach: Copy, sort, write back
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def sort_list(head):
+    values = sorted(to_array(head))
+    i, node = 0, head
+    while node:
+        node.val = values[i]
+        i += 1
+        node = node.next
+    return head
+
+print(to_array(sort_list(to_list([4, 2, 1, 3]))))  # [1, 2, 3, 4]
+
+# Time Complexity: O(N log N) - sorting dominates
+# Space Complexity: O(N) - all values
+```
+
+<a id="37-linked-list-faqs-hard-q5-merge-sort"></a>
+
+#### 2. Merge sort **T(N log N), S(log N)**
+
+Merge sort fits lists well: merging needs only new links, no second array. Find the **first** middle (start `fast` one node ahead), cut there, sort both halves and merge them.
+
+```javascript
+// Approach: Merge sort
+class ListNode {
+    constructor(val, next = null) { this.val = val; this.next = next; }
+}
+const toList = (values) => values.reduceRight((next, val) => new ListNode(val, next), null);
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function mergeLists(a, b) {
+    const dummy = new ListNode(0);
+    let tail = dummy;
+    while (a && b) {
+        if (a.val <= b.val) { tail.next = a; a = a.next; }
+        else { tail.next = b; b = b.next; }
+        tail = tail.next;
+    }
+    tail.next = a ?? b;
+    return dummy.next;
+}
+
+function sortList(head) {
+    if (!head || !head.next) return head;
+    let slow = head, fast = head.next;
+    while (fast && fast.next) { slow = slow.next; fast = fast.next.next; }
+    const second = slow.next;
+    slow.next = null;
+    return mergeLists(sortList(head), sortList(second));
+}
+
+console.log(toArray(sortList(toList([4, 2, 1, 3]))));  // [ 1, 2, 3, 4 ]
+
+// Time Complexity: O(N log N) - log n levels, each merges n nodes
+// Space Complexity: O(log N) - the call depth
+```
+
+```python
+# Approach: Merge sort
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+def to_list(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def merge_lists(a, b):
+    dummy = ListNode(0)
+    tail = dummy
+    while a and b:
+        if a.val <= b.val:
+            tail.next = a
+            a = a.next
+        else:
+            tail.next = b
+            b = b.next
+        tail = tail.next
+    tail.next = a or b
+    return dummy.next
+
+def sort_list(head):
+    if not head or not head.next:
+        return head
+    slow, fast = head, head.next
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    second = slow.next
+    slow.next = None
+    return merge_lists(sort_list(head), sort_list(second))
+
+print(to_array(sort_list(to_list([4, 2, 1, 3]))))  # [1, 2, 3, 4]
+
+# Time Complexity: O(N log N) - log n levels, each merges n nodes
+# Space Complexity: O(log N) - the call depth
+```
+
+> **Interactive animation:** `code 37-q5`
+
+6. Clone a LL with random and next pointer (Pro)
+
+Every node has `next` and `random`, which points to any node or to `null`. Return a complete copy that shares no node with the original.
+
+```text
+7 -> 13 -> 11      random: 7 -> null, 13 -> 7, 11 -> 13
+```
+
+<a id="37-linked-list-faqs-hard-q6-map-from-old-to-new"></a>
+
+#### 1. Map from old to new **T(N), S(N)**
+
+When you copy a node, the target of its `random` may not exist yet. So first create all copies and remember them in a map. In a second walk, translate both links through the map.
+
+```javascript
+// Approach: Map from old to new
+class RandomNode {
+    constructor(val) { this.val = val; this.next = null; this.random = null; }
+}
+
+function cloneList(head) {
+    const copy = new Map([[null, null]]);
+    for (let node = head; node; node = node.next) copy.set(node, new RandomNode(node.val));
+    for (let node = head; node; node = node.next) {
+        copy.get(node).next = copy.get(node.next);
+        copy.get(node).random = copy.get(node.random);
+    }
+    return copy.get(head);
+}
+
+const [n1, n2, n3] = [7, 13, 11].map((v) => new RandomNode(v));
+n1.next = n2; n2.next = n3; n2.random = n1; n3.random = n2;
+const c = cloneList(n1);
+console.log([c.val, c.next.val, c.next.random.val, c.next.next.random.val]);  // [ 7, 13, 7, 13 ]
+console.log(c === n1, c.next.random === c);  // false true
+
+// Time Complexity: O(N) - two walks
+// Space Complexity: O(N) - one map entry per node
+```
+
+```python
+# Approach: Map from old to new
+class RandomNode:
+    def __init__(self, val):
+        self.val = val
+        self.next = None
+        self.random = None
+
+def clone_list(head):
+    copy = {None: None}
+    node = head
+    while node:
+        copy[node] = RandomNode(node.val)
+        node = node.next
+    node = head
+    while node:
+        copy[node].next = copy[node.next]
+        copy[node].random = copy[node.random]
+        node = node.next
+    return copy[head]
+
+n1, n2, n3 = [RandomNode(v) for v in [7, 13, 11]]
+n1.next, n2.next, n2.random, n3.random = n2, n3, n1, n2
+c = clone_list(n1)
+print([c.val, c.next.val, c.next.random.val, c.next.next.random.val])  # [7, 13, 7, 13]
+print(c is n1, c.next.random is c)  # False True
+
+# Time Complexity: O(N) - two walks
+# Space Complexity: O(N) - one map entry per node
+```
+
+<a id="37-linked-list-faqs-hard-q6-put-each-copy-next-to-its-original"></a>
+
+#### 2. Put each copy next to its original **T(N), S(1)**
+
+Insert every copy directly behind its original. Then the copy of `node.random` is simply `node.random.next`: the list itself is the map. In the last walk, separate the two lists and restore the original.
+
+```javascript
+// Approach: Put each copy next to its original
+class RandomNode {
+    constructor(val) { this.val = val; this.next = null; this.random = null; }
+}
+
+function cloneList(head) {
+    if (!head) return null;
+    for (let node = head; node; node = node.next.next) {
+        const copy = new RandomNode(node.val);
+        copy.next = node.next;
+        node.next = copy;
+    }
+    for (let node = head; node; node = node.next.next) {
+        if (node.random) node.next.random = node.random.next;
+    }
+    const newHead = head.next;
+    for (let node = head; node; node = node.next) {
+        const copy = node.next;
+        node.next = copy.next;
+        if (copy.next) copy.next = copy.next.next;
+    }
+    return newHead;
+}
+
+const [n1, n2, n3] = [7, 13, 11].map((v) => new RandomNode(v));
+n1.next = n2; n2.next = n3; n2.random = n1; n3.random = n2;
+const c = cloneList(n1);
+console.log([c.val, c.next.val, c.next.random.val, c.next.next.random.val]);  // [ 7, 13, 7, 13 ]
+console.log(c === n1, c.next.random === c);  // false true
+
+// Time Complexity: O(N) - three walks
+// Space Complexity: O(1) - only the copies
+```
+
+```python
+# Approach: Put each copy next to its original
+class RandomNode:
+    def __init__(self, val):
+        self.val = val
+        self.next = None
+        self.random = None
+
+def clone_list(head):
+    if not head:
+        return None
+    node = head
+    while node:
+        copy = RandomNode(node.val)
+        copy.next = node.next
+        node.next = copy
+        node = copy.next
+    node = head
+    while node:
+        if node.random:
+            node.next.random = node.random.next
+        node = node.next.next
+    new_head = head.next
+    node = head
+    while node:
+        copy = node.next
+        node.next = copy.next
+        if copy.next:
+            copy.next = copy.next.next
+        node = node.next
+    return new_head
+
+n1, n2, n3 = [RandomNode(v) for v in [7, 13, 11]]
+n1.next, n2.next, n2.random, n3.random = n2, n3, n1, n2
+c = clone_list(n1)
+print([c.val, c.next.val, c.next.random.val, c.next.next.random.val])  # [7, 13, 7, 13]
+print(c is n1, c.next.random is c)  # False True
+
+# Time Complexity: O(N) - three walks
+# Space Complexity: O(1) - only the copies
+```
+
+> **Interactive animation:** `code 37-q6`
+
+---
+
+<a id="38-faqs-dll"></a>
+
+## 38. FAQS (DLL)
+
+### Theory
+
+With links in both directions you can delete a node where you stand, and you can use two pointers from both ends.
+
+1. **Delete while walking**: save `next` first, then connect the neighbours.
+2. **Sorted list**: equal values are neighbours, so compare with the next node only.
+3. **Pair with a sum**: one pointer at the head, one at the tail, exactly as in a sorted array.
+
+> **Analogy** 🚂
+>
+> **Picture it — two readers of one book**
+>
+> In a doubly linked list one reader can start at the first page and another at the last page, and both can turn pages. In a singly linked list nobody can read backwards.
+
+```javascript
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function bothEnds(head) {
+    let tail = head;
+    while (tail.next) tail = tail.next;
+    const pairs = [];
+    let left = head;
+    while (left !== tail && left.prev !== tail) {
+        pairs.push([left.val, tail.val]);
+        left = left.next;
+        tail = tail.prev;
+    }
+    return pairs;
+}
+
+console.log(bothEnds(toDll([1, 2, 4, 8])));  // [ [ 1, 8 ], [ 2, 4 ] ]
+```
+
+```python
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def both_ends(head):
+    tail = head
+    while tail.next:
+        tail = tail.next
+    pairs = []
+    left = head
+    while left is not tail and left.prev is not tail:
+        pairs.append([left.val, tail.val])
+        left = left.next
+        tail = tail.prev
+    return pairs
+
+print(both_ends(to_dll([1, 2, 4, 8])))  # [[1, 8], [2, 4]]
+```
+
+> **Interactive animation:** `code 38-c1`
+
+> **Tip**
+>
+> Two pointers from both ends stop when they are equal (odd length) **or** when they have passed each other (even length).
+
+> **Warning**
+>
+> If the deleted node is the head, the head must move as well.
+
+> **Key idea**
+>
+> Save next, connect the neighbours, move on.
+
+### Questions
+
+1. Delete all occurrences of a key in DLL (Core)
+
+Delete every node with the value `key`.
+
+```text
+2 <-> 1 <-> 2 <-> 3, key = 2   gives   1 <-> 3
+```
+
+<a id="38-faqs-dll-q1-delete-while-walking"></a>
+
+#### 1. Delete while walking **T(N), S(1)**
+
+At each hit, connect the two neighbours. If there is no node before it, the head moves to the next node.
+
+```javascript
+// Approach: Delete while walking
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function deleteAll(head, key) {
+    let node = head;
+    while (node) {
+        const before = node.prev, after = node.next;
+        if (node.val === key) {
+            if (before) before.next = after;
+            else head = after;
+            if (after) after.prev = before;
+        }
+        node = after;
+    }
+    return head;
+}
+
+console.log(toArray(deleteAll(toDll([2, 1, 2, 3]), 2)));  // [ 1, 3 ]
+console.log(toArray(deleteAll(toDll([2, 2]), 2)));  // []
+
+// Time Complexity: O(N) - one walk
+// Space Complexity: O(1) - three references
+```
+
+```python
+# Approach: Delete while walking
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def delete_all(head, key):
+    node = head
+    while node:
+        before, after = node.prev, node.next
+        if node.val == key:
+            if before:
+                before.next = after
+            else:
+                head = after
+            if after:
+                after.prev = before
+        node = after
+    return head
+
+print(to_array(delete_all(to_dll([2, 1, 2, 3]), 2)))  # [1, 3]
+print(to_array(delete_all(to_dll([2, 2]), 2)))  # []
+
+# Time Complexity: O(N) - one walk
+# Space Complexity: O(1) - three references
+```
+
+> **Interactive animation:** `code 38-q1`
+
+2. Remove duplicates from sorted DLL (Core)
+
+The list is sorted. Keep each value once.
+
+```text
+1 <-> 1 <-> 2 <-> 3 <-> 3   gives   1 <-> 2 <-> 3
+```
+
+<a id="38-faqs-dll-q2-skip-equal-neighbours"></a>
+
+#### 1. Skip equal neighbours **T(N), S(1)**
+
+Stand on the first node of a value. Look for the next node with a **different** value and connect the two directly. All copies between them are gone at once.
+
+```javascript
+// Approach: Skip equal neighbours
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function removeDuplicates(head) {
+    let node = head;
+    while (node) {
+        let after = node.next;
+        while (after && after.val === node.val) after = after.next;
+        node.next = after;
+        if (after) after.prev = node;
+        node = after;
+    }
+    return head;
+}
+
+console.log(toArray(removeDuplicates(toDll([1, 1, 2, 3, 3]))));  // [ 1, 2, 3 ]
+
+// Time Complexity: O(N) - one walk
+// Space Complexity: O(1) - two references
+```
+
+```python
+# Approach: Skip equal neighbours
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def remove_duplicates(head):
+    node = head
+    while node:
+        after = node.next
+        while after and after.val == node.val:
+            after = after.next
+        node.next = after
+        if after:
+            after.prev = node
+        node = after
+    return head
+
+print(to_array(remove_duplicates(to_dll([1, 1, 2, 3, 3]))))  # [1, 2, 3]
+
+# Time Complexity: O(N) - one walk
+# Space Complexity: O(1) - two references
+```
+
+> **Interactive animation:** `code 38-q2`
+
+3. Find Pairs with Given Sum in Doubly Linked List (Core)
+
+The list is sorted and has different positive values. Return all pairs with the sum `target`.
+
+```text
+1 <-> 2 <-> 4 <-> 5 <-> 6 <-> 8, target 7   gives   [1, 6], [2, 5]
+```
+
+<a id="38-faqs-dll-q3-two-pointers-from-both-ends"></a>
+
+#### 1. Two pointers from both ends **T(N), S(1)**
+
+The same logic as in a sorted array. If the sum is too small, move the left pointer; if it is too large, the right one goes back with `prev`. Values are different, so `left.val < right.val` is a safe condition for the loop.
+
+```javascript
+// Approach: Two pointers from both ends
+class DNode {
+    constructor(val, prev = null, next = null) { this.val = val; this.prev = prev; this.next = next; }
+}
+const toDll = (values) => { const dummy = new DNode(0); values.reduce((tail, v) => (tail.next = new DNode(v, tail)), dummy); if (dummy.next) dummy.next.prev = null; return dummy.next; };
+const toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.val); return out; };
+
+function pairsWithSum(head, target) {
+    let left = head, right = head;
+    while (right.next) right = right.next;
+    const out = [];
+    while (left.val < right.val) {
+        const sum = left.val + right.val;
+        if (sum === target) {
+            out.push([left.val, right.val]);
+            left = left.next;
+            right = right.prev;
+        } else if (sum < target) {
+            left = left.next;
+        } else {
+            right = right.prev;
+        }
+    }
+    return out;
+}
+
+console.log(pairsWithSum(toDll([1, 2, 4, 5, 6, 8]), 7));  // [ [ 1, 6 ], [ 2, 5 ] ]
+
+// Time Complexity: O(N) - one walk to the tail and one scan
+// Space Complexity: O(1) - two references
+```
+
+```python
+# Approach: Two pointers from both ends
+class DNode:
+    def __init__(self, val, prev=None, next=None):
+        self.val = val
+        self.prev = prev
+        self.next = next
+
+def to_dll(values):
+    head = tail = None
+    for v in values:
+        node = DNode(v, tail)
+        if tail:
+            tail.next = node
+        else:
+            head = node
+        tail = node
+    return head
+
+def to_array(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+def pairs_with_sum(head, target):
+    left = right = head
+    while right.next:
+        right = right.next
+    out = []
+    while left.val < right.val:
+        total = left.val + right.val
+        if total == target:
+            out.append([left.val, right.val])
+            left = left.next
+            right = right.prev
+        elif total < target:
+            left = left.next
+        else:
+            right = right.prev
+    return out
+
+print(pairs_with_sum(to_dll([1, 2, 4, 5, 6, 8]), 7))  # [[1, 6], [2, 5]]
+
+# Time Complexity: O(N) - one walk to the tail and one scan
+# Space Complexity: O(1) - two references
+```
+
+> **Interactive animation:** `code 38-q3`
+
+<a id="unit-9"></a>
+
+## Unit 9 — Bit Manipulation
+
+Work directly on the binary digits of a number.
+
+---
+
+<a id="39-bit-manipulation-theory"></a>
+
+## 39. Bit Manipulation: Theory
+
+### Theory
+
+Computers store numbers as bits. If you work on the bits directly, many questions about parity, powers of two and pairs take only one step.
+
+<a id="39-bit-manipulation-theory-introduction-to-bits-and-tricks"></a>
+
+#### Introduction to Bits and Tricks
+
+1. The bit at position `i` (counted from the right, starting with 0) has the value `2^i`. So `13 = 1101 = 8 + 4 + 1`.
+2. **AND** `&`: 1 if both are 1. Use it to test or clear bits.
+3. **OR** `|`: 1 if at least one is 1. Use it to set bits.
+4. **XOR** `^`: 1 if they are different. Use it to flip bits and to cancel pairs.
+5. **NOT** `~`: flips all bits. **Shift** `<<` and `>>`: multiply and divide by 2.
+6. **Negative numbers** use the two's complement: `-x = ~x + 1`.
+
+```text
+         i-th bit of n
+test     (n >> i) & 1
+set      n | (1 << i)
+clear    n & ~(1 << i)
+flip     n ^ (1 << i)
+
+lowest set bit      n & -n          12 (1100) -> 4 (0100)
+remove lowest bit   n & (n - 1)     12 (1100) -> 8 (1000)
+```
+
+```javascript
+function tricks(n) {
+    return [n & 1, n & -n, n & (n - 1), n ^ n, n ^ 0];
+}
+
+console.log(tricks(12));  // [ 0, 4, 8, 0, 12 ]
+
+function toBinary(n) {
+    let bits = "";
+    while (n > 0) {
+        bits = (n & 1) + bits;
+        n >>= 1;
+    }
+    return bits || "0";
+}
+
+console.log(toBinary(13));  // 1101
+```
+
+```python
+def tricks(n):
+    return [n & 1, n & -n, n & (n - 1), n ^ n, n ^ 0]
+
+print(tricks(12))  # [0, 4, 8, 0, 12]
+
+def to_binary(n):
+    bits = ""
+    while n > 0:
+        bits = str(n & 1) + bits
+        n >>= 1
+    return bits or "0"
+
+print(to_binary(13))  # 1101
+```
+
+> **Interactive animation:** `code 39-c1`
+
+> **Analogy** 💡
+>
+> **Picture it — a row of light switches**
+>
+> A number is a row of switches. AND with a mask looks at some switches, OR turns some on, and XOR presses some of them. Pressing the same switch twice changes nothing: that is why pairs cancel.
+
+> **Tip**
+>
+> Learn `x ^ x = 0`, `x ^ 0 = x` and `n & (n - 1)` by heart. These three solve most of the questions in this unit.
+
+> **Warning**
+>
+> Comparison operators bind stronger than bit operators in JavaScript: write `(n & 1) === 0` with brackets. Bit operations there also work on 32 bits only.
+
+> **Key idea**
+>
+> AND tests, OR sets, XOR flips and cancels.
+
+---
+
+<a id="40-bit-fundamentals"></a>
+
+## 40. Bit Fundamentals
+
+### Theory
+
+Single operations on single bits. Build a mask with `1 << i`, then choose the operator.
+
+1. **Question about one bit**: move the bit to the right end, or put a mask on it.
+2. **Question about all bits**: `n & (n - 1)` jumps from one set bit to the next.
+3. **Change one bit**: OR to set it, AND NOT to clear it, XOR to flip it.
+
+> **Analogy** 💡
+>
+> **Picture it — a stencil**
+>
+> A mask is a sheet of card with one hole. Put it on the number, and you see only the bit under the hole. Moving the hole is `1 << i`.
+
+```javascript
+function masks(count) {
+    const out = [];
+    for (let i = 0; i < count; i++) out.push((1 << i).toString(2).padStart(count, "0"));
+    return out;
+}
+
+console.log(masks(4));  // [ '0001', '0010', '0100', '1000' ]
+```
+
+```python
+def masks(count):
+    out = []
+    for i in range(count):
+        out.append(format(1 << i, "b").zfill(count))
+    return out
+
+print(masks(4))  # ['0001', '0010', '0100', '1000']
+```
+
+> **Interactive animation:** `code 40-c1`
+
+> **Tip**
+>
+> Write the number and the mask under each other in binary. The right operator is then easy to see.
+
+> **Key idea**
+>
+> Mask first, operator second.
+
+### Questions
+
+1. Check if the i-th bit is Set or Not (Basic)
+
+Return `true` if bit `i` of `n` is 1. The lowest bit has `i = 0`.
+
+```text
+n = 5 (101), i = 0 -> true      i = 1 -> false
+```
+
+<a id="40-bit-fundamentals-q1-shift-the-bit-to-the-end"></a>
+
+#### 1. Shift the bit to the end **T(1), S(1)**
+
+After moving the number `i` places to the right, the wanted bit is the last one. `& 1` hides all others.
+
+```javascript
+// Approach: Shift the bit to the end
+function isBitSet(n, i) {
+    const last = n >> i;
+    return (last & 1) === 1;
+}
+
+console.log(isBitSet(5, 0));  // true
+console.log(isBitSet(5, 1));  // false
+
+// Time Complexity: O(1) - two operations
+// Space Complexity: O(1) - no extra memory
+```
+
+```python
+# Approach: Shift the bit to the end
+def is_bit_set(n, i):
+    last = n >> i
+    return last & 1 == 1
+
+print(is_bit_set(5, 0))  # True
+print(is_bit_set(5, 1))  # False
+
+# Time Complexity: O(1) - two operations
+# Space Complexity: O(1) - no extra memory
+```
+
+> **Interactive animation:** `code 40-q1`
+
+2. Check if a Number is Odd or Not (Basic)
+
+Return `true` if `n` is odd.
+
+```text
+7 (111) -> true      10 (1010) -> false
+```
+
+<a id="40-bit-fundamentals-q2-look-at-the-last-bit"></a>
+
+#### 1. Look at the last bit **T(1), S(1)**
+
+All bits except the last one have even values. So the last bit alone decides.
+
+```javascript
+// Approach: Look at the last bit
+function isOdd(n) {
+    const last = n & 1;
+    return last === 1;
+}
+
+console.log(isOdd(7));  // true
+console.log(isOdd(10));  // false
+
+// Time Complexity: O(1) - one operation
+// Space Complexity: O(1) - no extra memory
+```
+
+```python
+# Approach: Look at the last bit
+def is_odd(n):
+    last = n & 1
+    return last == 1
+
+print(is_odd(7))  # True
+print(is_odd(10))  # False
+
+# Time Complexity: O(1) - one operation
+# Space Complexity: O(1) - no extra memory
+```
+
+> **Interactive animation:** `code 40-q2`
+
+3. Check if a Number is Power of 2 or Not (Basic)
+
+Return `true` if `n` is a power of two.
+
+```text
+16 (10000) -> true      18 (10010) -> false      0 -> false
+```
+
+<a id="40-bit-fundamentals-q3-remove-the-only-bit"></a>
+
+#### 1. Remove the only bit **T(1), S(1)**
+
+A power of two has exactly one bit set. `n & (n - 1)` removes the lowest set bit, so the result must be `0`. Zero has no bit at all and is excluded.
+
+```javascript
+// Approach: Remove the only bit
+function isPowerOfTwo(n) {
+    if (n <= 0) return false;
+    return (n & (n - 1)) === 0;
+}
+
+console.log(isPowerOfTwo(16));  // true
+console.log(isPowerOfTwo(18));  // false
+console.log(isPowerOfTwo(0));  // false
+
+// Time Complexity: O(1) - two operations
+// Space Complexity: O(1) - no extra memory
+```
+
+```python
+# Approach: Remove the only bit
+def is_power_of_two(n):
+    if n <= 0:
+        return False
+    return n & (n - 1) == 0
+
+print(is_power_of_two(16))  # True
+print(is_power_of_two(18))  # False
+print(is_power_of_two(0))  # False
+
+# Time Complexity: O(1) - two operations
+# Space Complexity: O(1) - no extra memory
+```
+
+> **Interactive animation:** `code 40-q3`
+
+4. Count the Number of Set Bits (Basic)
+
+Return how many bits of `n` are 1.
+
+```text
+13 (1101) -> 3
+```
+
+<a id="40-bit-fundamentals-q4-look-at-every-bit"></a>
+
+#### 1. Look at every bit **T(log N), S(1)**
+
+Add the last bit and shift the number to the right until nothing is left.
+
+```javascript
+// Approach: Look at every bit
+function countBits(n) {
+    let count = 0;
+    while (n > 0) {
+        count += n & 1;
+        n >>= 1;
+    }
+    return count;
+}
+
+console.log(countBits(20));  // 2
+console.log(countBits(13));  // 3
+
+// Time Complexity: O(log N) - one step per bit
+// Space Complexity: O(1) - one counter
+```
+
+```python
+# Approach: Look at every bit
+def count_bits(n):
+    count = 0
+    while n > 0:
+        count += n & 1
+        n >>= 1
+    return count
+
+print(count_bits(20))  # 2
+print(count_bits(13))  # 3
+
+# Time Complexity: O(log N) - one step per bit
+# Space Complexity: O(1) - one counter
+```
+
+<a id="40-bit-fundamentals-q4-remove-one-set-bit-at-a-time"></a>
+
+#### 2. Remove one set bit at a time **T(set bits), S(1)**
+
+Kernighan's trick: `n & (n - 1)` removes the lowest set bit. So the loop runs once per **set** bit and jumps over all zeros.
+
+```javascript
+// Approach: Remove one set bit at a time
+function countBits(n) {
+    let count = 0;
+    while (n > 0) {
+        n &= n - 1;
+        count++;
+    }
+    return count;
+}
+
+console.log(countBits(20));  // 2
+console.log(countBits(13));  // 3
+
+// Time Complexity: O(set bits) - one step per set bit
+// Space Complexity: O(1) - one counter
+```
+
+```python
+# Approach: Remove one set bit at a time
+def count_bits(n):
+    count = 0
+    while n > 0:
+        n &= n - 1
+        count += 1
+    return count
+
+print(count_bits(20))  # 2
+print(count_bits(13))  # 3
+
+# Time Complexity: O(set bits) - one step per set bit
+# Space Complexity: O(1) - one counter
+```
+
+> **Interactive animation:** `code 40-q4`
+
+5. Set the Rightmost Unset Bit (Basic)
+
+Turn the lowest `0` bit of `n` into `1`. If all bits up to the highest one are already set, return `n`.
+
+```text
+10 (1010) -> 11 (1011)      7 (111) -> 7
+```
+
+<a id="40-bit-fundamentals-q5-add-one-then-or"></a>
+
+#### 1. Add one, then OR **T(1), S(1)**
+
+Adding 1 turns the ones at the end into zeros and sets exactly the lowest zero. OR with `n` brings the lost ones back. If `n + 1` has no bit in common with `n`, the number consists of ones only.
+
+```javascript
+// Approach: Add one, then OR
+function setRightmostZero(n) {
+    const next = n + 1;
+    if ((n & next) === 0) return n;
+    return n | next;
+}
+
+console.log(setRightmostZero(10));  // 11
+console.log(setRightmostZero(9));  // 11
+console.log(setRightmostZero(7));  // 7
+
+// Time Complexity: O(1) - a few operations
+// Space Complexity: O(1) - no extra memory
+```
+
+```python
+# Approach: Add one, then OR
+def set_rightmost_zero(n):
+    following = n + 1
+    if n & following == 0:
+        return n
+    return n | following
+
+print(set_rightmost_zero(10))  # 11
+print(set_rightmost_zero(9))  # 11
+print(set_rightmost_zero(7))  # 7
+
+# Time Complexity: O(1) - a few operations
+# Space Complexity: O(1) - no extra memory
+```
+
+> **Interactive animation:** `code 40-q5`
+
+6. Swap Two Numbers (Basic)
+
+Swap `a` and `b` without a third variable.
+
+```text
+a = 5, b = 9 -> a = 9, b = 5
+```
+
+<a id="40-bit-fundamentals-q6-three-xor-steps"></a>
+
+#### 1. Three XOR steps **T(1), S(1)**
+
+After the first step `a` holds the difference of both numbers. XOR of the difference with one number gives the other one.
+
+```javascript
+// Approach: Three XOR steps
+function swap(a, b) {
+    a ^= b;
+    b ^= a;
+    a ^= b;
+    return [a, b];
+}
+
+console.log(swap(5, 9));  // [ 9, 5 ]
+
+// Time Complexity: O(1) - three operations
+// Space Complexity: O(1) - no extra memory
+```
+
+```python
+# Approach: Three XOR steps
+def swap(a, b):
+    a ^= b
+    b ^= a
+    a ^= b
+    return [a, b]
+
+print(swap(5, 9))  # [9, 5]
+
+# Time Complexity: O(1) - three operations
+# Space Complexity: O(1) - no extra memory
+```
+
+> **Interview**
+>
+> This is a puzzle, not good practice. In real code write `[a, b] = [b, a]`, which is clearer and just as fast.
+
+> **Interactive animation:** `code 40-q6`
+
+---
+
+<a id="41-bit-manipulation-problems"></a>
+
+## 41. Bit Manipulation: Problems
+
+### Theory
+
+XOR problems and bit masks. The common idea: let equal things cancel and look at what is left.
+
+1. **Difference of two numbers** in bits: `a ^ b` has a 1 exactly where they differ.
+2. **Everything twice, one single**: XOR of all items.
+3. **Two singles**: their XOR has at least one set bit. Use this bit to split all numbers into two groups.
+4. **Everything three times**: count each bit modulo 3.
+5. **Subsets as numbers**: from `0` to `2^n - 1`, bit `i` says whether item `i` is in the subset.
+
+> **Analogy** 💡
+>
+> **Picture it — socks in a drawer**
+>
+> XOR takes the socks out one by one. A sock whose partner is already on the table disappears with it. At the end only the single sock remains, and the order did not matter.
+
+```javascript
+function xorSteps(nums) {
+    const steps = [];
+    let xor = 0;
+    for (const x of nums) {
+        xor ^= x;
+        steps.push(xor);
+    }
+    return steps;
+}
+
+console.log(xorSteps([4, 1, 4, 1, 7]));  // [ 4, 5, 1, 0, 7 ]
+```
+
+```python
+def xor_steps(nums):
+    steps = []
+    xor = 0
+    for x in nums:
+        xor ^= x
+        steps.append(xor)
+    return steps
+
+print(xor_steps([4, 1, 4, 1, 7]))  # [4, 5, 1, 0, 7]
+```
+
+> **Interactive animation:** `code 41-c1`
+
+> **Tip**
+>
+> The words "every element appears twice" almost always mean XOR.
+
+> **Warning**
+>
+> In JavaScript, `>>` keeps the sign. For 32-bit patterns use `>>>`, which fills with zeros.
+
+> **Key idea**
+>
+> Cancel, split by one bit, or count each bit.
+
+### Questions
+
+1. Minimum Bit Flips to Convert Number (Basic)
+
+Return how many bits of `start` must be flipped to get `goal`.
+
+```text
+10 (1010) -> 7 (0111): 3 flips
+```
+
+<a id="41-bit-manipulation-problems-q1-count-the-different-bits"></a>
+
+#### 1. Count the different bits **T(log N), S(1)**
+
+`start ^ goal` has a 1 at every position where the numbers differ. The answer is the number of its set bits.
+
+```javascript
+// Approach: Count the different bits
+function minFlips(start, goal) {
+    let diff = start ^ goal, count = 0;
+    while (diff > 0) {
+        diff &= diff - 1;
+        count++;
+    }
+    return count;
+}
+
+console.log(minFlips(10, 7));  // 3
+console.log(minFlips(3, 3));  // 0
+
+// Time Complexity: O(log N) - one step per set bit of the difference
+// Space Complexity: O(1) - one counter
+```
+
+```python
+# Approach: Count the different bits
+def min_flips(start, goal):
+    diff, count = start ^ goal, 0
+    while diff > 0:
+        diff &= diff - 1
+        count += 1
+    return count
+
+print(min_flips(10, 7))  # 3
+print(min_flips(3, 3))  # 0
+
+# Time Complexity: O(log N) - one step per set bit of the difference
+# Space Complexity: O(1) - one counter
+```
+
+> **Interactive animation:** `code 41-q1`
+
+2. Single Number - I (Basic)
+
+Every number appears twice, except one. Return that one.
+
+```text
+[4, 1, 2, 1, 2] -> 4
+```
+
+<a id="41-bit-manipulation-problems-q2-xor-of-everything"></a>
+
+#### 1. XOR of everything **T(N), S(1)**
+
+Pairs cancel, whatever the order. Only the single number is left.
+
+```javascript
+// Approach: XOR of everything
+function singleNumber(nums) {
+    let xor = 0;
+    for (const x of nums) xor ^= x;
+    return xor;
+}
+
+console.log(singleNumber([4, 1, 2, 1, 2]));  // 4
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - one number
+```
+
+```python
+# Approach: XOR of everything
+def single_number(nums):
+    xor = 0
+    for x in nums:
+        xor ^= x
+    return xor
+
+print(single_number([4, 1, 2, 1, 2]))  # 4
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - one number
+```
+
+> **Interactive animation:** `code 41-q2`
+
+3. Single Number - II (Core)
+
+Every number appears three times, except one that appears once. Return that one.
+
+```text
+[2, 2, 3, 2] -> 3
+```
+
+<a id="41-bit-manipulation-problems-q3-count-each-bit-modulo-3"></a>
+
+#### 1. Count each bit modulo 3 **T(32 * N), S(1)**
+
+Look at one bit position at a time. The numbers that appear three times add 0 or 3 to the count. So the remainder by 3 is the bit of the single number. The code below handles numbers from 0 on; for negative numbers the highest bit needs extra care.
+
+```javascript
+// Approach: Count each bit modulo 3
+function singleNumber(nums, bits = 31) {
+    let answer = 0;
+    for (let i = 0; i < bits; i++) {
+        let count = 0;
+        for (const x of nums) count += (x >> i) & 1;
+        if (count % 3 === 1) answer |= 1 << i;
+    }
+    return answer;
+}
+
+console.log(singleNumber([2, 2, 3, 2]));  // 3
+console.log(singleNumber([5, 0, 5, 5, 0, 0, 99]));  // 99
+
+// Time Complexity: O(32 * N) - one pass per bit position
+// Space Complexity: O(1) - two numbers
+```
+
+```python
+# Approach: Count each bit modulo 3
+def single_number(nums, bits=31):
+    answer = 0
+    for i in range(bits):
+        count = 0
+        for x in nums:
+            count += (x >> i) & 1
+        if count % 3 == 1:
+            answer |= 1 << i
+    return answer
+
+print(single_number([2, 2, 3, 2]))  # 3
+print(single_number([5, 0, 5, 5, 0, 0, 99]))  # 99
+
+# Time Complexity: O(32 * N) - one pass per bit position
+# Space Complexity: O(1) - two numbers
+```
+
+<a id="41-bit-manipulation-problems-q3-two-buckets"></a>
+
+#### 2. Two buckets **T(N), S(1)**
+
+`ones` holds the bits seen once so far, `twos` the bits seen twice. A new number goes into `ones` unless it is already in `twos`, and then into `twos` unless it is in `ones`. The third time it is in neither: it has disappeared.
+
+```javascript
+// Approach: Two buckets
+function singleNumber(nums) {
+    let ones = 0, twos = 0;
+    for (const x of nums) {
+        ones = (ones ^ x) & ~twos;
+        twos = (twos ^ x) & ~ones;
+    }
+    return ones;
+}
+
+console.log(singleNumber([2, 2, 3, 2]));  // 3
+console.log(singleNumber([5, 0, 5, 5, 0, 0, 99]));  // 99
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(1) - two numbers
+```
+
+```python
+# Approach: Two buckets
+def single_number(nums):
+    ones = twos = 0
+    for x in nums:
+        ones = (ones ^ x) & ~twos
+        twos = (twos ^ x) & ~ones
+    return ones
+
+print(single_number([2, 2, 3, 2]))  # 3
+print(single_number([5, 0, 5, 5, 0, 0, 99]))  # 99
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(1) - two numbers
+```
+
+> **Interactive animation:** `code 41-q3`
+
+4. Single Number - III (Pro)
+
+Every number appears twice, except **two** numbers that appear once. Return both, the smaller one first.
+
+```text
+[1, 2, 1, 3, 2, 5] -> [3, 5]
+```
+
+<a id="41-bit-manipulation-problems-q4-split-by-a-bit-that-differs"></a>
+
+#### 1. Split by a bit that differs **T(N), S(1)**
+
+The XOR of everything is `a ^ b`. It is not zero, so take its lowest set bit: at this position `a` and `b` differ. Put all numbers into two groups by this bit. Equal numbers land in the same group and cancel, and `a` and `b` are in different groups.
+
+```javascript
+// Approach: Split by a bit that differs
+function twoSingles(nums) {
+    let xor = 0;
+    for (const x of nums) xor ^= x;
+    const bit = xor & -xor;
+    let a = 0, b = 0;
+    for (const x of nums) {
+        if (x & bit) a ^= x;
+        else b ^= x;
+    }
+    return a < b ? [a, b] : [b, a];
+}
+
+console.log(twoSingles([1, 2, 1, 3, 2, 5]));  // [ 3, 5 ]
+
+// Time Complexity: O(N) - two passes
+// Space Complexity: O(1) - three numbers
+```
+
+```python
+# Approach: Split by a bit that differs
+def two_singles(nums):
+    xor = 0
+    for x in nums:
+        xor ^= x
+    bit = xor & -xor
+    a = b = 0
+    for x in nums:
+        if x & bit:
+            a ^= x
+        else:
+            b ^= x
+    return [a, b] if a < b else [b, a]
+
+print(two_singles([1, 2, 1, 3, 2, 5]))  # [3, 5]
+
+# Time Complexity: O(N) - two passes
+# Space Complexity: O(1) - three numbers
+```
+
+> **Interactive animation:** `code 41-q4`
+
+5. Divide two numbers without multiplication and division (Core)
+
+Divide `a` by `b` without multiplication, division or remainder. Cut off the decimals, and keep the result in the 32-bit range.
+
+```text
+22 / 3 -> 7      -10 / 3 -> -3
+```
+
+<a id="41-bit-manipulation-problems-q5-subtract-doubled-divisors"></a>
+
+#### 1. Subtract doubled divisors **T(log^2 N), S(1)**
+
+Subtracting `b` one by one is too slow. Instead double the divisor as long as it fits: `b, 2b, 4b, 8b`. Subtract the largest one and add the same power of two to the answer. Then repeat with the rest. Handle the sign separately.
+
+```javascript
+// Approach: Subtract doubled divisors
+function divide(a, b) {
+    const negative = (a < 0) !== (b < 0);
+    let rest = Math.abs(a), quotient = 0;
+    const d = Math.abs(b);
+    while (rest >= d) {
+        let part = d, times = 1;
+        while (part + part <= rest) {
+            part += part;
+            times += times;
+        }
+        rest -= part;
+        quotient += times;
+    }
+    const result = negative && quotient > 0 ? -quotient : quotient;
+    return Math.min(result, 2 ** 31 - 1);
+}
+
+console.log(divide(22, 3));  // 7
+console.log(divide(-10, 3));  // -3
+console.log(divide(-2147483648, -1));  // 2147483647
+
+// Time Complexity: O(log^2 N) - at most 32 rounds, each doubles at most 32 times
+// Space Complexity: O(1) - a few numbers
+```
+
+```python
+# Approach: Subtract doubled divisors
+def divide(a, b):
+    negative = (a < 0) != (b < 0)
+    rest, quotient = abs(a), 0
+    d = abs(b)
+    while rest >= d:
+        part, times = d, 1
+        while part + part <= rest:
+            part += part
+            times += times
+        rest -= part
+        quotient += times
+    result = -quotient if negative else quotient
+    return min(result, 2 ** 31 - 1)
+
+print(divide(22, 3))  # 7
+print(divide(-10, 3))  # -3
+print(divide(-2147483648, -1))  # 2147483647
+
+# Time Complexity: O(log^2 N) - at most 32 rounds, each doubles at most 32 times
+# Space Complexity: O(1) - a few numbers
+```
+
+> **Interactive animation:** `code 41-q5`
+
+6. Power Set Bit Manipulation (Core)
+
+Return all subsets of `nums`, using bit masks instead of recursion.
+
+```text
+[1, 2, 3], mask 5 (101) -> [1, 3]
+```
+
+<a id="41-bit-manipulation-problems-q6-one-mask-per-subset"></a>
+
+#### 1. One mask per subset **T(N * 2^N), S(1)**
+
+Every number from `0` to `2^n - 1` is one combination of "in" and "out". Bit `i` belongs to item `i`.
+
+```javascript
+// Approach: One mask per subset
+function subsets(nums) {
+    const out = [];
+    for (let mask = 0; mask < 1 << nums.length; mask++) {
+        const subset = [];
+        for (let i = 0; i < nums.length; i++) {
+            if (mask & (1 << i)) subset.push(nums[i]);
+        }
+        out.push(subset);
+    }
+    return out;
+}
+
+console.log(JSON.stringify(subsets([1, 2, 3])));  // [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]
+
+// Time Complexity: O(N * 2^N) - 2^n masks, n bits each
+// Space Complexity: O(1) - only the answer is stored
+```
+
+```python
+# Approach: One mask per subset
+def subsets(nums):
+    out = []
+    for mask in range(1 << len(nums)):
+        subset = []
+        for i in range(len(nums)):
+            if mask & (1 << i):
+                subset.append(nums[i])
+        out.append(subset)
+    return out
+
+print((subsets([1, 2, 3])))  # [[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3]]
+
+# Time Complexity: O(N * 2^N) - 2^n masks, n bits each
+# Space Complexity: O(1) - only the answer is stored
+```
+
+> **Interactive animation:** `code 41-q6`
+
+7. XOR of numbers in a given range (Core)
+
+Return the XOR of all numbers from `left` to `right`.
+
+```text
+left = 3, right = 5 -> 3 ^ 4 ^ 5 = 2
+```
+
+<a id="41-bit-manipulation-problems-q7-loop-over-the-range"></a>
+
+#### 1. Loop over the range **T(N), S(1)**
+
+Simple, but too slow for a range of a billion numbers.
+
+```javascript
+// Approach: Loop over the range
+function rangeXor(left, right) {
+    let xor = 0;
+    for (let x = left; x <= right; x++) xor ^= x;
+    return xor;
+}
+
+console.log(rangeXor(3, 5));  // 2
+console.log(rangeXor(4, 8));  // 8
+
+// Time Complexity: O(N) - one step per number
+// Space Complexity: O(1) - one number
+```
+
+```python
+# Approach: Loop over the range
+def range_xor(left, right):
+    xor = 0
+    for x in range(left, right + 1):
+        xor ^= x
+    return xor
+
+print(range_xor(3, 5))  # 2
+print(range_xor(4, 8))  # 8
+
+# Time Complexity: O(N) - one step per number
+# Space Complexity: O(1) - one number
+```
+
+<a id="41-bit-manipulation-problems-q7-the-pattern-of-four"></a>
+
+#### 2. The pattern of four **T(1), S(1)**
+
+Calculate `f(n) = 1 ^ 2 ^ ... ^ n` for `n = 1, 2, 3, ...`: `1, 3, 0, 4, 1, 7, 0, 8`. The result repeats with `n % 4`: it is `n`, `1`, `n + 1`, `0`. A range is then `f(right) ^ f(left - 1)`, because the front part cancels.
+
+```javascript
+// Approach: The pattern of four
+function rangeXor(left, right) {
+    const upTo = (n) => {
+        const pattern = [n, 1, n + 1, 0];
+        return pattern[n % 4];
+    };
+    return upTo(right) ^ upTo(left - 1);
+}
+
+console.log(rangeXor(3, 5));  // 2
+console.log(rangeXor(4, 8));  // 8
+
+// Time Complexity: O(1) - two table lookups
+// Space Complexity: O(1) - no extra memory
+```
+
+```python
+# Approach: The pattern of four
+def range_xor(left, right):
+    def up_to(n):
+        pattern = [n, 1, n + 1, 0]
+        return pattern[n % 4]
+
+    return up_to(right) ^ up_to(left - 1)
+
+print(range_xor(3, 5))  # 2
+print(range_xor(4, 8))  # 8
+
+# Time Complexity: O(1) - two table lookups
+# Space Complexity: O(1) - no extra memory
+```
+
+> **Interactive animation:** `code 41-q7`

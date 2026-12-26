@@ -304,6 +304,14 @@ window.DSA_VIZ_PLUGINS.push((api) => {
 
     const rect = (v) => Array.isArray(v) && v.length > 0 && v.every((r) => (Array.isArray(r) ? r.every(plain) : typeof r === "string") && r.length === v[0].length && r.length > 0);
 
+    /* cells that are read or written close to the running line; all known pairs if there are none */
+    const nearby = (rec, name, l) => {
+        const pairs = rec.g[name] || [];
+        const lines = rec.c.split("\n").slice(Math.max(0, l - 2), l + 2).join("\n");
+        const near = pairs.filter((p) => { const [a, b] = p.split(","); return lines.includes(`[${a}][${b}]`); });
+        return near.length ? near : pairs;
+    };
+
     /* one step of the recording as HTML */
     const stage = (step, prev, rec) => {
         const { v, h } = step;
@@ -336,7 +344,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
                 if (rect(x) && x.length <= 12 && x[0].length <= 14 && (rec.g[name] || (x.length > 2 && x[0].length > 3))) {
                     const m = {};
                     if (rect(o)) x.forEach((r, i) => Array.from(r).forEach((c, j) => { if (!eq(c, Array.from(o[i] || [])[j])) m[`${i},${j}`] = "d"; }));
-                    (rec.g[name] || []).forEach((p) => { const [a, b] = p.split(","); if (Number.isInteger(v[a]) && Number.isInteger(v[b])) m[`${v[a]},${v[b]}`] = "a"; });
+                    nearby(rec, name, step.l).forEach((p) => { const [a, b] = p.split(","); if (Number.isInteger(v[a]) && Number.isInteger(v[b])) m[`${v[a]},${v[b]}`] = "a"; });
                     out.push(K.row(esc(label), K.grid(x.map((r) => Array.from(r, (c) => (c === null ? "" : c === true ? "T" : c === false ? "." : cut(String(c), 6)))), m)));
                     return;
                 }
