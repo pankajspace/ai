@@ -2364,7 +2364,7 @@ Count or measure contiguous parts in linear time, with two borders that only mov
 
 ### Theory
 
-Now you count windows instead of measuring them. Two ideas do the work.
+Now you count windows instead of measuring them. Three ideas do the work.
 
 1. **All windows that end here**: if the window from `left` to `right` is valid and every shorter one too, it adds `right - left + 1` windows.
 2. **Exactly = at most minus at most**: `exactly(k) = atMost(k) - atMost(k - 1)`.

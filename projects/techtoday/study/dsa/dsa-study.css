@@ -4447,9 +4447,10 @@ pre.is-collapsible-code.is-code-collapsed .copy-code {
         max-width: 1680px;
     }
 
+    /* the layout is 96% wide, so 2.08% reaches the screen edge without passing it */
     .topic-menu {
-        margin: 0 -10px 6px;
-        padding: 0 10px;
+        margin: 0 -2.08% 6px;
+        padding: 0 2.08%;
     }
 
     .topic-menu-panel > summary {

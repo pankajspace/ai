@@ -31,7 +31,7 @@ Follow Striver’s 180 in the same order and with the same sections: the intervi
 
 *Unit 2 — Hashing*
 
-4. [Hash Sets and Prefix Hashing](#4-hash-sets-and-prefix-hashing)
+4. [Hashing & Prefix Sums](#4-hashing-prefix-sums)
 
 *Unit 3 — Binary Search*
 
@@ -1487,9 +1487,9 @@ Trade memory for speed: remember what you have seen, and look it up in one step.
 
 ---
 
-<a id="4-hash-sets-and-prefix-hashing"></a>
+<a id="4-hashing-prefix-sums"></a>
 
-## 4. Hash Sets and Prefix Hashing
+## 4. Hashing & Prefix Sums
 
 ### Theory
 
@@ -1500,7 +1500,7 @@ Hashing turns "have I seen this before?" from a search into a single step. That 
 - **Worst case** `O(N)` <!-- bad -->
 - **Memory** `O(N)` <!-- ok -->
 
-<a id="4-hash-sets-and-prefix-hashing-basic-hashing"></a>
+<a id="4-hashing-prefix-sums-basic-hashing"></a>
 
 #### Basic Hashing
 
@@ -1547,7 +1547,7 @@ print((hash_table([10, 7, 4, 12, 25], 5)))  # [[10, 25], [], [7, 12], [], [4]]
 
 > **Interactive animation:** `code 18-c1`
 
-<a id="4-hash-sets-and-prefix-hashing-prefix-sums-with-a-map"></a>
+<a id="4-hashing-prefix-sums-prefix-sums-with-a-map"></a>
 
 #### Prefix sums with a map
 
@@ -1558,14 +1558,15 @@ This one pattern solves most questions about the sum of a subarray.
 3. Store the earlier prefixes in a map. For the **longest** part store the first position; for the **number** of parts store the count.
 4. Start with the prefix `0` before the array. Without it you miss all parts that begin at index 0.
 
-<a id="4-hash-sets-and-prefix-hashing-which-set-or-map-to-build"></a>
+<a id="4-hashing-prefix-sums-which-set-or-map-to-build"></a>
 
 #### Which set or map to build
 
-1. **Set of values** for consecutive numbers.
-2. **Prefix -> first index** for the longest subarray.
-3. **Prefix -> count** for the number of subarrays.
-4. The same works with XOR, because `a ^ b ^ b = a`: XOR can be undone, just like addition.
+1. **Value -> index** to find the partner of a number.
+2. **Set of values** for consecutive numbers.
+3. **Prefix -> first index** for the longest subarray.
+4. **Prefix -> count** for the number of subarrays.
+5. The same works with XOR, because `a ^ b ^ b = a`: XOR can be undone, just like addition.
 
 ```javascript
 function prefixSums(nums) {
@@ -1613,7 +1614,100 @@ print(prefix_sums([3, 1, -2, 4]))  # [0, 3, 4, 2, 6]
 
 ### Questions
 
-1. Longest Consecutive Sequence in an Array (Core)
+1. Two Sum (Basic)
+
+Return the indexes of two items that add up to `target`. Exactly one pair exists.
+
+```text
+[2, 7, 11, 15], target 9 -> [0, 1]
+```
+
+<a id="4-hashing-prefix-sums-q1-try-every-pair"></a>
+
+#### 1. Try every pair **T(N^2), S(1)**
+
+Two loops over all pairs `i < j`. For each `i`, the inner loop searches for one specific number, `target - nums[i]`.
+
+```javascript
+// Approach: Try every pair
+function twoSum(nums, target) {
+    for (let i = 0; i < nums.length; i++) {
+        for (let j = i + 1; j < nums.length; j++) {
+            if (nums[i] + nums[j] === target) return [i, j];
+        }
+    }
+    return [-1, -1];
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));  // [ 0, 1 ]
+console.log(twoSum([3, 8, 4, 7], 11));  // [ 0, 1 ]
+
+// Time Complexity: O(N^2) - all pairs
+// Space Complexity: O(1) - two indexes
+```
+
+```python
+# Approach: Try every pair
+def two_sum(nums, target):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                return [i, j]
+    return [-1, -1]
+
+print(two_sum([2, 7, 11, 15], 9))  # [0, 1]
+print(two_sum([3, 8, 4, 7], 11))  # [0, 1]
+
+# Time Complexity: O(N^2) - all pairs
+# Space Complexity: O(1) - two indexes
+```
+
+<a id="4-hashing-prefix-sums-q1-remember-what-you-have-seen"></a>
+
+#### 2. Remember what you have seen **T(N), S(N)**
+
+Replace the inner search by a map lookup. For each item ask: have I already seen its partner? Look first and store afterwards, so an item is never paired with itself.
+
+```javascript
+// Approach: Remember what you have seen
+function twoSum(nums, target) {
+    const seen = new Map();
+    for (let i = 0; i < nums.length; i++) {
+        const need = target - nums[i];
+        if (seen.has(need)) return [seen.get(need), i];
+        seen.set(nums[i], i);
+    }
+    return [-1, -1];
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));  // [ 0, 1 ]
+console.log(twoSum([3, 8, 4, 7], 11));  // [ 0, 1 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - one entry per item
+```
+
+```python
+# Approach: Remember what you have seen
+def two_sum(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        need = target - x
+        if need in seen:
+            return [seen[need], i]
+        seen[x] = i
+    return [-1, -1]
+
+print(two_sum([2, 7, 11, 15], 9))  # [0, 1]
+print(two_sum([3, 8, 4, 7], 11))  # [0, 1]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - one entry per item
+```
+
+> **Interactive animation:** `code 16-q10`
+
+2. Longest Consecutive Sequence in an Array (Core)
 
 Return the length of the longest run of consecutive numbers. The order in the array does not matter.
 
@@ -1621,7 +1715,7 @@ Return the length of the longest run of consecutive numbers. The order in the ar
 [100, 4, 200, 1, 3, 2] -> 4   (1, 2, 3, 4)
 ```
 
-<a id="4-hash-sets-and-prefix-hashing-q1-sort-first"></a>
+<a id="4-hashing-prefix-sums-q2-sort-first"></a>
 
 #### 1. Sort first **T(N log N), S(1)**
 
@@ -1668,7 +1762,7 @@ print(longest_consecutive([]))  # 0
 # Space Complexity: O(1) - sorting in place
 ```
 
-<a id="4-hash-sets-and-prefix-hashing-q1-start-only-at-the-beginning-of-a-run"></a>
+<a id="4-hashing-prefix-sums-q2-start-only-at-the-beginning-of-a-run"></a>
 
 #### 2. Start only at the beginning of a run **T(N), S(N)**
 
@@ -1718,7 +1812,7 @@ print(longest_consecutive([]))  # 0
 
 > **Interactive animation:** `code 19-q1`
 
-2. Longest subarray with sum K (Core)
+3. Longest subarray with sum K (Core)
 
 Return the length of the longest contiguous part with sum `k`. The numbers may be negative.
 
@@ -1726,7 +1820,7 @@ Return the length of the longest contiguous part with sum `k`. The numbers may b
 [10, 5, 2, 7, 1, 9], k = 15 -> 4   (5 + 2 + 7 + 1)
 ```
 
-<a id="4-hash-sets-and-prefix-hashing-q2-all-subarrays"></a>
+<a id="4-hashing-prefix-sums-q3-all-subarrays"></a>
 
 #### 1. All subarrays **T(N^2), S(1)**
 
@@ -1772,7 +1866,7 @@ print(longest_with_sum([-1, 1, 1], 1))  # 3
 # Space Complexity: O(1) - one sum
 ```
 
-<a id="4-hash-sets-and-prefix-hashing-q2-prefix-sum-and-first-position"></a>
+<a id="4-hashing-prefix-sums-q3-prefix-sum-and-first-position"></a>
 
 #### 2. Prefix sum and first position **T(N), S(N)**
 
@@ -1824,62 +1918,6 @@ print(longest_with_sum([-1, 1, 1], 1))  # 3
 
 > **Interactive animation:** `code 19-q2`
 
-3. Largest Subarray with Sum 0 (Core)
-
-Return the length of the longest contiguous part with sum `0`.
-
-```text
-[15, -2, 2, -8, 1, 7, 10, 23] -> 5   (-2, 2, -8, 1, 7)
-```
-
-<a id="4-hash-sets-and-prefix-hashing-q3-the-same-prefix-sum-twice"></a>
-
-#### 1. The same prefix sum twice **T(N), S(N)**
-
-If the prefix sum has the same value at two positions, everything between them adds up to `0`. Remember the first position of each prefix sum and measure the distance when it returns.
-
-```javascript
-// Approach: The same prefix sum twice
-function longestZeroSum(nums) {
-    const first = new Map([[0, -1]]);
-    let sum = 0, best = 0;
-    for (let i = 0; i < nums.length; i++) {
-        sum += nums[i];
-        if (first.has(sum)) best = Math.max(best, i - first.get(sum));
-        else first.set(sum, i);
-    }
-    return best;
-}
-
-console.log(longestZeroSum([15, -2, 2, -8, 1, 7, 10, 23]));  // 5
-console.log(longestZeroSum([1, 2, 3]));  // 0
-
-// Time Complexity: O(N) - one pass
-// Space Complexity: O(N) - one entry per different prefix
-```
-
-```python
-# Approach: The same prefix sum twice
-def longest_zero_sum(nums):
-    first = {0: -1}
-    total = best = 0
-    for i in range(len(nums)):
-        total += nums[i]
-        if total in first:
-            best = max(best, i - first[total])
-        else:
-            first[total] = i
-    return best
-
-print(longest_zero_sum([15, -2, 2, -8, 1, 7, 10, 23]))  # 5
-print(longest_zero_sum([1, 2, 3]))  # 0
-
-# Time Complexity: O(N) - one pass
-# Space Complexity: O(N) - one entry per different prefix
-```
-
-> **Interactive animation:** `code 19-q3`
-
 4. Count subarrays with given sum (Core)
 
 Return how many contiguous parts have the sum `k`.
@@ -1888,7 +1926,7 @@ Return how many contiguous parts have the sum `k`.
 [1, 1, 1], k = 2 -> 2      [3, -3, 1, 1], k = 1 -> 3
 ```
 
-<a id="4-hash-sets-and-prefix-hashing-q4-all-subarrays"></a>
+<a id="4-hashing-prefix-sums-q4-all-subarrays"></a>
 
 #### 1. All subarrays **T(N^2), S(1)**
 
@@ -1934,7 +1972,7 @@ print(count_with_sum([3, -3, 1, 1], 1))  # 3
 # Space Complexity: O(1) - one sum
 ```
 
-<a id="4-hash-sets-and-prefix-hashing-q4-prefix-sum-and-count"></a>
+<a id="4-hashing-prefix-sums-q4-prefix-sum-and-count"></a>
 
 #### 2. Prefix sum and count **T(N), S(N)**
 
@@ -1988,7 +2026,7 @@ Return how many contiguous parts have the XOR `k`.
 [4, 2, 2, 6, 4], k = 6 -> 4
 ```
 
-<a id="4-hash-sets-and-prefix-hashing-q5-prefix-xor-and-count"></a>
+<a id="4-hashing-prefix-sums-q5-prefix-xor-and-count"></a>
 
 #### 1. Prefix XOR and count **T(N), S(N)**
 

@@ -2522,7 +2522,7 @@ print(ways(50))  # 20365011074
 
 ### Theory
 
-Four small toolboxes carry most beginner problems: digits, arrays, counting and characters. Learn these four, and the next five topics are practice.
+Four small toolboxes carry most beginner problems: digits, arrays, counting and characters. Learn these four, and the next four topics are practice.
 
 <a id="7-concept-basics-basic-maths"></a>
 
@@ -6964,7 +6964,7 @@ print(running_best([2, -5, 4, 1]))  # [2, -3, 4, 5]
 
 > **Key idea**
 >
-> Cancel, restart, fix one, or work in layers: one of these four ideas solves every problem in this topic.
+> Cancel, restart, fix one, or work in layers: these four ideas solve most problems in this topic.
 
 ### Questions
 
@@ -16436,7 +16436,7 @@ print(to_array(reverse_dll(to_dll([4, 7, 1]))))  # [1, 7, 4]
 
 ### Theory
 
-The first real problems on lists. Three techniques appear here, and they solve almost everything that follows.
+The first real problems on lists. Four techniques appear here, and they solve almost everything that follows.
 
 1. **Dummy node and tail**: build a new list by adding at the end.
 2. **Several chains**: sort nodes into two or three lists and connect them at the end.
@@ -21567,7 +21567,7 @@ print(max_score([2, 2, 2], 2))  # 4
 
 ### Theory
 
-Six questions of the type "longest", and two of the type "shortest". The template stays, only the window state changes.
+Five questions of the type "longest", and two of the type "shortest". The template stays, only the window state changes.
 
 1. **State** for the window: a set, a counter, or the number of zeros.
 2. **Longest**: repair while invalid, then measure.
@@ -22098,7 +22098,7 @@ print(min_subsequence_window("abc", "x") == "")  # True
 
 ### Theory
 
-Now you count windows instead of measuring them. Two ideas do the work.
+Now you count windows instead of measuring them. Three ideas do the work.
 
 1. **All windows that end here**: if the window from `left` to `right` is valid and every shorter one too, it adds `right - left + 1` windows.
 2. **Exactly = at most minus at most**: `exactly(k) = atMost(k) - atMost(k - 1)`.
@@ -24071,7 +24071,7 @@ print(next_smaller([4, 8, 5, 2, 25]))  # [2, 5, 2, -1, -1]
 
 ### Theory
 
-Famous questions built on stacks, queues and maps. Most of them are "nearest greater or smaller item" in disguise, and two are design problems.
+Famous questions built on stacks, queues and maps. Most of them are "nearest greater or smaller item" in disguise, and three are design problems.
 
 1. **Histogram and rectangles**: for each bar, the nearest smaller bar on both sides limits the width.
 2. **Rain water**: the water above a place depends on the highest wall on each side.

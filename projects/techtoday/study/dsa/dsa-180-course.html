@@ -34,7 +34,7 @@
                     <li><a href="#2-two-pointers">Two Pointers</a></li>
                     <li><a href="#3-divide-and-conquer">Divide and Conquer</a></li>
                     <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-2"><span class="toc-unit-badge">Unit 2</span><span class="toc-unit-title">Hashing</span></a></li>
-                    <li><a href="#4-hash-sets-and-prefix-hashing">Hash Sets and Prefix Hashing</a></li>
+                    <li><a href="#4-hashing-prefix-sums">Hashing &amp; Prefix Sums</a></li>
                     <li class="toc-unit-heading"><a class="toc-unit-link" href="#unit-3"><span class="toc-unit-badge">Unit 3</span><span class="toc-unit-title">Binary Search</span></a></li>
                     <li><a href="#5-binary-search">Binary Search</a></li>
                     <li><a href="#6-search-on-answer">Search on Answer</a></li>
@@ -1410,25 +1410,25 @@ print(reverse_pairs([5, 4, 4, 3, 3]))  # 0
                     </div>
                 </div>
 
-<!-- ====== 4: Hash Sets and Prefix Hashing ====== -->
-<section class="topic-section is-collapsed" id="sec-4-hash-sets-and-prefix-hashing" data-topic="4-hash-sets-and-prefix-hashing">
-    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-4-hash-sets-and-prefix-hashing">
+<!-- ====== 4: Hashing & Prefix Sums ====== -->
+<section class="topic-section is-collapsed" id="sec-4-hashing-prefix-sums" data-topic="4-hashing-prefix-sums">
+    <div class="topic-header" role="button" tabindex="0" aria-expanded="false" aria-controls="content-4-hashing-prefix-sums">
         <div class="topic-header-main">
             <span class="topic-badge">4</span>
-            <h2 id="4-hash-sets-and-prefix-hashing" class="topic-title">Hash Sets and Prefix Hashing<a class="headerlink" href="#4-hash-sets-and-prefix-hashing" title="Permanent link">#</a></h2>
+            <h2 id="4-hashing-prefix-sums" class="topic-title">Hashing &amp; Prefix Sums<a class="headerlink" href="#4-hashing-prefix-sums" title="Permanent link">#</a></h2>
         </div>
         <div class="topic-header-meta"><span class="topic-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
     </div>
-    <div class="topic-content" id="content-4-hash-sets-and-prefix-hashing">
-        <div class="part-section is-collapsed" id="4-hash-sets-and-prefix-hashing-theory">
-            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-4-hash-sets-and-prefix-hashing-theory">
+    <div class="topic-content" id="content-4-hashing-prefix-sums">
+        <div class="part-section is-collapsed" id="4-hashing-prefix-sums-theory">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-4-hashing-prefix-sums-theory">
                 <div class="part-header-left">
                     <span class="part-indicator ind-theory"></span>
-                    <h3 class="part-heading">Theory<a class="headerlink" href="#4-hash-sets-and-prefix-hashing-theory" title="Permanent link">#</a></h3>
+                    <h3 class="part-heading">Theory<a class="headerlink" href="#4-hashing-prefix-sums-theory" title="Permanent link">#</a></h3>
                 </div>
                 <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
             </div>
-            <div class="part-body" id="body-4-hash-sets-and-prefix-hashing-theory">
+            <div class="part-body" id="body-4-hashing-prefix-sums-theory">
                 <p>Hashing turns "have I seen this before?" from a search into a single step. That question hides in a large part of all array problems.</p>
                 <ul class="meta-strip">
                     <li><b>Insert</b> <code class="big-o o-great">O(1)</code></li>
@@ -1436,7 +1436,7 @@ print(reverse_pairs([5, 4, 4, 3, 3]))  # 0
                     <li><b>Worst case</b> <code class="big-o o-bad">O(N)</code></li>
                     <li><b>Memory</b> <code class="big-o o-ok">O(N)</code></li>
                 </ul>
-                <h4 id="4-hash-sets-and-prefix-hashing-basic-hashing" class="theory-subheading">Basic Hashing<a class="headerlink" href="#4-hash-sets-and-prefix-hashing-basic-hashing" title="Permanent link">#</a></h4>
+                <h4 id="4-hashing-prefix-sums-basic-hashing" class="theory-subheading">Basic Hashing<a class="headerlink" href="#4-hashing-prefix-sums-basic-hashing" title="Permanent link">#</a></h4>
                 <ol class="theory-ordered-list">
                     <li><strong>A hash function</strong> turns a key into a number, and the number modulo the table size gives a <strong>bucket</strong>.</li>
                     <li><strong>Collision</strong>: two keys land in the same bucket. The table then keeps a short list there (chaining) or uses the next free place (open addressing).</li>
@@ -1477,7 +1477,7 @@ print((hash_table([10, 7, 4, 12, 25], 5)))  # [[10, 25], [], [7, 12], [], [4]]
 </code></pre></div>
                 </div>
                 <div class="viz" data-walk="18-c1" data-title="Watch this code run"></div>
-                <h4 id="4-hash-sets-and-prefix-hashing-prefix-sums-with-a-map" class="theory-subheading">Prefix sums with a map<a class="headerlink" href="#4-hash-sets-and-prefix-hashing-prefix-sums-with-a-map" title="Permanent link">#</a></h4>
+                <h4 id="4-hashing-prefix-sums-prefix-sums-with-a-map" class="theory-subheading">Prefix sums with a map<a class="headerlink" href="#4-hashing-prefix-sums-prefix-sums-with-a-map" title="Permanent link">#</a></h4>
                 <p>This one pattern solves most questions about the sum of a subarray.</p>
                 <ol class="theory-ordered-list">
                     <li>The sum of the part from <code>i + 1</code> to <code>j</code> is <code>prefix[j] - prefix[i]</code>.</li>
@@ -1485,8 +1485,9 @@ print((hash_table([10, 7, 4, 12, 25], 5)))  # [[10, 25], [], [7, 12], [], [4]]
                     <li>Store the earlier prefixes in a map. For the <strong>longest</strong> part store the first position; for the <strong>number</strong> of parts store the count.</li>
                     <li>Start with the prefix <code>0</code> before the array. Without it you miss all parts that begin at index 0.</li>
                 </ol>
-                <h4 id="4-hash-sets-and-prefix-hashing-which-set-or-map-to-build" class="theory-subheading">Which set or map to build<a class="headerlink" href="#4-hash-sets-and-prefix-hashing-which-set-or-map-to-build" title="Permanent link">#</a></h4>
+                <h4 id="4-hashing-prefix-sums-which-set-or-map-to-build" class="theory-subheading">Which set or map to build<a class="headerlink" href="#4-hashing-prefix-sums-which-set-or-map-to-build" title="Permanent link">#</a></h4>
                 <ol class="theory-ordered-list">
+                    <li><strong>Value -&gt; index</strong> to find the partner of a number.</li>
                     <li><strong>Set of values</strong> for consecutive numbers.</li>
                     <li><strong>Prefix -&gt; first index</strong> for the longest subarray.</li>
                     <li><strong>Prefix -&gt; count</strong> for the number of subarrays.</li>
@@ -1523,21 +1524,103 @@ print(prefix_sums([3, 1, -2, 4]))  # [0, 3, 4, 2, 6]
                 <div class="callout callout-interview"><p>Say "O(1) on average" for a hash map. The worst case is <code>O(N)</code>, and interviewers like to hear that you know it.</p></div>
             </div>
         </div>
-        <div class="part-section is-collapsed" id="4-hash-sets-and-prefix-hashing-questions">
-            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-4-hash-sets-and-prefix-hashing-questions">
+        <div class="part-section is-collapsed" id="4-hashing-prefix-sums-questions">
+            <div class="part-header" role="button" tabindex="0" aria-expanded="false" aria-controls="body-4-hashing-prefix-sums-questions">
                 <div class="part-header-left">
                     <span class="part-indicator ind-questions"></span>
-                    <h3 class="part-heading">Questions<a class="headerlink" href="#4-hash-sets-and-prefix-hashing-questions" title="Permanent link">#</a></h3>
+                    <h3 class="part-heading">Questions<a class="headerlink" href="#4-hashing-prefix-sums-questions" title="Permanent link">#</a></h3>
                 </div>
                 <div class="part-header-right"><span class="part-counter">5</span><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
             </div>
-            <div class="part-body" id="body-4-hash-sets-and-prefix-hashing-questions">
+            <div class="part-body" id="body-4-hashing-prefix-sums-questions">
                 <div class="worked">
                     <b>Q1</b>
+                    <p class="worked-q">Two Sum <span class="q-tag q-basic">Basic</span></p>
+                    <p>Return the indexes of two items that add up to <code>target</code>. Exactly one pair exists.</p>
+                    <div class="ascii">[2, 7, 11, 15], target 9 -&gt; [0, 1]</div>
+                    <h4 id="4-hashing-prefix-sums-q1-try-every-pair" class="theory-subheading">1. Try every pair <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#4-hashing-prefix-sums-q1-try-every-pair" title="Permanent link">#</a></h4>
+                    <p>Two loops over all pairs <code>i &lt; j</code>. For each <code>i</code>, the inner loop searches for one specific number, <code>target - nums[i]</code>.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Try every pair
+function twoSum(nums, target) {
+    for (let i = 0; i &lt; nums.length; i++) {
+        for (let j = i + 1; j &lt; nums.length; j++) {
+            if (nums[i] + nums[j] === target) return [i, j];
+        }
+    }
+    return [-1, -1];
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));  // [ 0, 1 ]
+console.log(twoSum([3, 8, 4, 7], 11));  // [ 0, 1 ]
+
+// Time Complexity: O(N^2) - all pairs
+// Space Complexity: O(1) - two indexes
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Try every pair
+def two_sum(nums, target):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                return [i, j]
+    return [-1, -1]
+
+print(two_sum([2, 7, 11, 15], 9))  # [0, 1]
+print(two_sum([3, 8, 4, 7], 11))  # [0, 1]
+
+# Time Complexity: O(N^2) - all pairs
+# Space Complexity: O(1) - two indexes
+</code></pre></div>
+                    </div>
+                    <h4 id="4-hashing-prefix-sums-q1-remember-what-you-have-seen" class="theory-subheading">2. Remember what you have seen <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#4-hashing-prefix-sums-q1-remember-what-you-have-seen" title="Permanent link">#</a></h4>
+                    <p>Replace the inner search by a map lookup. For each item ask: have I already seen its partner? Look first and store afterwards, so an item is never paired with itself.</p>
+                    <div class="code-tabs">
+                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
+// Approach: Remember what you have seen
+function twoSum(nums, target) {
+    const seen = new Map();
+    for (let i = 0; i &lt; nums.length; i++) {
+        const need = target - nums[i];
+        if (seen.has(need)) return [seen.get(need), i];
+        seen.set(nums[i], i);
+    }
+    return [-1, -1];
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));  // [ 0, 1 ]
+console.log(twoSum([3, 8, 4, 7], 11));  // [ 0, 1 ]
+
+// Time Complexity: O(N) - one pass
+// Space Complexity: O(N) - one entry per item
+</code></pre></div>
+                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
+# Approach: Remember what you have seen
+def two_sum(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        need = target - x
+        if need in seen:
+            return [seen[need], i]
+        seen[x] = i
+    return [-1, -1]
+
+print(two_sum([2, 7, 11, 15], 9))  # [0, 1]
+print(two_sum([3, 8, 4, 7], 11))  # [0, 1]
+
+# Time Complexity: O(N) - one pass
+# Space Complexity: O(N) - one entry per item
+</code></pre></div>
+                    </div>
+                    <div class="viz" data-walk="16-q10" data-title="Two Sum: step by step"></div>
+                </div>
+                <div class="worked">
+                    <b>Q2</b>
                     <p class="worked-q">Longest Consecutive Sequence in an Array <span class="q-tag q-core">Core</span></p>
                     <p>Return the length of the longest run of consecutive numbers. The order in the array does not matter.</p>
                     <div class="ascii">[100, 4, 200, 1, 3, 2] -&gt; 4   (1, 2, 3, 4)</div>
-                    <h4 id="4-hash-sets-and-prefix-hashing-q1-sort-first" class="theory-subheading">1. Sort first <span class="sol-complexity">T(N log N), S(1)</span><a class="headerlink" href="#4-hash-sets-and-prefix-hashing-q1-sort-first" title="Permanent link">#</a></h4>
+                    <h4 id="4-hashing-prefix-sums-q2-sort-first" class="theory-subheading">1. Sort first <span class="sol-complexity">T(N log N), S(1)</span><a class="headerlink" href="#4-hashing-prefix-sums-q2-sort-first" title="Permanent link">#</a></h4>
                     <p>After sorting, consecutive numbers stand together. Skip equal numbers, extend the run on <code>+1</code>, and restart otherwise.</p>
                     <div class="code-tabs">
                         <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
@@ -1580,7 +1663,7 @@ print(longest_consecutive([]))  # 0
 # Space Complexity: O(1) - sorting in place
 </code></pre></div>
                     </div>
-                    <h4 id="4-hash-sets-and-prefix-hashing-q1-start-only-at-the-beginning-of-a-run" class="theory-subheading">2. Start only at the beginning of a run <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#4-hash-sets-and-prefix-hashing-q1-start-only-at-the-beginning-of-a-run" title="Permanent link">#</a></h4>
+                    <h4 id="4-hashing-prefix-sums-q2-start-only-at-the-beginning-of-a-run" class="theory-subheading">2. Start only at the beginning of a run <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#4-hashing-prefix-sums-q2-start-only-at-the-beginning-of-a-run" title="Permanent link">#</a></h4>
                     <p>Put all numbers in a set. A number <code>x</code> starts a run only if <code>x - 1</code> is missing. Count upwards from these starts only. The loop inside a loop looks quadratic, but each number belongs to one run and is counted once.</p>
                     <div class="code-tabs">
                         <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
@@ -1627,11 +1710,11 @@ print(longest_consecutive([]))  # 0
                     <div class="viz" data-walk="19-q1" data-title="Longest Consecutive Sequence in an Array: step by step"></div>
                 </div>
                 <div class="worked">
-                    <b>Q2</b>
+                    <b>Q3</b>
                     <p class="worked-q">Longest subarray with sum K <span class="q-tag q-core">Core</span></p>
                     <p>Return the length of the longest contiguous part with sum <code>k</code>. The numbers may be negative.</p>
                     <div class="ascii">[10, 5, 2, 7, 1, 9], k = 15 -&gt; 4   (5 + 2 + 7 + 1)</div>
-                    <h4 id="4-hash-sets-and-prefix-hashing-q2-all-subarrays" class="theory-subheading">1. All subarrays <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#4-hash-sets-and-prefix-hashing-q2-all-subarrays" title="Permanent link">#</a></h4>
+                    <h4 id="4-hashing-prefix-sums-q3-all-subarrays" class="theory-subheading">1. All subarrays <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#4-hashing-prefix-sums-q3-all-subarrays" title="Permanent link">#</a></h4>
                     <p>Extend from every start and compare the sum each time.</p>
                     <div class="code-tabs">
                         <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
@@ -1673,7 +1756,7 @@ print(longest_with_sum([-1, 1, 1], 1))  # 3
 # Space Complexity: O(1) - one sum
 </code></pre></div>
                     </div>
-                    <h4 id="4-hash-sets-and-prefix-hashing-q2-prefix-sum-and-first-position" class="theory-subheading">2. Prefix sum and first position <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#4-hash-sets-and-prefix-hashing-q2-prefix-sum-and-first-position" title="Permanent link">#</a></h4>
+                    <h4 id="4-hashing-prefix-sums-q3-prefix-sum-and-first-position" class="theory-subheading">2. Prefix sum and first position <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#4-hashing-prefix-sums-q3-prefix-sum-and-first-position" title="Permanent link">#</a></h4>
                     <p>At position <code>i</code>, look for an earlier prefix <code>sum - k</code>. The earlier it is, the longer the part. So store only the <strong>first</strong> position of each prefix sum and never overwrite it.</p>
                     <div class="code-tabs">
                         <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
@@ -1719,60 +1802,11 @@ print(longest_with_sum([-1, 1, 1], 1))  # 3
                     <div class="viz" data-walk="19-q2" data-title="Longest subarray with sum K: step by step"></div>
                 </div>
                 <div class="worked">
-                    <b>Q3</b>
-                    <p class="worked-q">Largest Subarray with Sum 0 <span class="q-tag q-core">Core</span></p>
-                    <p>Return the length of the longest contiguous part with sum <code>0</code>.</p>
-                    <div class="ascii">[15, -2, 2, -8, 1, 7, 10, 23] -&gt; 5   (-2, 2, -8, 1, 7)</div>
-                    <h4 id="4-hash-sets-and-prefix-hashing-q3-the-same-prefix-sum-twice" class="theory-subheading">1. The same prefix sum twice <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#4-hash-sets-and-prefix-hashing-q3-the-same-prefix-sum-twice" title="Permanent link">#</a></h4>
-                    <p>If the prefix sum has the same value at two positions, everything between them adds up to <code>0</code>. Remember the first position of each prefix sum and measure the distance when it returns.</p>
-                    <div class="code-tabs">
-                        <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
-// Approach: The same prefix sum twice
-function longestZeroSum(nums) {
-    const first = new Map([[0, -1]]);
-    let sum = 0, best = 0;
-    for (let i = 0; i &lt; nums.length; i++) {
-        sum += nums[i];
-        if (first.has(sum)) best = Math.max(best, i - first.get(sum));
-        else first.set(sum, i);
-    }
-    return best;
-}
-
-console.log(longestZeroSum([15, -2, 2, -8, 1, 7, 10, 23]));  // 5
-console.log(longestZeroSum([1, 2, 3]));  // 0
-
-// Time Complexity: O(N) - one pass
-// Space Complexity: O(N) - one entry per different prefix
-</code></pre></div>
-                        <div class="tab-pane" data-lang="python"><pre><code data-lang="python">
-# Approach: The same prefix sum twice
-def longest_zero_sum(nums):
-    first = {0: -1}
-    total = best = 0
-    for i in range(len(nums)):
-        total += nums[i]
-        if total in first:
-            best = max(best, i - first[total])
-        else:
-            first[total] = i
-    return best
-
-print(longest_zero_sum([15, -2, 2, -8, 1, 7, 10, 23]))  # 5
-print(longest_zero_sum([1, 2, 3]))  # 0
-
-# Time Complexity: O(N) - one pass
-# Space Complexity: O(N) - one entry per different prefix
-</code></pre></div>
-                    </div>
-                    <div class="viz" data-walk="19-q3" data-title="Largest Subarray with Sum 0: step by step"></div>
-                </div>
-                <div class="worked">
                     <b>Q4</b>
                     <p class="worked-q">Count subarrays with given sum <span class="q-tag q-core">Core</span></p>
                     <p>Return how many contiguous parts have the sum <code>k</code>.</p>
                     <div class="ascii">[1, 1, 1], k = 2 -&gt; 2      [3, -3, 1, 1], k = 1 -&gt; 3</div>
-                    <h4 id="4-hash-sets-and-prefix-hashing-q4-all-subarrays" class="theory-subheading">1. All subarrays <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#4-hash-sets-and-prefix-hashing-q4-all-subarrays" title="Permanent link">#</a></h4>
+                    <h4 id="4-hashing-prefix-sums-q4-all-subarrays" class="theory-subheading">1. All subarrays <span class="sol-complexity">T(N^2), S(1)</span><a class="headerlink" href="#4-hashing-prefix-sums-q4-all-subarrays" title="Permanent link">#</a></h4>
                     <p>Extend from every start and count the hits.</p>
                     <div class="code-tabs">
                         <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
@@ -1814,7 +1848,7 @@ print(count_with_sum([3, -3, 1, 1], 1))  # 3
 # Space Complexity: O(1) - one sum
 </code></pre></div>
                     </div>
-                    <h4 id="4-hash-sets-and-prefix-hashing-q4-prefix-sum-and-count" class="theory-subheading">2. Prefix sum and count <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#4-hash-sets-and-prefix-hashing-q4-prefix-sum-and-count" title="Permanent link">#</a></h4>
+                    <h4 id="4-hashing-prefix-sums-q4-prefix-sum-and-count" class="theory-subheading">2. Prefix sum and count <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#4-hashing-prefix-sums-q4-prefix-sum-and-count" title="Permanent link">#</a></h4>
                     <p>Now every earlier prefix <code>sum - k</code> gives one more subarray, so store <strong>how often</strong> each prefix sum has appeared. Start with <code>{0: 1}</code> for the empty prefix.</p>
                     <div class="code-tabs">
                         <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">
@@ -1861,7 +1895,7 @@ print(count_with_sum([3, -3, 1, 1], 1))  # 3
                     <p class="worked-q">Count subarrays with given xor K <span class="q-tag q-pro">Pro</span></p>
                     <p>Return how many contiguous parts have the XOR <code>k</code>.</p>
                     <div class="ascii">[4, 2, 2, 6, 4], k = 6 -&gt; 4</div>
-                    <h4 id="4-hash-sets-and-prefix-hashing-q5-prefix-xor-and-count" class="theory-subheading">1. Prefix XOR and count <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#4-hash-sets-and-prefix-hashing-q5-prefix-xor-and-count" title="Permanent link">#</a></h4>
+                    <h4 id="4-hashing-prefix-sums-q5-prefix-xor-and-count" class="theory-subheading">1. Prefix XOR and count <span class="sol-complexity">T(N), S(N)</span><a class="headerlink" href="#4-hashing-prefix-sums-q5-prefix-xor-and-count" title="Permanent link">#</a></h4>
                     <p>Replace the sum by XOR. The part between two prefixes has the XOR <code>earlier ^ now</code>. We want this to be <code>k</code>, so <code>earlier = now ^ k</code>. Everything else stays the same.</p>
                     <div class="code-tabs">
                         <div class="tab-pane" data-lang="javascript"><pre><code data-lang="javascript">

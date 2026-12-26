@@ -2303,7 +2303,7 @@ print(ways(50))  # 20365011074
                 <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
             </div>
             <div class="part-body" id="body-7-concept-basics-theory">
-                <p>Four small toolboxes carry most beginner problems: digits, arrays, counting and characters. Learn these four, and the next five topics are practice.</p>
+                <p>Four small toolboxes carry most beginner problems: digits, arrays, counting and characters. Learn these four, and the next four topics are practice.</p>
                 <h4 id="7-concept-basics-basic-maths" class="theory-subheading">Basic Maths<a class="headerlink" href="#7-concept-basics-basic-maths" title="Permanent link">#</a></h4>
                 <p>Every number can be taken apart from the right side with two operations.</p>
                 <ol class="theory-ordered-list">
@@ -6308,7 +6308,7 @@ print(running_best([2, -5, 4, 1]))  # [2, -3, 4, 5]
                 <div class="viz" data-walk="16-c1" data-title="Watch this code run"></div>
                 <div class="callout callout-tip"><p>Say the brute force first and its complexity. Then name the repeated work. The optimal solution always removes exactly that.</p></div>
                 <div class="callout callout-warn"><p>In 3 Sum and 4 Sum, skip equal neighbours <strong>after</strong> using a value, not before. Otherwise you lose answers like <code>[-1, -1, 2]</code>.</p></div>
-                <div class="callout callout-key"><p>Cancel, restart, fix one, or work in layers: one of these four ideas solves every problem in this topic.</p></div>
+                <div class="callout callout-key"><p>Cancel, restart, fix one, or work in layers: these four ideas solve most problems in this topic.</p></div>
             </div>
         </div>
         <div class="part-section is-collapsed" id="16-faqs-medium-questions">
@@ -7483,7 +7483,7 @@ print(next_permutation([3, 2, 1]))  # [1, 2, 3]
                 <ol class="theory-ordered-list">
                     <li><strong>More than n / 3</strong>: at most two values can do that, so vote with two candidates.</li>
                     <li><strong>Repeating and missing</strong>: two unknown numbers need two equations.</li>
-                    <li>**Count pairs <code>i &lt; j</code> with a condition**: count them in the merge step, when both halves are sorted.</li>
+                    <li><strong>Count pairs <code>i &lt; j</code> with a condition</strong>: count them in the merge step, when both halves are sorted.</li>
                     <li><strong>Products</strong>: a negative number turns the smallest product into the largest, so keep both.</li>
                 </ol>
                 <div class="analogy">
@@ -15117,7 +15117,7 @@ print(to_array(reverse_dll(to_dll([4, 7, 1]))))  # [1, 7, 4]
                 <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
             </div>
             <div class="part-body" id="body-35-linked-list-logic-building-theory">
-                <p>The first real problems on lists. Three techniques appear here, and they solve almost everything that follows.</p>
+                <p>The first real problems on lists. Four techniques appear here, and they solve almost everything that follows.</p>
                 <ol class="theory-ordered-list">
                     <li><strong>Dummy node and tail</strong>: build a new list by adding at the end.</li>
                     <li><strong>Several chains</strong>: sort nodes into two or three lists and connect them at the end.</li>
@@ -19972,7 +19972,7 @@ print(max_score([2, 2, 2], 2))  # 4
                 <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
             </div>
             <div class="part-body" id="body-47-longest-and-smallest-window-problems-theory">
-                <p>Six questions of the type "longest", and two of the type "shortest". The template stays, only the window state changes.</p>
+                <p>Five questions of the type "longest", and two of the type "shortest". The template stays, only the window state changes.</p>
                 <ol class="theory-ordered-list">
                     <li><strong>State</strong> for the window: a set, a counter, or the number of zeros.</li>
                     <li><strong>Longest</strong>: repair while invalid, then measure.</li>
@@ -20465,7 +20465,7 @@ print(min_subsequence_window("abc", "x") == "")  # True
                 <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
             </div>
             <div class="part-body" id="body-48-counting-subarrays-substrings-problems-theory">
-                <p>Now you count windows instead of measuring them. Two ideas do the work.</p>
+                <p>Now you count windows instead of measuring them. Three ideas do the work.</p>
                 <ol class="theory-ordered-list">
                     <li><strong>All windows that end here</strong>: if the window from <code>left</code> to <code>right</code> is valid and every shorter one too, it adds <code>right - left + 1</code> windows.</li>
                     <li><strong>Exactly = at most minus at most</strong>: <code>exactly(k) = atMost(k) - atMost(k - 1)</code>.</li>
@@ -22299,7 +22299,7 @@ print(next_smaller([4, 8, 5, 2, 25]))  # [2, 5, 2, -1, -1]
                 <div class="part-header-right"><span class="part-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></div>
             </div>
             <div class="part-body" id="body-52-stack-queues-faqs-theory">
-                <p>Famous questions built on stacks, queues and maps. Most of them are "nearest greater or smaller item" in disguise, and two are design problems.</p>
+                <p>Famous questions built on stacks, queues and maps. Most of them are "nearest greater or smaller item" in disguise, and three are design problems.</p>
                 <ol class="theory-ordered-list">
                     <li><strong>Histogram and rectangles</strong>: for each bar, the nearest smaller bar on both sides limits the width.</li>
                     <li><strong>Rain water</strong>: the water above a place depends on the highest wall on each side.</li>
@@ -38867,7 +38867,7 @@ print(happy_prefix("level"))  # l
                 </ul>
                 <ol class="theory-ordered-list">
                     <li><strong>Sieve</strong>: start with all numbers as "prime". For each prime <code>p</code>, cross out <code>p * p, p * p + p, ...</code>.</li>
-                    <li>**Why from <code>p * p</code>?** Smaller multiples have a smaller prime factor and are already crossed out.</li>
+                    <li><strong>Why from <code>p * p</code>?</strong> Smaller multiples have a smaller prime factor and are already crossed out.</li>
                     <li><strong>Why only up to the square root?</strong> A number <code>&lt;= N</code> that is not prime has a prime factor <code>&lt;= sqrt(N)</code>.</li>
                     <li><strong>Smallest prime factor (SPF)</strong>: instead of a flag, store the first prime that hits a number. Then any number can be divided into its prime factors in a few steps.</li>
                     <li><strong>Range queries</strong>: with prefix sums over the flags, "how many primes from L to R?" is one subtraction.</li>
