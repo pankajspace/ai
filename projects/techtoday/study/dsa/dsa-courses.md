@@ -47,6 +47,24 @@ All 495 items of Striver’s A2Z DSA Sheet in the same order: 20 units, 84 topic
 
 [Start learning →](dsa-a2z-course.html)
 
+### DSA 75 Course
+
+The shortest list that still covers every important interview pattern: all 75 problems of Striver’s 75 in the same order. 12 topics with 101 code animations — arrays, binary search, sliding window, linked lists, stacks, trees, backtracking, graphs, DP and primes, in JavaScript and Python.
+
+[Start learning →](dsa-75-course.html)
+
+### DSA 150 Course
+
+All 150 problems of Striver’s 150 in the same order: 17 units and 34 topics, one pattern each, with 195 code animations — from linear scans and two pointers to monotonic stacks, tree DP, disjoint sets, partition DP and bitwise tries, in JavaScript and Python.
+
+[Start learning →](dsa-150-course.html)
+
+### DSA 180 Course
+
+Every problem of Striver’s 180 in the same order: 17 units, 33 topics and 179 questions with 228 code animations — it goes one step deeper with Morris traversal, Kosaraju, bridges, Floyd-Warshall, matrix chain multiplication, KMP and the sieve, in JavaScript and Python.
+
+[Start learning →](dsa-180-course.html)
+
 ---
 
 © 2026 TechToday.

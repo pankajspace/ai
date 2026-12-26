@@ -163,6 +163,18 @@ body.is-a2z .study>h1:first-child::before {
     content: "DSA A2Z course";
 }
 
+body.is-dsa75 .study>h1:first-child::before {
+    content: "DSA 75 course";
+}
+
+body.is-dsa150 .study>h1:first-child::before {
+    content: "DSA 150 course";
+}
+
+body.is-dsa180 .study>h1:first-child::before {
+    content: "DSA 180 course";
+}
+
 /* level of a question: Basic, Core or Pro */
 .q-tag {
     display: inline-block;
