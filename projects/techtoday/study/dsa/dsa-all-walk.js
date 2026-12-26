@@ -260,18 +260,28 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         speed.setAttribute("aria-label", "Speed");
         controls.append(scrub, speed);
         const note = make("div", "viz-note");
-        const body = make("div", "walk-grid");
-        const view = make("div", "viz-stage");
+        const stageBox = make("div", "viz-stage walk-stage");
+        const split = make("div", "viz-split walk-split");
+        const view = make("div", "viz-visual-col walk-visual");
+        const codeCol = make("div", "viz-code-col walk-code-col");
+        const codePanel = make("div", "viz-code-panel walk-code-panel");
+        const codeHead = make("div", "viz-code-head");
+        const codeLangLabel = make("span", "", "Python");
+        codeHead.append(codeLangLabel);
         const code = make("div", "walk-code");
         code.setAttribute("tabindex", "0");
         code.setAttribute("aria-label", "Code");
-        body.append(view, code);
+        codePanel.append(codeHead, code);
+        codeCol.append(codePanel);
+        split.append(view, codeCol);
+        stageBox.append(split);
         const legend = make("div", "viz-legend", '<span class="lg-act">current</span><span class="lg-done">changed or settled</span><span class="lg-cmp">considered</span>');
-        root.append(head, bar, controls, note, body, legend);
+        root.append(head, bar, controls, note, stageBox, legend);
 
         let data = null, views = [], cur = null, lang = store.get() || "py", frames = [], index = 0, timer = null, tall = 0;
 
         const paintCode = (rec) => {
+            codeLangLabel.textContent = NAMES[lang] || "Code";
             code.innerHTML = rec ? `<ol>${rec.c.split("\n").map((x) => `<li><span>${lineHTML(x, lang) || " "}</span></li>`).join("")}</ol>` : "";
         };
         const draw = () => {
@@ -289,7 +299,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
             const li = s.l ? code.querySelectorAll("li")[s.l - 1] : null;
             if (li) {
                 li.classList.add("is-on");
-                const y = li.offsetTop - code.offsetTop;
+                const y = li.offsetTop;
                 if (y < code.scrollTop + 24 || y > code.scrollTop + code.clientHeight - 60) code.scrollTop = Math.max(0, y - code.clientHeight / 2);
             }
         };
@@ -348,7 +358,7 @@ window.DSA_VIZ_PLUGINS.push((api) => {
         speed.addEventListener("change", () => { if (timer) { stop(); play(); } });
         root.addEventListener("keydown", (e) => { if (e.target === scrub || e.target.tagName === "SELECT") return; if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); } });
         // the body is hidden until the reader opens the animation, so visibility means "opened"
-        new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !data) start(); else if (!e.isIntersecting && timer) stop(); })).observe(body);
+        new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !data) start(); else if (!e.isIntersecting && timer) stop(); })).observe(stageBox);
     };
 
     document.querySelectorAll("[data-walk]").forEach(mount);
